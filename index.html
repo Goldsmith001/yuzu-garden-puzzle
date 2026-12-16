@@ -65,6 +65,22 @@
     <button id="enterGame">Enter the Garden</button>
   </div>
 </div><main class="scene" aria-label="Norimaki Yuzuyu Garden Puzzle game">
+  <section id="leaderboard">
+  <h2>🏆 Global Leaderboard</h2>
+
+  <div class="leaderboard-controls">
+    <label for="leaderboardSize">Puzzle size:</label>
+    <select id="leaderboardSize">
+      <option value="3">3 × 3</option>
+      <option value="4">4 × 4</option>
+      <option value="5">5 × 5</option>
+    </select>
+  </div>
+
+  <div id="leaderboardScores">
+    Loading scores...
+  </div>
+  </section>
 <div class="live-stats"><div class="live-stat">🌼 Moves<strong id="moves">0</strong></div><div class="live-stat">◷ Time<strong id="time">00:00</strong></div></div>
 <div class="sizes"><button class="wood-btn active" data-size="3">3×3</button><button class="wood-btn" data-size="4">4×4</button><button class="wood-btn" data-size="5">5×5</button></div>
 <div class="board-area"><div id="board" class="board" role="group" aria-label="Sliding picture puzzle"></div></div>
@@ -83,7 +99,16 @@ const supabaseClient = window.supabase.createClient(
 );
  </script> 
   <script>
-(()=>{'use strict';const $=id=>document.getElementById(id);const boardEl=$('board'),galleryEl=$('gallery'),preview=$('preview');let size=3,tiles=[],pictures=[],current=0,moves=0,seconds=0,started=false,solved=true,timer=null,hint=false; let playerName = '';
+(()=>{'use strict';const $=id=>document.getElementById(id);
+      function escapeHTML(text){
+  return String(text).replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+      }const boardEl=$('board'),galleryEl=$('gallery'),preview=$('preview');let size=3,tiles=[],pictures=[],current=0,moves=0,seconds=0,started=false,solved=true,timer=null,hint=false; let playerName = '';
       const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
 const enterButton = $('enterGame');
@@ -185,6 +210,8 @@ async function loadPictures(){
 }
 
 async function submitScore(){
+
+async function submitScore(){
   const { error } = await supabaseClient
     .from('scores')
     .insert({
@@ -200,8 +227,42 @@ async function submitScore(){
     $('status').textContent += ' (Score could not be saved)';
   } else {
     $('status').textContent += ' · Score saved!';
+    loadLeaderboard();
   }
 }
+
+async function loadLeaderboard(){
+  const selectedSize = Number($('leaderboardSize').value);
+
+  const { data, error } = await supabaseClient
+    .from('scores')
+    .select('*')
+    .eq('board_size', selectedSize)
+    .order('completion_time_ms', { ascending: true })
+    .order('moves', { ascending: true })
+    .limit(10);
+
+  if(error){
+    console.error('Leaderboard error:', error);
+    $('leaderboardScores').textContent = 'Could not load scores.';
+    return;
+  }
+
+  if(!data.length){
+    $('leaderboardScores').textContent = 'No scores yet. Be the first!';
+    return;
+  }
+
+  $('leaderboardScores').innerHTML = data.map((score, index) => `
+    <p>
+      ${index + 1}. ${escapeHTML(score.player_name)}
+      — ${Math.floor(score.completion_time_ms / 60000)}:${String(Math.floor(score.completion_time_ms / 1000) % 60).padStart(2, '0')}
+      — ${score.moves} moves
+    </p>
+  `).join('');
+}
+$('leaderboardSize').addEventListener('change', loadLeaderboard);
+loadLeaderboard();
 $('shuffle').addEventListener('click',shuffle);$('previous').addEventListener('click',()=>selectPicture(current-1));$('next').addEventListener('click',()=>selectPicture(current+1));document.querySelectorAll('[data-size]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',b===btn));newBoard()}));
 // Clicking the live puzzle image is the only way to play; the preview key is H.
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h'&&pictures.length){hint=!hint;preview.style.display=hint?'block':'none'}});loadPictures();
