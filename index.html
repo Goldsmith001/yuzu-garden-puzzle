@@ -53,6 +53,66 @@
   font-size: 16px;
   cursor: pointer;
 }
+
+/* Global leaderboard sliding panel */
+.leaderboard-panel {
+  position: absolute;
+  z-index: 50;
+  top: 0;
+  left: 50%;
+  width: 42%;
+  transform: translateX(-50%) translateY(0);
+  text-align: center;
+  font-family: 'Trebuchet MS', sans-serif;
+}
+
+#leaderboardToggle {
+  width: 100%;
+  padding: 9px;
+  border: 3px solid #f8dca8;
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(#f7d49a, #c8894d);
+  color: #633b25;
+  font-weight: bold;
+  font-size: clamp(11px, 1.2vw, 16px);
+  cursor: pointer;
+  box-shadow: 0 3px 0 #8e542f;
+}
+
+#leaderboardArrow {
+  margin-left: 8px;
+}
+
+#leaderboardContent {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  background: #f7edcf;
+  border-radius: 0 0 14px 14px;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+}
+
+.leaderboard-panel.open #leaderboardContent {
+  max-height: 400px;
+  opacity: 1;
+  overflow-y: auto;
+  border: 3px solid #c8894d;
+  border-top: 0;
+}
+
+#leaderboardContent p {
+  margin: 7px;
+  padding: 6px;
+  color: #633c35;
+  border-bottom: 1px solid #d9bd91;
+}
+
+.leaderboard-controls {
+  padding: 10px;
+  color: #633c35;
+}
+
 </style></head>
 <body><div id="welcome" class="welcome">
   <div class="welcome-box">
@@ -65,22 +125,29 @@
     <button id="enterGame">Enter the Garden</button>
   </div>
 </div><main class="scene" aria-label="Norimaki Yuzuyu Garden Puzzle game">
-  <section id="leaderboard">
-  <h2>🏆 Global Leaderboard</h2>
+  
+<section id="leaderboard" class="leaderboard-panel">
+  <button id="leaderboardToggle" type="button">
+    🏆 Global Leaderboard
+    <span id="leaderboardArrow">▼</span>
+  </button>
 
-  <div class="leaderboard-controls">
-    <label for="leaderboardSize">Puzzle size:</label>
-    <select id="leaderboardSize">
-      <option value="3">3 × 3</option>
-      <option value="4">4 × 4</option>
-      <option value="5">5 × 5</option>
-    </select>
-  </div>
+  <div id="leaderboardContent">
+    <div class="leaderboard-controls">
+      <label for="leaderboardSize">Puzzle size:</label>
+      <select id="leaderboardSize">
+        <option value="3">3 × 3</option>
+        <option value="4">4 × 4</option>
+        <option value="5">5 × 5</option>
+      </select>
+    </div>
 
-  <div id="leaderboardScores">
-    Loading scores...
+    <div id="leaderboardScores">
+      Loading scores...
+    </div>
   </div>
-  </section>
+</section>
+
 <div class="live-stats"><div class="live-stat">🌼 Moves<strong id="moves">0</strong></div><div class="live-stat">◷ Time<strong id="time">00:00</strong></div></div>
 <div class="sizes"><button class="wood-btn active" data-size="3">3×3</button><button class="wood-btn" data-size="4">4×4</button><button class="wood-btn" data-size="5">5×5</button></div>
 <div class="board-area"><div id="board" class="board" role="group" aria-label="Sliding picture puzzle"></div></div>
@@ -261,6 +328,32 @@ async function loadLeaderboard(){
 }
 $('leaderboardSize').addEventListener('change', loadLeaderboard);
 loadLeaderboard();
+      
+const leaderboardPanel = $('leaderboard');
+const leaderboardToggle = $('leaderboardToggle');
+const leaderboardArrow = $('leaderboardArrow');
+
+function openLeaderboard(){
+  leaderboardPanel.classList.add('open');
+  leaderboardArrow.textContent = '▲';
+}
+
+function closeLeaderboard(){
+  leaderboardPanel.classList.remove('open');
+  leaderboardArrow.textContent = '▼';
+}
+
+leaderboardPanel.addEventListener('mouseenter', openLeaderboard);
+leaderboardPanel.addEventListener('mouseleave', closeLeaderboard);
+
+leaderboardToggle.addEventListener('click', () => {
+  if(leaderboardPanel.classList.contains('open')){
+    closeLeaderboard();
+  } else {
+    openLeaderboard();
+  }
+});
+
 $('shuffle').addEventListener('click',shuffle);$('previous').addEventListener('click',()=>selectPicture(current-1));$('next').addEventListener('click',()=>selectPicture(current+1));document.querySelectorAll('[data-size]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',b===btn));newBoard()}));
 // Clicking the live puzzle image is the only way to play; the preview key is H.
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h'&&pictures.length){hint=!hint;preview.style.display=hint?'block':'none'}});loadPictures();
