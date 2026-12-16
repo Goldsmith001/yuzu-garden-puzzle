@@ -210,8 +210,6 @@ async function loadPictures(){
 }
 
 async function submitScore(){
-
-async function submitScore(){
   const { error } = await supabaseClient
     .from('scores')
     .insert({
