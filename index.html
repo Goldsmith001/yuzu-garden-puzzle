@@ -581,7 +581,7 @@ function drawGallery(){
   }
 
     $('previous').disabled=$('next').disabled=pictures.length<2;
-
+}
 function changeGalleryPage(direction){
   const pages=Math.ceil(pictures.length/9);
   if(pages<2)return;
