@@ -572,14 +572,14 @@ const labels = {
   'norimaki-yuzuyu-puzzle-9-concert.webp': 'Flower Stage',
   'norimaki-yuzuyu-puzzle.webp': 'Garden Rest',
   '10.webp': 'Telescope Dreams',
-'11.webp': 'Lantern Festival',
-'12.webp': 'Last Train',
-'13.webp': 'Dinosaur Expo',
-'14.webp': 'Crystal Lava',
-'15.webp': 'Rainy Town',
-'16.webp': 'Desert Journey',
-'17.webp': 'Skybound Steampunk',
-'18.webp': 'Underwater City'
+'11.webp': 'Underwater City',
+'12.webp': 'Skybound Steampunk',
+'13.webp': 'Desert Journey',
+'14.webp': 'Rainy Town',
+'15.webp': 'Crystal Lava',
+'16.webp': 'Dinosaur Expo',
+'17.webp': 'Last Train',
+'18.webp': 'Lantern Festival'
 };
 function updateStats(){$('moves').textContent=moves;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
 function resetStats(){moves=0;seconds=0;started=false;if(timer)clearInterval(timer);timer=null;updateStats()}
