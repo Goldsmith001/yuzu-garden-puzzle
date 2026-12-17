@@ -595,11 +595,30 @@ function moveTile(i){
   const empty=tiles.indexOf(0);
   if(!adjacent(empty).includes(i))return;
 
-  startTimer();
-  [tiles[i],tiles[empty]]=[tiles[empty],tiles[i]];
+  const tileElement = boardEl.children[i];
+const emptyElement = boardEl.children[empty];
+
+const tileRect = tileElement.getBoundingClientRect();
+const emptyRect = emptyElement.getBoundingClientRect();
+
+startTimer();
+[tiles[i],tiles[empty]]=[tiles[empty],tiles[i]];
   moves++;
   updateStats();
   drawBoard();
+  const newTile = boardEl.children[empty];
+
+newTile.animate([
+  {
+    transform: `translate(${tileRect.left-emptyRect.left}px, ${tileRect.top-emptyRect.top}px)`
+  },
+  {
+    transform: 'translate(0, 0)'
+  }
+], {
+  duration: 180,
+  easing: 'ease-out'
+});
 
   if(solvedBoard()){
     solved=true;
