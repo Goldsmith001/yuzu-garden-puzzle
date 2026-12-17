@@ -373,7 +373,37 @@ object-fit: contain;
   padding: 10px;
   color: #633c35;
 }
+.gallery-inner-controls {
+  position: absolute;
+  left: 73.2%;
+  top: 20.5%;
+  width: 24.8%;
+  height: 45%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 3;
+  pointer-events: none;
+}
 
+#previewButton {
+  width: 65%;
+  height: 8%;
+  pointer-events: auto;
+}
+
+.gallery-page-nav {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.gallery-page-nav button {
+  width: 18%;
+  height: 38px;
+  pointer-events: auto;
+}
 </style></head>
 <body><div id="welcome" class="welcome">
   <div class="welcome-box">
@@ -413,6 +443,13 @@ object-fit: contain;
 <div class="sizes"><button class="wood-btn active" data-size="3">3×3</button><button class="wood-btn" data-size="4">4×4</button><button class="wood-btn" data-size="5">5×5</button></div>
 <div class="board-area"><div id="board" class="board" role="group" aria-label="Sliding picture puzzle"></div></div>
 <div id="gallery" class="gallery-live" aria-label="Yuzuyu picture gallery"></div>
+  <div class="gallery-inner-controls">
+  <button id="previewButton" class="wood-btn">⌨ H — Preview</button>
+  <div class="gallery-page-nav">
+    <button id="galleryBack" class="wood-btn">◀</button>
+    <button id="galleryForward" class="wood-btn">▶</button>
+  </div>
+  </div>
 <div class="gallery-buttons"><button id="shuffle" class="wood-btn">⤨ Shuffle Puzzle</button><div class="nav"><button id="previous" class="wood-btn">◀ Previous</button><button id="next" class="wood-btn">Next ▶</button></div></div>
 <div id="status" class="status" aria-live="polite"></div>
 <div id="celebration" class="celebration"></div>
@@ -543,9 +580,23 @@ function drawGallery(){
     galleryEl.appendChild(b);
   }
 
-  $('previous').disabled=$('next').disabled=pictures.length<2;
-                                                                                                                            };for(let i=0;i<9;i++){const p=pictures[i];const b=document.createElement('button');b.type='button';b.className='thumb'+(p&&i===current?' selected':'')+(p?'':' blank');if(p){b.title=labels[p.name]||p.name;const im=document.createElement('img');im.src=p.url;im.alt=b.title;b.appendChild(im);b.addEventListener('click',()=>selectPicture(i))}else{b.disabled=true;b.setAttribute('aria-label','Empty gallery slot');b.title='Empty gallery slot'}galleryEl.appendChild(b)}$('previous').disabled=$('next').disabled=pictures.length<2}
-function selectPicture(i){if(!pictures.length)return;current=(i+pictures.length)%pictures.length;preview.src=pictures[current].url;drawGallery();newBoard()}
+    $('previous').disabled=$('next').disabled=pictures.length<2;
+
+function changeGalleryPage(direction){
+  const pages=Math.ceil(pictures.length/9);
+  if(pages<2)return;
+  galleryPage=(galleryPage+direction+pages)%pages;
+  drawGallery();
+}
+
+function selectPicture(i){
+  if(!pictures.length)return;
+  current=(i+pictures.length)%pictures.length;
+  galleryPage=Math.floor(current/9);
+  preview.src=pictures[current].url;
+  drawGallery();
+  newBoard();
+}
 
 async function loadPictures(){
   try {
@@ -670,7 +721,8 @@ leaderboardToggle.addEventListener('click', () => {
   }
 });
 
-$('shuffle').addEventListener('click',shuffle);$('previous').addEventListener('click',()=>selectPicture(current-1));$('next').addEventListener('click',()=>selectPicture(current+1));document.querySelectorAll('[data-size]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',b===btn));newBoard()}));
+$('shuffle').addEventListener('click',shuffle);$('galleryBack').addEventListener('click',()=>changeGalleryPage(-1));
+$('galleryForward').addEventListener('click',()=>changeGalleryPage(1));$('previous').addEventListener('click',()=>selectPicture(current-1));$('next').addEventListener('click',()=>selectPicture(current+1));document.querySelectorAll('[data-size]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',b===btn));newBoard()}));
 // Clicking the live puzzle image is the only way to play; the preview key is H.
 function setPreview(show) {
   hint = show;
@@ -690,7 +742,10 @@ document.addEventListener('keydown', e => {
   }
 });
 
-$('previewBackdrop').addEventListener('click', () => {
+$('previewButton').addEventListener('click', () => {
+  if(pictures.length) setPreview(!hint);
+});
+  $('previewBackdrop').addEventListener('click', () => {
   setPreview(false);
 });
       // START THE GAME
