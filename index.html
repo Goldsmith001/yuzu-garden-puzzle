@@ -561,7 +561,26 @@ playerNameInput.addEventListener('keydown', function(event) {
     enterGarden();
   }
 });
-const labels={'01-yuzuyu-spring-school.webp':'Spring at school','02-yuzuyu-garden-portrait.jpg':'Garden portrait'};
+const labels = {
+  '01-yuzuyu-spring-school.webp': 'Spring at School',
+  'norimaki-yuzuyu-puzzle-10-music-studio.webp': 'Piano Room',
+  'norimaki-yuzuyu-puzzle-2.webp': 'Garden Evening',
+  'norimaki-yuzuyu-puzzle-3.webp': 'Autumn Picnic',
+  'norimaki-yuzuyu-puzzle-4.webp': 'Winter Lights',
+  'norimaki-yuzuyu-puzzle-6-town.webp': 'Town Walk',
+  'norimaki-yuzuyu-puzzle-7-forest.webp': 'Forest Friends',
+  'norimaki-yuzuyu-puzzle-9-concert.webp': 'Flower Stage',
+  'norimaki-yuzuyu-puzzle.webp': 'Garden Rest',
+  '10.webp': 'Telescope Dreams',
+'11.webp': 'Lantern Festival',
+'12.webp': 'Last Train',
+'13.webp': 'Dinosaur Expo',
+'14.webp': 'Crystal Lava',
+'15.webp': 'Rainy Town',
+'16.webp': 'Desert Journey',
+'17.webp': 'Skybound Steampunk',
+'18.webp': 'Underwater City'
+};
 function updateStats(){$('moves').textContent=moves;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
 function resetStats(){moves=0;seconds=0;started=false;if(timer)clearInterval(timer);timer=null;updateStats()}
 function startTimer(){if(!started){started=true;timer=setInterval(()=>{seconds++;updateStats()},1000)}}
