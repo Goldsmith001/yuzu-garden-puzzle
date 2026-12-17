@@ -670,7 +670,7 @@ function moveTile(i){
   if(hint||solved||!pictures.length)return;
 
   const empty=tiles.indexOf(0);
-  if(!adjacent(empty).udes(i))return;
+  if(!adjacent(empty).includes(i))return;
 
   const tileElement = boardEl.children[i];
 const emptyElement = boardEl.children[empty];
