@@ -200,18 +200,32 @@
 }
 
 .preview {
+.preview {
   display: none;
-  position: absolute;
-  z-index: 5;
-  left: 29.9%;
-  top: 22.3%;
-  width: 40.45%;
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(75vw, 420px);
   aspect-ratio: 1;
   object-fit: contain;
   background: #fff8e9;
   border: 8px solid #bd8048;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px #40251599;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px #0009;
+  animation: previewAppear 0.25s ease-out;
+}
+
+@keyframes previewAppear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 .footnote {
