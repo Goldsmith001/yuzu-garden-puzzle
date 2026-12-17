@@ -545,11 +545,14 @@ async function loadPictures(){
     }));
 
     if(!pictures.length) throw Error('No pictures in gallery');
-
+    
+    console.log('Pictures loaded successfully:', pictures);
+   
     current = 0;
     preview.src = pictures[0].url;
     drawGallery();
     newBoard();
+    
 
   } catch(err) {
     pictures = [];
