@@ -200,7 +200,6 @@
 }
 
 .preview {
-.preview {
   display: none;
   position: fixed;
   z-index: 100;
@@ -216,7 +215,14 @@
   box-shadow: 0 10px 35px #0009;
   animation: previewAppear 0.25s ease-out;
 }
-
+.preview-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgba(35, 22, 30, 0.65);
+  backdrop-filter: blur(3px);
+}
 @keyframes previewAppear {
   from {
     opacity: 0;
@@ -408,7 +414,8 @@
 <div class="gallery-buttons"><button id="shuffle" class="wood-btn">⤨ Shuffle Puzzle</button><div class="nav"><button id="previous" class="wood-btn">◀ Previous</button><button id="next" class="wood-btn">Next ▶</button></div></div>
 <div id="status" class="status" aria-live="polite"></div>
 <div id="celebration" class="celebration"></div>
-<img id="preview" class="preview" alt="Complete puzzle picture"><div class="footnote">A little springtime puzzle · ゆっくり楽しんでね</div>
+<div id="previewBackdrop" class="preview-backdrop"></div>
+<img id="preview" class="preview" alt="Complete puzzle picture">
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script>
