@@ -466,6 +466,56 @@ object-fit: contain;
 #galleryForward {
   grid-column: 3;
 }
+  #aboutButton {
+  position: absolute;
+  right: 2%;
+  bottom: 2%;
+  width: 4%;
+  height: 5%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 20;
+}
+.about-backdrop {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(45, 25, 20, 0.65);
+  z-index: 30;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-backdrop.show {
+  display: flex;
+}
+
+.about-popup {
+  position: relative;
+  width: 45%;
+  padding: 25px;
+  background: #f7dce5;
+  border: 3px solid #c8894d;
+  border-radius: 14px;
+  text-align: center;
+  color: #633c35;
+}
+
+#aboutClose {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  border: none;
+  background: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.about-popup h2 {
+  margin-top: 0;
+}
 </style></head>
 <body><div id="welcome" class="welcome">
   <div class="welcome-box">
@@ -478,6 +528,7 @@ object-fit: contain;
     <button id="enterGame">Enter the Garden</button>
   </div>
 </div><main class="scene" aria-label="Norimaki Yuzuyu Garden Puzzle game">
+  <button id="aboutButton" type="button" aria-label="About"></button>
   
 <section id="leaderboard" class="leaderboard-panel">
   <button id="leaderboardToggle" type="button">
@@ -516,7 +567,14 @@ object-fit: contain;
 <div id="status" class="status" aria-live="polite"></div>
 <div id="celebration" class="celebration"></div>
 <div id="previewBackdrop" class="preview-backdrop"></div>
-<img id="preview" class="preview" alt="Complete puzzle picture">
+<div id="aboutBackdrop" class="about-backdrop">
+  <div class="about-popup">
+    <button id="aboutClose" type="button">×</button>
+    <h2>About</h2>
+    <p id="aboutText"></p>
+  </div>
+</div>
+  <img id="preview" class="preview" alt="Complete puzzle picture">
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script>
@@ -561,7 +619,7 @@ playerNameInput.addEventListener('keydown', function(event) {
     enterGarden();
   }
 });
-const labels = {
+inclconst labels = {
   '01-yuzuyu-spring-school.webp': 'Spring at School',
   'norimaki-yuzuyu-puzzle-10-music-studio.webp': 'Piano Room',
   'norimaki-yuzuyu-puzzle-2.webp': 'Garden Evening',
@@ -612,7 +670,7 @@ function moveTile(i){
   if(hint||solved||!pictures.length)return;
 
   const empty=tiles.indexOf(0);
-  if(!adjacent(empty).includes(i))return;
+  if(!adjacent(empty).udes(i))return;
 
   const tileElement = boardEl.children[i];
 const emptyElement = boardEl.children[empty];
@@ -850,6 +908,19 @@ document.addEventListener('keydown', e => {
                     $('previewBackdrop').addEventListener('click', () => {
                       setPreview(false);
                       });
+      $('aboutButton').addEventListener('click', () => {
+  $('aboutBackdrop').classList.add('show');
+});
+
+$('aboutClose').addEventListener('click', () => {
+  $('aboutBackdrop').classList.remove('show');
+});
+
+$('aboutBackdrop').addEventListener('click', (e) => {
+  if (e.target === $('aboutBackdrop')) {
+    $('aboutBackdrop').classList.remove('show');
+  }
+});
 
                       // START THE GAME
                       loadPictures();
