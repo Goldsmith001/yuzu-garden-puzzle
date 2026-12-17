@@ -639,12 +639,25 @@ leaderboardToggle.addEventListener('click', () => {
 
 $('shuffle').addEventListener('click',shuffle);$('previous').addEventListener('click',()=>selectPicture(current-1));$('next').addEventListener('click',()=>selectPicture(current+1));document.querySelectorAll('[data-size]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',b===btn));newBoard()}));
 // Clicking the live puzzle image is the only way to play; the preview key is H.
+function setPreview(show) {
+  hint = show;
+  preview.style.display = show ? 'block' : 'none';
+  $('previewBackdrop').style.display = show ? 'block' : 'none';
+}
+
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
 
   if (e.key.toLowerCase() === 'h' && pictures.length) {
-    hint = !hint;
-    preview.style.display = hint ? 'block' : 'none';
+    setPreview(!hint);
   }
+
+  if (e.key === 'Escape') {
+    setPreview(false);
+  }
+});
+
+$('previewBackdrop').addEventListener('click', () => {
+  setPreview(false);
 });
 </script></body></html>
