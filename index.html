@@ -182,7 +182,7 @@
   background: #f5a9c5;
   border-radius: 100% 0 100% 0;
   opacity: 0.85;
-  animation: petalFall 4s linear forwards;
+  animation: petalFall 8s ease-in-out forwards;
 }
 
 @keyframes petalFall {
@@ -456,7 +456,7 @@ function showCelebration() {
 
     petal.className = 'petal';
     petal.style.left = Math.random() * 100 + '%';
-    petal.style.animationDuration = (3 + Math.random() * 3) + 's';
+    petal.style.animationDuration = (7 + Math.random() * 4) + 's';
     petal.style.animationDelay = Math.random() * 1.5 + 's';
 
     container.appendChild(petal);
@@ -464,7 +464,7 @@ function showCelebration() {
 
   setTimeout(() => {
     container.innerHTML = '';
-  }, 6500);
+  }, 11500);
 }
 
 function moveTile(i){
