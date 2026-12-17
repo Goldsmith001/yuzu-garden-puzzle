@@ -733,24 +733,27 @@ function setPreview(show) {
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
 
-  if (e.key.toLowerCase() === 'h' && pictures.length) {
-    setPreview(!hint);
-  }
+    if (e.key.toLowerCase() === 'h' && pictures.length) {
+        setPreview(!hint);
+          }
 
-  if (e.key === 'Escape') {
-    setPreview(false);
-  });
+            if (e.key === 'Escape') {
+                setPreview(false);
+                  }
+                  });
 
-$('previewButton').addEventListener('click', () => {
-  if(pictures.length) setPreview(!hint);
-});
-  $('previewBackdrop').addEventListener('click', () => {
-  setPreview(false);
-});
-      // START THE GAME
-      loadPictures();
-     })();
+                  $('previewButton').addEventListener('click', () => {
+                    if (pictures.length) setPreview(!hint);
+                    });
 
- </script>
-</body>
+                    $('previewBackdrop').addEventListener('click', () => {
+                      setPreview(false);
+                      });
+
+                      // START THE GAME
+                      loadPictures();
+
+                      })();
+                      </script>
+                      </body>
 </html>
