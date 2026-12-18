@@ -1370,6 +1370,7 @@ function moveTile(i) {
   if (solvedBoard()) {
     solved = true;
     showCelebration();
+    showCompletionPopup();
 
     clearInterval(timer);
     timer = null;
