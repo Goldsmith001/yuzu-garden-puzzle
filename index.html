@@ -300,25 +300,23 @@ object-fit: contain;
   pointer-events: none;
 }
 
-@media (max-width: 620px) {
-  body {
-    align-items: flex-start;
+@media(max-width:620px){
+  body{
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    min-height:100dvh;
   }
 
-  .scene {
-  width: 100vw;
-  min-width: 600px;
-  transform-origin: top left;
+  .scene{
+    width:min(100vw, 125.09dvh);
+    min-width:0;
+    transform:none;
   }
 
-  .gallery-live {
-    gap: 1.5%;
-  }
-
-  .board {
-    gap: 2px;
-    padding: 3px;
-  }
+  .gallery-live{gap:1.5%}
+  .board{gap:2px;padding:3px}
+}
 }
 
 .welcome {
