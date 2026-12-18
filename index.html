@@ -1531,6 +1531,8 @@ $('next').addEventListener('click', () => {
 
 document.querySelectorAll('[data-size]').forEach(btn =>
   btn.addEventListener('click', () => {
+    playGallerySelectSound();
+
     document.querySelectorAll('[data-size]').forEach(b =>
       b.classList.toggle('active', b === btn)
     );
