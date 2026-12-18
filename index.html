@@ -732,7 +732,26 @@ body {
 }
   /* ANDROID / MOBILE ADJUSTMENTS */
 @media (max-width: 620px) {
+.leaderboard-panel {
+  width: 65%;
+}
 
+#leaderboardToggle {
+  padding: 5px;
+  font-size: 11px;
+}
+
+#leaderboardContent {
+  font-size: 11px;
+}
+
+.leaderboard-panel.open #leaderboardContent {
+  max-height: 220px;
+}
+
+.leaderboard-controls {
+  padding: 5px;
+}
 }
 </style>
 </head>
