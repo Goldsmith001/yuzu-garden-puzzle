@@ -1788,7 +1788,37 @@ document.addEventListener('fullscreenchange', () => {
     ? 'Exit fullscreen'
     : 'Enter fullscreen';
 });
+function showCompletionPopup() {
+  const picture = pictures[current];
+  const song = puzzleSongs[picture.name];
 
+  $('completionImage').src = picture.url;
+  $('completionTitle').textContent =
+    labels[picture.name] || 'Beautifully done!';
+
+  $('completionPlayer').style.display = 'none';
+  $('completionPlayer').src = '';
+  $('completionPlay').style.display = song ? 'inline-block' : 'none';
+
+  $('completionBackdrop').classList.add('show');
+}
+
+$('completionPlay').addEventListener('click', () => {
+  const song = puzzleSongs[pictures[current].name];
+
+  if (!song) return;
+
+  $('completionPlayer').src = song;
+  $('completionPlayer').style.display = 'block';
+  $('completionPlay').style.display = 'none';
+});
+
+$('completionClose').addEventListener('click', () => {
+  $('completionPlayer').src = '';
+  $('completionPlayer').style.display = 'none';
+  $('completionPlay').style.display = 'inline-block';
+  $('completionBackdrop').classList.remove('show');
+});
 // Start the game
 loadPictures();
 
