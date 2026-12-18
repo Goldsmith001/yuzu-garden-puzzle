@@ -1548,8 +1548,6 @@ function setPreview(show) {
 
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
-document.addEventListener('keydown', e => {
-  if (e.target.matches('input, textarea')) return;
 
   if (e.key.toLowerCase() === 'h' && pictures.length) {
     playGallerySelectSound();
