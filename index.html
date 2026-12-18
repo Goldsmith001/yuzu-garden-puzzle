@@ -569,29 +569,34 @@ body {
   top: 2%;
   right: 2%;
   z-index: 20;
-  width: 42px;
-  height: 42px;
+  width: 3.5%;
+  height: 4.5%;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
   border: 2px solid #ffe9bf;
   border-radius: 10px;
   background: linear-gradient(#f7d49a, #c8894d);
   box-shadow: 0 3px 0 #8e542f;
   color: #633b25;
-  font-size: 24px;
+  font-size: clamp(16px, 2vw, 28px);
   cursor: pointer;
-  transition: transform 120ms ease;
 }
 
 .fullscreen-btn:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #8e542f;
 }
-
-/* Fullscreen background proportions */
+  
+/* Fullscreen layout */
 .scene:fullscreen {
   width: min(100vw, calc(100dvh * 1920 / 1535));
   height: auto;
+  aspect-ratio: 1920 / 1535;
+  max-width: 100vw;
   max-height: 100dvh;
   margin: auto;
+  background-size: 100% 100%;
 }
 
 /* Mobile layout */
