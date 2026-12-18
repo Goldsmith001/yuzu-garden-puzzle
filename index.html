@@ -583,12 +583,6 @@ body {
   cursor: pointer;
 }
 
-.fullscreen-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #8e542f;
-}
-  
-/* Fullscreen layout */
 .scene:fullscreen {
   width: min(100vw, calc(100dvh * 1920 / 1535));
   height: auto;
@@ -596,33 +590,134 @@ body {
   max-width: 100vw;
   max-height: 100dvh;
   margin: auto;
+  overflow: hidden;
   background-size: contain;
-background-position: center;
-background-repeat: no-repeat;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
-/* Mobile layout */
-@media (max-width: 620px) {
-  body {
-    align-items: center;
-  }
+/* Puzzle board - smaller only in fullscreen */
+.scene:fullscreen .board-area {
+  left: 32.3%;
+  top: 23.3%;
+  width: 34.5%;
+  aspect-ratio: 0.82;
+}
 
-  .scene:fullscreen {
-  width: min(100vw, calc(100dvh * 1920 / 1535));
-  height: auto;
-  aspect-ratio: 1920 / 1535;
-  max-height: 100dvh;
-  margin: auto;
-  }
+/* Puzzle tiles */
+.scene:fullscreen .board {
+  gap: 3px;
+  padding: 4px;
+}
 
-  .gallery-live {
-    gap: 1.5%;
-  }
+/* Moves and time */
+.scene:fullscreen .live-stats {
+  left: 43.5%;
+  top: 13%;
+  width: 23%;
+  height: 5.5%;
+}
 
-  .board {
-    gap: 2px;
-    padding: 3px;
-  }
+.scene:fullscreen .live-stat {
+  font-size: clamp(14px, 1.8vw, 24px);
+}
+
+.scene:fullscreen .live-stat strong {
+  font-size: clamp(20px, 2.5vw, 34px);
+}
+
+/* Puzzle size buttons */
+.scene:fullscreen .sizes {
+  left: 74.3%;
+  top: 8.6%;
+  width: 24.6%;
+  height: 8.3%;
+}
+
+/* Gallery thumbnails - preserve current layout */
+.scene:fullscreen .gallery-live {
+  left: 72.3%;
+  top: 27%;
+  width: 24%;
+  height: 29.5%;
+}
+
+/* Gallery preview and arrows */
+.scene:fullscreen .gallery-inner-controls {
+  left: 72.1%;
+  top: 57%;
+  width: 24%;
+  height: 4.5%;
+}
+
+.scene:fullscreen .gallery-inner-controls button {
+  height: 100%;
+  min-height: 0;
+  font-size: clamp(10px, 0.9vw, 15px);
+}
+
+/* Shuffle and navigation */
+.scene:fullscreen .gallery-buttons {
+  left: 72.2%;
+  top: 65.6%;
+  width: 24.2%;
+  height: 16.5%;
+}
+
+.scene:fullscreen .gallery-buttons button {
+  font-size: clamp(10px, 1vw, 16px);
+}
+
+/* Status message */
+.scene:fullscreen .status {
+  left: 29.8%;
+  top: 79.4%;
+  width: 40.7%;
+  font-size: clamp(10px, 1vw, 15px);
+}
+
+/* Leaderboard */
+.scene:fullscreen .leaderboard-panel {
+  width: 42%;
+}
+
+.scene:fullscreen #leaderboardToggle {
+  padding: 8px;
+  font-size: clamp(11px, 1.2vw, 17px);
+}
+
+/* Fullscreen toggle button */
+.scene:fullscreen .fullscreen-btn {
+  top: 2%;
+  right: 2%;
+  width: 3.5%;
+  height: 4.5%;
+  min-width: 0;
+  min-height: 0;
+  font-size: clamp(16px, 2vw, 28px);
+}
+
+/* About button */
+.scene:fullscreen #aboutButton {
+  right: 2%;
+  bottom: 2%;
+  width: 4%;
+  height: 5%;
+}
+
+/* About popup */
+.scene:fullscreen .about-popup {
+  width: 45%;
+  max-height: 85%;
+  overflow-y: auto;
+  padding: 2%;
+  font-size: clamp(12px, 1vw, 16px);
+}
+
+/* Fullscreen preview */
+.scene:fullscreen .preview {
+  max-width: 80vw;
+  max-height: 80vh;
 }
 </style>
 </head>
