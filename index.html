@@ -1551,10 +1551,12 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
 
   if (e.key.toLowerCase() === 'h' && pictures.length) {
+    playGallerySelectSound();
     setPreview(!hint);
   }
 
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape' && hint) {
+    playGallerySelectSound();
     setPreview(false);
   }
 });
