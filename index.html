@@ -1560,10 +1560,14 @@ document.addEventListener('keydown', e => {
 });
 
 $('previewButton').addEventListener('click', () => {
-  if (pictures.length) setPreview(!hint);
+  if (pictures.length) {
+    playGallerySelectSound();
+    setPreview(!hint);
+  }
 });
 
 $('previewBackdrop').addEventListener('click', () => {
+  playGallerySelectSound();
   setPreview(false);
 });
 
