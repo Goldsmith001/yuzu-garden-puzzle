@@ -545,6 +545,16 @@ object-fit: contain;
   transform: none;
   box-shadow: none !important;
 }
+  /* Wooden button press animation */
+.gallery-buttons button {
+  transition: transform 120ms ease;
+  cursor: pointer;
+}
+
+.gallery-buttons button:active {
+  transform: scale(0.96) translateY(2px);
+}
+  
   /* Invisible click areas over the puzzle-size buttons */
 .sizes .wood-btn {
   background: transparent !important;
