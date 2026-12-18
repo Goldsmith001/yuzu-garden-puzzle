@@ -545,17 +545,22 @@ object-fit: contain;
   transform: none;
   box-shadow: none !important;
 }
-  /* Invisible click areas over the wooden buttons in the artwork */
-.gallery-buttons button {
+  /* Invisible click areas over the puzzle-size buttons */
+.sizes .wood-btn {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   color: transparent !important;
   text-shadow: none !important;
-  outline: none;
+  outline: none !important;
 }
 
-.gallery-buttons button:active {
+.sizes .wood-btn.active {
+  background: transparent !important;
+  outline: none !important;
+}
+
+.sizes .wood-btn:active {
   transform: none;
   box-shadow: none !important;
 }
