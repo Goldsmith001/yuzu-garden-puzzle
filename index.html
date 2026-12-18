@@ -1500,6 +1500,8 @@ leaderboardPanel.addEventListener('mouseenter', openLeaderboard);
 leaderboardPanel.addEventListener('mouseleave', closeLeaderboard);
 
 leaderboardToggle.addEventListener('click', () => {
+  playGallerySelectSound();
+
   if (leaderboardPanel.classList.contains('open')) {
     closeLeaderboard();
   } else {
