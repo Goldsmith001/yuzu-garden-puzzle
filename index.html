@@ -42,14 +42,10 @@ body {
 
 /* Playable puzzle board */
 .board-area {
-  position: absolute;
   left: 31.5%;
-  top: 24%;
-  width: 37%;
-  aspect-ratio: 0.9;
-  display: flex;
-  align-items: stretch;
-  justify-content: stretch;
+  top: 23.5%;
+  width: 35%;
+  aspect-ratio: 0.82;
 }
 
 .board {
@@ -161,16 +157,10 @@ body {
 
 /* Gallery thumbnails */
 .gallery-live {
-  position: absolute;
-  left: 71.5%;
+  left: 72.5%;
   top: 27%;
   width: 24%;
   height: 29.5%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 2.1%;
-  padding: 1.2%;
 }
 
 .thumb {
@@ -206,17 +196,10 @@ body {
 
 /* Gallery preview and page arrows */
 .gallery-inner-controls {
-  position: absolute;
-  left: 71.5%;
+  left: 72.5%;
   top: 57%;
   width: 24%;
   height: 4.5%;
-  display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
-  align-items: center;
-  gap: 3%;
-  z-index: 3;
-  pointer-events: none;
 }
 
 #previewButton {
@@ -252,14 +235,11 @@ body {
 
 /* Shuffle and picture navigation buttons */
 .gallery-buttons {
-  position: absolute;
-  left: 72.2%;
+.gallery-buttons {
+  left: 73.2%;
   top: 65.6%;
   width: 24.2%;
   height: 16.5%;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 8%;
 }
 
 .gallery-buttons .nav {
