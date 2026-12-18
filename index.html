@@ -982,7 +982,8 @@ function solvedBoard() {
 }
 
 function drawBoard() {
-  boardEl.style.gridTemplateColumns = `repeat(${size},1fr)`;
+  boardEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+boardEl.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
   boardEl.innerHTML = '';
 
   if (!pictures.length) return;
