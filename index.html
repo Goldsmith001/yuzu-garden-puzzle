@@ -1510,11 +1510,25 @@ leaderboardToggle.addEventListener('click', () => {
 
 $('shuffle').addEventListener('click', shuffle);
 
-$('galleryBack').addEventListener('click', () => changeGalleryPage(-1));
-$('galleryForward').addEventListener('click', () => changeGalleryPage(1));
+$('galleryBack').addEventListener('click', () => {
+  playGallerySelectSound();
+  changeGalleryPage(-1);
+});
 
-$('previous').addEventListener('click', () => selectPicture(current - 1));
-$('next').addEventListener('click', () => selectPicture(current + 1));
+$('galleryForward').addEventListener('click', () => {
+  playGallerySelectSound();
+  changeGalleryPage(1);
+});
+
+$('previous').addEventListener('click', () => {
+  playGallerySelectSound();
+  selectPicture(current - 1);
+});
+
+$('next').addEventListener('click', () => {
+  playGallerySelectSound();
+  selectPicture(current + 1);
+});
 
 document.querySelectorAll('[data-size]').forEach(btn =>
   btn.addEventListener('click', () => {
