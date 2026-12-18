@@ -574,6 +574,36 @@ object-fit: contain;
   transform: none;
   box-shadow: none !important;
 }
+  /* Fullscreen button */
+.fullscreen-btn {
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  z-index: 20;
+  width: 42px;
+  height: 42px;
+  border: 2px solid #ffe9bf;
+  border-radius: 10px;
+  background: linear-gradient(#f7d49a, #c8894d);
+  box-shadow: 0 3px 0 #8e542f;
+  color: #633b25;
+  font-size: 24px;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.fullscreen-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #8e542f;
+}
+
+/* Keep the garden artwork proportional in fullscreen */
+.scene:fullscreen {
+  width: min(100vw, calc(100dvh * 1376 / 1100));
+  height: auto;
+  max-height: 100dvh;
+  margin: auto;
+}
 </style></head>
 <body><div id="welcome" class="welcome">
   <div class="welcome-box">
@@ -587,6 +617,9 @@ object-fit: contain;
   </div>
 </div><main class="scene" aria-label="Norimaki Yuzuyu Garden Puzzle game">
   <button id="aboutButton" type="button" aria-label="About"></button>
+  <button id="fullscreenButton" class="fullscreen-btn"
+        type="button" aria-label="Enter fullscreen"
+        title="Enter fullscreen">⛶</button>
   
 <section id="leaderboard" class="leaderboard-panel">
   <button id="leaderboardToggle" type="button">
@@ -1003,7 +1036,36 @@ $('aboutBackdrop').addEventListener('click', (e) => {
   }
 });
 
-                      // START THE GAME
+     // Fullscreen toggle
+const fullscreenButton = $('fullscreenButton');
+const gameScene = document.querySelector('.scene');
+
+fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await gameScene.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    console.error('Fullscreen error:', error);
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  const isFullscreen = !!document.fullscreenElement;
+
+  fullscreenButton.textContent = isFullscreen ? '⛶' : '⛶';
+  fullscreenButton.setAttribute(
+    'aria-label',
+    isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+  );
+  fullscreenButton.title = isFullscreen
+    ? 'Exit fullscreen'
+    : 'Enter fullscreen';
+});                
+      
+      // START THE GAME
                       loadPictures();
 
                       })();
