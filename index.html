@@ -301,19 +301,8 @@ object-fit: contain;
 }
 
 @media(max-width:620px){
-  body{
-    align-items:center;
-    justify-content:center;
-    overflow:hidden;
-    min-height:100dvh;
-  }
-
-  .scene{
-    width:min(100vw, 125.09dvh);
-    min-width:0;
-    transform:none;
-  }
-
+  body{align-items:flex-start}
+  .scene{width:100vw;min-width:0;transform-origin:top left}
   .gallery-live{gap:1.5%}
   .board{gap:2px;padding:3px}
 }
