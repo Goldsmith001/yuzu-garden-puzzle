@@ -1117,14 +1117,72 @@ function showCelebration() {
     container.innerHTML = '';
   }, 11500);
 }
+let woodAudioContext = null;
 
+function playWoodPush() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+
+  if (!woodAudioContext) {
+    woodAudioContext = new AudioContext();
+  }
+
+  const ctx = woodAudioContext;
+  if (ctx.state === 'suspended') ctx.resume();
+
+  const now = ctx.currentTime;
+
+  // Low wooden thunk
+  const thunk = ctx.createOscillator();
+  const thunkGain = ctx.createGain();
+
+  thunk.type = 'sine';
+  thunk.frequency.setValueAtTime(110, now);
+  thunk.frequency.exponentialRampToValueAtTime(48, now + 0.12);
+
+  thunkGain.gain.setValueAtTime(0.35, now);
+  thunkGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+  thunk.connect(thunkGain);
+  thunkGain.connect(ctx.destination);
+
+  thunk.start(now);
+  thunk.stop(now + 0.17);
+
+  // Short wooden scraping sound
+  const length = Math.floor(ctx.sampleRate * 0.16);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < length; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+  }
+
+  const noise = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const scrapeGain = ctx.createGain();
+
+  noise.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.value = 700;
+
+  scrapeGain.gain.setValueAtTime(0.001, now);
+  scrapeGain.gain.linearRampToValueAtTime(0.12, now + 0.025);
+  scrapeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+  noise.connect(filter);
+  filter.connect(scrapeGain);
+  scrapeGain.connect(ctx.destination);
+
+  noise.start(now);
+}
 function moveTile(i) {
   if (hint || solved || !pictures.length) return;
 
   const empty = tiles.indexOf(0);
 
   if (!adjacent(empty).includes(i)) return;
-
+  playWoodPush();
   const tileElement = boardEl.children[i];
   const emptyElement = boardEl.children[empty];
 
