@@ -1555,6 +1555,8 @@ function setPreview(show) {
 
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
 
   if (e.key.toLowerCase() === 'h' && pictures.length) {
     playGallerySelectSound();
@@ -1564,6 +1566,18 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && hint) {
     playGallerySelectSound();
     setPreview(false);
+  }
+
+  if (e.key === 'ArrowLeft' && pictures.length) {
+    e.preventDefault();
+    playGallerySelectSound();
+    selectPicture(current - 1);
+  }
+
+  if (e.key === 'ArrowRight' && pictures.length) {
+    e.preventDefault();
+    playGallerySelectSound();
+    selectPicture(current + 1);
   }
 });
 
@@ -1575,8 +1589,10 @@ $('previewButton').addEventListener('click', () => {
 });
 
 $('previewBackdrop').addEventListener('click', () => {
-  playGallerySelectSound();
-  setPreview(false);
+  if (hint) {
+    playGallerySelectSound();
+    setPreview(false);
+  }
 });
 
 // About popup
