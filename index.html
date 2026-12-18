@@ -4,7 +4,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6dce4"><title>Norimaki Yuzuyu — Garden Puzzle</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f7dce5;color:#633c35;font-family:Georgia,'Trebuchet MS',serif}body{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden}.scene{position:relative;width:min(100vw,125.09vh);aspect-ratio:1376/1100;background:url('./assets/garden-scene.png') center/100% 100% no-repeat;flex:none;overflow:hidden}.board-area{position:absolute;left:29.9%;top:22.3%;width:40.45%;aspect-ratio:0.9;display:flex;align-items:stretch;justify-content:stretch}.board{width:100%;height:100%;display:grid;gap:3px;padding:4px;background:#86512e;border:2px solid #f7d8a6;border-radius:4px;box-shadow:0 2px 6px #482b1d99;touch-action:manipulation}.tile{min-width:0;min-height:0;border:1px solid #f8dfb5;border-radius:2px;background-repeat:no-repeat;background-color:#f0d1a2;cursor:pointer;padding:0}.tile.empty{visibility:hidden}.tile:focus-visible{outline:3px solid white;outline-offset:1px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f7dce5;color:#633c35;font-family:Georgia,'Trebuchet MS',serif}body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  background: #f7dce5 url('./assets/garden-scene.png') center / cover no-repeat fixed;
+}.scene {
+  position: relative;
+  width: min(100vw, calc(100dvh * 1.2509));
+  aspect-ratio: 1376 / 1100;
+  background: url('./assets/garden-scene.png') center / 100% 100% no-repeat;
+  flex: none;
+  overflow: hidden;
+}.board-area{position:absolute;left:29.9%;top:22.3%;width:40.45%;aspect-ratio:0.9;display:flex;align-items:stretch;justify-content:stretch}.board{width:100%;height:100%;display:grid;gap:3px;padding:4px;background:#86512e;border:2px solid #f7d8a6;border-radius:4px;box-shadow:0 2px 6px #482b1d99;touch-action:manipulation}.tile{min-width:0;min-height:0;border:1px solid #f8dfb5;border-radius:2px;background-repeat:no-repeat;background-color:#f0d1a2;cursor:pointer;padding:0}.tile.empty{visibility:hidden}.tile:focus-visible{outline:3px solid white;outline-offset:1px}
 /* Live counters sit directly over the counters painted into the reference artwork. */
 .live-stats{position:absolute;left:41.8%;top:7.8%;width:28.4%;height:9.8%;display:grid;grid-template-columns:1fr 1fr;align-items:center;color:#fff9e9;text-shadow:0 2px 3px #643c22;font-family:'Trebuchet MS',sans-serif;pointer-events:none;background:linear-gradient(180deg,rgba(201,139,79,.97),rgba(151,88,48,.97));border:3px solid #f8dca8;border-radius:15px;box-shadow:0 3px 0 #754326,inset 0 0 0 2px rgba(255,232,187,.25)}.live-stat{text-align:center;font-weight:bold;font-size:clamp(10px,1.45vw,19px)}.live-stat strong{display:block;font-size:clamp(17px,2.25vw,30px);line-height:1.1}.live-stat+ .live-stat{border-left:1px solid #ffe4b9}
 .sizes{position:absolute;left:74.3%;top:8.6%;width:24.6%;height:8.3%;display:grid;grid-template-columns:repeat(3,1fr);gap:2.5%}.wood-btn{border:2px solid #ffe9bf;border-radius:12px;background:linear-gradient(#f7d49a,#c8894d);box-shadow:0 3px 0 #8e542f;color:#633b25;font:bold clamp(10px,1.2vw,17px) Georgia,serif;cursor:pointer;padding:2px 4px}.wood-btn.active{background:linear-gradient(#fff0a8,#f0c65e);outline:2px solid #fff4bb}.wood-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8e542f}.gallery-live {
@@ -300,12 +316,23 @@ object-fit: contain;
   pointer-events: none;
 }
 
-@media(max-width:620px){
-  body{align-items:flex-start}
-  .scene{width:100vw;min-width:0;transform-origin:top left}
-  .gallery-live{gap:1.5%}
-  .board{gap:2px;padding:3px}
-}
+@media (max-width: 620px) {
+  body {
+    align-items: center;
+  }
+
+  .scene {
+    width: min(100vw, calc(100dvh * 1.2509));
+  }
+
+  .gallery-live {
+    gap: 1.5%;
+  }
+
+  .board {
+    gap: 2px;
+    padding: 3px;
+  }
 }
 
 .welcome {
