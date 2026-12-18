@@ -948,7 +948,13 @@ const supabaseClient = window.supabase.createClient(
 'use strict';
 
 const $ = id => document.getElementById(id);
+const gallerySelectSound = new Audio('./sounds/gallery-click.mp3');
+gallerySelectSound.volume = 0.35;
 
+function playGallerySelectSound() {
+  gallerySelectSound.currentTime = 0;
+  gallerySelectSound.play().catch(() => {});
+}
 function escapeHTML(text) {
   return String(text).replace(/[&<>"']/g, char => ({
     '&': '&amp;',
