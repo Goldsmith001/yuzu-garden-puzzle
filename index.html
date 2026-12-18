@@ -1013,6 +1013,30 @@ const supabaseClient = window.supabase.createClient(
 );
 </script>
 
+<div id="completionBackdrop">
+  <div class="completion-popup">
+    <h2> Puzzle Completed! </h2>
+
+    <img id="completionImage" src="" alt="Completed puzzle">
+
+    <p id="completionTitle">Beautifully done!</p>
+    <p>A little song to celebrate your achievement</p>
+
+    <button id="completionPlay">▶ Play Song</button>
+
+    <iframe
+      id="completionPlayer"
+      style="display:none"
+      width="100%"
+      height="144"
+      frameborder="0"
+      allowfullscreen>
+    </iframe>
+
+    <br>
+    <button id="completionClose">Close</button>
+  </div>
+</div>
 <script>
 (() => {
 'use strict';
