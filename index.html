@@ -600,8 +600,12 @@ body {
     align-items: center;
   }
 
-  .scene {
-    width: min(100vw, calc(100dvh * 1920 / 1535));
+  .scene:fullscreen {
+  width: min(100vw, calc(100dvh * 1920 / 1535));
+  height: auto;
+  aspect-ratio: 1920 / 1535;
+  max-height: 100dvh;
+  margin: auto;
   }
 
   .gallery-live {
