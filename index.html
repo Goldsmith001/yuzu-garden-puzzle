@@ -1609,6 +1609,8 @@ const fullscreenButton = $('fullscreenButton');
 const gameScene = document.querySelector('.scene');
 
 fullscreenButton.addEventListener('click', async () => {
+  playGallerySelectSound();
+
   try {
     if (!document.fullscreenElement) {
       await document.documentElement.requestFullscreen();
