@@ -1,10 +1,26 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6dce4"><title>Norimaki Yuzuyu — Garden Puzzle</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6dce4">
+<title>Norimaki Yuzuyu — Garden Puzzle</title>
+
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f7dce5;color:#633c35;font-family:Georgia,'Trebuchet MS',serif}body {
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #f7dce5;
+  color: #633c35;
+  font-family: Georgia, 'Trebuchet MS', serif;
+}
+
+body {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -13,16 +29,63 @@
   overflow: hidden;
   background: #f7dce5;
 }
-  .scene {
+
+/* Main garden background */
+.scene {
   position: relative;
-  width: min(100vw, calc((100dvh - 12px) * 1376 / 1100));
-  aspect-ratio: 1376 / 1100;
-  background:url('./assets/garden-scene.png') center/contain no-repeat;
+  width: min(100vw, calc((100dvh - 12px) * 1920 / 1535));
+  aspect-ratio: 1920 / 1535;
+  background: url('./assets/garden-scene.png') center / contain no-repeat;
   flex: none;
   overflow: hidden;
 }
-.board-area{position:absolute;left:29.9%;top:22.3%;width:40.45%;aspect-ratio:0.9;display:flex;align-items:stretch;justify-content:stretch}.board{width:100%;height:100%;display:grid;gap:3px;padding:4px;background:#86512e;border:2px solid #f7d8a6;border-radius:4px;box-shadow:0 2px 6px #482b1d99;touch-action:manipulation}.tile{min-width:0;min-height:0;border:1px solid #f8dfb5;border-radius:2px;background-repeat:no-repeat;background-color:#f0d1a2;cursor:pointer;padding:0}.tile.empty{visibility:hidden}.tile:focus-visible{outline:3px solid white;outline-offset:1px}
-/* Live counters sit directly over the counters painted into the reference artwork. */
+
+/* Playable puzzle board */
+.board-area {
+  position: absolute;
+  left: 31.5%;
+  top: 24%;
+  width: 37%;
+  aspect-ratio: 0.9;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  background: #86512e;
+  border: 2px solid #f7d8a6;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px #482b1d99;
+  touch-action: manipulation;
+}
+
+.tile {
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #f8dfb5;
+  border-radius: 2px;
+  background-repeat: no-repeat;
+  background-color: #f0d1a2;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tile.empty {
+  visibility: hidden;
+}
+
+.tile:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 1px;
+}
+
+/* Live moves and time counters */
 .live-stats {
   position: absolute;
   left: 43.5%;
@@ -57,112 +120,13 @@
 
 .live-stat + .live-stat {
   border-left: none;
-  .live-stat:last-child {
+}
+
+.live-stat:last-child {
   transform: translateX(5px);
-  }
-}
-.sizes{position:absolute;left:74.3%;top:8.6%;width:24.6%;height:8.3%;display:grid;grid-template-columns:repeat(3,1fr);gap:2.5%}.wood-btn{border:2px solid #ffe9bf;border-radius:12px;background:linear-gradient(#f7d49a,#c8894d);box-shadow:0 3px 0 #8e542f;color:#633b25;font:bold clamp(10px,1.2vw,17px) Georgia,serif;cursor:pointer;padding:2px 4px}.wood-btn.active{background:linear-gradient(#fff0a8,#f0c65e);outline:2px solid #fff4bb}.wood-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8e542f}.gallery-live {
-  position: absolute;
-  left: 73.2%;
-  top: 27%;
-  width: 24.8%;
-  height: 29.5%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 2.1%;
-  padding: 1.2%;
 }
 
-.gallery-inner-controls {
-  position: absolute;
-  left: 74%;
-  top: 57%;
-  width: 24%;
-  height: 5%;
-  display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
-  align-items: center;
-  gap: 3%;
-  z-index: 3;
-}
-
-#previewButton {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-  height: 30px;
-  font-size: clamp(8px, 0.8vw, 11px);
-}
-
-.gallery-page-nav {
-  display: contents;
-}
-
-.gallery-page-nav button {
-  width: 100%;
-  height: 30px;
-  font-size: 11px;
-}
-
-#galleryBack {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-#galleryForward {
-  grid-column: 3;
-  grid-row: 1;
-}.thumb{min-width:0;min-height:0;padding:2px;border:2px solid #f9e3b8;border-radius:6px;background:#936039;cursor:pointer;overflow:hidden}.thumb.selected{border:3px solid #fff17a;box-shadow:0 0 0 2px #9a5d31}.thumb.blank{background:linear-gradient(145deg,#c18a56,#8c5734);border:2px solid #f4d5a1;box-shadow:inset 0 0 0 2px rgba(255,230,184,.12);cursor:default}.thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}.gallery-buttons{position:absolute;left:74.7%;top:65.6%;width:24.2%;height:16.5%;display:grid;grid-template-rows:1fr 1fr;gap:8%}.gallery-buttons .nav{display:grid;grid-template-columns:1fr 1fr;gap:5%}.gallery-buttons button{font-size:clamp(9px,1.05vw,15px)}.status{position:absolute;left:29.8%;top:79.4%;width:40.7%;text-align:center;font:bold clamp(9px,1vw,14px) Georgia,serif;color:#75472c;text-shadow:0 1px #fff3d4;pointer-events:none}.preview{display:none;position:absolute;z-index:5;left:29.9%;top:22.3%;width:40.45%;aspect-ratio:1;object-fit:contain;background:#fff8e9;border:8px solid #bd8048;border-radius:10px;box-shadow:0 5px 15px #40251599}.footnote{position:absolute;left:0;right:0;bottom:1%;text-align:center;font-size:10px;color:#75472c;opacity:.85;pointer-events:none}
-@media(max-width:620px){body{align-items:flex-start}.scene{width:100vw;min-width:0;transform-origin:top left}.gallery-live{gap:1.5%}.board{gap:2px;padding:3px}}
-.welcome {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(30, 45, 30, 0.88);
-}
-
-.welcome-box {
-  width: min(90%, 380px);
-  padding: 30px 24px;
-  text-align: center;
-  background: #f7edcf;
-  border: 4px solid #9a7046;
-  border-radius: 18px;
-  box-shadow: 0 8px 25px rgba(0,0,0,.35);
-  color: #59442e;
-}
-
-.welcome-box h2 {
-  margin-top: 0;
-}
-
-.welcome-box input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 12px;
-  margin: 12px 0;
-  border: 2px solid #b18b5e;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-.welcome-box button {
-  padding: 12px 20px;
-  border: 0;
-  border-radius: 8px;
-  background: #a56d49;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-/* Global leaderboard sliding panel */
-
-
+/* Puzzle size buttons */
 .sizes {
   position: absolute;
   left: 74.3%;
@@ -195,9 +159,10 @@
   box-shadow: 0 1px 0 #8e542f;
 }
 
+/* Gallery thumbnails */
 .gallery-live {
   position: absolute;
-  left: 74%;
+  left: 71.5%;
   top: 27%;
   width: 24%;
   height: 29.5%;
@@ -239,9 +204,56 @@
   border-radius: 3px;
 }
 
+/* Gallery preview and page arrows */
+.gallery-inner-controls {
+  position: absolute;
+  left: 71.5%;
+  top: 57%;
+  width: 24%;
+  height: 4.5%;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  align-items: center;
+  gap: 3%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+#previewButton {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: 30px;
+  font-size: clamp(8px, 0.8vw, 11px);
+  pointer-events: auto;
+  transform: none;
+}
+
+.gallery-page-nav {
+  display: contents;
+}
+
+.gallery-page-nav button {
+  width: 100%;
+  height: 30px;
+  font-size: 11px;
+  pointer-events: auto;
+}
+
+#galleryBack {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#galleryForward {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Shuffle and picture navigation buttons */
 .gallery-buttons {
   position: absolute;
-  left: 74.7%;
+  left: 72.2%;
   top: 65.6%;
   width: 24.2%;
   height: 16.5%;
@@ -258,8 +270,22 @@
 
 .gallery-buttons button {
   font-size: clamp(9px, 1.05vw, 15px);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  outline: none;
+  transition: transform 120ms ease;
+  cursor: pointer;
 }
 
+.gallery-buttons button:active {
+  transform: scale(0.96) translateY(2px);
+  box-shadow: none !important;
+}
+
+/* Status message */
 .status {
   position: absolute;
   left: 29.8%;
@@ -272,39 +298,7 @@
   pointer-events: none;
 }
 
-.celebration {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 10;
-}
-
-.petal {
-  position: absolute;
-  top: -30px;
-  width: 12px;
-  height: 18px;
-  background: #f5a9c5;
-  border-radius: 100% 0 100% 0;
-  opacity: 0.85;
-  animation: petalFall 8s ease-in-out forwards;
-}
-
-@keyframes petalFall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(850px) rotate(720deg);
-    opacity: 0;
-  }
-}
-
+/* Puzzle preview popup */
 .preview {
   display: none;
   position: fixed;
@@ -313,16 +307,17 @@
   top: 50%;
   transform: translate(-50%, -50%);
   width: auto;
-height: auto;
-max-width: 80vw;
-max-height: 80vh;
-object-fit: contain;
+  height: auto;
+  max-width: 80vw;
+  max-height: 80vh;
+  object-fit: contain;
   background: #fff8e9;
   border: 8px solid #bd8048;
   border-radius: 12px;
   box-shadow: 0 10px 35px #0009;
   animation: previewAppear 0.25s ease-out;
 }
+
 .preview-backdrop {
   display: none;
   position: fixed;
@@ -331,6 +326,7 @@ object-fit: contain;
   background: rgba(35, 22, 30, 0.65);
   backdrop-filter: blur(3px);
 }
+
 @keyframes previewAppear {
   from {
     opacity: 0;
@@ -342,6 +338,7 @@ object-fit: contain;
   }
 }
 
+/* Footnote */
 .footnote {
   position: absolute;
   left: 0;
@@ -354,25 +351,7 @@ object-fit: contain;
   pointer-events: none;
 }
 
-@media (max-width: 620px) {
-  body {
-    align-items: center;
-  }
-
-  .scene {
-    width: min(100vw, calc(100dvh * 1.2509));
-  }
-
-  .gallery-live {
-    gap: 1.5%;
-  }
-
-  .board {
-    gap: 2px;
-    padding: 3px;
-  }
-}
-
+/* Welcome screen */
 .welcome {
   position: fixed;
   inset: 0;
@@ -418,8 +397,7 @@ object-fit: contain;
   cursor: pointer;
 }
 
-/* Global leaderboard sliding panel */
-
+/* Leaderboard */
 .leaderboard-panel {
   position: absolute;
   z-index: 50;
@@ -477,48 +455,43 @@ object-fit: contain;
   padding: 10px;
   color: #633c35;
 }
-.gallery-inner-controls {
+
+/* Celebration petals */
+.celebration {
   position: absolute;
-  left: 74%;
-  top: 57%;
-  width: 24%;
-  height: 4.5%;
-  display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
-  align-items: center;
-  gap: 3%;
-  z-index: 3;
+  inset: 0;
   pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
 }
 
-#previewButton {
-  grid-column: 2;
-  width: 100%;
-  height: 30px;
-  font-size: clamp(8px, 0.8vw, 11px);
-  pointer-events: auto;
-  transform: none;
+.petal {
+  position: absolute;
+  top: -30px;
+  width: 12px;
+  height: 18px;
+  background: #f5a9c5;
+  border-radius: 100% 0 100% 0;
+  opacity: 0.85;
+  animation: petalFall 8s ease-in-out forwards;
 }
 
-.gallery-page-nav {
-  display: contents;
+@keyframes petalFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(850px) rotate(720deg);
+    opacity: 0;
+  }
 }
 
-.gallery-page-nav button {
-  width: 100%;
-  height: 30px;
-  font-size: 11px;
-  pointer-events: auto;
-}
-
-#galleryBack {
-  grid-column: 1;
-}
-
-#galleryForward {
-  grid-column: 3;
-}
-  #aboutButton {
+/* About popup */
+#aboutButton {
   position: absolute;
   right: 2%;
   bottom: 2%;
@@ -530,6 +503,7 @@ object-fit: contain;
   cursor: pointer;
   z-index: 20;
 }
+
 .about-backdrop {
   display: none;
   position: absolute;
@@ -568,31 +542,8 @@ object-fit: contain;
 .about-popup h2 {
   margin-top: 0;
 }
-  /* Invisible click areas over the wooden buttons in the artwork */
-.gallery-buttons button {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: transparent !important;
-  text-shadow: none !important;
-  outline: none;
-}
 
-.gallery-buttons button:active {
-  transform: none;
-  box-shadow: none !important;
-}
-  /* Wooden button press animation */
-.gallery-buttons button {
-  transition: transform 120ms ease;
-  cursor: pointer;
-}
-
-.gallery-buttons button:active {
-  transform: scale(0.96) translateY(2px);
-}
-  
-  /* Invisible click areas over the puzzle-size buttons */
+/* Invisible click areas over puzzle-size buttons */
 .sizes .wood-btn {
   background: transparent !important;
   border: none !important;
@@ -611,7 +562,8 @@ object-fit: contain;
   transform: none;
   box-shadow: none !important;
 }
-  /* Fullscreen button */
+
+/* Fullscreen button */
 .fullscreen-btn {
   position: absolute;
   top: 2%;
@@ -634,15 +586,39 @@ object-fit: contain;
   box-shadow: 0 1px 0 #8e542f;
 }
 
-/* Keep the garden artwork proportional in fullscreen */
+/* Fullscreen background proportions */
 .scene:fullscreen {
-  width: min(100vw, calc(100dvh * 1376 / 1100));
+  width: min(100vw, calc(100dvh * 1920 / 1535));
   height: auto;
   max-height: 100dvh;
   margin: auto;
 }
-</style></head>
-<body><div id="welcome" class="welcome">
+
+/* Mobile layout */
+@media (max-width: 620px) {
+  body {
+    align-items: center;
+  }
+
+  .scene {
+    width: min(100vw, calc(100dvh * 1920 / 1535));
+  }
+
+  .gallery-live {
+    gap: 1.5%;
+  }
+
+  .board {
+    gap: 2px;
+    padding: 3px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="welcome" class="welcome">
   <div class="welcome-box">
     <h2>Welcome to Yuzuyu's Garden 🌸</h2>
     <p>Enter your nickname to begin</p>
@@ -652,83 +628,120 @@ object-fit: contain;
       autocomplete="off">
     <button id="enterGame">Enter the Garden</button>
   </div>
-</div><main class="scene" aria-label="Norimaki Yuzuyu Garden Puzzle game">
+</div>
+
+<main class="scene" aria-label="Norimaki Yuzuyu Garden Puzzle game">
+
   <button id="aboutButton" type="button" aria-label="About"></button>
+
   <button id="fullscreenButton" class="fullscreen-btn"
-        type="button" aria-label="Enter fullscreen"
-        title="Enter fullscreen">⛶</button>
-  
-<section id="leaderboard" class="leaderboard-panel">
-  <button id="leaderboardToggle" type="button">
-    🏆 Global Leaderboard
-    <span id="leaderboardArrow">▼</span>
-  </button>
+    type="button" aria-label="Enter fullscreen"
+    title="Enter fullscreen">⛶</button>
 
-  <div id="leaderboardContent">
-    <div class="leaderboard-controls">
-      <label for="leaderboardSize">Puzzle size:</label>
-      <select id="leaderboardSize">
-        <option value="3">3 × 3</option>
-        <option value="4">4 × 4</option>
-        <option value="5">5 × 5</option>
-      </select>
-    </div>
+  <section id="leaderboard" class="leaderboard-panel">
+    <button id="leaderboardToggle" type="button">
+      🏆 Global Leaderboard
+      <span id="leaderboardArrow">▼</span>
+    </button>
 
-    <div id="leaderboardScores">
-      Loading scores...
+    <div id="leaderboardContent">
+      <div class="leaderboard-controls">
+        <label for="leaderboardSize">Puzzle size:</label>
+        <select id="leaderboardSize">
+          <option value="3">3 × 3</option>
+          <option value="4">4 × 4</option>
+          <option value="5">5 × 5</option>
+        </select>
+      </div>
+
+      <div id="leaderboardScores">
+        Loading scores...
+      </div>
     </div>
+  </section>
+
+  <div class="live-stats">
+    <div class="live-stat"><strong id="moves">0</strong></div>
+    <div class="live-stat"><strong id="time">00:00</strong></div>
   </div>
-</section>
 
-<div class="live-stats"><div class="live-stat"><strong id="moves">0</strong></div><div class="live-stat"><strong id="time">00:00</strong></div></div>
-<div class="sizes"><button class="wood-btn active" data-size="3">3×3</button><button class="wood-btn" data-size="4">4×4</button><button class="wood-btn" data-size="5">5×5</button></div>
-<div class="board-area"><div id="board" class="board" role="group" aria-label="Sliding picture puzzle"></div></div>
-<div id="gallery" class="gallery-live" aria-label="Yuzuyu picture gallery"></div>
+  <div class="sizes">
+    <button class="wood-btn active" data-size="3">3×3</button>
+    <button class="wood-btn" data-size="4">4×4</button>
+    <button class="wood-btn" data-size="5">5×5</button>
+  </div>
+
+  <div class="board-area">
+    <div id="board" class="board" role="group"
+      aria-label="Sliding picture puzzle"></div>
+  </div>
+
+  <div id="gallery" class="gallery-live"
+    aria-label="Yuzuyu picture gallery"></div>
+
   <div class="gallery-inner-controls">
-  <button id="previewButton" class="wood-btn">Preview</button>
-  <div class="gallery-page-nav">
-    <button id="galleryBack" class="wood-btn">◀</button>
-    <button id="galleryForward" class="wood-btn">▶</button>
+    <button id="previewButton" class="wood-btn">Preview</button>
+
+    <div class="gallery-page-nav">
+      <button id="galleryBack" class="wood-btn">◀</button>
+      <button id="galleryForward" class="wood-btn">▶</button>
+    </div>
   </div>
+
+  <div class="gallery-buttons">
+    <button id="shuffle" class="wood-btn">⤨ Shuffle Puzzle</button>
+    <div class="nav">
+      <button id="previous" class="wood-btn">◀ Previous</button>
+      <button id="next" class="wood-btn">Next ▶</button>
+    </div>
   </div>
-<div class="gallery-buttons"><button id="shuffle" class="wood-btn">⤨ Shuffle Puzzle</button><div class="nav"><button id="previous" class="wood-btn">◀ Previous</button><button id="next" class="wood-btn">Next ▶</button></div></div>
-<div id="status" class="status" aria-live="polite"></div>
-<div id="celebration" class="celebration"></div>
-<div id="previewBackdrop" class="preview-backdrop"></div>
-<div id="aboutBackdrop" class="about-backdrop">
-  <div class="about-popup">
-    <button id="aboutClose" type="button">×</button>
-    <h2>About</h2>
 
-    <p>
-      Welcome to Norimaki Yuzuyu — Garden Puzzle!
-      This is a fan-made sliding puzzle game inspired by the VTuber Norimaki Yuzuyu (のりまきゆずゆ).
-      Enjoy a collection of puzzle pictures inspired by Yuzuyu. Choose an image, arrange the tiles, and complete the picture!
-      Visit Yuzuyu's YouTube channel and show your support!
-    </p>
+  <div id="status" class="status" aria-live="polite"></div>
+  <div id="celebration" class="celebration"></div>
+  <div id="previewBackdrop" class="preview-backdrop"></div>
 
-    <h3>日本語</h3>
+  <div id="aboutBackdrop" class="about-backdrop">
+    <div class="about-popup">
+      <button id="aboutClose" type="button">×</button>
+      <h2>About</h2>
 
-    <p>
-      のりまきゆずゆ — Garden Puzzle へようこそ！
-      このゲームは、VTuber「のりまきゆずゆ」をモチーフにしたファンメイドのスライドパズルゲームです。
-      ゆずゆをイメージしたパズル画像を楽しみながら、タイルを動かして絵を完成させましょう！
-      ゆずゆのYouTubeチャンネルもぜひチェックしてみてください！
-    </p>
+      <p>
+        Welcome to Norimaki Yuzuyu — Garden Puzzle!
+        This is a fan-made sliding puzzle game inspired by the VTuber
+        Norimaki Yuzuyu (のりまきゆずゆ).
+        Enjoy a collection of puzzle pictures inspired by Yuzuyu.
+        Choose an image, arrange the tiles, and complete the picture!
+        Visit Yuzuyu's YouTube channel and show your support!
+      </p>
 
-    <p>
-      YouTube:
-      <a href="https://share.google/THBsDcXTSaTYdNcPp" target="_blank" rel="noopener">
-        Norimaki Yuzuyu — Official YouTube Channel
-      </a>
-    </p>
+      <h3>日本語</h3>
+
+      <p>
+        のりまきゆずゆ — Garden Puzzle へようこそ！
+        このゲームは、VTuber「のりまきゆずゆ」をモチーフにした
+        ファンメイドのスライドパズルゲームです。
+        ゆずゆをイメージしたパズル画像を楽しみながら、
+        タイルを動かして絵を完成させましょう！
+        ゆずゆのYouTubeチャンネルもぜひチェックしてみてください！
+      </p>
+
+      <p>
+        YouTube:
+        <a href="https://share.google/THBsDcXTSaTYdNcPp"
+          target="_blank" rel="noopener">
+          Norimaki Yuzuyu — Official YouTube Channel
+        </a>
+      </p>
+    </div>
   </div>
-</div>
-</div>
+
   <img id="preview" class="preview" alt="Complete puzzle picture">
+
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <script>
+
+<script>
 const SUPABASE_URL = 'https://swmfqsusqnbeybkiqats.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_FMrRuR6e39jBheJ5cgr-4A_26speYyn';
 
@@ -736,22 +749,46 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
- </script> 
-  <script>
-(()=>{'use strict';const $=id=>document.getElementById(id);
-      function escapeHTML(text){
+</script>
+
+<script>
+(() => {
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(text) {
   return String(text).replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
   })[char]);
-      }const boardEl=$('board'),galleryEl=$('gallery'),preview=$('preview');let size=3,tiles=[],pictures=[],current=0,galleryPage=0,moves=0,seconds=0,started=false,solved=true,timer=null,hint=false; let playerName = '';
-      const welcomeEl = $('welcome');
+}
+
+const boardEl = $('board');
+const galleryEl = $('gallery');
+const preview = $('preview');
+
+let size = 3;
+let tiles = [];
+let pictures = [];
+let current = 0;
+let galleryPage = 0;
+let moves = 0;
+let seconds = 0;
+let started = false;
+let solved = true;
+let timer = null;
+let hint = false;
+let playerName = '';
+
+const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
 const enterButton = $('enterGame');
-      function enterGarden() {
+
+function enterGarden() {
   const name = playerNameInput.value.trim();
 
   if (!name) {
@@ -770,6 +807,7 @@ playerNameInput.addEventListener('keydown', function(event) {
     enterGarden();
   }
 });
+
 const labels = {
   '01-yuzuyu-spring-school.webp': 'Spring at School',
   'norimaki-yuzuyu-puzzle-10-music-studio.webp': 'Piano Room',
@@ -781,21 +819,91 @@ const labels = {
   'norimaki-yuzuyu-puzzle-9-concert.webp': 'Flower Stage',
   'norimaki-yuzuyu-puzzle.webp': 'Garden Rest',
   '10.webp': 'Telescope Dreams',
-'11.webp': 'Underwater City',
-'12.webp': 'Skybound Steampunk',
-'13.webp': 'Desert Journey',
-'14.webp': 'Rainy Town',
-'15.webp': 'Crystal Lava',
-'16.webp': 'Dinosaur Expo',
-'17.webp': 'Last Train',
-'18.webp': 'Lantern Festival'
+  '11.webp': 'Underwater City',
+  '12.webp': 'Skybound Steampunk',
+  '13.webp': 'Desert Journey',
+  '14.webp': 'Rainy Town',
+  '15.webp': 'Crystal Lava',
+  '16.webp': 'Dinosaur Expo',
+  '17.webp': 'Last Train',
+  '18.webp': 'Lantern Festival'
 };
-function updateStats(){$('moves').textContent=moves;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
-function resetStats(){moves=0;seconds=0;started=false;if(timer)clearInterval(timer);timer=null;updateStats()}
-function startTimer(){if(!started){started=true;timer=setInterval(()=>{seconds++;updateStats()},1000)}}
-function adjacent(i){const r=Math.floor(i/size),c=i%size,a=[];if(r>0)a.push(i-size);if(r<size-1)a.push(i+size);if(c>0)a.push(i-1);if(c<size-1)a.push(i+1);return a}
-function solvedBoard(){return tiles.every((v,i)=>v===(i+1)%(size*size))}
-function drawBoard(){boardEl.style.gridTemplateColumns=`repeat(${size},1fr)`;boardEl.innerHTML='';if(!pictures.length)return;const src=pictures[current].url;tiles.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='tile'+(v===0?' empty':'');b.setAttribute('aria-label',v===0?'Empty space':`Tile ${v}`);if(v){const c=(v-1)%size,r=Math.floor((v-1)/size);b.style.backgroundImage=`url("${src}")`;b.style.backgroundSize=`${size*100}% ${size*100}%`;b.style.backgroundPosition=`${c/(size-1)*100}% ${r/(size-1)*100}%`}b.addEventListener('click',()=>moveTile(i));boardEl.appendChild(b)})}
+
+function updateStats() {
+  $('moves').textContent = moves;
+  $('time').textContent =
+    String(Math.floor(seconds / 60)).padStart(2, '0') + ':' +
+    String(seconds % 60).padStart(2, '0');
+}
+
+function resetStats() {
+  moves = 0;
+  seconds = 0;
+  started = false;
+
+  if (timer) clearInterval(timer);
+
+  timer = null;
+  updateStats();
+}
+
+function startTimer() {
+  if (!started) {
+    started = true;
+    timer = setInterval(() => {
+      seconds++;
+      updateStats();
+    }, 1000);
+  }
+}
+
+function adjacent(i) {
+  const r = Math.floor(i / size);
+  const c = i % size;
+  const a = [];
+
+  if (r > 0) a.push(i - size);
+  if (r < size - 1) a.push(i + size);
+  if (c > 0) a.push(i - 1);
+  if (c < size - 1) a.push(i + 1);
+
+  return a;
+}
+
+function solvedBoard() {
+  return tiles.every((v, i) => v === (i + 1) % (size * size));
+}
+
+function drawBoard() {
+  boardEl.style.gridTemplateColumns = `repeat(${size},1fr)`;
+  boardEl.innerHTML = '';
+
+  if (!pictures.length) return;
+
+  const src = pictures[current].url;
+
+  tiles.forEach((v, i) => {
+    const b = document.createElement('button');
+
+    b.type = 'button';
+    b.className = 'tile' + (v === 0 ? ' empty' : '');
+    b.setAttribute('aria-label',
+      v === 0 ? 'Empty space' : `Tile ${v}`);
+
+    if (v) {
+      const c = (v - 1) % size;
+      const r = Math.floor((v - 1) / size);
+
+      b.style.backgroundImage = `url("${src}")`;
+      b.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+      b.style.backgroundPosition =
+        `${c / (size - 1) * 100}% ${r / (size - 1) * 100}%`;
+    }
+
+    b.addEventListener('click', () => moveTile(i));
+    boardEl.appendChild(b);
+  });
+}
 
 function showCelebration() {
   const container = $('celebration');
@@ -817,53 +925,111 @@ function showCelebration() {
   }, 11500);
 }
 
-function moveTile(i){
-  if(hint||solved||!pictures.length)return;
+function moveTile(i) {
+  if (hint || solved || !pictures.length) return;
 
-  const empty=tiles.indexOf(0);
-  if(!adjacent(empty).includes(i))return;
+  const empty = tiles.indexOf(0);
+
+  if (!adjacent(empty).includes(i)) return;
 
   const tileElement = boardEl.children[i];
-const emptyElement = boardEl.children[empty];
+  const emptyElement = boardEl.children[empty];
 
-const tileRect = tileElement.getBoundingClientRect();
-const emptyRect = emptyElement.getBoundingClientRect();
+  const tileRect = tileElement.getBoundingClientRect();
+  const emptyRect = emptyElement.getBoundingClientRect();
 
-startTimer();
-[tiles[i],tiles[empty]]=[tiles[empty],tiles[i]];
+  startTimer();
+
+  [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
+
   moves++;
   updateStats();
   drawBoard();
+
   const newTile = boardEl.children[empty];
 
-newTile.animate([
-  {
-    transform: `translate(${tileRect.left-emptyRect.left}px, ${tileRect.top-emptyRect.top}px)`
-  },
-  {
-    transform: 'translate(0, 0)'
-  }
-], {
-  duration: 180,
-  easing: 'ease-out'
-});
+  newTile.animate([
+    {
+      transform: `translate(${tileRect.left - emptyRect.left}px, ${tileRect.top - emptyRect.top}px)`
+    },
+    {
+      transform: 'translate(0, 0)'
+    }
+  ], {
+    duration: 180,
+    easing: 'ease-out'
+  });
 
-  if(solvedBoard()){
-    solved=true;
+  if (solvedBoard()) {
+    solved = true;
     showCelebration();
-    clearInterval(timer);
-    timer=null;
 
-    $('status').textContent=`🌸 Congratulations! You completed Yuzuyu's Garden! 🌸 ${moves} moves · ${$('time').textContent}`;
+    clearInterval(timer);
+    timer = null;
+
+    $('status').textContent =
+      `🌸 Congratulations! You completed Yuzuyu's Garden! 🌸 ${moves} moves · ${$('time').textContent}`;
 
     submitScore();
   }
 }
 
-function shuffle(){if(!pictures.length)return;tiles=Array.from({length:size*size},(_,i)=>(i+1)%(size*size));let last=-1;for(let k=0;k<size*size*30;k++){const e=tiles.indexOf(0),opts=adjacent(e).filter(x=>x!==last),p=opts[Math.floor(Math.random()*opts.length)];[tiles[e],tiles[p]]=[tiles[p],tiles[e]];last=e}if(solvedBoard()){const e=tiles.indexOf(0),p=adjacent(e)[0];[tiles[e],tiles[p]]=[tiles[p],tiles[e]]}solved=false;hint=false;setPreview(false);resetStats();drawBoard();$('status').textContent=`${labels[pictures[current].name]||pictures[current].name} · Good luck!`}
-function newBoard(){size=Number(document.querySelector('[data-size].active').dataset.size);tiles=Array.from({length:size*size},(_,i)=>(i+1)%(size*size));solved=true;hint=false;setPreview(false);resetStats();drawBoard();$('status').textContent='Ready! Press Shuffle Puzzle 🌸'}
+function shuffle() {
+  if (!pictures.length) return;
+
+  tiles = Array.from(
+    { length: size * size },
+    (_, i) => (i + 1) % (size * size)
+  );
+
+  let last = -1;
+
+  for (let k = 0; k < size * size * 30; k++) {
+    const e = tiles.indexOf(0);
+    const opts = adjacent(e).filter(x => x !== last);
+    const p = opts[Math.floor(Math.random() * opts.length)];
+
+    [tiles[e], tiles[p]] = [tiles[p], tiles[e]];
+    last = e;
+  }
+
+  if (solvedBoard()) {
+    const e = tiles.indexOf(0);
+    const p = adjacent(e)[0];
+
+    [tiles[e], tiles[p]] = [tiles[p], tiles[e]];
+  }
+
+  solved = false;
+  hint = false;
+  setPreview(false);
+  resetStats();
+  drawBoard();
+
+  $('status').textContent =
+    `${labels[pictures[current].name] || pictures[current].name} · Good luck!`;
+}
+
+function newBoard() {
+  size = Number(document.querySelector('[data-size].active').dataset.size);
+
+  tiles = Array.from(
+    { length: size * size },
+    (_, i) => (i + 1) % (size * size)
+  );
+
+  solved = true;
+  hint = false;
+  setPreview(false);
+  resetStats();
+  drawBoard();
+
+  $('status').textContent = 'Ready! Press Shuffle Puzzle 🌸';
+}
+
 function drawGallery() {
   galleryEl.innerHTML = '';
+
   const start = galleryPage * 9;
 
   for (let i = 0; i < 9; i++) {
@@ -872,13 +1038,18 @@ function drawGallery() {
     const b = document.createElement('button');
 
     b.type = 'button';
-    b.className = 'thumb' + (p && index === current ? ' selected' : '') + (p ? '' : ' blank');
+    b.className =
+      'thumb' +
+      (p && index === current ? ' selected' : '') +
+      (p ? '' : ' blank');
 
     if (p) {
       b.title = labels[p.name] || p.name;
+
       const im = document.createElement('img');
       im.src = p.url;
       im.alt = b.title;
+
       b.appendChild(im);
       b.addEventListener('click', () => selectPicture(index));
     } else {
@@ -892,68 +1063,79 @@ function drawGallery() {
 
   $('previous').disabled = $('next').disabled = pictures.length < 2;
 }
-function changeGalleryPage(direction){
-  const pages=Math.ceil(pictures.length/9);
-  if(pages<2)return;
-  galleryPage=(galleryPage+direction+pages)%pages;
+
+function changeGalleryPage(direction) {
+  const pages = Math.ceil(pictures.length / 9);
+
+  if (pages < 2) return;
+
+  galleryPage = (galleryPage + direction + pages) % pages;
   drawGallery();
 }
 
-function selectPicture(i){
-  if(!pictures.length)return;
-  current=(i+pictures.length)%pictures.length;
-  galleryPage=Math.floor(current/9);
-  preview.src=pictures[current].url;
+function selectPicture(i) {
+  if (!pictures.length) return;
+
+  current = (i + pictures.length) % pictures.length;
+  galleryPage = Math.floor(current / 9);
+
+  preview.src = pictures[current].url;
+
   drawGallery();
   newBoard();
 }
 
-async function loadPictures(){
+async function loadPictures() {
   try {
     let data;
 
     try {
-      const r = await fetch('./pictures/', {cache:'no-store'});
-      if(r.ok) data = await r.json();
-    } catch(e) {}
+      const r = await fetch('./pictures/', { cache: 'no-store' });
+      if (r.ok) data = await r.json();
+    } catch (e) {}
 
-    if(!data){
-      const r = await fetch('./pictures.json', {cache:'no-store'});
-      if(!r.ok) throw Error('pictures.json not found');
+    if (!data) {
+      const r = await fetch('./pictures.json', { cache: 'no-store' });
+
+      if (!r.ok) throw Error('pictures.json not found');
+
       data = await r.json();
     }
 
     const files = (data.files || [])
       .filter(f => /\.(jpe?g|png|webp)$/i.test(f))
-      .sort((a,b) => a.localeCompare(b, undefined, {
-        numeric:true,
-        sensitivity:'base'
+      .sort((a, b) => a.localeCompare(b, undefined, {
+        numeric: true,
+        sensitivity: 'base'
       }));
 
     pictures = files.map(name => ({
       name,
-      url:'./pictures/'+encodeURIComponent(name).replace(/%2F/gi,'/')
+      url: './pictures/' + encodeURIComponent(name).replace(/%2F/gi, '/')
     }));
 
-    if(!pictures.length) throw Error('No pictures in gallery');
-    
+    if (!pictures.length) throw Error('No pictures in gallery');
+
     console.log('Pictures loaded successfully:', pictures);
-   
+
     current = 0;
     preview.src = pictures[0].url;
+
     drawGallery();
     newBoard();
-    
 
-  } catch(err) {
+  } catch (err) {
     pictures = [];
     galleryEl.innerHTML = '';
-    $('status').textContent = 'Could not load pictures. Check pictures/ and pictures.json.';
+
+    $('status').textContent =
+      'Could not load pictures. Check pictures/ and pictures.json.';
+
     console.error(err);
   }
 }
 
-async function submitScore(){
+async function submitScore() {
   const { error } = await supabaseClient
     .from('scores')
     .insert({
@@ -964,7 +1146,7 @@ async function submitScore(){
       board_size: size
     });
 
-  if(error){
+  if (error) {
     console.error('Score submission failed:', error);
     $('status').textContent += ' (Score could not be saved)';
   } else {
@@ -973,7 +1155,7 @@ async function submitScore(){
   }
 }
 
-async function loadLeaderboard(){
+async function loadLeaderboard() {
   const selectedSize = Number($('leaderboardSize').value);
 
   const { data, error } = await supabaseClient
@@ -984,13 +1166,13 @@ async function loadLeaderboard(){
     .order('moves', { ascending: true })
     .limit(10);
 
-  if(error){
+  if (error) {
     console.error('Leaderboard error:', error);
     $('leaderboardScores').textContent = 'Could not load scores.';
     return;
   }
 
-  if(!data.length){
+  if (!data.length) {
     $('leaderboardScores').textContent = 'No scores yet. Be the first!';
     return;
   }
@@ -1003,19 +1185,20 @@ async function loadLeaderboard(){
     </p>
   `).join('');
 }
+
 $('leaderboardSize').addEventListener('change', loadLeaderboard);
 loadLeaderboard();
-      
+
 const leaderboardPanel = $('leaderboard');
 const leaderboardToggle = $('leaderboardToggle');
 const leaderboardArrow = $('leaderboardArrow');
 
-function openLeaderboard(){
+function openLeaderboard() {
   leaderboardPanel.classList.add('open');
   leaderboardArrow.textContent = '▲';
 }
 
-function closeLeaderboard(){
+function closeLeaderboard() {
   leaderboardPanel.classList.remove('open');
   leaderboardArrow.textContent = '▼';
 }
@@ -1024,16 +1207,32 @@ leaderboardPanel.addEventListener('mouseenter', openLeaderboard);
 leaderboardPanel.addEventListener('mouseleave', closeLeaderboard);
 
 leaderboardToggle.addEventListener('click', () => {
-  if(leaderboardPanel.classList.contains('open')){
+  if (leaderboardPanel.classList.contains('open')) {
     closeLeaderboard();
   } else {
     openLeaderboard();
   }
 });
 
-$('shuffle').addEventListener('click',shuffle);$('galleryBack').addEventListener('click',()=>changeGalleryPage(-1));
-$('galleryForward').addEventListener('click',()=>changeGalleryPage(1));$('previous').addEventListener('click',()=>selectPicture(current-1));$('next').addEventListener('click',()=>selectPicture(current+1));document.querySelectorAll('[data-size]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',b===btn));newBoard()}));
-// Clicking the live puzzle image is the only way to play; the preview key is H.
+$('shuffle').addEventListener('click', shuffle);
+
+$('galleryBack').addEventListener('click', () => changeGalleryPage(-1));
+$('galleryForward').addEventListener('click', () => changeGalleryPage(1));
+
+$('previous').addEventListener('click', () => selectPicture(current - 1));
+$('next').addEventListener('click', () => selectPicture(current + 1));
+
+document.querySelectorAll('[data-size]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-size]').forEach(b =>
+      b.classList.toggle('active', b === btn)
+    );
+
+    newBoard();
+  })
+);
+
+// Preview controls
 function setPreview(show) {
   hint = show;
   preview.style.display = show ? 'block' : 'none';
@@ -1043,23 +1242,25 @@ function setPreview(show) {
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
 
-    if (e.key.toLowerCase() === 'h' && pictures.length) {
-        setPreview(!hint);
-          }
+  if (e.key.toLowerCase() === 'h' && pictures.length) {
+    setPreview(!hint);
+  }
 
-            if (e.key === 'Escape') {
-                setPreview(false);
-                  }
-                  });
+  if (e.key === 'Escape') {
+    setPreview(false);
+  }
+});
 
-                  $('previewButton').addEventListener('click', () => {
-                    if (pictures.length) setPreview(!hint);
-                    });
+$('previewButton').addEventListener('click', () => {
+  if (pictures.length) setPreview(!hint);
+});
 
-                    $('previewBackdrop').addEventListener('click', () => {
-                      setPreview(false);
-                      });
-      $('aboutButton').addEventListener('click', () => {
+$('previewBackdrop').addEventListener('click', () => {
+  setPreview(false);
+});
+
+// About popup
+$('aboutButton').addEventListener('click', () => {
   $('aboutBackdrop').classList.add('show');
 });
 
@@ -1067,13 +1268,13 @@ $('aboutClose').addEventListener('click', () => {
   $('aboutBackdrop').classList.remove('show');
 });
 
-$('aboutBackdrop').addEventListener('click', (e) => {
+$('aboutBackdrop').addEventListener('click', e => {
   if (e.target === $('aboutBackdrop')) {
     $('aboutBackdrop').classList.remove('show');
   }
 });
 
-     // Fullscreen toggle
+// Fullscreen toggle
 const fullscreenButton = $('fullscreenButton');
 const gameScene = document.querySelector('.scene');
 
@@ -1092,20 +1293,23 @@ fullscreenButton.addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', () => {
   const isFullscreen = !!document.fullscreenElement;
 
-  fullscreenButton.textContent = isFullscreen ? '⛶' : '⛶';
+  fullscreenButton.textContent = '⛶';
+
   fullscreenButton.setAttribute(
     'aria-label',
     isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
   );
+
   fullscreenButton.title = isFullscreen
     ? 'Exit fullscreen'
     : 'Enter fullscreen';
-});                
-      
-      // START THE GAME
-                      loadPictures();
+});
 
-                      })();
-                      </script>
-                      </body>
+// Start the game
+loadPictures();
+
+})();
+</script>
+
+</body>
 </html>
