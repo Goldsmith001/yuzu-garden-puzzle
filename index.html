@@ -1518,7 +1518,7 @@ newTile.animate([
     submitScore();
   }
 }
-function playShuffleRattle() {
+async function playShuffleRattle() {
   if (!soundEffectsEnabled) return;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
@@ -1528,7 +1528,7 @@ function playShuffleRattle() {
   }
 
   const ctx = woodAudioContext;
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended') await ctx.resume();
 
   const now = ctx.currentTime;
 
