@@ -1150,6 +1150,7 @@ const playerNameInput = $('playerName');
 const enterButton = $('enterGame');
 
 function enterGarden() {
+  playGallerySelectSound();
   const name = playerNameInput.value.trim();
 
   if (!name) {
