@@ -936,6 +936,33 @@ body {
   margin-top: 12px;
   border: 0;
 }
+.audio-controls {
+  position: absolute;
+  left: 2%;
+  bottom: 2%;
+  display: flex;
+  gap: 8px;
+  z-index: 50;
+}
+
+.audio-controls button {
+  width: 38px;
+  height: 38px;
+  border: 2px solid #bd8048;
+  border-radius: 8px;
+  background: #a56d49;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px #0004;
+}
+
+.audio-controls button:active {
+  background: #8d593b;
+}
+  .audio-controls button:has(#unused) {
+  opacity: 0.5;
+  }
 </style>
 </head>
 
@@ -1078,6 +1105,10 @@ body {
   <button id="previewFullscreen" type="button">⛶ Full screen</button>
   <img id="preview" class="preview" alt="Complete puzzle picture">
   </div>
+<div class="audio-controls">
+  <button id="bgmToggle" title="Music on/off">♫</button>
+  <button id="seToggle" title="Sound effects on/off">🔊</button>
+</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1154,6 +1185,8 @@ let solved = true;
 let timer = null;
 let hint = false;
 let playerName = '';
+let bgmEnabled = true;
+let soundEffectsEnabled = true;
 
 const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
@@ -1379,6 +1412,7 @@ function showCelebration() {
 let woodAudioContext = null;
 
 function playWoodPush() {
+  if (!soundEffectsEnabled) return;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
 
@@ -1485,6 +1519,7 @@ newTile.animate([
   }
 }
 function playShuffleRattle() {
+  if (!soundEffectsEnabled) return;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
 
@@ -1618,6 +1653,7 @@ im.decoding = 'async';
 }
 
 function changeGalleryPage(direction) {
+  if (!soundEffectsEnabled) return;
   const pages = Math.ceil(pictures.length / 9);
 
   if (pages < 2) return;
@@ -1963,7 +1999,24 @@ $('completionClose').addEventListener('click', () => {
   $('completionPlay').style.display = 'inline-block';
   $('completionBackdrop').classList.remove('show');
 });
-// Start the game
+$('bgmToggle').addEventListener('click', () => {
+  bgmEnabled = !bgmEnabled;
+
+  if (bgmEnabled) {
+    $('bgm').play().catch(() => {});
+    $('bgmToggle').textContent = '♫';
+  } else {
+    $('bgm').pause();
+    $('bgmToggle').textContent = '♪';
+  }
+});
+  $('seToggle').addEventListener('click', () => {
+  soundEffectsEnabled = !soundEffectsEnabled;
+
+  $('seToggle').textContent =
+    soundEffectsEnabled ? '🔊' : '🔇';
+});
+  // Start the game
 loadPictures();
 
 })();
