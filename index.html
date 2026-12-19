@@ -1411,7 +1411,7 @@ function showCelebration() {
 }
 let woodAudioContext = null;
 
-function playWoodPush() {
+async function playWoodPush() {
   if (!soundEffectsEnabled) return;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
@@ -1421,7 +1421,7 @@ function playWoodPush() {
   }
 
   const ctx = woodAudioContext;
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended') await ctx.resume();
 
   const now = ctx.currentTime;
 
