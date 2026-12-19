@@ -1425,16 +1425,12 @@ function moveTile(i) {
   const newTile = boardEl.children[empty];
 
   newTile.animate([
-    {
-      transform: `translate(${tileRect.left - emptyRect.left}px, ${tileRect.top - emptyRect.top}px)`
-    },
-    {
-      transform: 'translate(0, 0)'
-    }
-  ], {
-    duration: 180,
-    easing: 'ease-out'
-  });
+  { transform: `translate(${dx}px, ${dy}px)` },
+  { transform: 'translate(0, 0)' }
+], {
+  duration: 200,
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+});
 
   if (solvedBoard()) {
     solved = true;
