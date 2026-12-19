@@ -1555,6 +1555,17 @@ async function playShuffleRattle() {
   }
 }
 
+function updatePuzzleBackground() {
+  const background = {
+    3: 'assets/3x3%20bcg.png',
+    4: 'assets/4x4%20bcg.png',
+    5: 'assets/5x5%20bcg.png'
+  };
+
+  document.querySelector('.scene').style.backgroundImage =
+    `url("${background[size]}")`;
+}
+  
   function shuffle() {
   if (!pictures.length) return;
     playShuffleRattle();
@@ -1854,8 +1865,21 @@ document.querySelectorAll('[data-size]').forEach(btn =>
     );
 
     newBoard();
+    updatePuzzleBackground();
   })
-);
+  );
+
+  function updatePuzzleBackground() {
+  const backgrounds = {
+    3: 'assets/3x3%20bcg.png',
+    4: 'assets/4x4%20bcg.png',
+    5: 'assets/5x5%20bcg.png'
+  };
+    document.querySelector('.scene').style.backgroundImage =
+    `url("${backgrounds[size]}")`;
+}
+
+updatePuzzleBackground();
 
 // Preview controls
 function setPreview(show) {
