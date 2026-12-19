@@ -963,6 +963,18 @@ body {
   .audio-controls button:has(#unused) {
   opacity: 0.5;
   }
+  .yuzuyu-greeting-button {
+  position: absolute;
+  left: 0%;
+  top: 16%;
+  width: 29.8%;
+  height: 69%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 20;
+  padding: 0;
+  }
 </style>
 </head>
 
@@ -1109,8 +1121,16 @@ body {
   <button id="bgmToggle" title="Music on/off">♫</button>
   <button id="seToggle" title="Sound effects on/off">🔊</button>
 </div>
-</main>
+  <img id="yuzuyuCharacter"
+     src="./assets/yuzuyu-side(1).png"
+     alt="Yuzuyu">
 
+<button id="yuzuyuGreetingButton"
+        class="yuzuyu-greeting-button"
+        aria-label="Talk to Yuzuyu">
+</button>
+</main>
+  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
