@@ -1161,6 +1161,7 @@ const playerNameInput = $('playerName');
 const enterButton = $('enterGame');
 
 function enterGarden() {
+function enterGarden() {
   playGallerySelectSound();
   const name = playerNameInput.value.trim();
 
@@ -1170,6 +1171,13 @@ function enterGarden() {
   }
 
   playerName = name;
+
+  const bgm = $('bgm');
+  bgm.volume = 0.35;
+  bgm.play().catch(error => {
+    console.log('BGM playback error:', error);
+  });
+
   welcomeEl.style.display = 'none';
 }
 
