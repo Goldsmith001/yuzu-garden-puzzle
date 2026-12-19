@@ -908,12 +908,17 @@ body {
 
     <div id="leaderboardContent">
       <div class="leaderboard-controls">
-        <label for="leaderboardSize">Puzzle size:</label>
-        <select id="leaderboardSize">
-          <option value="3">3 × 3</option>
-          <option value="4">4 × 4</option>
-          <option value="5">5 × 5</option>
-        </select>
+  <label for="leaderboardPuzzle">Puzzle:</label>
+  <select id="leaderboardPuzzle">
+    <option value="">All puzzles</option>
+  </select>
+
+  <label for="leaderboardSize">Size:</label>
+  <select id="leaderboardSize">
+    <option value="3">3 × 3</option>
+    <option value="4">4 × 4</option>
+    <option value="5">5 × 5</option>
+  </select>
       </div>
 
       <div id="leaderboardScores">
@@ -1565,6 +1570,17 @@ async function loadPictures() {
     current = 0;
     preview.src = pictures[0].url;
 
+    const puzzleSelect = $('leaderboardPuzzle');
+
+puzzleSelect.innerHTML = '<option value="">All puzzles</option>';
+
+pictures.forEach(picture => {
+  const option = document.createElement('option');
+  option.value = picture.name;
+  option.textContent = labels[picture.name] || picture.name;
+  puzzleSelect.appendChild(option);
+});
+
     drawGallery();
     newBoard();
 
@@ -1601,14 +1617,20 @@ async function submitScore() {
 
 async function loadLeaderboard() {
   const selectedSize = Number($('leaderboardSize').value);
+  const selectedPuzzle = $('leaderboardPuzzle').value;
+  let query = supabaseClient
+  .from('scores')
+  .select('*')
+  .eq('board_size', selectedSize);
 
-  const { data, error } = await supabaseClient
-    .from('scores')
-    .select('*')
-    .eq('board_size', selectedSize)
-    .order('completion_time_ms', { ascending: true })
-    .order('moves', { ascending: true })
-    .limit(10);
+if (selectedPuzzle) {
+  query = query.eq('puzzle_id', selectedPuzzle);
+}
+
+const { data, error } = await query
+  .order('completion_time_ms', { ascending: true })
+  .order('moves', { ascending: true })
+  .limit(10);
 
   if (error) {
     console.error('Leaderboard error:', error);
@@ -1631,7 +1653,8 @@ async function loadLeaderboard() {
 }
 
 $('leaderboardSize').addEventListener('change', loadLeaderboard);
-loadLeaderboard();
+$('leaderboardPuzzle').addEventListener('change', loadLeaderboard);
+  loadLeaderboard();
 
 const leaderboardPanel = $('leaderboard');
 const leaderboardToggle = $('leaderboardToggle');
