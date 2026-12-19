@@ -1553,8 +1553,6 @@ function drawGallery() {
       b.title = labels[p.name] || p.name;
 
       const im = document.createElement('img');
-      im.loading = 'lazy';
-      im.decoding = 'async';
       im.src = p.url;
       im.alt = b.title;
 
