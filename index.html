@@ -527,16 +527,6 @@ body {
   padding: 10px;
   color: #633c35;
 }
-
-/* Celebration petals */
-.celebration {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 10;
-}
-
 .petal {
   position: absolute;
   top: -30px;
@@ -547,21 +537,6 @@ body {
   opacity: 0.85;
   animation: petalFall 8s ease-in-out forwards;
 }
-
-@keyframes petalFall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(850px) rotate(720deg);
-    opacity: 0;
-  }
-}
-
 /* About popup */
 #aboutButton {
   position: absolute;
@@ -979,7 +954,7 @@ body {
 
 <div id="welcome" class="welcome">
   <div class="welcome-box">
-    <h2>Welcome to Yuzuyu's Garden 🌸</h2>
+    <h2>Welcome to Yuzuyu's Garden</h2>
     <p>Enter your nickname to begin</p>
     <input id="playerName" type="text"
       placeholder="Your nickname"
@@ -1399,25 +1374,6 @@ boardEl.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
   });
 }
 
-function showCelebration() {
-  const container = $('celebration');
-  container.innerHTML = '';
-
-  for (let i = 0; i < 24; i++) {
-    const petal = document.createElement('span');
-
-    petal.className = 'petal';
-    petal.style.left = Math.random() * 100 + '%';
-    petal.style.animationDuration = (7 + Math.random() * 4) + 's';
-    petal.style.animationDelay = Math.random() * 1.5 + 's';
-
-    container.appendChild(petal);
-  }
-
-  setTimeout(() => {
-    container.innerHTML = '';
-  }, 11500);
-}
 let woodAudioContext = null;
 
 async function playWoodPush() {
@@ -1514,7 +1470,6 @@ newTile.animate([
 
   if (solvedBoard()) {
     solved = true;
-    showCelebration();
     showCompletionPopup();
 
     clearInterval(timer);
