@@ -940,6 +940,7 @@ body {
 </head>
 
 <body>
+  <audio id="bgm" src="./sounds/002_PatrolCatDeparture.mp3" loop preload="auto"></audio>
 
 <div id="welcome" class="welcome">
   <div class="welcome-box">
@@ -1040,6 +1041,8 @@ body {
         Enjoy a collection of puzzle pictures inspired by Yuzuyu.
         Choose an image, arrange the tiles, and complete the picture!
         Visit Yuzuyu's YouTube channel and show your support!
+       
+        BGM パトロール猫出動（Patrol Cat Departure）／雨雲メガネ (@AMAGUMOMEGANE)
       </p>
 
       <h3>日本語</h3>
@@ -1051,6 +1054,9 @@ body {
         ゆずゆをイメージしたパズル画像を楽しみながら、
         タイルを動かして絵を完成させましょう！
         ゆずゆのYouTubeチャンネルもぜひチェックしてみてください！
+
+        BGM パトロール猫出動（Patrol Cat Departure）／雨雲メガネ (@AMAGUMOMEGANE)
+      </p>
       </p>
 
       <p>
@@ -1058,6 +1064,11 @@ body {
         <a href="https://share.google/THBsDcXTSaTYdNcPp"
           target="_blank" rel="noopener">
           Norimaki Yuzuyu — Official YouTube Channel
+
+          <a href="https://share.google/p2bVE90ENMDxHTBzr"
+          target="_blank" rel="noopener">
+          BGM パトロール猫出動（Patrol Cat Departure）／雨雲メガネ (@AMAGUMOMEGANE)
+      </p>
         </a>
       </p>
     </div>
@@ -1463,6 +1474,7 @@ newTile.animate([
     $('status').textContent =
       `🌸 Congratulations! You completed Yuzuyu's Garden! 🌸 ${moves} moves · ${$('time').textContent}`;
 
+   $('bgm').pause();
     submitScore();
   }
 }
@@ -1503,6 +1515,9 @@ function playShuffleRattle() {
   function shuffle() {
   if (!pictures.length) return;
     playShuffleRattle();
+    $('bgm').play().catch(error => {
+  console.log('BGM playback prevented:', error);
+});
 
   tiles = Array.from(
     { length: size * size },
