@@ -1589,10 +1589,7 @@ function selectPicture(i) {
   current = (i + pictures.length) % pictures.length;
   galleryPage = Math.floor(current / 9);
 
-  const nextImage = new Image();
-nextImage.src = pictures[current].url;
-
-preview.src = pictures[current].url;
+  preview.src = pictures[current].url;
 
   drawGallery();
   newBoard();
