@@ -1859,8 +1859,19 @@ $('next').addEventListener('click', () => {
   playGallerySelectSound();
   selectPicture(current + 1);
 });
+function updatePuzzleBackground() {
+  const background = {
+    3: 'assets/3x3%20bcg.png',
+    4: 'assets/4x4%20bcg.png',
+    5: 'assets/5x5%20bcg.png'
+  };
 
-document.querySelectorAll('[data-size]').forEach(btn =>
+  document.querySelector('.scene').style.backgroundImage =
+    `url("${background[size]}")`;
+}
+  updatePuzzleBackground();
+
+  document.querySelectorAll('[data-size]').forEach(btn =>
   btn.addEventListener('click', () => {
     playGallerySelectSound();
 
@@ -1869,7 +1880,7 @@ document.querySelectorAll('[data-size]').forEach(btn =>
     );
 
     newBoard();
-    updatePuzzleBackground();
+    
   })
   );
 
