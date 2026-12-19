@@ -1869,12 +1869,6 @@ document.querySelectorAll('[data-size]').forEach(btn =>
   })
   );
 
-  function updatePuzzleBackground() {
-  const backgrounds = {
-    3: 'assets/3x3%20bcg.png',
-    4: 'assets/4x4%20bcg.png',
-    5: 'assets/5x5%20bcg.png'
-  };
     document.querySelector('.scene').style.backgroundImage =
     `url("${backgrounds[size]}")`;
     function preloadPuzzleBackgrounds() {
