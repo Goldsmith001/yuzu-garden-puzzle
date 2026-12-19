@@ -1750,7 +1750,13 @@ document.querySelectorAll('[data-size]').forEach(btn =>
 // Preview controls
 function setPreview(show) {
   hint = show;
-  preview.style.display = show ? 'block' : 'none';
+
+  if (show && pictures.length) {
+    $('previewTitle').textContent =
+      labels[pictures[current].name] || pictures[current].name;
+  }
+
+  $('previewContainer').style.display = show ? 'block' : 'none';
   $('previewBackdrop').style.display = show ? 'block' : 'none';
 }
 
