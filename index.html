@@ -1556,9 +1556,6 @@ async function playShuffleRattle() {
   function shuffle() {
   if (!pictures.length) return;
     playShuffleRattle();
-    $('bgm').play().catch(error => {
-  console.log('BGM playback prevented:', error);
-});
 
   tiles = Array.from(
     { length: size * size },
