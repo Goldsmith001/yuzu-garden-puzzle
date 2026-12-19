@@ -1423,7 +1423,10 @@ function moveTile(i) {
 
   const newTile = boardEl.children[empty];
 
-  newTile.animate([
+const dx = tileRect.left - emptyRect.left;
+const dy = tileRect.top - emptyRect.top;
+
+newTile.animate([
   { transform: `translate(${dx}px, ${dy}px)` },
   { transform: 'translate(0, 0)' }
 ], {
