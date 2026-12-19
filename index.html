@@ -1815,30 +1815,14 @@ $('previewButton').addEventListener('click', () => {
     setPreview(!hint);
   }
 });
-$('previewFullscreen').addEventListener('click', async () => {
+$('previewFullscreen').addEventListener('click', () => {
   playGallerySelectSound();
 
-  try {
-    const container = $('previewContainer');
+  const container = $('previewContainer');
+  const isFull = container.classList.toggle('preview-fullscreen');
 
-    if (document.fullscreenElement === container) {
-      await document.exitFullscreen();
-    } else {
-      await container.requestFullscreen();
-    }
-  } catch (error) {
-    console.error('Preview fullscreen error:', error);
-  }
-});
-  document.addEventListener('fullscreenchange', () => {
-  const button = $('previewFullscreen');
-
-  if (!button) return;
-
-  button.textContent =
-    document.fullscreenElement === $('previewContainer')
-      ? '⛶ Exit full screen'
-      : '⛶ Full screen';
+  $('previewFullscreen').textContent =
+    isFull ? '⛶ Exit full screen' : '⛶ Full screen';
 });
 $('previewBackdrop').addEventListener('click', () => {
   if (hint) {
