@@ -1266,12 +1266,28 @@ function resetStats() {
 function startTimer() {
   if (!started) {
     started = true;
-    timer = setInterval(() => {
-      seconds++;
-      updateStats();
-    }, 1000);
   }
+
+  if (timer) return;
+
+  timer = setInterval(() => {
+    seconds++;
+    updateStats();
+  }, 1000);
 }
+
+function stopTimer() {
+  clearInterval(timer);
+  timer = null;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopTimer();
+  } else if (started && !solved) {
+    startTimer();
+  }
+});
 
 function adjacent(i) {
   const r = Math.floor(i / size);
