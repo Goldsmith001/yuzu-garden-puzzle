@@ -1555,12 +1555,21 @@ async function playShuffleRattle() {
   }
 }
 
-function updatePuzzleBackground() {
-  const background = {
-    3: 'assets/3x3%20bcg.png',
-    4: 'assets/4x4%20bcg.png',
-    5: 'assets/5x5%20bcg.png'
-  };
+function preloadPuzzleBackgrounds() {
+  const images = [
+    'assets/3x3%20bcg.png',
+    'assets/4x4%20bcg.png',
+    'assets/5x5%20bcg.png'
+  ];
+
+  images.forEach(src => {
+    const img = new Image();
+    img.src = src;
+  });
+}
+
+preloadPuzzleBackgrounds();
+updatePuzzleBackground();
 
   document.querySelector('.scene').style.backgroundImage =
     `url("${background[size]}")`;
