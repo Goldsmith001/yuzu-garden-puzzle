@@ -1555,14 +1555,7 @@ async function playShuffleRattle() {
   }
 }
 
-function updatePuzzleBackground() {
-  const background = {
-    3: 'assets/3x3%20bcg.png',
-    4: 'assets/4x4%20bcg.png',
-    5: 'assets/5x5%20bcg.png'
-  };
-  
-  function shuffle() {
+function shuffle() {
   if (!pictures.length) return;
     playShuffleRattle();
 
@@ -1867,7 +1860,11 @@ function updatePuzzleBackground() {
   btn.addEventListener('click', () => {
     playGallerySelectSound();
 
-     newBoard();
+    document.querySelectorAll('[data-size]').forEach(b =>
+      b.classList.toggle('activate', b=== btn)
+      );
+     
+    newBoard();
     updatePuzzleBackground();
     
   })
