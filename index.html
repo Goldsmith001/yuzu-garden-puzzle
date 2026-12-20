@@ -594,30 +594,34 @@ async function playShuffleRattle() {
 }
 
 function shuffle() {
+function shuffle() {
   if (!pictures.length) return;
-    playShuffleRattle();
+
+  playShuffleRattle();
+
+  const total = size * size;
 
   tiles = Array.from(
-    { length: size * size },
-    (_, i) => (i + 1) % (size * size)
+    { length: total },
+    (_, i) => (i + 1) % total
   );
 
+  let empty = tiles.indexOf(0);
   let last = -1;
 
-  for (let k = 0; k < size * size * 30; k++) {
-    const e = tiles.indexOf(0);
-    const opts = adjacent(e).filter(x => x !== last);
+  for (let k = 0; k < total * 30; k++) {
+    const opts = adjacent(empty).filter(x => x !== last);
     const p = opts[Math.floor(Math.random() * opts.length)];
 
-    [tiles[e], tiles[p]] = [tiles[p], tiles[e]];
-    last = e;
+    [tiles[empty], tiles[p]] = [tiles[p], tiles[empty]];
+
+    last = empty;
+    empty = p;
   }
 
   if (solvedBoard()) {
-    const e = tiles.indexOf(0);
-    const p = adjacent(e)[0];
-
-    [tiles[e], tiles[p]] = [tiles[p], tiles[e]];
+    const p = adjacent(empty)[0];
+    [tiles[empty], tiles[p]] = [tiles[p], tiles[empty]];
   }
 
   solved = false;
@@ -627,9 +631,8 @@ function shuffle() {
   drawBoard();
 
   $('status').textContent =
-  labels[pictures[current].name] || pictures[current].name;
+    labels[pictures[current].name] || pictures[current].name;
 }
-
 function newBoard() {
   size = Number(document.querySelector('[data-size].active').dataset.size);
 
