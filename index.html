@@ -50,8 +50,8 @@ body {
 /* Playable puzzle board */
 .board-area {
   position: absolute;
-  left: var(--board-left, 32.2%);
-  top: var(--board-top, 20.6%);
+  left: var(--board-left, 32.1%);
+  top: var(--board-top, 20.7%);
   width: var(--board-width, 37%);
   aspect-ratio: 0.82;
   display: flex;
@@ -295,14 +295,20 @@ body {
   transform: scale(0.96) translateY(2px);
   box-shadow: none !important;
 }
+  .gallery-status {
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  }
 
 /* Status message */
-.status {
-  position: absolute;
-  left: 29.8%;
-  top: 79.4%;
-  width: 40.7%;
+/* Status message */
+.gallery-status {
+  position: relative;
+  width: 100%;
   text-align: center;
+  margin: 10px 0;
   font: bold clamp(9px, 1vw, 14px) Georgia, serif;
   color: #75472c;
   text-shadow: 0 1px #fff3d4;
@@ -972,7 +978,12 @@ body {
   </select>
       </div>
 
-      <div id="leaderboardScores">
+     <div id="status" class="gallery-status">
+     Ready! Press Shuffle Puzzle
+     </div>
+      
+     
+       <div id="leaderboardScores">
         Loading scores...
       </div>
     </div>
