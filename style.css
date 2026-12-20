@@ -347,7 +347,7 @@ body {
 
 #previewTitle {
   margin: 0 0 10px;
-  color: #633c35;
+  color: var(--yuzu-brown);
   font-size: 20px;
 }
 
