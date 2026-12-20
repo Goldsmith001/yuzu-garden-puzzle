@@ -927,4 +927,20 @@ body {
 }
   .audio-controls button:has(#unused) {
   opacity: 0.5;
+}
+/* Smaller audio buttons on mobile */
+@media (max-width: 600px) {
+  .audio-controls {
+    gap: 4px;
+    left: 1%;
+    bottom: 1%;
   }
+
+  .audio-controls button {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+    border-width: 1px;
+    border-radius: 6px;
+  }
+}
