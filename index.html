@@ -37,9 +37,24 @@ body {
   background: #f7dce5;
 }
 
-/* Main garden background */
-.scene {
-  position: relative;
+  
+
+  /* Main garden background */
+ .scene {
+  position: relati#boardAdjuster {
+  position: fixed;
+  z-index: 20000;
+  top: 12px;
+  left: 12px;
+  width: 260px;
+  padding: 14px;
+  background: rgba(65, 43, 35, .96);
+  color: white;
+  border: 2px solid #e8c28c;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #0006;
+  font: 14px Arial, sans-serif;
+  }ve;
   width: min(100vw, calc((100dvh - 12px) * 1448 / 1086));
   aspect-ratio: 1448 / 1086;
   background: url('./assets/3x3 bcg.png') center / contain no-repeat;
@@ -1060,7 +1075,34 @@ body {
       </p>
     </div>
   </div>
+<div id="boardAdjuster">
+  <strong>🌸 Board positioning</strong>
 
+  <label>
+    Horizontal (Left / Right)
+    <output id="leftValue">32.8%</output>
+    <input id="boardLeft" type="range"
+      min="20" max="45" step="0.1" value="32.8">
+  </label>
+
+  <label>
+    Vertical (Up / Down)
+    <output id="topValue">20.5%</output>
+    <input id="boardTop" type="range"
+      min="10" max="40" step="0.1" value="20.5">
+  </label>
+
+  <label>
+    Board Size
+    <output id="widthValue">37%</output>
+    <input id="boardWidth" type="range"
+      min="25" max="45" step="0.1" value="37">
+  </label>
+
+  <button id="resetBoard">Reset</button>
+  <button id="copyBoard">Copy CSS</button>
+</div>
+  
   <div id="previewContainer" class="preview-container">
   <h2 id="previewTitle"></h2>
   <button id="previewFullscreen" type="button">⛶ Full screen</button>
