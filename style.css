@@ -509,8 +509,8 @@ body {
 /* About popup */
 #aboutButton {
   position: absolute;
-  right: 0%;
-  bottom: 6%;
+  right: 2%;
+  bottom: 5%;
   width: 8%;
   height: 5%;
   padding: 0;
