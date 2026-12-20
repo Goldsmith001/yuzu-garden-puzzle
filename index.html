@@ -240,6 +240,45 @@ let timer = null;
 let hint = false;
 let playerName = '';
 let bgmEnabled = true;
+  // Sacred Yuzu Tree - HP restoration
+
+const TREE_MAX_HP = 100;
+const TREE_HP_KEY = 'yuzuyuTreeHP';
+
+let treeHP = 0;
+
+try {
+  treeHP = Math.max(
+    0,
+    Math.min(
+      TREE_MAX_HP,
+      Number(localStorage.getItem(TREE_HP_KEY)) || 0
+    )
+  );
+} catch (error) {
+  console.error('Could not load tree HP:', error);
+}
+
+function restoreTreeHP() {
+  const rewards = {
+    3: 1,
+    4: 3,
+    5: 5
+  };
+
+  const reward = rewards[size] || 0;
+  const previousHP = treeHP;
+
+  treeHP = Math.min(TREE_MAX_HP, treeHP + reward);
+
+  try {
+    localStorage.setItem(TREE_HP_KEY, String(treeHP));
+  } catch (error) {
+    console.error('Could not save tree HP:', error);
+  }
+
+  return treeHP - previousHP;
+}
   // Separate saved level progress for each puzzle size.
 const LEVEL_PROGRESS_KEY = 'yuzuyuGardenLevelProgress';
 
