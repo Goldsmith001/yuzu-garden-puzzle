@@ -430,19 +430,18 @@ function showStoryPage() {
       ? 'Begin Your Journey 🌸'
       : 'Continue ▶';
 }
-
 function finishStoryIntro() {
   $('storyIntro').hidden = true;
-}
 
-$('storyNext').addEventListener('click', () => {
-  if (storyPage < storyPages.length - 1) {
-    storyPage++;
-    showStoryPage();
-  } else {
-    finishStoryIntro();
+  const bgm = $('bgm');
+  bgm.volume = 0.25;
+
+  if (bgmEnabled) {
+    bgm.play().catch(error => {
+      console.error('BGM playback error:', error);
+    });
   }
-});
+}
 
 $('storySkip').addEventListener('click', finishStoryIntro);
 
