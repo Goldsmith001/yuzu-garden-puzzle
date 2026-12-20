@@ -960,3 +960,147 @@ body {
     font-size: 16px;
   }
 }
+
+/* =================================
+   KOHARU - VISUAL NOVEL INTRO
+================================= */
+
+.story-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2%;
+  background: #211b2b;
+}
+
+.story-intro[hidden] {
+  display: none;
+}
+
+.story-scene {
+  position: relative;
+  width: min(96vw, 1500px);
+  height: min(92vh, 850px);
+  background-color: #514052;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border: 5px solid #d6ad70;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 45px #0009;
+}
+
+/* Dialogue panel */
+
+.story-dialogue {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 3%;
+  min-height: 25%;
+  padding: 30px 28px 20px;
+  background: rgba(255, 244, 224, 0.94);
+  border: 3px solid #d6ad70;
+  border-radius: 14px;
+  color: #493448;
+  box-shadow: 0 4px 15px #0005;
+}
+
+/* Koharu's nameplate */
+
+.story-name {
+  position: absolute;
+  left: 22px;
+  top: -23px;
+  padding: 7px 30px;
+  background: #65417e;
+  color: white;
+  border: 2px solid #e8c58e;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+/* Chapter title */
+
+.story-chapter {
+  font-size: clamp(14px, 1.5vw, 20px);
+  font-weight: bold;
+  color: #80558e;
+  margin-bottom: 8px;
+}
+
+/* Story text */
+
+.story-dialogue p {
+  font-size: clamp(14px, 1.5vw, 20px);
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+/* Navigation buttons */
+
+.story-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.story-controls button {
+  padding: 10px 24px;
+  border: 2px solid #e8c58e;
+  border-radius: 25px;
+  background: #65417e;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.story-controls button:hover {
+  background: #80559e;
+  transform: translateY(-2px);
+}
+
+#storySkip {
+  background: transparent;
+  color: #65417e;
+  border: none;
+  text-decoration: underline;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  .story-intro {
+    padding: 0;
+  }
+
+  .story-scene {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+  }
+
+  .story-dialogue {
+    left: 3%;
+    right: 3%;
+    bottom: 3%;
+    padding: 28px 16px 14px;
+  }
+
+  .story-dialogue p {
+    font-size: 14px;
+  }
+
+  .story-controls button {
+    padding: 9px 16px;
+  }
+}
+
