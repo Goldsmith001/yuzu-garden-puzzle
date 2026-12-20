@@ -22,7 +22,20 @@
     <button id="enterGame">Enter the Garden</button>
   </div>
 </div>
+<div id="storyIntro" class="story-intro" hidden>
+  <div class="story-scene" id="storyScene">
+    <div class="story-dialogue">
+      <div class="story-name">Koharu</div>
+      <div class="story-chapter" id="storyChapter"></div>
+      <p id="storyText"></p>
 
+      <div class="story-controls">
+        <button id="storySkip">Skip</button>
+        <button id="storyNext">Continue ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
 <main class="scene" aria-label="Norimaki Yuzuyu Garden Puzzle game">
 
   <button id="aboutButton" type="button" aria-label="About"></button>
@@ -354,9 +367,9 @@ let soundEffectsEnabled = true;
 const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
 const enterButton = $('enterGame');
-
 function enterGarden() {
   playGallerySelectSound();
+
   const name = playerNameInput.value.trim();
 
   if (!name) {
@@ -373,8 +386,8 @@ function enterGarden() {
   });
 
   welcomeEl.style.display = 'none';
+  startStoryIntro();
 }
-
 enterButton.addEventListener('click', enterGarden);
 
 playerNameInput.addEventListener('keydown', function(event) {
@@ -382,6 +395,60 @@ playerNameInput.addEventListener('keydown', function(event) {
     enterGarden();
   }
 });
+  const storyPages = [
+  {
+    chapter: 'Chapter I — The Sacred Guardian',
+    image: 'assets/intro/scene-1.webp',
+    text: 'Long ago, at the heart of our peaceful town, stood the Sacred Yuzu Tree. Its golden fruit and blossoms brought life to the land, and its roots protected our home.'
+  },
+  {
+    chapter: 'Chapter II — The Fall',
+    image: 'assets/intro/scene-2.webp',
+    text: 'But even the oldest legends can be forgotten. The sacred tree was cut down, and our town slowly lost its blessing. The gardens withered, and silence fell upon the land.'
+  },
+  {
+    chapter: 'Chapter III — The Last Hope',
+    image: 'assets/intro/scene-3.webp',
+    text: 'Yet, not everything was lost. A fragment of the sacred wood remained. Through patience, meditation and the completion of puzzles, we may restore its blessing. Welcome, ' + playerName + '. Our journey begins!'
+  }
+];
+
+let storyPage = 0;
+
+function startStoryIntro() {
+  storyPage = 0;
+  $('storyIntro').hidden = false;
+  showStoryPage();
+}
+
+function showStoryPage() {
+  const page = storyPages[storyPage];
+
+  $('storyChapter').textContent = page.chapter;
+  $('storyText').textContent = page.text;
+  $('storyScene').style.backgroundImage =
+    `url("${page.image}")`;
+
+  $('storyNext').textContent =
+    storyPage === storyPages.length - 1
+      ? 'Begin Your Journey 🌸'
+      : 'Continue ▶';
+}
+
+function finishStoryIntro() {
+  $('storyIntro').hidden = true;
+}
+
+$('storyNext').addEventListener('click', () => {
+  if (storyPage < storyPages.length - 1) {
+    storyPage++;
+    showStoryPage();
+  } else {
+    finishStoryIntro();
+  }
+});
+
+$('storySkip').addEventListener('click', finishStoryIntro);
 
 const labels = {
   '001.webp': 'Spring at School',
