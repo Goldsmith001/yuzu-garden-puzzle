@@ -671,10 +671,7 @@ if (solvedBoard()) {
     showCompletionPopup();
 
     clearInterval(timer);
-    timer = null;
-$('status').textContent =
-  `🌸 Congratulations! You completed Yuzuyu's Garden Puzzle! 🌸 ${moves} moves · ${$('time').textContent}` +
-  (unlockedNext ? ` · Level ${current + 2} unlocked!` : '');
+    timer = null;$('status').textContent = 'Puzzle Completed!';
 
    $('bgm').pause();
     submitScore();
