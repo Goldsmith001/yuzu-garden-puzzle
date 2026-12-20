@@ -208,7 +208,7 @@ body {
 .gallery-inner-controls {
   position: absolute;
   left: 72.1%;
-  top: 59.7%;
+  top: 59.5%;
   width: 24%;
   height: 4.5%;
   display: grid;
@@ -293,8 +293,8 @@ body {
   top: 26%;
   width: 24%;
   text-align: center;
-  font: bold clamp(9px, 1vw, 18px) Georgia, serif;
-  color: #80634D;
+  font: bold clamp(9px, 1vw, 20px) Georgia, serif;
+  color: #F3C1A7;
   text-shadow: 0 1px #FFF6DF;
   pointer-events: none;
 }
