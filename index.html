@@ -810,13 +810,17 @@ newTile.animate([
 if (solvedBoard()) {
     solved = true;
 
+    const restoredHP = restoreTreeHP();
+
     const unlockedNext = unlockNextLevel();
 
     showCompletionPopup();
 
     clearInterval(timer);
-    timer = null;$('status').textContent = 'Puzzle Completed!';
+   timer = null;
 
+$('status').textContent =
+  `Puzzle Completed! 🌸 +${restoredHP} HP | Sacred Tree: ${treeHP}/${TREE_MAX_HP} HP`;
    $('bgm').pause();
     submitScore();
   }
