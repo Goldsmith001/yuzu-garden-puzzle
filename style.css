@@ -163,7 +163,7 @@ body {
 .gallery-live {
   position: absolute;
   left: 72.2%;
-  top: 27.3%;
+  top: 27.5%;
   width: 24%;
   height: 29.5%;
   display: grid;
@@ -208,7 +208,7 @@ body {
 .gallery-inner-controls {
   position: absolute;
   left: 72.1%;
-  top: 57.5%;
+  top: 57.7%;
   width: 24%;
   height: 4.5%;
   display: grid;
@@ -290,10 +290,10 @@ body {
 .status {
   position: absolute;
   left: 72.3%;
-  top: 23.8%;
+  top: 24%;
   width: 24%;
   text-align: center;
-  font: bold clamp(9px, 1vw, 10px) Georgia, serif;
+  font: bold clamp(9px, 1vw, 13px) Georgia, serif;
   color: #80634D;
   text-shadow: 0 1px #FFF6DF;
   pointer-events: none;
