@@ -51,13 +51,14 @@ body {
 .board-area {
   position: absolute;
   left: var(--board-left, 31.5%);
-  top: var(--board-top, 21.1%);
+  top: var(--board-top, 21.2%);
   width: var(--board-width, 36.6%);
   aspect-ratio: 0.82;
   display: flex;
   align-items: stretch;
   justify-content: stretch;
 }
+
 .board {
   box-sizing: border-box;
   width: 100%;
@@ -1043,20 +1044,19 @@ body {
         ゆずゆのYouTubeチャンネルもぜひチェックしてみてください！
   <br>  BGM パトロール猫出動（Patrol Cat Departure）／雨雲メガネ (@AMAGUMOMEGANE)</br>
       </p>
+      </p>
 
       <p>
-  YouTube:
-  <br>
-  <a href="https://share.google/THBsDcXTSaTYdNcPp"
-     target="_blank" rel="noopener noreferrer">
-    Norimaki Yuzuyu — Official YouTube Channel
-  </a>
-  <br>
-  <a href="https://share.google/p2bVE90ENMDxHTBzr"
-     target="_blank" rel="noopener noreferrer">
-    BGM パトロール猫出動（Patrol Cat Departure）／雨雲メガネ (@AMAGUMOMEGANE)
-  </a>
+        YouTube:
+        <a href="https://share.google/THBsDcXTSaTYdNcPp"
+          target="_blank" rel="noopener">
+          Norimaki Yuzuyu — Official YouTube Channel
+
+        <br>  <a href="https://share.google/p2bVE90ENMDxHTBzr"
+          target="_blank" rel="noopener"></br>
+          BGM パトロール猫出動（Patrol Cat Departure）／雨雲メガネ (@AMAGUMOMEGANE)
       </p>
+        </a>
       </p>
     </div>
   </div>
@@ -1181,8 +1181,7 @@ playerNameInput.addEventListener('keydown', function(event) {
     enterGarden();
   }
 });
-$('status').textContent = 'Ready! Press Shuffle Puzzle 🌸';
-}
+
 const labels = {
   '01-yuzuyu-spring-school.webp': 'Spring at School',
   'norimaki-yuzuyu-puzzle-10-music-studio.webp': 'Piano Room',
@@ -1546,6 +1545,9 @@ function newBoard() {
   setPreview(false);
   resetStats();
   drawBoard();
+
+  $('status').textContent = 'Ready! Press Shuffle Puzzle 🌸';
+}
 
 function drawGallery() {
   galleryEl.innerHTML = '';
