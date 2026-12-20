@@ -1181,7 +1181,8 @@ playerNameInput.addEventListener('keydown', function(event) {
     enterGarden();
   }
 });
-
+$('status').textContent = 'Ready! Press Shuffle Puzzle 🌸';
+}
 const labels = {
   '01-yuzuyu-spring-school.webp': 'Spring at School',
   'norimaki-yuzuyu-puzzle-10-music-studio.webp': 'Piano Room',
@@ -1545,9 +1546,6 @@ function newBoard() {
   setPreview(false);
   resetStats();
   drawBoard();
-
-  $('status').textContent = 'Ready! Press Shuffle Puzzle 🌸';
-}
 
 function drawGallery() {
   galleryEl.innerHTML = '';
