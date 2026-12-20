@@ -402,21 +402,39 @@ function solvedBoard() {
 }
 
 function drawBoard() {
-  boardEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
-boardEl.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
-  boardEl.innerHTML = '';
+  boardEl.style.gridTemplateColumns =
+    `repeat(${size}, minmax(0, 1fr))`;
+  boardEl.style.gridTemplateRows =
+    `repeat(${size}, minmax(0, 1fr))`;
 
-  if (!pictures.length) return;
+  if (!pictures.length) {
+    boardEl.innerHTML = '';
+    return;
+  }
 
   const src = pictures[current].url;
 
-  tiles.forEach((v, i) => {
-    const b = document.createElement('button');
+  // Create buttons only when the board size changes
+  if (boardEl.children.length !== tiles.length) {
+    boardEl.innerHTML = '';
 
-    b.type = 'button';
+    tiles.forEach((v, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.addEventListener('click', () => moveTile(i));
+      boardEl.appendChild(b);
+    });
+  }
+
+  // Update existing buttons instead of recreating them
+  tiles.forEach((v, i) => {
+    const b = boardEl.children[i];
+
     b.className = 'tile' + (v === 0 ? ' empty' : '');
-    b.setAttribute('aria-label',
-      v === 0 ? 'Empty space' : `Tile ${v}`);
+    b.setAttribute(
+      'aria-label',
+      v === 0 ? 'Empty space' : `Tile ${v}`
+    );
 
     if (v) {
       const c = (v - 1) % size;
@@ -426,10 +444,9 @@ boardEl.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
       b.style.backgroundSize = `${size * 100}% ${size * 100}%`;
       b.style.backgroundPosition =
         `${c / (size - 1) * 100}% ${r / (size - 1) * 100}%`;
+    } else {
+      b.style.backgroundImage = 'none';
     }
-
-    b.addEventListener('click', () => moveTile(i));
-    boardEl.appendChild(b);
   });
 }
 
