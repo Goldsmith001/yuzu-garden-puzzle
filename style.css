@@ -1025,3 +1025,36 @@ body {
   z-index: 3 !important;
   color: white !important;
 }
+/* Koharu's dialogue colors */
+
+.story-name {
+  background: #65417e !important;
+  color: #ffffff !important;
+  border: 2px solid #e8c58e;
+  border-radius: 20px;
+  padding: 8px 30px;
+  font-weight: bold;
+}
+
+.story-controls button {
+  background: #65417e !important;
+  color: #ffffff !important;
+  border: 2px solid #d6ad70 !important;
+  border-radius: 25px;
+  padding: 12px 26px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  text-shadow: none !important;
+}
+
+.story-controls button:hover {
+  background: #80559e !important;
+}
+
+#storySkip {
+  background: transparent !important;
+  color: #65417e !important;
+  border: none !important;
+  text-decoration: underline;
+}
