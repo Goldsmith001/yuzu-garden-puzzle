@@ -928,9 +928,7 @@ async function submitScore() {
 
   if (error) {
     console.error('Score submission failed:', error);
-    $('status').textContent += ' (Score could not be saved)';
   } else {
-    $('status').textContent += ' · Score saved!';
     loadLeaderboard();
   }
 }
