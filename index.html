@@ -228,6 +228,62 @@ let hint = false;
 let playerName = '';
 let bgmEnabled = true;
 let soundEffectsEnabled = true;
+  function drawGallery() {
+  galleryEl.innerHTML = '';
+
+  const start = galleryPage * 9;
+
+  for (let i = 0; i < 9; i++) {
+    const index = start + i;
+    const p = pictures[index];
+    const b = document.createElement('button');
+
+    const locked = p && !isLevelUnlocked(index);
+
+    b.type = 'button';
+    b.className =
+      'thumb' +
+      (p && index === current ? ' selected' : '') +
+      (locked ? ' locked' : '') +
+      (p ? '' : ' blank');
+
+    if (p) {
+      b.title = locked
+        ? 'Locked level'
+        : labels[p.name] || p.name;
+
+      const im = document.createElement('img');
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      im.src = p.url;
+      im.alt = locked ? 'Locked level' : b.title;
+
+      b.appendChild(im);
+
+      if (locked) {
+        b.disabled = true;
+
+        const lock = document.createElement('span');
+        lock.className = 'thumb-lock';
+        lock.textContent = '🔒';
+        b.appendChild(lock);
+      } else {
+        b.addEventListener('click', () => {
+          playGallerySelectSound();
+          selectPicture(index);
+        });
+      }
+    } else {
+      b.disabled = true;
+      b.setAttribute('aria-label', 'Empty gallery slot');
+      b.title = 'Empty gallery slot';
+    }
+
+    galleryEl.appendChild(b);
+  }
+
+  updateLevelNavigation();
+}
 
 const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
@@ -541,16 +597,18 @@ newTile.animate([
   duration: 200,
   easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
 });
-
-  if (solvedBoard()) {
+if (solvedBoard()) {
     solved = true;
+
+    const unlockedNext = unlockNextLevel();
+
     showCompletionPopup();
 
     clearInterval(timer);
     timer = null;
-
-    $('status').textContent =
-      `🌸 Congratulations! You completed Yuzuyu's Garden! 🌸 ${moves} moves · ${$('time').textContent}`;
+$('status').textContent =
+  `🌸 Congratulations! You completed Yuzuyu's Garden Puzzle! 🌸 ${moves} moves · ${$('time').textContent}` +
+  (unlockedNext ? ` · Level ${current + 2} unlocked!` : '');
 
    $('bgm').pause();
     submitScore();
@@ -655,32 +713,52 @@ function drawGallery() {
     const p = pictures[index];
     const b = document.createElement('button');
 
+    const locked = p && !isLevelUnlocked(index);
+
     b.type = 'button';
     b.className =
       'thumb' +
       (p && index === current ? ' selected' : '') +
+      (locked ? ' locked' : '') +
       (p ? '' : ' blank');
 
     if (p) {
-      b.title = labels[p.name] || p.name;
+      b.title = locked
+        ? 'Locked level'
+        : labels[p.name] || p.name;
 
       const im = document.createElement('img');
-     im.loading = 'lazy';
-im.decoding = 'async';
+      im.loading = 'lazy';
+      im.decoding = 'async';
       im.src = p.url;
-      im.alt = b.title;
+      im.alt = locked ? 'Locked level' : b.title;
 
       b.appendChild(im);
-      b.addEventListener('click', () => {
-  playGallerySelectSound();
-  selectPicture(index);
-});
+
+      if (locked) {
+        b.disabled = true;
+
+        const lock = document.createElement('span');
+        lock.className = 'thumb-lock';
+        lock.textContent = '🔒';
+        b.appendChild(lock);
+      } else {
+        b.addEventListener('click', () => {
+          playGallerySelectSound();
+          selectPicture(index);
+        });
+      }
     } else {
       b.disabled = true;
       b.setAttribute('aria-label', 'Empty gallery slot');
       b.title = 'Empty gallery slot';
     }
 
+    galleryEl.appendChild(b);
+  }
+
+  updateLevelNavigation();
+}
     galleryEl.appendChild(b);
   }
 
@@ -696,15 +774,20 @@ function changeGalleryPage(direction) {
   drawGallery();
 }
 function selectPicture(i) {
-  if (!pictures.length) return;
+  if (
+    !pictures.length ||
+    i < 0 ||
+    i >= pictures.length ||
+    !isLevelUnlocked(i)
+  ) return;
 
-  current = (i + pictures.length) % pictures.length;
+  current = i;
   galleryPage = Math.floor(current / 9);
 
   const nextImage = new Image();
-nextImage.src = pictures[current].url;
+  nextImage.src = pictures[current].url;
 
-preview.src = pictures[current].url;
+  preview.src = pictures[current].url;
 
   drawGallery();
   newBoard();
@@ -743,8 +826,11 @@ async function loadPictures() {
 
     console.log('Pictures loaded successfully:', pictures);
 
-    current = 0;
-    preview.src = pictures[0].url;
+ levelProgress = loadLevelProgress();
+
+current = 0;
+galleryPage = 0;
+preview.src = pictures[0].url;
 
     const puzzleSelect = $('leaderboardPuzzle');
 
@@ -898,14 +984,23 @@ function updatePuzzleBackground() {
 
     document.querySelectorAll('[data-size]').forEach(b =>
       b.classList.toggle('active', b === btn)
-      );
-     
+    );
+
+    size = Number(btn.dataset.size);
+
+    // Keep the selected level within this size's unlocked progress.
+    current = Math.min(current, getUnlockedLevelIndex());
+    galleryPage = Math.floor(current / 9);
+
+    if (pictures.length) {
+      preview.src = pictures[current].url;
+      drawGallery();
+    }
+
     newBoard();
     updatePuzzleBackground();
-    
   })
-  );
-
+);
     function preloadPuzzleBackgrounds() {
   const images = [
     'assets/3x3%20bcg.png',
