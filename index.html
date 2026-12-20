@@ -143,8 +143,7 @@
 
   <div id="previewContainer" class="preview-container">
   <h2 id="previewTitle"></h2>
-  <button id="previewFullscreen" type="button">⛶ Full screen</button>
-  <img id="preview" class="preview" alt="Complete puzzle picture">
+    <img id="preview" class="preview" alt="Complete puzzle picture">
   </div>
 <div class="audio-controls">
   <button id="bgmToggle" title="Music on/off">♫</button>
@@ -966,15 +965,6 @@ $('previewButton').addEventListener('click', () => {
     playGallerySelectSound();
     setPreview(!hint);
   }
-});
-$('previewFullscreen').addEventListener('click', () => {
-  playGallerySelectSound();
-
-  const container = $('previewContainer');
-  const isFull = container.classList.toggle('preview-fullscreen');
-
-  $('previewFullscreen').textContent =
-    isFull ? '− Zoom out' : '+ Zoom';
 });
 $('previewBackdrop').addEventListener('click', () => {
   if (hint) {
