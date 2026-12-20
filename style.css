@@ -24,7 +24,7 @@ body {
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  background: #f7dce5;
+  background: var(--yuzu-cream);
 }
 
 /* Main garden background */
