@@ -294,7 +294,7 @@ body {
   width: 24%;
   text-align: center;
   font: bold clamp(9px, 1vw, 10px) Georgia, serif;
-  color: #F8E3A5;
+  color: #80634D;
   text-shadow: 0 1px #FFF6DF;
   pointer-events: none;
 }
