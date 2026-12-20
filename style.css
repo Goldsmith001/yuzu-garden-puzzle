@@ -241,6 +241,7 @@ body {
   gap: 3%;
   z-index: 3;
   pointer-events: none;
+  color: var(--yuzu-brown);
 }
 
 #previewButton {
@@ -252,6 +253,7 @@ body {
   font-size: clamp(8px, 0.8vw, 11px);
   pointer-events: auto;
   transform: none;
+  color: var(--yuzu-brown);
 }
 
 .gallery-page-nav {
