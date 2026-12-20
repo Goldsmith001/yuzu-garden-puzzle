@@ -337,7 +337,7 @@ body {
   max-height: 90dvh;
   overflow: auto;
   padding: 12px;
-  background: color: var(--yuzu-brown);
+  background: #80634D;
   border: 8px solid #bd8048;
   border-radius: 12px;
   box-shadow: 0 10px 35px #0009;
