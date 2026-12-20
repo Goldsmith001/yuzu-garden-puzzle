@@ -442,6 +442,14 @@ function finishStoryIntro() {
     });
   }
 }
+$('storyNext').addEventListener('click', () => {
+  if (storyPage < storyPages.length - 1) {
+    storyPage++;
+    showStoryPage();
+  } else {
+    finishStoryIntro();
+  }
+});
 
 $('storySkip').addEventListener('click', finishStoryIntro);
 
