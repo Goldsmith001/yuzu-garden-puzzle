@@ -50,8 +50,8 @@ body {
 /* Playable puzzle board */
 .board-area {
   position: absolute;
-  left: var(--board-left, 32.1%);
-  top: var(--board-top, 20.7%);
+  left: var(--board-left, 32%);
+  top: var(--board-top, 20.8%);
   width: var(--board-width, 37%);
   aspect-ratio: 0.82;
   display: flex;
@@ -301,19 +301,6 @@ body {
   font-weight: bold;
   margin-bottom: 12px;
   }
-
-/* Status message */
-/* Status message */
-.gallery-status {
-  position: relative;
-  width: 100%;
-  text-align: center;
-  margin: 10px 0;
-  font: bold clamp(9px, 1vw, 14px) Georgia, serif;
-  color: #75472c;
-  text-shadow: 0 1px #fff3d4;
-  pointer-events: none;
-}
 
 /* Puzzle preview popup */
 .preview-container {
@@ -977,12 +964,7 @@ body {
     <option value="5">5 × 5</option>
   </select>
       </div>
-
-     <div id="status" class="gallery-status">
-     Ready! Press Shuffle Puzzle
-     </div>
       
-     
        <div id="leaderboardScores">
         Loading scores...
       </div>
@@ -1556,9 +1538,6 @@ function newBoard() {
   setPreview(false);
   resetStats();
   drawBoard();
-
-  $('status').textContent = 'Ready! Press Shuffle Puzzle 🌸';
-}
 
 function drawGallery() {
   galleryEl.innerHTML = '';
