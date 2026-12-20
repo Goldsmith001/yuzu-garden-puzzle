@@ -204,6 +204,31 @@ body {
   border-radius: 3px;
 }
 
+/* Locked levels */
+.thumb {
+  position: relative;
+}
+
+.thumb.locked {
+  cursor: not-allowed;
+}
+
+.thumb.locked img {
+  filter: grayscale(80%) brightness(0.55);
+  opacity: 0.75;
+}
+
+.thumb-lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(18px, 2.5vw, 32px);
+  pointer-events: none;
+  text-shadow: 0 2px 5px #000;
+}
+
 /* Gallery preview and page arrows */
 .gallery-inner-controls {
   position: absolute;
