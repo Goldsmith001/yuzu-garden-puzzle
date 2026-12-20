@@ -41,7 +41,7 @@ body {
 .board-area {
   position: absolute;
   left: var(--board-left, 31.5%);
-  top: var(--board-top, 21.6%);
+  top: var(--board-top, 21.7%);
   width: var(--board-width, 36.6%);
   aspect-ratio: 0.82;
   display: flex;
@@ -208,7 +208,7 @@ body {
 .gallery-inner-controls {
   position: absolute;
   left: 72.1%;
-  top: 57.1%;
+  top: 57.2%;
   width: 24%;
   height: 4.5%;
   display: grid;
@@ -255,7 +255,7 @@ body {
 .gallery-buttons {
   position: absolute;
   left: 72.2%;
-  top: 65.6%;
+  top: 65.7%;
   width: 24.2%;
   height: 16.5%;
   display: grid;
@@ -290,7 +290,7 @@ body {
 .status {
   position: absolute;
   left: 72.3%;
-  top: 23.3%;
+  top: 23.5%;
   width: 24%;
   text-align: center;
   font: bold clamp(9px, 1vw, 12px) Georgia, serif;
