@@ -227,6 +227,72 @@ let timer = null;
 let hint = false;
 let playerName = '';
 let bgmEnabled = true;
+  // Separate saved level progress for each puzzle size.
+const LEVEL_PROGRESS_KEY = 'yuzuyuGardenLevelProgress';
+
+let levelProgress = {
+  3: 0,
+  4: 0,
+  5: 0
+};
+
+function loadLevelProgress() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(LEVEL_PROGRESS_KEY)
+    ) || {};
+
+    return {
+      3: Math.max(0, Math.min(pictures.length - 1, Number(saved[3]) || 0)),
+      4: Math.max(0, Math.min(pictures.length - 1, Number(saved[4]) || 0)),
+      5: Math.max(0, Math.min(pictures.length - 1, Number(saved[5]) || 0))
+    };
+  } catch (error) {
+    return { 3: 0, 4: 0, 5: 0 };
+  }
+}
+
+function saveLevelProgress() {
+  try {
+    localStorage.setItem(
+      LEVEL_PROGRESS_KEY,
+      JSON.stringify(levelProgress)
+    );
+  } catch (error) {
+    console.error('Could not save level progress:', error);
+  }
+}
+
+function getUnlockedLevelIndex() {
+  return levelProgress[size] ?? 0;
+}
+
+function isLevelUnlocked(index) {
+  return index <= getUnlockedLevelIndex();
+}
+
+function unlockNextLevel() {
+  const nextLevel = current + 1;
+
+  if (
+    nextLevel < pictures.length &&
+    nextLevel > getUnlockedLevelIndex()
+  ) {
+    levelProgress[size] = nextLevel;
+    saveLevelProgress();
+    drawGallery();
+    return true;
+  }
+
+  return false;
+}
+
+function updateLevelNavigation() {
+  $('previous').disabled = current <= 0;
+  $('next').disabled =
+    current >= getUnlockedLevelIndex() ||
+    current >= pictures.length - 1;
+}
 let soundEffectsEnabled = true;
   function drawGallery() {
   galleryEl.innerHTML = '';
