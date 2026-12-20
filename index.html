@@ -363,10 +363,13 @@ let soundEffectsEnabled = true;
 
   updateLevelNavigation();
 }
+  updateLevelNavigation();
+}
 
 const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
 const enterButton = $('enterGame');
+
 function enterGarden() {
   playGallerySelectSound();
 
@@ -379,11 +382,7 @@ function enterGarden() {
 
   playerName = name;
 
-  const bgm = $('bgm');
-  bgm.volume = 0.25;
-  bgm.play().catch(error => {
-    console.log('BGM playback error:', error);
-  });
+  $('bgm').pause();
 
   welcomeEl.style.display = 'none';
   startStoryIntro();
