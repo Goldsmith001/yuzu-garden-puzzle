@@ -272,7 +272,17 @@ try {
   console.error('Could not load tree HP:', error);
 }
 
-function restoreTreeHP() {
+  function updateTreeHealth() {
+  const percentage = (treeHP / TREE_MAX_HP) * 100;
+
+  $('treeHealthFill').style.width =
+    `${percentage}%`;
+
+  $('treeHealthText').textContent =
+    `${treeHP} / ${TREE_MAX_HP} HP`;
+}
+
+  function restoreTreeHP() {
   const rewards = {
     3: 1,
     4: 3,
@@ -289,8 +299,9 @@ function restoreTreeHP() {
   } catch (error) {
     console.error('Could not save tree HP:', error);
   }
+updateTreeHealth();
 
-  return treeHP - previousHP;
+return treeHP - previousHP;
 }
   // Separate saved level progress for each puzzle size.
 const LEVEL_PROGRESS_KEY = 'yuzuyuGardenLevelProgress';
@@ -830,12 +841,13 @@ if (solvedBoard()) {
     showCompletionPopup();
 
     clearInterval(timer);
-   timer = null;
-$('status').innerHTML =
-  `Completed! 🌸 +${restoredHP} HP<br>
-  Sacred Yuzu Tree Lv.1: ${treeHP}/${TREE_MAX_HP}`;
-   $('bgm').pause();
-    submitScore();
+  timer = null;
+
+$('status').textContent =
+  `Puzzle Completed! 🌸 +${restoredHP} HP`;
+
+$('bgm').pause();
+submitScore();
   }
 }
 async function playShuffleRattle() {
