@@ -79,8 +79,7 @@
      role="button"
      tabindex="0"
      title="Visit Sacred Yuzu Garden">
-
-  <div class="tree-health-title">
+<div class="tree-health-title" id="treeHealthTitle">
   Sacred Yuzu Tree Lv.1
   </div>
 
@@ -220,7 +219,8 @@ const supabaseClient = window.supabase.createClient(
     <br>
     <button id="completionClose">Close</button>
   </div>
-</div>
+</div><script src="tree.js"></script>
+
 <script>
 (() => {
 'use strict';
@@ -262,53 +262,27 @@ let playerName = '';
 let bgmEnabled = true;
   // Sacred Yuzu Tree - HP restoration
 
-const TREE_MAX_HP = 100;
-const TREE_HP_KEY = 'yuzuyuTreeHP';
+// Sacred Yuzu Tree restoration
 
-let treeHP = 0;
+function updateTreeHealth() {
+  const progress = YuzuTree.getProgress();
 
-try {
-  treeHP = Math.max(
-    0,
-    Math.min(
-      TREE_MAX_HP,
-      Number(localStorage.getItem(TREE_HP_KEY)) || 0
-    )
-  );
-} catch (error) {
-  console.error('Could not load tree HP:', error);
-}
-
-  function updateTreeHealth() {
-  const percentage = (treeHP / TREE_MAX_HP) * 100;
+  $('treeHealthTitle').textContent =
+    `Sacred Yuzu Tree Lv.${progress.level}`;
 
   $('treeHealthFill').style.width =
-    `${percentage}%`;
+    `${progress.percentage}%`;
 
   $('treeHealthText').textContent =
-    `${treeHP} / ${TREE_MAX_HP} HP`;
+    progress.healthText;
 }
 
-  function restoreTreeHP() {
-  const rewards = {
-    3: 1,
-    4: 3,
-    5: 5
-  };
+function restoreTreeHP() {
+  const restoredHP = YuzuTree.restoreHP(size);
 
-  const reward = rewards[size] || 0;
-  const previousHP = treeHP;
+  updateTreeHealth();
 
-  treeHP = Math.min(TREE_MAX_HP, treeHP + reward);
-
-  try {
-    localStorage.setItem(TREE_HP_KEY, String(treeHP));
-  } catch (error) {
-    console.error('Could not save tree HP:', error);
-  }
-updateTreeHealth();
-
-return treeHP - previousHP;
+  return restoredHP;
 }
   // Separate saved level progress for each puzzle size.
 const LEVEL_PROGRESS_KEY = 'yuzuyuGardenLevelProgress';
