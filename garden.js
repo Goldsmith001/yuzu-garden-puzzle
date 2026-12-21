@@ -8,8 +8,12 @@ function updateGarden() {
 const backgrounds = {
   1: 'assets/garden/level-1.webp',
   2: 'assets/garden/level-2.webp',
-  3: 'assets/garden/level-3.webp'
+  3: 'assets/garden/level-3.webp',
+  4: 'assets/garden/level-4.webp'
 };
+
+document.querySelector('.garden-scene').style.backgroundImage =
+  `url("${backgrounds[progress.level] || backgrounds[1]}")`;
 
 document.querySelector('.garden-scene').style.backgroundImage =
   `url("${backgrounds[progress.level] || backgrounds[3]}")`;
