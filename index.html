@@ -673,8 +673,7 @@ function stopTimer() {
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    stopTimer();
-  } else if (started && !solved) {
+    stopTimer();} else if (started && !solved && !$('gardenOverlay').open) {
     startTimer();
   }
 });
@@ -1266,6 +1265,7 @@ function setPreview(show) {
 }
 
 document.addEventListener('keydown', e => {
+  if ($('gardenOverlay').open) return;
   if (e.target.matches('input, textarea')) return;
 
   if (e.key.toLowerCase() === 'h' && pictures.length) {
@@ -1400,6 +1400,78 @@ $('bgmToggle').addEventListener('click', () => {
   $('seToggle').textContent =
     soundEffectsEnabled ? '🔊' : '🔇';
 });
+  
+  // Sacred Garden navigation
+
+const gardenOverlay = $('gardenOverlay');
+const gardenFrame = $('gardenFrame');
+
+function openGarden() {
+  if (gardenOverlay.open) return;
+
+  playGallerySelectSound();
+  stopTimer();
+
+  gardenOverlay.showModal();
+
+  gardenFrame.contentWindow.postMessage(
+    { type: 'refreshGarden' },
+    window.location.origin
+  );
+}
+
+function closeGarden() {
+  if (!gardenOverlay.open) return;
+
+  gardenOverlay.close();
+  updateTreeHealth();
+
+  if (started && !solved && !document.hidden) {
+    startTimer();
+  }
+
+  $('treeHealth').focus();
+}
+
+// Open garden by clicking the HP bar
+
+$('treeHealth').addEventListener('click', openGarden);
+
+$('treeHealth').addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    openGarden();
+  }
+});
+
+// Refresh garden after iframe finishes loading
+
+gardenFrame.addEventListener('load', () => {
+  if (gardenOverlay.open) {
+    gardenFrame.contentWindow.postMessage(
+      { type: 'refreshGarden' },
+      window.location.origin
+    );
+  }
+});
+
+// Receive Return to Puzzle message
+
+window.addEventListener('message', event => {
+  if (
+    event.origin === window.location.origin &&
+    event.source === gardenFrame.contentWindow &&
+    event.data?.type === 'closeGarden'
+  ) {
+    closeGarden();
+  }
+});
+
+gardenOverlay.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeGarden();
+});
+  
   // Start the game
 loadPictures();
 
