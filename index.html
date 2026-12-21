@@ -883,7 +883,7 @@ if (solvedBoard()) {
 
     const unlockedNext = unlockNextLevel();
 
-    showCompletionPopup();
+showCompletionPopup(restoredHP);
 
     clearInterval(timer);
   timer = null;
