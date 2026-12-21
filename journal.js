@@ -294,6 +294,35 @@ $('gardenJournal').addEventListener('close', () => {
   if (started && !solved && !document.hidden) {
     startTimer();
   }
+  $('journalSave').addEventListener('click', async () => {
+  const status = $('journalSaveStatus');
+
+  try {
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(journalData)
+    );
+
+    localStorage.setItem(
+      LEVEL_PROGRESS_KEY,
+      JSON.stringify(levelProgress)
+    );
+
+    status.textContent = '✓ Progress successfully saved!';
+
+    if (navigator.storage?.persist) {
+      try {
+        await navigator.storage.persist();
+      } catch (error) {
+        console.log('Persistent storage unavailable:', error);
+      }
+    }
+
+  } catch (error) {
+    status.textContent = 'Could not save progress.';
+    console.error('Save error:', error);
+  }
+});
 
   $('journalButton').focus();
 });
