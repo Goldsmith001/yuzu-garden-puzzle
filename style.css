@@ -1100,6 +1100,8 @@ body {
   font-size: 12px;
   line-height: 1.2;
   text-align: center;
+}
+
 #treeHealth {
   position: absolute;
   left: 31%;
@@ -1111,7 +1113,6 @@ body {
   text-align: center;
   z-index: 6;
 }
-
 .tree-health-title {
   font-size: clamp(7px, 1vw, 14px);
   font-weight: bold;
