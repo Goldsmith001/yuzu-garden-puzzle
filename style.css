@@ -930,6 +930,16 @@ body {
   .audio-controls button:has(#unused) {
   opacity: 0.5;
 }
+
+/* About popup links */
+.about-popup a {
+  color: var(--yuzu-yellow);
+  text-decoration: underline;
+}
+
+.about-popup a:hover {
+  color: var(--yuzu-green);
+}
 /* Smaller audio buttons on mobile */
 @media (max-width: 600px) {
   .audio-controls {
@@ -964,8 +974,6 @@ body {
 /* =================================
    KOHARU - VISUAL NOVEL INTRO
 ================================= */
-
-/* FIX: Make story intro cover the entire game */
 
 .story-intro {
   position: fixed !important;
