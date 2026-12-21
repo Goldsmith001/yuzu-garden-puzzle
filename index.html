@@ -10,6 +10,7 @@
 
 <body>
   <audio id="bgm" src="./sounds/002_PatrolCatDeparture.mp3" loop preload="auto"></audio>
+  <audio id="templeSound" src="./sounds/temple.mp3" preload="auto"></audio>
 
 <div id="welcome" class="welcome">
   <div class="welcome-box">
@@ -248,6 +249,17 @@ gallerySelectSound.volume = 0.35;
 function playGallerySelectSound() {
   gallerySelectSound.currentTime = 0;
   gallerySelectSound.play().catch(() => {});
+}
+  function playTempleSound() {
+  if (!soundEffectsEnabled) return;
+
+  const sound = $('templeSound');
+  sound.volume = 0.5;
+  sound.currentTime = 0;
+
+  sound.play().catch(error => {
+    console.error('Temple sound error:', error);
+  });
 }
 function escapeHTML(text) {
   return String(text).replace(/[&<>"']/g, char => ({
@@ -1439,10 +1451,10 @@ $('bgmToggle').addEventListener('click', () => {
 const gardenOverlay = $('gardenOverlay');
 const gardenFrame = $('gardenFrame');
 
-function openGarden() {
+  function openGarden() {
   if (gardenOverlay.open) return;
 
-  playGallerySelectSound();
+  playTempleSound();
   stopTimer();
 
   gardenOverlay.showModal();
