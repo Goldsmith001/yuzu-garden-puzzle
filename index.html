@@ -545,6 +545,7 @@ function startStoryIntro() {
 
 function showStoryPage() {
   const page = storyPages[storyPage];
+  recordJournalChapter(page.chapter);
 
   $('storyChapter').textContent = page.chapter;
   $('storyText').textContent = page.text;
@@ -933,9 +934,11 @@ newTile.animate([
 if (solvedBoard()) {
     solved = true;
 
-    const restoredHP = restoreTreeHP();
+  const restoredHP = restoreTreeHP();
 
-    const unlockedNext = unlockNextLevel();
+const unlockedNext = unlockNextLevel();
+
+recordJournalCompletion(restoredHP);
 
 showCompletionPopup(restoredHP);
 
