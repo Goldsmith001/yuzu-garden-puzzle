@@ -818,9 +818,9 @@ if (solvedBoard()) {
 
     clearInterval(timer);
    timer = null;
-
-$('status').textContent =
-  `Puzzle Completed! 🌸 +${restoredHP} HP | Sacred Yuzu Tree Lv.1: ${treeHP}/${TREE_MAX_HP} HP`;
+$('status').innerHTML =
+  `Completed! 🌸 +${restoredHP} HP<br>
+  Sacred Yuzu Tree Lv.1: ${treeHP}/${TREE_MAX_HP}`;
    $('bgm').pause();
     submitScore();
   }
