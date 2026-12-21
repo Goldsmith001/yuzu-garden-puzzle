@@ -3,6 +3,16 @@
 
 function updateGarden() {
   const progress = YuzuTree.getProgress();
+  
+  // Change garden artwork according to tree level
+
+  const backgrounds = {
+    1: 'assets/garden/level-1.webp',
+    2: 'assets/garden/level-2.webp'
+  };
+
+  document.querySelector('.garden-scene').style.backgroundImage =
+    `url("${backgrounds[progress.level] || backgrounds[2]}")`;
 
   document.getElementById('treeLevel').textContent =
     `Lv.${progress.level} — ${progress.name}`;
