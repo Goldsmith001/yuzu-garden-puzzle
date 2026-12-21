@@ -1657,6 +1657,156 @@ $('exportSave').addEventListener('click', () => {
     console.error('Export save error:', error);
   }
 });
+  // Import garden progress
+
+$('importSave').addEventListener('click', () => {
+  $('importSaveFile').click();
+});
+
+$('importSaveFile').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  const status = $('journalSaveStatus');
+
+  if (!file) return;
+
+  try {
+    if (!pictures.length) {
+      throw new Error('Please wait for the game to load.');
+    }
+
+    if (file.size > 1000000) {
+      throw new Error('Save file is too large.');
+    }
+
+    const save = JSON.parse(await file.text());
+
+    // Validate the save file
+
+    if (
+      save.game !== 'YuzuyuGardenPuzzle' ||
+      save.version !== 1
+    ) {
+      throw new Error('Invalid garden save file.');
+    }
+
+    if (
+      !Number.isInteger(save.treeHP) ||
+      save.treeHP < 0 ||
+      save.treeHP > 600
+    ) {
+      throw new Error('Invalid tree HP.');
+    }
+
+    for (const difficulty of [3, 4, 5]) {
+      const progress = save.levelProgress?.[difficulty];
+
+      if (
+        !Number.isInteger(progress) ||
+        progress < 0 ||
+        progress >= pictures.length
+      ) {
+        throw new Error('Invalid puzzle progress.');
+      }
+    }
+
+    const journal = save.journal;
+
+    if (
+      !journal ||
+      !Number.isSafeInteger(journal.puzzles) ||
+      journal.puzzles < 0 ||
+      !Number.isSafeInteger(journal.hp) ||
+      journal.hp < 0 ||
+      !Array.isArray(journal.illustrations) ||
+      !Array.isArray(journal.chapters) ||
+      !journal.illustrations.every(name =>
+        pictures.some(picture => picture.name === name)
+      ) ||
+      !journal.chapters.every(chapter =>
+        storyPages.some(page => page.chapter === chapter)
+      )
+    ) {
+      throw new Error('Invalid journal data.');
+    }
+
+    // Ask before overwriting existing progress
+
+    const confirmed = confirm(
+      'Import this garden save?\n\n' +
+      'This will replace your current garden progress.'
+    );
+
+    if (!confirmed) {
+      status.textContent = 'Import cancelled.';
+      return;
+    }
+
+    // Keep a temporary backup in case saving fails
+
+    const keys = [
+      'yuzuyuTreeHP',
+      LEVEL_PROGRESS_KEY,
+      JOURNAL_KEY
+    ];
+
+    const previous = keys.map(key =>
+      localStorage.getItem(key)
+    );
+
+    const restoredJournal = {
+      puzzles: journal.puzzles,
+      hp: journal.hp,
+      illustrations: journal.illustrations,
+      chapters: journal.chapters,
+      milestones: {}
+    };
+
+    try {
+      localStorage.setItem(
+        'yuzuyuTreeHP',
+        String(save.treeHP)
+      );
+
+      localStorage.setItem(
+        LEVEL_PROGRESS_KEY,
+        JSON.stringify(save.levelProgress)
+      );
+
+      localStorage.setItem(
+        JOURNAL_KEY,
+        JSON.stringify(restoredJournal)
+      );
+
+    } catch (error) {
+      // Restore existing data if importing fails
+
+      keys.forEach((key, index) => {
+        if (previous[index] === null) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, previous[index]);
+        }
+      });
+
+      throw error;
+    }
+
+    status.textContent = '✓ Garden progress restored!';
+
+    alert(
+      'Garden progress successfully restored!\n\n' +
+      'The game will now reload.'
+    );
+
+    location.reload();
+
+  } catch (error) {
+    status.textContent = 'Import failed: ' + error.message;
+    console.error('Import error:', error);
+  } finally {
+    event.target.value = '';
+  }
+});
 // Start the game
 
 updateTreeHealth();
