@@ -174,3 +174,43 @@
   color: #648842;
   min-height: 18px;
 }
+/* Journal save controls */
+
+.journal-save-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.journal-save-controls button {
+  margin: 0;
+  padding: 10px 16px;
+  background: #A9C987;
+  color: #354D29;
+  border: 2px solid #80634D;
+  border-radius: 8px;
+  font: bold 14px Georgia, serif;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.journal-save-controls button:hover {
+  background: #F8E3A5;
+}
+
+.journal-save-controls button:active {
+  transform: translateY(2px);
+}
+
+#importSaveFile {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .journal-save-controls button {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+}
