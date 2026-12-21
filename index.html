@@ -1379,17 +1379,23 @@ document.addEventListener('fullscreenchange', () => {
     ? 'Exit fullscreen'
     : 'Enter fullscreen';
 });
-function showCompletionPopup() {
+function showCompletionPopup(restoredHP) {
   const picture = pictures[current];
   const song = puzzleSongs[picture.name];
 
   $('completionImage').src = picture.url;
+
   $('completionTitle').textContent =
     labels[picture.name] || 'Beautifully done!';
 
+  $('completionHP').textContent =
+    `+${restoredHP} HP`;
+
   $('completionPlayer').style.display = 'none';
   $('completionPlayer').src = '';
-  $('completionPlay').style.display = song ? 'inline-block' : 'none';
+
+  $('completionPlay').style.display =
+    song ? 'inline-block' : 'none';
 
   $('completionBackdrop').classList.add('show');
 }
