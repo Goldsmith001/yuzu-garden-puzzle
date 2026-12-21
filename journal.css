@@ -156,3 +156,21 @@
     font-size: 24px;
   }
 }
+#journalSave {
+  display: block;
+  margin: 15px auto;
+  padding: 10px 24px;
+  background: #A9C987;
+  color: #354D29;
+  border: 2px solid #80634D;
+  border-radius: 10px;
+  font: bold 16px Georgia, serif;
+  cursor: pointer;
+}
+
+#journalSaveStatus {
+  text-align: center;
+  font-size: 13px;
+  color: #648842;
+  min-height: 18px;
+}
