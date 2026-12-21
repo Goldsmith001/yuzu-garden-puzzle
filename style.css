@@ -1096,3 +1096,8 @@ body {
     padding: 10px 18px !important;
   }
 }
+#status {
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
