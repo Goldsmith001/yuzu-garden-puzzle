@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#f6dce4">
 <title>Norimaki Yuzuyu — Garden Puzzle</title>
 <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="journal.css">
 </head>
 
 <body>
@@ -175,6 +176,9 @@
 <div class="audio-controls">
   <button id="bgmToggle" title="Music on/off">♫</button>
   <button id="seToggle" title="Sound effects on/off">🔊</button>
+  <button id="journalButton" title="Garden Journal">
+  📖
+</button>
 </div>
 
 </main>
@@ -234,7 +238,57 @@ const supabaseClient = window.supabase.createClient(
 
   </div>
 </div>
+<dialog id="gardenJournal">
 
+  <button id="journalClose" aria-label="Close journal">×</button>
+
+  <h2 id="journalTitle">Garden Journal</h2>
+
+  <p class="journal-quote">
+    Every great tree begins with a little seed of hope.
+  </p>
+
+  <h3>Your Journey</h3>
+
+  <div class="journal-stats">
+
+    <div>
+      <strong id="journalPuzzles">0</strong>
+      Puzzles completed
+    </div>
+
+    <div>
+      <strong id="journalHP">0</strong>
+      HP restored
+    </div>
+
+  </div>
+
+  <p class="journal-note">Recorded since the journal was introduced.</p>
+
+  <h3>Sacred Tree Milestones</h3>
+
+  <div id="journalMilestones"></div>
+
+  <h3>Collection</h3>
+
+  <p>Illustrations: <strong id="journalImages">0 / 36</strong></p>
+  <p>Songs: <strong id="journalSongs">0 / 36</strong></p>
+
+  <div id="journalCollection"></div>
+
+  <iframe
+    id="journalPlayer"
+    title="Unlocked song player"
+    allow="autoplay; fullscreen"
+    hidden>
+  </iframe>
+
+  <h3>Story Chapters</h3>
+
+  <div id="journalChapters"></div>
+
+</dialog>
 <script src="tree.js"></script>
 </div><script src="tree.js"></script>
 
@@ -1522,6 +1576,6 @@ loadPictures();
 
 })();
 </script>
-
+<script src="journal.js"></script>
 </body>
 </html>
