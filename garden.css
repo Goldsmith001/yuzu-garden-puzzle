@@ -1,1 +1,127 @@
 
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #211b18;
+  font-family: Georgia, serif;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sacred Yuzu Garden background */
+
+.garden-scene {
+  position: relative;
+  width: min(100vw, calc(100dvh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  background: url('./assets/garden/level-1.webp')
+    center / contain no-repeat;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Sacred tree name and level */
+
+.tree-title {
+  position: absolute;
+  left: 69%;
+  top: 4.5%;
+  width: 28%;
+  height: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #FFF6DF;
+  font-size: 2.8cqw;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 2px 2px 3px #422514;
+}
+
+#treeLevel {
+  font-size: 2cqw;
+  margin-top: 1%;
+}
+
+/* Sacred tree HP bar */
+
+.garden-health {
+  position: absolute;
+  left: 52.3%;
+  top: 64.5%;
+  width: 32.8%;
+  height: 4.3%;
+  border-radius: 0 20px 20px 0;
+  overflow: hidden;
+}
+
+#gardenHealthFill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    #a4d76b,
+    #55952e
+  );
+  transition: width 0.6s ease;
+}
+
+#gardenHealthText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 2.2cqw;
+  font-weight: bold;
+  text-shadow: 2px 2px 3px #000;
+}
+
+/* Koharu's dialogue */
+
+.koharu-dialogue {
+  position: absolute;
+  left: 24%;
+  top: 79%;
+  width: 43%;
+  height: 14%;
+  color: #633B25;
+  font-size: 1.9cqw;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-y: auto;
+}
+
+/* Invisible Return to Puzzle button */
+
+#returnToPuzzle {
+  position: absolute;
+  left: 72%;
+  top: 82%;
+  width: 27%;
+  height: 9%;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+#returnToPuzzle:hover {
+  background: rgba(255, 230, 180, 0.08);
+}
+
+#returnToPuzzle:active {
+  background: rgba(0, 0, 0, 0.12);
+}
