@@ -1,0 +1,158 @@
+#gardenJournal {
+  width: min(650px, 94vw);
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 28px;
+  background: #FFF6DF;
+  color: #80634D;
+  border: 5px solid #E9A45E;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px #0006;
+  font-family: Georgia, serif;
+}
+
+#gardenJournal::backdrop {
+  background: rgba(30, 25, 20, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+#journalTitle {
+  text-align: center;
+  font-size: clamp(22px, 3vw, 32px);
+  margin: 10px 0;
+  color: #80634D;
+}
+
+#journalClose {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 28px;
+  border: none;
+  background: transparent;
+  color: #80634D;
+  cursor: pointer;
+}
+
+.journal-quote {
+  text-align: center;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+#gardenJournal h3 {
+  color: #80634D;
+  border-bottom: 1px solid #E9A45E;
+  padding-bottom: 8px;
+  margin-top: 25px;
+}
+
+.journal-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.journal-stats div {
+  padding: 15px;
+  text-align: center;
+  background: #F8E3A5;
+  border-radius: 12px;
+}
+
+.journal-stats strong {
+  display: block;
+  font-size: 32px;
+  color: #648842;
+  margin-bottom: 5px;
+}
+
+.journal-note {
+  font-size: 12px;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.journal-milestone {
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 8px;
+  background: #F8E3A5;
+}
+
+.journal-milestone.unlocked {
+  background: #A9C987;
+  color: #354D29;
+}
+
+.journal-milestone.locked {
+  opacity: 0.55;
+}
+
+#journalCollection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.journal-item {
+  text-align: center;
+  padding: 6px;
+  border: 1px solid #E9A45E;
+  border-radius: 8px;
+}
+
+.journal-item img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.journal-item button {
+  background: #A9C987;
+  color: #354D29;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+#journalPlayer {
+  width: 100%;
+  height: 144px;
+  margin-top: 15px;
+  border: none;
+}
+
+#journalChapters details {
+  margin: 10px 0;
+  padding: 10px;
+  background: #F8E3A5;
+  border-radius: 8px;
+}
+
+#journalChapters summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#journalChapters img {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  #gardenJournal {
+    padding: 15px;
+  }
+
+  #journalCollection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .journal-stats strong {
+    font-size: 24px;
+  }
+}
