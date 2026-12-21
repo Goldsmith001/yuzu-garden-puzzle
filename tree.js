@@ -1,0 +1,96 @@
+// Sacred Yuzu Tree progression
+
+const YuzuTree = (() => {
+
+  const HP_KEY = 'yuzuyuTreeHP';
+
+  const stages = [
+    { level: 1, name: 'Silent Remnant', requiredHP: 100 },
+    { level: 2, name: 'First Awakening', requiredHP: 200 },
+    { level: 3, name: 'Sacred Bloom', requiredHP: 300 },
+    { level: 4, name: 'Guardian Reborn', requiredHP: 0 }
+  ];
+
+  const rewards = {
+    3: 1,
+    4: 3,
+    5: 5
+  };
+
+  const MAX_TOTAL_HP = stages.reduce(
+    (total, stage) => total + stage.requiredHP, 0
+  );
+
+  function readHP() {
+    try {
+      return Math.max(
+        0,
+        Math.min(
+          MAX_TOTAL_HP,
+          Number(localStorage.getItem(HP_KEY)) || 0
+        )
+      );
+    } catch (error) {
+      console.error('Could not load tree HP:', error);
+      return 0;
+    }
+  }
+
+  function getProgress(totalHP = readHP()) {
+    let remainingHP = totalHP;
+
+    for (const stage of stages) {
+
+      if (stage.requiredHP === 0) {
+        return {
+          level: stage.level,
+          name: stage.name,
+          percentage: 100,
+          healthText: 'Fully Restored',
+          complete: true
+        };
+      }
+
+      if (remainingHP < stage.requiredHP) {
+        return {
+          level: stage.level,
+          name: stage.name,
+          hp: remainingHP,
+          maxHP: stage.requiredHP,
+          percentage:
+            remainingHP / stage.requiredHP * 100,
+          healthText:
+            `${remainingHP} / ${stage.requiredHP} HP`,
+          complete: false
+        };
+      }
+
+      remainingHP -= stage.requiredHP;
+    }
+  }
+
+  function restoreHP(size) {
+    const previousHP = readHP();
+
+    const totalHP = Math.min(
+      MAX_TOTAL_HP,
+      previousHP + (rewards[size] || 0)
+    );
+
+    try {
+      localStorage.setItem(HP_KEY, String(totalHP));
+    } catch (error) {
+      console.error('Could not save tree HP:', error);
+      return 0;
+    }
+
+    return totalHP - previousHP;
+  }
+
+  return {
+    readHP,
+    getProgress,
+    restoreHP
+  };
+
+})();
