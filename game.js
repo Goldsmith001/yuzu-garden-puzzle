@@ -1609,7 +1609,54 @@ $('journalSave').addEventListener('click', async () => {
     console.error('Save error:', error);
   }
 });
+// Export garden progress
 
+$('exportSave').addEventListener('click', () => {
+  const status = $('journalSaveStatus');
+
+  try {
+    if (!pictures.length) {
+      status.textContent = 'Please wait for the game to load.';
+      return;
+    }
+
+    const saveData = {
+      game: 'YuzuyuGardenPuzzle',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+
+      playerName: playerName,
+      treeHP: YuzuTree.readHP(),
+      levelProgress: levelProgress,
+      journal: journalData
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(saveData, null, 2)],
+      { type: 'application/json' }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download =
+      `Yuzuyu-Garden-Save-${new Date().toISOString().slice(0, 10)}.json`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    status.textContent = '✓ Garden backup download started!';
+
+  } catch (error) {
+    status.textContent = 'Could not export garden progress.';
+    console.error('Export save error:', error);
+  }
+});
 // Start the game
 
 updateTreeHealth();
