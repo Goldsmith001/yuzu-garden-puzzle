@@ -75,8 +75,11 @@
     <div class="live-stat"><strong id="moves">0</strong></div>
     <div class="live-stat"><strong id="time">00:00</strong></div>
   </div>
+<div id="treeHealth"
+     role="button"
+     tabindex="0"
+     title="Visit Sacred Yuzu Garden">
 
-<div id="treeHealth">
   <div class="tree-health-title">
     🌳 Sacred Yuzu Tree Lv.1
   </div>
@@ -175,7 +178,13 @@
 </div>
 
 </main>
-  
+  <dialog id="gardenOverlay" aria-label="Sacred Yuzu Garden">
+  <iframe
+    id="gardenFrame"
+    src="garden.html"
+    title="Sacred Yuzu Garden">
+  </iframe>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
