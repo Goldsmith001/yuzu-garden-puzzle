@@ -248,8 +248,23 @@ const supabaseClient = window.supabase.createClient(
 
   <h2 id="journalTitle">Garden Journal</h2>
 
+<div class="journal-save-controls">
+
   <button id="journalSave">Save Progress</button>
-  <p id="journalSaveStatus" role="status"></p>
+
+  <button id="exportSave">Export Save</button>
+
+  <button id="importSave">Import Save</button>
+
+  <input
+    id="importSaveFile"
+    type="file"
+    accept=".json,application/json"
+    hidden>
+
+</div>
+
+<p id="journalSaveStatus" role="status"></p>
 
   <p class="journal-quote">
     Every great tree begins with a little seed of hope.
