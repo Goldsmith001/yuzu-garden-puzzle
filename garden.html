@@ -1,1 +1,39 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sacred Yuzu Garden</title>
+  <link rel="stylesheet" href="garden.css">
+</head>
+<body>
+
+  <main class="garden-scene">
+
+    <div class="tree-title">
+      <div>Sacred Yuzu Tree</div>
+      <div id="treeLevel">Lv.1 — Silent Remnant</div>
+    </div>
+
+    <div class="garden-health">
+      <div id="gardenHealthFill"></div>
+      <span id="gardenHealthText">0 / 100 HP</span>
+    </div>
+
+    <div class="koharu-dialogue" id="koharuDialogue">
+      Welcome to the Sacred Yuzu Garden.
+      The tree is still weak... but it has not given up.
+      Through meditation, we can restore its life together.
+    </div>
+
+    <button id="returnToPuzzle"
+      aria-label="Return to Puzzle">
+    </button>
+
+  </main>
+
+  <script src="garden.js"></script>
+
+</body>
+</html>
