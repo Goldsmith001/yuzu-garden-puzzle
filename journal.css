@@ -434,4 +434,28 @@
   color: #80634D;
   padding: 8px;
   margin-bottom: 5px;
+  #journalPlayerHealth {
+  color: #80634D;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+}
+
+#journalInventoryStatus {
+  color: #80634D;
+  font-size: 14px;
+  text-align: center;
+}
+
+.inventory-action {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.inventory-action:hover .inventory-slot {
+  box-shadow: 0 0 8px #E9A45E;
+}
 }
