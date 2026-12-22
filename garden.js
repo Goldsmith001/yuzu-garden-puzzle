@@ -12,14 +12,8 @@ const backgrounds = {
   4: 'assets/garden/level-4.webp'
 };
 
-document.querySelector('.garden-scene').style.backgroundImage =
-  `url("${backgrounds[progress.level] || backgrounds[1]}")`;
-
-document.querySelector('.garden-scene').style.backgroundImage =
-  `url("${backgrounds[progress.level] || backgrounds[3]}")`;
-
   document.querySelector('.garden-scene').style.backgroundImage =
-    `url("${backgrounds[progress.level] || backgrounds[2]}")`;
+  `url("${backgrounds[progress.level] || backgrounds[1]}")`;
 
   document.getElementById('treeLevel').textContent =
     `Lv.${progress.level} — ${progress.name}`;
