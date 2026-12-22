@@ -51,6 +51,35 @@ const YuzuItems = (() => {
       healing: 50
     }
   };
+  const lightSources = {
+  candle: {
+    name: 'Candle',
+    minutes: 5,
+    icon: '🕯️',
+    color: '#BFBFBF'
+  },
+
+  torch: {
+    name: 'Torch',
+    minutes: 10,
+    icon: '🔥',
+    color: '#A9C987'
+  },
+
+  lantern: {
+    name: 'Lantern',
+    minutes: 15,
+    icon: '🏮',
+    color: '#75AAFF'
+  },
+
+  sacredLantern: {
+    name: 'Sacred Lantern',
+    minutes: 30,
+    icon: '✨',
+    color: '#E9A45E'
+  }
+};
 
 const dropChances = {
   3: { weapon: 0.15, fruit: 0.20, carrot: 0.25 },
