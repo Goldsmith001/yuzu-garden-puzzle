@@ -1629,7 +1629,6 @@ bossHP: 1000,
     ) || {};
 
    return {
-  return {
   playerHP: Number.isSafeInteger(saved.playerHP)
     ? Math.max(0, Math.min(100, saved.playerHP))
     : 100,
