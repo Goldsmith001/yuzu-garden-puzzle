@@ -1656,6 +1656,7 @@ rabbitRescued: false,
   exploration: YuzuExploration.normalize(),
   playerHP: 100,
 bossHP: 1000,
+  bossIntroSeen: false,
   milestones: {}
 };
   try {
@@ -1676,6 +1677,7 @@ bossHP: 1000,
   hp: Number(saved.hp) || 0,
   dungeonGateUnlocked: saved.dungeonGateUnlocked === true,
      shrineIntroSeen: saved.shrineIntroSeen === true,
+     bossIntroSeen: saved.bossIntroSeen === true,
       sacredKeys: Number.isSafeInteger(saved.sacredKeys)
   && saved.sacredKeys >= 0
     ? Math.min(1, saved.sacredKeys)
@@ -2248,6 +2250,7 @@ bossHP: Number.isSafeInteger(journal.bossHP)
       ...loadItemInventory(journal),
   dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
       shrineIntroSeen: journal.shrineIntroSeen === true,
+      bossIntroSeen: journal.bossIntroSeen === true,
   sacredKeys: Number.isSafeInteger(journal.sacredKeys)
     && journal.sacredKeys >= 0
     ? Math.min(1, journal.sacredKeys)
