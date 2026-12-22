@@ -27,9 +27,14 @@ const backgrounds = {
   let dialogue = '';
 
   switch (progress.level) {
+case 1:
+  if (progress.awaitingTalisman) {
+    dialogue =
+      'The sacred wood has gathered enough strength, ' +
+      'but a fragment of its spiritual power is still missing. ' +
+      'Perhaps Gakuro holds the answer.';
 
-    case 1:
-      if (progress.hp === 0) {
+  } else if (progress.hp === 0) {
         dialogue =
           'A small spark of life still remains within the sacred wood. Our journey begins here.';
       } else if (progress.percentage < 50) {
