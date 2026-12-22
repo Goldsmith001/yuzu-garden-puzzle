@@ -1580,6 +1580,7 @@ return {
   lights,
   carrots,
   rabbitAffection,
+  exploration: YuzuExploration.normalize(saved.exploration),
 
   rabbitName: typeof saved.rabbitName === 'string'
     ? saved.rabbitName.trim().slice(0, 20)
@@ -1605,6 +1606,7 @@ fruits: {},
   rabbitAffection: 0,
   rabbitName: '',
 rabbitRescued: false,
+  exploration: YuzuExploration.normalize(),
   milestones: {}
 };
   try {
