@@ -128,15 +128,7 @@ function adoptRabbit(name) {
       JSON.stringify(journal)
     );
 
-    return true;
-
-  } catch (error) {
-    console.error('Rabbit adoption failed:', error);
-    return false;
-  }
-}
-
-    return true;
+  return true;
 
   } catch (error) {
     console.error('Rabbit adoption failed:', error);
