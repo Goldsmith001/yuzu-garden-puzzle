@@ -1268,14 +1268,36 @@ $('bgmToggle').addEventListener('click', () => {
 
 const gardenOverlay = $('gardenOverlay');
 const gardenFrame = $('gardenFrame');
+let resumePuzzleBgm = false;
+
+function updateShrineBgm() {
+  const music = $('shrineBgm');
+
+  const inShrine =
+    gardenFrame.contentWindow.location.pathname
+      .endsWith('/garden.html');
+
+  music.volume = 0.25;
+
+  if (gardenOverlay.open && inShrine && bgmEnabled) {
+    music.play().catch(() => {});
+  } else {
+    music.pause();
+  }
+}
 
   function openGarden() {
   if (gardenOverlay.open) return;
 
   playTempleSound();
   stopTimer();
+resumePuzzleBgm = !$('bgm').paused;
 
-  gardenOverlay.showModal();
+$('bgm').pause();
+
+gardenOverlay.showModal();
+
+updateShrineBgm();
 
   gardenFrame.contentWindow.postMessage(
     { type: 'refreshGarden' },
@@ -1285,8 +1307,15 @@ const gardenFrame = $('gardenFrame');
 
 function closeGarden() {
   if (!gardenOverlay.open) return;
+$('shrineBgm').pause();
 
-  gardenOverlay.close();
+gardenOverlay.close();
+
+if (resumePuzzleBgm && bgmEnabled) {
+  $('bgm').play().catch(() => {});
+}
+
+resumePuzzleBgm = false;
   updateTreeHealth();
 
   if (started && !solved && !document.hidden) {
@@ -1310,6 +1339,7 @@ $('treeHealth').addEventListener('keydown', event => {
 // Refresh garden after iframe finishes loading
 
 gardenFrame.addEventListener('load', () => {
+  updateShrineBgm();
   if (gardenOverlay.open) {
     gardenFrame.contentWindow.postMessage(
       { type: 'refreshGarden' },
