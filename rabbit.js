@@ -3,43 +3,45 @@
 const JOURNAL_KEY = 'yuzuyuGardenJournal';
 const MAX_AFFECTION = 1000;
 
+
 const rabbitLevels = [
   {
     level: 1,
     name: 'Shrine Visitor',
     required: 0,
-    chance: 0.10,
+    chance: 0.05,
     healing: 1
   },
   {
     level: 2,
     name: 'Little Friend',
     required: 100,
-    chance: 0.15,
-    healing: 2
+    chance: 0.10,
+    healing: 1
   },
   {
     level: 3,
     name: 'Loyal Companion',
     required: 250,
-    chance: 0.20,
-    healing: 3
+    chance: 0.15,
+    healing: 1
   },
   {
     level: 4,
     name: 'Sacred Companion',
     required: 500,
-    chance: 0.25,
-    healing: 4
+    chance: 0.20,
+    healing: 2
   },
   {
     level: 5,
     name: 'Guardian of Fortune',
     required: 1000,
-    chance: 0.30,
-    healing: 5
+    chance: 0.20,
+    healing: 2
   }
 ];
+
 
 const $ = id => document.getElementById(id);
 
