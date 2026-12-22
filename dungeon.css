@@ -143,3 +143,75 @@ body {
     font-size: 9px;
   }
 }
+/* Dungeon exploration */
+
+#explorationPanel {
+  margin: 12px 0;
+  padding: 12px;
+  background: rgba(15, 12, 20, 0.85);
+  border: 1px solid var(--yuzu-brown);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.exploration-track {
+  height: 18px;
+  background: #49392c;
+  border: 1px solid var(--yuzu-yellow);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#explorationFill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(#F8E3A5, #E9A45E);
+  transition: width 0.5s ease;
+}
+
+#explorationRemaining {
+  color: var(--yuzu-yellow);
+  font-weight: bold;
+  font-size: clamp(12px, 1.5vw, 20px);
+  margin: 8px 0;
+}
+
+#lightRemaining {
+  color: var(--yuzu-cream);
+  margin: 6px 0;
+}
+
+#explorationLights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#explorationLights button {
+  padding: 8px;
+  border: 1px solid var(--yuzu-brown);
+  border-radius: 8px;
+  background: #49392c;
+  color: var(--yuzu-yellow);
+  cursor: pointer;
+}
+
+#explorationLights button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  #explorationPanel {
+    padding: 5px;
+  }
+
+  #explorationLights button {
+    padding: 3px;
+    font-size: 9px;
+  }
+
+  #lightRemaining {
+    font-size: 10px;
+  }
+}
