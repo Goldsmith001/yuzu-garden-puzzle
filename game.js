@@ -209,6 +209,7 @@ function enterGarden() {
   }
 
   playerName = name;
+  sessionStorage.setItem('yuzuyuPlayerName', playerName);
 
   $('bgm').pause();
 
