@@ -1625,9 +1625,9 @@ function renderJournalChapters() {
     const details = document.createElement('details');
     const heading = document.createElement('summary');
     const text = document.createElement('p');
+heading.textContent = page.chapter;
 
-    heading.textContent = page.chapter;
-text.textContent =
+    text.textContent =
   page.text.replaceAll('{playerName}', () => playerName);
 
     details.appendChild(heading);
