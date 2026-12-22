@@ -438,7 +438,16 @@ const labels = {
   '033.webp': 'The Heart of the Clockwork Engine',
   '034.webp': 'Yuzuyu’s Royal Bakery',
   '035.webp': 'The Forgotten Coral Desert',
-  '036.webp': 'The Tower of Eternal Time'
+  '036.webp': 'The Tower of Eternal Time',
+    '037.webp': 'Yuzuyu’s Claybound Dreams',
+  '038.webp': 'Wings in the Glasshouse',
+  '039.webp': 'The Lost Temple of Yuzu',
+  '040.webp': 'Yuzuyu’s Golden Victory',
+  '041.webp': 'Sunset at the Starlight Diner',
+  '042.webp': 'The Little Toymaker',
+  '043.webp': 'Bell of the Mountain Monastery',
+  '044.webp': 'Yuzuyu’s Blooming Atelier',
+  '045.webp': 'The Last Train Home'
 };
   
 const puzzleSongs = {
