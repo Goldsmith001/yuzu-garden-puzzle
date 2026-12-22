@@ -105,3 +105,42 @@ document.getElementById('enterDungeon')
   .addEventListener('click', () => {
     window.location.href = 'dungeon.html';
   });
+// Rabbit Sanctuary navigation
+
+const rabbitButton =
+  document.getElementById('enterRabbit');
+
+function updateRabbitButton() {
+  try {
+    const journal = JSON.parse(
+      localStorage.getItem('yuzuyuGardenJournal')
+    ) || {};
+
+    rabbitButton.hidden =
+      journal.rabbitRescued !== true;
+
+  } catch (error) {
+    rabbitButton.hidden = true;
+
+    console.error('Rabbit loading error:', error);
+  }
+}
+
+rabbitButton.addEventListener('click', () => {
+  if (!rabbitButton.hidden) {
+    window.location.href = 'rabbit.html';
+  }
+});
+
+window.addEventListener('storage', updateRabbitButton);
+
+window.addEventListener('message', event => {
+  if (
+    event.origin === window.location.origin &&
+    event.data?.type === 'refreshGarden'
+  ) {
+    updateRabbitButton();
+  }
+});
+
+updateRabbitButton();
