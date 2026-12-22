@@ -82,34 +82,36 @@ const dropChances = {
   }
 
   function rollRewards(size) {
-    const chance = dropChances[size];
+  const chance = dropChances[size];
 
-    let weapon = null;
-    let fruit = null;
+  let weapon = null;
+  let fruit = null;
 
-    if (chance) {
-      if (Math.random() < chance.weapon) {
-        const grade = rollGrade(size);
+  if (chance) {
+    if (Math.random() < chance.weapon) {
+      const grade = rollGrade(size);
 
-        weapon = {
-          grade: grade,
-          uses: grades[grade].uses
-        };
-      }
-
-      if (Math.random() < chance.fruit) {
-        fruit = rollGrade(size);
-      }
+      weapon = {
+        grade: grade,
+        uses: grades[grade].uses
+      };
     }
 
-   const carrot =
-  Math.random() < (chance?.carrot || 0);
+    if (Math.random() < chance.fruit) {
+      fruit = rollGrade(size);
+    }
+  }
 
-return { weapon, fruit, carrot };
-  return {
-    grades,
-    rollGrade,
-    rollRewards
-  };
+  const carrot =
+    Math.random() < (chance?.carrot || 0);
+
+  return { weapon, fruit, carrot };
+}
+
+return {
+  grades,
+  rollGrade,
+  rollRewards
+};
 
 })();
