@@ -1276,8 +1276,81 @@ document.addEventListener('fullscreenchange', () => {
 function showCompletionPopup(restoredHP, rewards = {}) {
   const picture = pictures[current];
   const song = puzzleSongs[picture.name];
+const { keyDropped, weapon, fruit, carrot } = rewards;
 
-  const { keyDropped, weapon, fruit } = rewards;
+$('completionImage').src = picture.url;
+
+$('completionTitle').textContent =
+  labels[picture.name] || 'Beautifully done!';
+
+$('completionHP').textContent = `+${restoredHP} HP`;
+
+$('completionKeyReward').hidden = !keyDropped;
+
+const container = $('completionItemRewards');
+
+container.replaceChildren();
+
+function showItem(icon, name, color, stats) {
+  const item = document.createElement('div');
+
+  item.className = 'completion-item';
+  item.style.borderColor = color;
+
+  item.innerHTML = `
+    <div class="completion-item-icon">${icon}</div>
+    <strong style="color: ${color}">${name}</strong>
+    <div>${stats}</div>
+  `;
+
+  container.appendChild(item);
+}
+
+if (weapon) {
+  const grade = YuzuItems.grades[weapon.grade];
+
+  showItem(
+    '🗡️',
+    grade.weapon,
+    grade.color,
+    `${grade.damage} damage · ${weapon.uses} uses`
+  );
+}
+
+if (fruit) {
+  const grade = YuzuItems.grades[fruit];
+
+  showItem(
+    '🍋',
+    grade.fruit,
+    grade.color,
+    `Restores ${grade.healing} HP`
+  );
+}
+
+if (carrot) {
+  showItem(
+    '🥕',
+    'Carrot',
+    '#E9A45E',
+    'Rabbit food'
+  );
+}
+
+container.hidden = !weapon && !fruit && !carrot;
+
+$('completionDialogue').textContent =
+  '“May the blessings of Yuzuyu guide your journey.”';
+
+$('completionPlayer').style.display = 'none';
+$('completionPlayer').src = '';
+
+$('completionPlay').style.display =
+  song ? 'inline-block' : 'none';
+
+$('completionBackdrop').classList.add('show');
+
+}
 
 $('completionPlay').addEventListener('click', () => {
   const song = puzzleSongs[pictures[current].name];
