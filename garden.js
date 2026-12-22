@@ -15,9 +15,10 @@ const backgrounds = {
   document.querySelector('.garden-scene').style.backgroundImage =
   `url("${backgrounds[progress.level] || backgrounds[1]}")`;
 
-  document.getElementById('treeLevel').textContent =
-    `Lv.${progress.level} — ${progress.name}`;
-
+ document.getElementById('treeLevel').textContent =
+  progress.awaitingTalisman
+    ? 'Lv.1 — Awakening Sealed'
+    : `Lv.${progress.level} — ${progress.name}`;
   document.getElementById('gardenHealthFill').style.width =
     `${progress.percentage}%`;
 
