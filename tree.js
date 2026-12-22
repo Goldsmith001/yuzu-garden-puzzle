@@ -35,9 +35,42 @@ const YuzuTree = (() => {
       return 0;
     }
   }
+function hasAwakeningTalisman() {
+  try {
+    const journal = JSON.parse(
+      localStorage.getItem('yuzuyuGardenJournal')
+    ) || {};
 
-  function getProgress(totalHP = readHP()) {
-    let remainingHP = totalHP;
+    return journal.awakeningTalisman === true ||
+      journal.bossHP === 0;
+
+  } catch (error) {
+    return false;
+  }
+}
+ function getProgress(totalHP = readHP()) {
+
+  // Lock Level 2 until Gakuro is defeated
+
+  const firstStage = stages[0];
+
+  if (
+    totalHP >= firstStage.requiredHP &&
+    !hasAwakeningTalisman()
+  ) {
+    return {
+      level: 1,
+      name: firstStage.name,
+      hp: firstStage.requiredHP,
+      maxHP: firstStage.requiredHP,
+      percentage: 100,
+      healthText: '100 / 100 HP',
+      awaitingTalisman: true,
+      complete: false
+    };
+  }
+
+  let remainingHP = totalHP;
 
     for (const stage of stages) {
 
