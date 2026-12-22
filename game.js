@@ -2203,6 +2203,12 @@ $('importSaveFile').addEventListener('change', async event => {
       localStorage.getItem(key)
     );
     const restoredJournal = {
+      playerHP: Number.isSafeInteger(journal.playerHP)
+  ? Math.max(0, Math.min(100, journal.playerHP))
+  : 100,
+bossHP: Number.isSafeInteger(journal.bossHP)
+  ? Math.max(0, Math.min(1000, journal.bossHP))
+  : 1000,
   puzzles: journal.puzzles,
   hp: journal.hp,
       ...loadItemInventory(journal),
