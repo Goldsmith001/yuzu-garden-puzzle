@@ -34,9 +34,20 @@ function updateDungeon() {
     const journal = readDungeonJournal();
 
  if (journal[GATE_KEY] === true) {
-      dialogue.textContent =
-        'The seal has been broken. ' +
-        'We can now venture into the forgotten depths.';
+     if (DUNGEON === 1 && journal.bossHP === 0) {
+
+  dialogue.textContent =
+    'Do you feel it? The darkness has finally lifted. ' +
+    'There may still be forgotten things hidden among these ruins. ' +
+    'Now that Gakuro is gone, we can search them without fear.';
+
+} else {
+
+  dialogue.textContent =
+    'The seal has been broken. ' +
+    'We can now venture into the forgotten depths.';
+
+}
 
       unlockButton.textContent = 'Gate Unlocked';
       unlockButton.disabled = true;
