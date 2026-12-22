@@ -2591,8 +2591,10 @@ function addItem(icon, name, count, color, description, action = null) {
   `Restores ${grade.healing} HP — Click to consume`,
   () => useJournalFruit(rarity)
 );
-  // Keep at least eight inventory slots
 
+}
+
+// Keep at least eight inventory slots
   while (container.children.length < 8) {
 
     const slot = document.createElement('div');
