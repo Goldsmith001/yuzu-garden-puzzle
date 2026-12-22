@@ -642,11 +642,9 @@ if (solvedBoard()) {
   const restoredHP = restoreTreeHP();
 
 const unlockedNext = unlockNextLevel();
+const keyDropped = recordJournalCompletion(restoredHP);
 
-recordJournalCompletion(restoredHP);
-
-showCompletionPopup(restoredHP);
-
+showCompletionPopup(restoredHP, keyDropped);
     clearInterval(timer);
   timer = null;
 
@@ -1153,7 +1151,7 @@ document.addEventListener('fullscreenchange', () => {
     ? 'Exit fullscreen'
     : 'Enter fullscreen';
 });
-function showCompletionPopup(restoredHP) {
+function showCompletionPopup(restoredHP, keyDropped = false) {
   const picture = pictures[current];
   const song = puzzleSongs[picture.name];
 
@@ -1164,6 +1162,7 @@ function showCompletionPopup(restoredHP) {
 
   $('completionHP').textContent =
     `+${restoredHP} HP`;
+  $('completionKeyReward').hidden = !keyDropped;
 
   $('completionPlayer').style.display = 'none';
   $('completionPlayer').src = '';
