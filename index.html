@@ -268,7 +268,30 @@ const supabaseClient = window.supabase.createClient(
 
   <p class="journal-quote">
     Every great tree begins with a little seed of hope.
-  </p>
+  </p><!-- Journal navigation -->
+
+<div class="journal-tabs">
+
+  <button type="button" class="journal-tab active"
+    data-journal-tab="statistics" aria-pressed="true">
+    Statistics
+  </button>
+
+  <button type="button" class="journal-tab"
+    data-journal-tab="collection" aria-pressed="false">
+    Collection
+  </button>
+
+  <button type="button" class="journal-tab"
+    data-journal-tab="story" aria-pressed="false">
+    Story
+  </button>
+
+</div>
+
+<!-- Statistics -->
+
+<section id="journal-statistics" class="journal-page">
 
   <h3>Your Journey</h3>
 
@@ -286,16 +309,30 @@ const supabaseClient = window.supabase.createClient(
 
   </div>
 
-  <p class="journal-note">Recorded since the journal was introduced.</p>
+  <p class="journal-note">
+    Recorded since the journal was introduced.
+  </p>
 
   <h3>Sacred Tree Milestones</h3>
 
   <div id="journalMilestones"></div>
 
-  <h3>Collection</h3>
+</section>
+
+<!-- Collection -->
+
+<section id="journal-collection" class="journal-page" hidden>
+
+  <h3>Your Memories</h3>
 
   <p>Illustrations: <strong id="journalImages">0 / 36</strong></p>
   <p>Songs: <strong id="journalSongs">0 / 36</strong></p>
+
+  <div class="journal-progress-track">
+    <div id="journalProgressFill"></div>
+  </div>
+
+  <p id="journalProgressText">0% collected</p>
 
   <div id="journalCollection"></div>
 
@@ -306,9 +343,17 @@ const supabaseClient = window.supabase.createClient(
     hidden>
   </iframe>
 
-  <h3>Story Chapters</h3>
+</section>
+
+<!-- Story -->
+
+<section id="journal-story" class="journal-page" hidden>
+
+  <h3>Koharu's Story</h3>
 
   <div id="journalChapters"></div>
+
+</section>
 </dialog>
 
 <script src="tree.js"></script>
