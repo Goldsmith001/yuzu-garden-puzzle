@@ -1360,7 +1360,7 @@ const empty = {
   dungeonGateUnlocked: saved.dungeonGateUnlocked === true,
       sacredKeys: Number.isSafeInteger(saved.sacredKeys)
   && saved.sacredKeys >= 0
-    ? saved.sacredKeys
+    ? Math.min(1, saved.sacredKeys)
     : 0,
       illustrations: Array.isArray(saved.illustrations)
         ? saved.illustrations : [],
@@ -1891,7 +1891,7 @@ $('importSaveFile').addEventListener('change', async event => {
   dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
   sacredKeys: Number.isSafeInteger(journal.sacredKeys)
     && journal.sacredKeys >= 0
-      ? journal.sacredKeys
+    ? Math.min(1, journal.sacredKeys)
       : 0,
 
   illustrations: journal.illustrations,
