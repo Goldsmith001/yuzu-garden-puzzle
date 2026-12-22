@@ -2160,26 +2160,73 @@ function renderJournalInventory() {
 
   container.replaceChildren();
 
-  // Sacred Key slot
+  function addItem(icon, name, count, color, description) {
+    const item = document.createElement('div');
 
-  const keyItem = document.createElement('div');
+    item.className = 'inventory-item';
+    item.title = description;
 
-  keyItem.innerHTML = `
-    <div class="inventory-slot">
-      <span class="inventory-symbol">🔑</span>
-      <span class="inventory-count">
-        ×${journalData.sacredKeys}
-      </span>
-    </div>
+    item.innerHTML = `
+      <div class="inventory-slot"
+        style="border-color: ${color}">
+        <span class="inventory-symbol">${icon}</span>
+        <span class="inventory-count">${count}</span>
+      </div>
 
-    <div class="inventory-name">Sacred Key</div>
-  `;
+      <div class="inventory-name"
+        style="color: ${color}">
+        ${name}
+      </div>
+    `;
 
-  container.appendChild(keyItem);
+    container.appendChild(item);
+  }
 
-  // Seven empty slots for future items
+  // Sacred Key
 
-  for (let i = 0; i < 7; i++) {
+  addItem(
+    '🔑',
+    'Sacred Key',
+    `×${journalData.sacredKeys}`,
+    '#F8E3A5',
+    'Unlocks an ancient sacred gate.'
+  );
+
+  // Weapons
+
+  for (const weapon of journalData.weapons) {
+    const grade = YuzuItems.grades[weapon.grade];
+
+    addItem(
+      '🗡️',
+      grade.weapon,
+      `${weapon.uses}/${grade.uses}`,
+      grade.color,
+      `Damage: ${grade.damage} HP`
+    );
+  }
+
+  // Yuzu Fruits
+
+  for (const [rarity, count] of
+    Object.entries(journalData.fruits)) {
+
+    if (count < 1) continue;
+
+    const grade = YuzuItems.grades[rarity];
+
+    addItem(
+      '🍋',
+      grade.fruit,
+      `×${count}`,
+      grade.color,
+      `Restores ${grade.healing} HP`
+    );
+  }
+
+  // Keep at least eight inventory slots
+
+  while (container.children.length < 8) {
     const slot = document.createElement('div');
 
     slot.className = 'inventory-slot empty';
