@@ -125,3 +125,23 @@ body {
 #returnToPuzzle:active {
   background: rgba(0, 0, 0, 0.12);
 }
+/* Dungeon entrance button */
+
+#enterDungeon {
+  position: absolute;
+  top: 5%;
+  left: 3%;
+  z-index: 10;
+  padding: 10px 18px;
+  background: #80634D;
+  color: #F8E3A5;
+  border: 2px solid #F8E3A5;
+  border-radius: 8px;
+  font: bold clamp(10px, 1.2vw, 18px) Georgia, serif;
+  cursor: pointer;
+}
+
+#enterDungeon:hover {
+  background: #F8E3A5;
+  color: #80634D;
+}
