@@ -1276,7 +1276,7 @@ document.addEventListener('fullscreenchange', () => {
 function showCompletionPopup(restoredHP, rewards = {}) {
   const picture = pictures[current];
   const song = puzzleSongs[picture.name];
-const { keyDropped, weapon, fruit, carrot } = rewards;
+const { keyDropped, weapon, fruit, carrot, light } = rewards;
 
 $('completionImage').src = picture.url;
 
@@ -1337,10 +1337,22 @@ if (carrot) {
   );
 }
 
-container.hidden = !weapon && !fruit && !carrot;
+if (light) {
+  const item = YuzuItems.lightSources[light];
 
-$('completionDialogue').textContent =
-  '“May the blessings of Yuzuyu guide your journey.”';
+  showItem(
+    item.icon,
+    item.name,
+    item.color,
+    `${item.minutes} minutes of exploration`
+  );
+}
+
+container.hidden = !weapon && !fruit && !carrot && !light;
+
+  $('completionDialogue').textContent = light
+  ? '“A light for our journey! Keep it safe. The chambers below are far too dark to explore without one.”'
+  : '“May the blessings of Yuzuyu guide your journey.”';
 
 $('completionPlayer').style.display = 'none';
 $('completionPlayer').src = '';
