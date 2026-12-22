@@ -282,7 +282,6 @@ const supabaseClient = window.supabase.createClient(
   <p class="journal-quote">
     Every great tree begins with a little seed of hope.
   </p><!-- Journal navigation -->
-
 <div class="journal-tabs">
 
   <button type="button" class="journal-tab active"
@@ -298,6 +297,11 @@ const supabaseClient = window.supabase.createClient(
   <button type="button" class="journal-tab"
     data-journal-tab="story" aria-pressed="false">
     Story
+  </button>
+
+  <button type="button" class="journal-tab"
+    data-journal-tab="inventory" aria-pressed="false">
+    Inventory
   </button>
 
 </div>
@@ -367,6 +371,17 @@ const supabaseClient = window.supabase.createClient(
   <div id="journalChapters"></div>
 
 </section>
+
+<!-- Inventory -->
+
+<section id="journal-inventory" class="journal-page" hidden>
+
+  <h3>Inventory</h3>
+
+  <div id="journalInventory"></div>
+
+</section>
+
 </dialog>
 
 <script src="tree.js"></script>
