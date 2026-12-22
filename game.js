@@ -1476,7 +1476,35 @@ $('journalProgressText').textContent =
     const title = document.createElement('p');
     title.textContent = image.alt;
 
-    item.append(image, title);
+    const imageButton = document.createElement('button');
+
+imageButton.type = 'button';
+imageButton.className = 'journal-image-button';
+
+imageButton.setAttribute(
+  'aria-label',
+  `Enlarge ${image.alt}`
+);
+
+imageButton.appendChild(image);
+
+imageButton.addEventListener('click', () => {
+
+  if (soundEffectsEnabled) {
+    playGallerySelectSound();
+  }
+
+  $('journalImageTitle').textContent =
+    labels[picture.name] || picture.name;
+
+  $('journalFullImage').src = picture.url;
+  $('journalFullImage').alt = image.alt;
+
+  $('journalImagePreview').showModal();
+
+});
+
+item.append(imageButton, title);
 
     const song = puzzleSongs[picture.name];
 
