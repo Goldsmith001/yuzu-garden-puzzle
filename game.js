@@ -1354,12 +1354,6 @@ function updateShrineBgm() {
   }
 }
 
-  function openGarden() {
-  if (gardenOverlay.open) return;
-
-  playTempleSound();
-  stopTimer();
-resumePuzzleBgm = !$('bgm').paused;
 function openGarden() {
   if (
     gardenOverlay.open ||
