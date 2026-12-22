@@ -1619,6 +1619,8 @@ fruits: {},
   rabbitName: '',
 rabbitRescued: false,
   exploration: YuzuExploration.normalize(),
+  playerHP: 100,
+bossHP: 1000,
   milestones: {}
 };
   try {
