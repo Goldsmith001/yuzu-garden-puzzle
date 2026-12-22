@@ -1873,6 +1873,15 @@ document.querySelectorAll('.journal-tab').forEach(button => {
   });
 
 });
+  // Close journal illustration preview
+
+$('journalImageClose').addEventListener('click', () => {
+  $('journalImagePreview').close();
+});
+
+$('journalImagePreview').addEventListener('close', () => {
+  $('journalFullImage').removeAttribute('src');
+});
 // Start the game
 
 updateTreeHealth();
