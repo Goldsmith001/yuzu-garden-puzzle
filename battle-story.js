@@ -112,13 +112,16 @@ Now… let's restore the light to our home.`
 
 // Boss introduction controller
 
+// Boss introduction and victory story controller
+
 (() => {
 
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
-
   const intro = document.getElementById('bossIntro');
 
   let storyPage = 0;
+  let activeStory = GakuroStory;
+  let victoryMode = false;
 
   function readJournal() {
     return JSON.parse(
@@ -127,7 +130,8 @@ Now… let's restore the light to our home.`
   }
 
   function showStoryPage() {
-    const page = GakuroStory[storyPage];
+
+    const page = activeStory[storyPage];
 
     const playerName =
       sessionStorage.getItem('yuzuyuPlayerName') ||
@@ -148,18 +152,26 @@ Now… let's restore the light to our home.`
     document.getElementById('bossStoryScene')
       .style.backgroundImage = `url("${page.image}")`;
 
+    const lastPage =
+      storyPage === activeStory.length - 1;
+
     document.getElementById('bossStoryNext')
-      .textContent =
-        storyPage === GakuroStory.length - 1
-          ? 'Begin Battle ⚔️'
-          : 'Continue ▶';
+      .textContent = lastPage
+        ? (victoryMode
+          ? 'Return to Garden'
+          : 'Begin Battle ⚔️')
+        : 'Continue ▶';
   }
 
-  function finishBossIntro() {
+  function finishStory() {
     try {
       const journal = readJournal();
 
-      journal.bossIntroSeen = true;
+      if (victoryMode) {
+        journal.bossVictorySeen = true;
+      } else {
+        journal.bossIntroSeen = true;
+      }
 
       localStorage.setItem(
         JOURNAL_KEY,
@@ -168,8 +180,12 @@ Now… let's restore the light to our home.`
 
       intro.close();
 
+      if (victoryMode) {
+        window.location.href = 'garden.html';
+      }
+
     } catch (error) {
-      console.error('Could not save boss intro:', error);
+      console.error('Could not save story:', error);
 
       document.getElementById('bossStoryText')
         .textContent =
@@ -177,47 +193,111 @@ Now… let's restore the light to our home.`
     }
   }
 
-  // Continue story
+  // Continue
 
   document.getElementById('bossStoryNext')
     .addEventListener('click', () => {
 
-      if (storyPage < GakuroStory.length - 1) {
+      if (storyPage < activeStory.length - 1) {
         storyPage++;
         showStoryPage();
       } else {
-        finishBossIntro();
+        finishStory();
       }
 
     });
 
-  // Skip introduction
+  // Skip
 
   document.getElementById('bossStorySkip')
-    .addEventListener('click', finishBossIntro);
-
-  // Prevent accidental dismissal
+    .addEventListener('click', finishStory);
 
   intro.addEventListener('cancel', event => {
     event.preventDefault();
   });
 
-  // Play introduction only once
+  // Begin boss introduction
 
   function startBossIntro() {
+
     const journal = readJournal();
 
     if (journal.bossIntroSeen) return;
+    if (journal.bossHP === 0) return;
     if (!journal.dungeonGateUnlocked) return;
     if (!YuzuExploration.getStatus().complete) return;
 
+    victoryMode = false;
+    activeStory = GakuroStory;
     storyPage = 0;
 
     showStoryPage();
-
     intro.showModal();
   }
 
-  startBossIntro();
+  // Begin victory sequence
+
+  function startVictoryStory() {
+
+    const journal = readJournal();
+
+    if (journal.bossHP !== 0) return;
+    if (intro.open) return;
+
+    try {
+
+      const restoredHP = GakuroReward.claim();
+
+      if (journal.bossVictorySeen) return;
+
+      victoryMode = true;
+      storyPage = 0;
+
+      activeStory = [
+        ...GakuroVictoryStory,
+
+        {
+          chapter: 'The First Calamity Defeated',
+          speaker: 'Sacred Yuzu Tree',
+
+          image:
+            './assets/dungeon/victory-scene-3.webp',
+
+          text: `Gakuro has been defeated!
+
+Sacred Yuzu Tree: +${restoredHP} HP
+
+Calamities defeated: 1 / 4
+
+Faith has brought us one step closer to restoring our guardian.`
+        }
+      ];
+
+      showStoryPage();
+      intro.showModal();
+
+    } catch (error) {
+      console.error('Victory reward error:', error);
+
+      document.getElementById('battleDialogue')
+        .textContent =
+          'Could not save the victory reward. Please refresh.';
+    }
+  }
+
+  // Listen for boss defeat
+
+  window.addEventListener(
+    'gakuroVictory',
+    startVictoryStory
+  );
+
+  // Initialize the correct story
+
+  if (readJournal().bossHP === 0) {
+    startVictoryStory();
+  } else {
+    startBossIntro();
+  }
 
 })();
