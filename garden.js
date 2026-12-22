@@ -100,3 +100,8 @@ window.addEventListener('message', event => {
 // Initialize garden
 
 updateGarden();
+
+document.getElementById('enterDungeon')
+  .addEventListener('click', () => {
+    window.location.href = 'dungeon.html';
+  });
