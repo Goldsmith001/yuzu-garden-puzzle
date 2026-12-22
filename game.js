@@ -1607,19 +1607,22 @@ if (rewards.fruit) {
   journalData.fruits[grade] =
     (journalData.fruits[grade] || 0) + 1;
 }
-
-saveJournal();
-return {
-  keyDropped,
-  weapon: rewards.weapon,
-  fruit: rewards.fruit
-};
-  if (rewards.carrot) {
+if (rewards.carrot) {
   journalData.carrots++;
 }
 
 saveJournal();
 
+return {
+  keyDropped,
+  weapon: rewards.weapon,
+  fruit: rewards.fruit,
+  carrot: rewards.carrot
+};
+
+}
+
+// Record discovered story chapters
 return {
   keyDropped,
   weapon: rewards.weapon,
