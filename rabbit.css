@@ -1,0 +1,110 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --yuzu-yellow: #F8E3A5;
+  --yuzu-cream: #FFF6DF;
+  --yuzu-brown: #80634D;
+  --yuzu-green: #A9C987;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #1c1916;
+  font-family: Georgia, serif;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.rabbit-scene {
+  position: relative;
+  width: min(100vw, calc(100dvh * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+  background: url('./assets/pets/rabbit-home.webp')
+    center / contain no-repeat;
+  overflow: hidden;
+}
+
+.rabbit-panel {
+  position: absolute;
+  right: 4%;
+  top: 20%;
+  width: 34%;
+  max-height: 76%;
+  overflow-y: auto;
+  padding: 18px;
+  background: rgba(48, 39, 31, 0.88);
+  color: var(--yuzu-cream);
+  border: 2px solid var(--yuzu-brown);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.rabbit-panel h1 {
+  color: var(--yuzu-yellow);
+  font-size: clamp(18px, 2.4vw, 36px);
+  margin: 0 0 8px;
+}
+
+.rabbit-panel h2 {
+  font-size: clamp(12px, 1.4vw, 22px);
+}
+
+.rabbit-affection-track {
+  height: 20px;
+  overflow: hidden;
+  border: 1px solid var(--yuzu-yellow);
+  border-radius: 10px;
+  background: #49392c;
+}
+
+#rabbitAffectionFill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(#D0E8A6, #A9C987);
+  transition: width 0.4s ease;
+}
+
+#rabbitAffectionText {
+  color: var(--yuzu-yellow);
+  font-weight: bold;
+}
+
+.rabbit-panel button {
+  padding: 10px 18px;
+  margin: 5px;
+  border: 1px solid var(--yuzu-yellow);
+  border-radius: 8px;
+  background: var(--yuzu-brown);
+  color: var(--yuzu-yellow);
+  cursor: pointer;
+}
+
+.rabbit-panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#rabbitMessage {
+  color: var(--yuzu-green);
+  min-height: 20px;
+}
+
+@media (max-width: 600px) {
+  .rabbit-panel {
+    padding: 6px;
+    font-size: 10px;
+  }
+
+  .rabbit-panel button {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+}
