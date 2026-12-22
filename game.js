@@ -1284,14 +1284,14 @@ gardenOverlay.addEventListener('cancel', event => {
 const JOURNAL_KEY = 'yuzuyuGardenJournal';
 
 function loadJournal() {
-  const empty = {
-    puzzles: 0,
-    hp: 0,
-    illustrations: [],
-    chapters: [],
-    milestones: {}
-  };
-
+const empty = {
+  puzzles: 0,
+  hp: 0,
+  sacredKeys: 0,
+  illustrations: [],
+  chapters: [],
+  milestones: {}
+};
   try {
     const saved = JSON.parse(
       localStorage.getItem(JOURNAL_KEY)
@@ -1300,6 +1300,10 @@ function loadJournal() {
     return {
       puzzles: Number(saved.puzzles) || 0,
       hp: Number(saved.hp) || 0,
+      sacredKeys: Number.isSafeInteger(saved.sacredKeys)
+  && saved.sacredKeys >= 0
+    ? saved.sacredKeys
+    : 0,
       illustrations: Array.isArray(saved.illustrations)
         ? saved.illustrations : [],
       chapters: Array.isArray(saved.chapters)
@@ -1792,15 +1796,19 @@ $('importSaveFile').addEventListener('change', async event => {
     const previous = keys.map(key =>
       localStorage.getItem(key)
     );
+const restoredJournal = {
+  puzzles: journal.puzzles,
+  hp: journal.hp,
 
-    const restoredJournal = {
-      puzzles: journal.puzzles,
-      hp: journal.hp,
-      illustrations: journal.illustrations,
-      chapters: journal.chapters,
-      milestones: {}
-    };
+  sacredKeys: Number.isSafeInteger(journal.sacredKeys)
+    && journal.sacredKeys >= 0
+      ? journal.sacredKeys
+      : 0,
 
+  illustrations: journal.illustrations,
+  chapters: journal.chapters,
+  milestones: {}
+};
     try {
       localStorage.setItem(
         'yuzuyuTreeHP',
