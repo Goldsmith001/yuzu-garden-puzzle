@@ -2424,6 +2424,7 @@ $('journalImagePreview').addEventListener('close', () => {
 
 function renderJournalInventory() {
   const container = $('journalInventory');
+  const caps = YuzuItems.inventoryCaps;
 
   container.replaceChildren();
 
@@ -2454,48 +2455,55 @@ function renderJournalInventory() {
   addItem(
     '🔑',
     'Sacred Key',
-    `×${journalData.sacredKeys}`,
+    `${journalData.sacredKeys}/${caps.sacredKeys}`,
     '#F8E3A5',
     'Unlocks an ancient sacred gate.'
   );
 
   // Carrots
 
-addItem(
-  '🥕',
-  'Carrot',
-  `×${journalData.carrots}`,
-  '#E9A45E',
-  'Feed your rabbit to increase affection.'
-);
+  addItem(
+    '🥕',
+    'Carrot',
+    `${journalData.carrots}/${caps.carrots}`,
+    '#E9A45E',
+    'Feed your rabbit to increase affection.'
+  );
+
   // Dungeon light sources
 
-for (const [type, count] of
-  Object.entries(journalData.lights)) {
+  for (const [type, count] of
+    Object.entries(journalData.lights)) {
 
-  if (count < 1) continue;
+    if (count < 1) continue;
 
-  const light = YuzuItems.lightSources[type];
+    const light = YuzuItems.lightSources[type];
 
-  addItem(
-    light.icon,
-    light.name,
-    `×${count}`,
-    light.color,
-    `${light.minutes} minutes of exploration`
-  );
-}
+    if (!light) continue;
+
+    addItem(
+      light.icon,
+      light.name,
+      `${count}/${caps.lights}`,
+      light.color,
+      `${light.minutes} minutes of exploration`
+    );
+  }
+
   // Weapons
 
   for (const weapon of journalData.weapons) {
+
     const grade = YuzuItems.grades[weapon.grade];
+
+    if (!grade) continue;
 
     addItem(
       '🗡️',
       grade.weapon,
       `${weapon.uses}/${grade.uses}`,
       grade.color,
-      `Damage: ${grade.damage} HP`
+      `Damage: ${grade.damage} HP per use`
     );
   }
 
@@ -2508,10 +2516,12 @@ for (const [type, count] of
 
     const grade = YuzuItems.grades[rarity];
 
+    if (!grade) continue;
+
     addItem(
       '🍋',
       grade.fruit,
-      `×${count}`,
+      `${count}/${caps.fruits}`,
       grade.color,
       `Restores ${grade.healing} HP`
     );
@@ -2520,12 +2530,24 @@ for (const [type, count] of
   // Keep at least eight inventory slots
 
   while (container.children.length < 8) {
+
     const slot = document.createElement('div');
 
     slot.className = 'inventory-slot empty';
 
     container.appendChild(slot);
   }
+
+  // Display total weapon capacity
+
+  const weaponCapacity = document.createElement('div');
+
+  weaponCapacity.className = 'inventory-capacity';
+
+  weaponCapacity.textContent =
+    `Weapons: ${journalData.weapons.length}/${caps.weapons}`;
+
+  container.prepend(weaponCapacity);
 }
 // Start the game
 
