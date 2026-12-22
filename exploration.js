@@ -121,31 +121,19 @@ function settle(journal, now) {
     state.rabbitPending = false;
     changed = true;
   }
+// Save completed exploration and discoveries
 
-  // Save completed exploration and discoveries
-
-  if (changed) {
-    journal.exploration = state;
-    saveJournal(journal);
-  }
-
-  return state;
+if (changed) {
+  journal.exploration = state;
+  saveJournal(journal);
 }
 
-      state.startedAt = 0;
-      state.endsAt = 0;
-      state.activeLight = '';
+return state;
+}
 
-      journal.exploration = state;
-      saveJournal(journal);
-    }
+// Calculate current exploration progress
 
-    return state;
-  }
-
-  // Calculate current exploration progress
-
-  function getStatus() {
+function getStatus() {
     const journal = readJournal();
     const now = Date.now();
 
