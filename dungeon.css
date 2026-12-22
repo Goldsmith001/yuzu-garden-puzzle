@@ -34,7 +34,62 @@ body {
     center / contain no-repeat;
   overflow: hidden;
 }
+/* Rabbit rescue event */
 
+#rabbitEncounter {
+  width: min(850px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 0;
+  background: #30271f;
+  color: var(--yuzu-cream);
+  border: 2px solid var(--yuzu-yellow);
+  border-radius: 14px;
+  text-align: center;
+}
+
+#rabbitEncounter::backdrop {
+  background: rgba(15, 10, 20, 0.85);
+}
+
+#rabbitEncounter img {
+  display: block;
+  width: 100%;
+  max-height: 48vh;
+  object-fit: contain;
+}
+
+.rabbit-story {
+  padding: 15px;
+}
+
+.rabbit-story h2,
+.rabbit-story h3 {
+  color: var(--yuzu-yellow);
+  margin: 6px 0;
+}
+
+#rabbitNameInput {
+  width: min(90%, 280px);
+  padding: 10px;
+  border: 2px solid var(--yuzu-brown);
+  border-radius: 8px;
+  font-size: 16px;
+  text-align: center;
+  background: var(--yuzu-cream);
+  color: var(--yuzu-brown);
+}
+
+.rabbit-story button,
+#meetRabbit {
+  padding: 10px 18px;
+  background: var(--yuzu-brown);
+  color: var(--yuzu-yellow);
+  border: 1px solid var(--yuzu-yellow);
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px;
+}
 /* Dungeon title */
 
 .dungeon-title {
