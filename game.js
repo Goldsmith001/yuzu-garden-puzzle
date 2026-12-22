@@ -1807,6 +1807,32 @@ $('importSaveFile').addEventListener('change', async event => {
     event.target.value = '';
   }
 });
+  // Journal tab navigation
+
+document.querySelectorAll('.journal-tab').forEach(button => {
+
+  button.addEventListener('click', () => {
+
+    const selectedTab = button.dataset.journalTab;
+
+    document.querySelectorAll('.journal-tab').forEach(tab => {
+      const active = tab === button;
+
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+
+    document.querySelectorAll('.journal-page').forEach(page => {
+      page.hidden = page.id !== `journal-${selectedTab}`;
+    });
+
+    if (soundEffectsEnabled) {
+      playGallerySelectSound();
+    }
+
+  });
+
+});
 // Start the game
 
 updateTreeHealth();
