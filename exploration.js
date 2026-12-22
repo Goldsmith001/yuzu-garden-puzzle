@@ -5,6 +5,8 @@ const YuzuExploration = (() => {
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
 
   const TOTAL_TIME = 30 * 60 * 1000;
+  const CHECKPOINT_TIME = 5 * 60 * 1000;
+const RABBIT_CHANCE = 0.05;
 
   function normalize(saved = {}) {
     saved = saved || {};
@@ -16,10 +18,17 @@ const YuzuExploration = (() => {
         Number.isSafeInteger(remaining) && remaining >= 0
           ? Math.min(TOTAL_TIME, remaining)
           : TOTAL_TIME,
+startedAt: 0,
+endsAt: 0,
+activeLight: '',
 
-      startedAt: 0,
-      endsAt: 0,
-      activeLight: ''
+checkedCheckpoints:
+  Number.isSafeInteger(saved.checkedCheckpoints) &&
+  saved.checkedCheckpoints >= 0
+    ? Math.min(6, saved.checkedCheckpoints)
+    : 0,
+
+rabbitPending: saved.rabbitPending === true
     };
 
     if (
@@ -52,19 +61,76 @@ const YuzuExploration = (() => {
   }
 
   // Finish an expired light source
+function settle(journal, now) {
+  const state = normalize(journal.exploration);
 
-  function settle(journal, now) {
-    const state = normalize(journal.exploration);
+  let changed = false;
 
-    if (state.endsAt && now >= state.endsAt) {
+  // Finish expired light sources
 
-      const duration =
-        state.endsAt - state.startedAt;
+  if (state.endsAt && now >= state.endsAt) {
 
-      state.remainingMs = Math.max(
-        0,
-        state.remainingMs - duration
-      );
+    const duration =
+      state.endsAt - state.startedAt;
+
+    state.remainingMs = Math.max(
+      0,
+      state.remainingMs - duration
+    );
+
+    state.startedAt = 0;
+    state.endsAt = 0;
+    state.activeLight = '';
+
+    changed = true;
+  }
+
+  // Calculate exploration completed
+
+  const elapsed = state.endsAt > now
+    ? Math.max(0, now - state.startedAt)
+    : 0;
+
+  const explored = TOTAL_TIME -
+    Math.max(0, state.remainingMs - elapsed);
+
+  const checkpoints = Math.floor(
+    explored / CHECKPOINT_TIME
+  );
+
+  // Roll once per completed checkpoint
+
+  while (state.checkedCheckpoints < checkpoints) {
+
+    state.checkedCheckpoints++;
+
+    if (
+      !journal.rabbitRescued &&
+      !state.rabbitPending &&
+      Math.random() < RABBIT_CHANCE
+    ) {
+      state.rabbitPending = true;
+    }
+
+    changed = true;
+  }
+
+  // Prevent another encounter after adoption
+
+  if (journal.rabbitRescued && state.rabbitPending) {
+    state.rabbitPending = false;
+    changed = true;
+  }
+
+  // Save completed exploration and discoveries
+
+  if (changed) {
+    journal.exploration = state;
+    saveJournal(journal);
+  }
+
+  return state;
+}
 
       state.startedAt = 0;
       state.endsAt = 0;
@@ -108,7 +174,11 @@ const YuzuExploration = (() => {
       percentage:
         (1 - remaining / TOTAL_TIME) * 100,
 
-      complete: remaining === 0
+      complete: remaining === 0,
+
+rabbitPending:
+  state.rabbitPending &&
+  !journal.rabbitRescued
     };
   }
 
