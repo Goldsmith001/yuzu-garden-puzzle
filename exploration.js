@@ -35,6 +35,42 @@ const YuzuExploration = (() => {
       : `dungeon${dungeon}GateUnlocked`;
   }
 
+  function normalizeSearch(saved) {
+
+  if (!saved) return null;
+
+  if (
+    !Number.isSafeInteger(saved.startedAt) ||
+    !Number.isSafeInteger(saved.endsAt) ||
+    saved.startedAt <= 0 ||
+    saved.endsAt <= saved.startedAt ||
+    saved.endsAt - saved.startedAt > 30 * 60 * 1000 ||
+    !YuzuItems.lightSources[saved.activeLight]
+  ) {
+    return null;
+  }
+
+  return {
+    startedAt: saved.startedAt,
+    endsAt: saved.endsAt,
+    activeLight: saved.activeLight,
+
+    checkedCheckpoints:
+      Number.isSafeInteger(saved.checkedCheckpoints)
+        ? Math.max(
+            0,
+            Math.min(
+              Math.floor(
+                (saved.endsAt - saved.startedAt) /
+                CHECKPOINT_TIME
+              ),
+              saved.checkedCheckpoints
+            )
+          )
+        : 0
+  };
+}
+  
   function normalize(saved = {}, dungeon = 1) {
     saved = saved || {};
 
@@ -59,9 +95,10 @@ const YuzuExploration = (() => {
               saved.checkedCheckpoints
             )
           : 0,
+rabbitPending:
+  dungeon === 1 && saved.rabbitPending === true,
 
-      rabbitPending:
-        dungeon === 1 && saved.rabbitPending === true
+search: normalizeSearch(saved.search)
     };
 
     if (
