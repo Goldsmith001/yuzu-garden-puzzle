@@ -1422,8 +1422,9 @@ function recordJournalCompletion(restoredHP) {
     5: 0.30
   };
 
-  const keyDropped =
-    Math.random() < (keyDropChance[size] || 0);
+const keyDropped =
+  journalData.sacredKeys < 1 &&
+  Math.random() < (keyDropChance[size] || 0);
 
   if (keyDropped) {
     journalData.sacredKeys++;
