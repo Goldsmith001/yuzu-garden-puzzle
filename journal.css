@@ -281,3 +281,67 @@
     padding: 8px 4px;
   }
 }
+/* Journal illustration preview */
+
+#journalImagePreview {
+  position: fixed;
+  width: fit-content;
+  max-width: 95vw;
+  max-height: 95dvh;
+  padding: 18px;
+  overflow: auto;
+  background: var(--yuzu-brown);
+  color: var(--yuzu-cream);
+  border: 4px solid var(--yuzu-orange);
+  border-radius: 14px;
+  text-align: center;
+}
+
+#journalImagePreview::backdrop {
+  background: rgba(20, 15, 10, 0.85);
+  backdrop-filter: blur(4px);
+}
+
+#journalImageTitle {
+  margin: 0 30px 12px;
+  color: var(--yuzu-yellow);
+  font-size: clamp(16px, 2vw, 24px);
+}
+
+#journalFullImage {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 85vw;
+  max-height: 78dvh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+#journalImageClose {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: var(--yuzu-yellow);
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.journal-item .journal-image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: zoom-in;
+}
+
+.journal-image-button img {
+  transition: filter 0.2s ease;
+}
+
+.journal-image-button:hover img {
+  filter: brightness(1.12);
+}
