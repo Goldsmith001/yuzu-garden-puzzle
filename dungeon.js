@@ -129,3 +129,137 @@ function adoptRabbit(name) {
     return false;
   }
 }
+// Dungeon exploration interface
+
+const explorationPanel =
+  document.getElementById('explorationPanel');
+
+const explorationLights =
+  document.getElementById('explorationLights');
+
+const lightButtons = {};
+
+// Format milliseconds as minutes and seconds
+
+function formatExplorationTime(ms) {
+  const seconds = Math.ceil(Math.max(0, ms) / 1000);
+
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+
+  return String(minutes).padStart(2, '0') + ':' +
+    String(remaining).padStart(2, '0');
+}
+
+// Create light source buttons
+
+for (const [type, light] of
+  Object.entries(YuzuItems.lightSources)) {
+
+  const button = document.createElement('button');
+
+  button.type = 'button';
+
+  button.addEventListener('click', () => {
+
+    try {
+      const error = YuzuExploration.start(type);
+
+      if (error) {
+        dialogue.textContent = error;
+      } else {
+        dialogue.textContent =
+          `Our ${light.name} will guide us through the darkness.`;
+      }
+
+      updateExploration();
+
+    } catch (error) {
+      console.error('Exploration error:', error);
+      dialogue.textContent =
+        'Could not save exploration progress.';
+    }
+
+  });
+
+  lightButtons[type] = button;
+
+  explorationLights.appendChild(button);
+}
+
+// Update exploration display
+
+function updateExploration() {
+  try {
+    const journal = readDungeonJournal();
+
+    explorationPanel.hidden =
+      journal.dungeonGateUnlocked !== true;
+
+    if (explorationPanel.hidden) return;
+
+    const status = YuzuExploration.getStatus();
+
+    document.getElementById('explorationFill')
+      .style.width = `${status.percentage}%`;
+
+    document.getElementById('explorationRemaining')
+      .textContent = status.complete
+        ? 'Exploration Complete!'
+        : `Exploration remaining: ${
+          formatExplorationTime(status.remainingMs)
+        }`;
+
+    const lightRemaining =
+      document.getElementById('lightRemaining');
+
+    if (status.complete) {
+      lightRemaining.textContent =
+        'The final chamber has been discovered.';
+
+    } else if (status.active) {
+      const light =
+        YuzuItems.lightSources[status.activeLight];
+
+      lightRemaining.textContent =
+        `${light.icon} ${light.name}: ${
+          formatExplorationTime(status.lightRemainingMs)
+        } remaining`;
+
+    } else {
+      lightRemaining.textContent =
+        'No active light source. Select one to continue.';
+    }
+
+    // Refresh inventory quantities
+
+    for (const [type, light] of
+      Object.entries(YuzuItems.lightSources)) {
+
+      const count = journal.lights?.[type] || 0;
+
+      const button = lightButtons[type];
+
+      button.innerHTML = `
+        <div>${light.icon}</div>
+        <strong>${light.name}</strong>
+        <div>${light.minutes} min</div>
+        <div>×${count}</div>
+      `;
+
+      button.disabled =
+        count < 1 ||
+        status.active ||
+        status.complete;
+    }
+
+  } catch (error) {
+    console.error('Exploration update error:', error);
+  }
+}
+
+// Refresh every second
+
+updateExploration();
+
+setInterval(updateExploration, 1000);
