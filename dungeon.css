@@ -288,3 +288,25 @@ body {
 #enterBattle[hidden] {
   display: none;
 }
+#dungeonSearchPanel {
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(50, 35, 25, 0.8);
+  border: 1px solid #E9A45E;
+  border-radius: 8px;
+  text-align: center;
+  color: #F8E3A5;
+}
+
+#dungeonSearchPanel strong {
+  font-size: 18px;
+}
+
+#dungeonSearchText {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+#dungeonSearchPanel[hidden] {
+  display: none;
+}
