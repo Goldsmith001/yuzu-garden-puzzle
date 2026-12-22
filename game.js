@@ -1622,15 +1622,7 @@ return {
 
 }
 
-// Record discovered story chapters
-return {
-  keyDropped,
-  weapon: rewards.weapon,
-  fruit: rewards.fruit,
-  carrot: rewards.carrot
-};
-}
-// Record discovered story chapters
+  // Record discovered story chapters
 
 function recordJournalChapter(chapter) {
   if (!journalData.chapters.includes(chapter)) {
