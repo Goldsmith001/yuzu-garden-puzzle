@@ -1764,10 +1764,6 @@ function recordJournalCompletion(restoredHP) {
   }
 
   const caps = YuzuItems.inventoryCaps;
-  $('journalPlayerHealth').textContent =
-  `Yuzuyu — ${journalData.playerHP}/100 HP`;
-
-  // Sacred Key drop chances
 
   const keyDropChance = {
     3: 0.10,
