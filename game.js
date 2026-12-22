@@ -300,8 +300,14 @@ function showStoryPage() {
   const page = storyPages[storyPage];
   recordJournalChapter(page.chapter);
 
-  $('storyChapter').textContent = page.chapter;
-  $('storyText').textContent = page.text;
+  $('storySpeaker').textContent =
+  page.speaker || 'Koharu';
+
+$('storyChapter').textContent =
+  page.chapter;
+
+$('storyText').textContent =
+  page.text.replaceAll('{playerName}', () => playerName);
   $('storyScene').style.backgroundImage =
     `url("${page.image}")`;
 
@@ -1621,7 +1627,8 @@ function renderJournalChapters() {
     const text = document.createElement('p');
 
     heading.textContent = page.chapter;
-    text.textContent = page.text;
+text.textContent =
+  page.text.replaceAll('{playerName}', () => playerName);
 
     details.appendChild(heading);
 
