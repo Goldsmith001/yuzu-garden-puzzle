@@ -425,3 +425,13 @@
   font-weight: bold;
   margin-top: 5px;
 }
+
+.inventory-capacity {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  color: #80634D;
+  padding: 8px;
+  margin-bottom: 5px;
+}
