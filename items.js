@@ -76,8 +76,15 @@ const YuzuItems = (() => {
     color: '#E9A45E'
   }
 };
+const inventoryCaps = {
+  sacredKeys: 1,
+  weapons: 30,
+  fruits: 20,
+  lights: 10,
+  carrots: 99
+};
 
-const dropChances = {
+  const dropChances = {
   3: {
     weapon: 0.15,
     fruit: 0.20,
