@@ -33,6 +33,7 @@ function updateBattle() {
     battleDialogue.textContent =
       'We did it! Gakuro has fallen. ' +
       'I can feel the darkness leaving the sacred roots!';
+    window.dispatchEvent(new Event('gakuroVictory'));
   } else if (status.defeated) {
     battleDialogue.textContent =
       'Yuzuyu! Please, recover your strength. ' +
