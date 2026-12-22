@@ -1344,6 +1344,7 @@ const empty = {
   puzzles: 0,
   hp: 0,
   sacredKeys: 0,
+  dungeonGateUnlocked: false,
   illustrations: [],
   chapters: [],
   milestones: {}
@@ -1353,9 +1354,10 @@ const empty = {
       localStorage.getItem(JOURNAL_KEY)
     ) || {};
 
-    return {
-      puzzles: Number(saved.puzzles) || 0,
-      hp: Number(saved.hp) || 0,
+   return {
+  puzzles: Number(saved.puzzles) || 0,
+  hp: Number(saved.hp) || 0,
+  dungeonGateUnlocked: saved.dungeonGateUnlocked === true,
       sacredKeys: Number.isSafeInteger(saved.sacredKeys)
   && saved.sacredKeys >= 0
     ? saved.sacredKeys
@@ -1372,6 +1374,18 @@ const empty = {
 }
 
 let journalData = loadJournal();
+  window.addEventListener('storage', event => {
+  if (
+    event.storageArea === localStorage &&
+    event.key === JOURNAL_KEY
+  ) {
+    journalData = loadJournal();
+
+    if ($('gardenJournal').open) {
+      updateJournal();
+    }
+  }
+});
 
 function saveJournal() {
   try {
@@ -1870,10 +1884,10 @@ $('importSaveFile').addEventListener('change', async event => {
     const previous = keys.map(key =>
       localStorage.getItem(key)
     );
-const restoredJournal = {
+    const restoredJournal = {
   puzzles: journal.puzzles,
   hp: journal.hp,
-
+  dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
   sacredKeys: Number.isSafeInteger(journal.sacredKeys)
     && journal.sacredKeys >= 0
       ? journal.sacredKeys
