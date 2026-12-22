@@ -108,8 +108,7 @@ document.getElementById('dungeonGate')
   .addEventListener('click', () => {
 
     const journal = readDungeonJournal();
-
-    if (journal.dungeonGateUnlocked) {
+if (journal[GATE_KEY]) {
       dialogue.textContent =
         'The path is open. We must be careful.';
     } else {
@@ -220,18 +219,20 @@ for (const [type, light] of
 }
 
 // Update exploration display
-
 function updateExploration() {
   try {
     const journal = readDungeonJournal();
 
     explorationPanel.hidden =
-      journal.dungeonGateUnlocked !== true;
+      journal[GATE_KEY] !== true;
 
     if (explorationPanel.hidden) return;
 
-   document.getElementById('enterBattle').hidden =
-  DUNGEON !== 1 || !status.complete;
+    const status = YuzuExploration.getStatus(DUNGEON);
+
+    document.getElementById('enterBattle').hidden =
+      DUNGEON !== 1 || !status.complete;
+
     updateRabbitEncounter(status.rabbitPending);
 
     document.getElementById('explorationFill')
@@ -371,9 +372,9 @@ document.getElementById('enterBattle')
   .addEventListener('click', () => {
     if (DUNGEON !== 1 || !canAccessDungeon()) return;
     const journal = readDungeonJournal();
-    const status = YuzuExploration.getStatus();
+   const status = YuzuExploration.getStatus(DUNGEON);
 
-    if (!journal.dungeonGateUnlocked) return;
+if (!journal[GATE_KEY]) return;
     if (!status.complete) return;
 
     window.location.href = 'battle.html';
@@ -381,6 +382,9 @@ document.getElementById('enterBattle')
 
 // Refresh every second
 
-updateExploration();
-
-setInterval(updateExploration, 1000);
+if (!canAccessDungeon()) {
+  window.location.replace('garden.html');
+} else {
+  updateExploration();
+  setInterval(updateExploration, 1000);
+}
