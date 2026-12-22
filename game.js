@@ -1652,7 +1652,8 @@ return {
   carrots,
   rabbitAffection,
   exploration: YuzuExploration.normalize(saved.exploration),
-
+dungeon2Exploration:
+  YuzuExploration.normalize(saved.dungeon2Exploration, 2),
   rabbitName: typeof saved.rabbitName === 'string'
     ? saved.rabbitName.trim().slice(0, 20)
     : '',
@@ -1679,6 +1680,7 @@ fruits: {},
   rabbitName: '',
 rabbitRescued: false,
   exploration: YuzuExploration.normalize(),
+  dungeon2Exploration: YuzuExploration.normalize({}, 2),
   playerHP: 100,
 bossHP: 1000,
 awakeningTalisman: false,
