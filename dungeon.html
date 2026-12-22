@@ -49,6 +49,9 @@
   </p>
 
   <div id="explorationLights"></div>
+        <button id="meetRabbit" type="button" hidden>
+  🐇 A Mysterious Discovery
+</button>
 
 </div>
       
@@ -58,6 +61,56 @@
       </div>
 
     </div>
+
+    <dialog id="rabbitEncounter">
+
+  <img
+    src="assets/dungeon/rabbit-rescue.webp"
+    alt="Koharu discovering a lost rabbit">
+
+  <div class="rabbit-story">
+
+    <h2>The Lost Companion</h2>
+
+    <h3>Koharu</h3>
+
+    <p>
+      Wait... something is moving among the sacred roots!
+      Oh, you poor little thing. Don't be afraid.
+      You're safe now.
+    </p>
+
+    <p>
+      Look at that golden marking!
+      Perhaps this little creature has been blessed
+      by Yuzuyu herself.
+    </p>
+
+    <p>
+      Let's bring our new friend back to the shrine.
+      Would you like to give it a name?
+    </p>
+
+    <input
+      id="rabbitNameInput"
+      type="text"
+      maxlength="20"
+      placeholder="Your companion's name"
+      autocomplete="off">
+
+    <p id="rabbitNameStatus" role="status"></p>
+
+    <button id="adoptRabbitButton" type="button">
+      Welcome Home
+    </button>
+
+    <button id="rabbitLater" type="button">
+      Return Later
+    </button>
+
+  </div>
+
+</dialog>
 
   </main>
 <script src="items.js"></script>
