@@ -1217,3 +1217,31 @@ body {
   line-height: 1.5;
   margin: 15px 0;
 }
+/* Sacred Key reward */
+
+#completionKeyReward {
+  margin: 15px 0;
+  padding: 12px;
+  background: var(--yuzu-yellow);
+  color: var(--yuzu-brown);
+  border: 2px solid var(--yuzu-orange);
+  border-radius: 12px;
+}
+
+#completionKeyReward[hidden] {
+  display: none;
+}
+
+.key-reward-icon {
+  font-size: 40px;
+  margin-bottom: 5px;
+}
+
+#completionKeyReward strong {
+  font-size: 20px;
+}
+
+#completionKeyReward p {
+  margin: 8px 0;
+  font-style: italic;
+}
