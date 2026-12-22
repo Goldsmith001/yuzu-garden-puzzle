@@ -2507,6 +2507,41 @@ function useJournalFruit(rarity) {
     `${grade.weapon} has been discarded.`;
 }
   
+function renderQuestItems() {
+  const container = $('journalQuestItems');
+
+  const obtained =
+    journalData.awakeningTalisman === true;
+
+  container.innerHTML = `
+    <div class="quest-item ${obtained ? '' : 'locked'}">
+
+      <div class="quest-item-icon">
+        ${obtained ? '📿' : '🔒'}
+      </div>
+
+      <div>
+        <strong>
+          ${obtained
+            ? 'Talisman of Awakening'
+            : 'Undiscovered Talisman'}
+        </strong>
+
+        <p>
+          ${obtained
+            ? 'Required for Sacred Yuzu Tree Lv.2.'
+            : 'Hidden within the depths of the first dungeon.'}
+        </p>
+
+        <p>
+          ${obtained ? 'Obtained' : 'Not discovered'}
+        </p>
+      </div>
+
+    </div>
+  `;
+}
+  
   function renderJournalInventory() {
   const container = $('journalInventory');
   const caps = YuzuItems.inventoryCaps;
@@ -2649,6 +2684,7 @@ for (const [index, weapon] of
     `Weapons: ${journalData.weapons.length}/${caps.weapons}`;
 
   container.prepend(weaponCapacity);
+    renderQuestItems();
 }
 // Start the game
 
