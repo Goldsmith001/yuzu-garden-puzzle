@@ -1403,23 +1403,34 @@ $('bgmToggle').addEventListener('click', () => {
 const gardenOverlay = $('gardenOverlay');
 const gardenFrame = $('gardenFrame');
 let resumePuzzleBgm = false;
-
 function updateShrineBgm() {
-  const music = $('shrineBgm');
+  const shrineMusic = $('shrineBgm');
+  const rabbitMusic = $('rabbitBgm');
+
+  const currentPath =
+    gardenFrame.contentWindow.location.pathname;
 
   const inShrine =
-    gardenFrame.contentWindow.location.pathname
-      .endsWith('/garden.html');
+    currentPath.endsWith('/garden.html');
 
-  music.volume = 0.25;
+  const inRabbit =
+    currentPath.endsWith('/rabbit.html');
+
+  shrineMusic.volume = 0.25;
+  rabbitMusic.volume = 0.25;
 
   if (gardenOverlay.open && inShrine && bgmEnabled) {
-    music.play().catch(() => {});
+    shrineMusic.play().catch(() => {});
   } else {
-    music.pause();
+    shrineMusic.pause();
+  }
+
+  if (gardenOverlay.open && inRabbit && bgmEnabled) {
+    rabbitMusic.play().catch(() => {});
+  } else {
+    rabbitMusic.pause();
   }
 }
-
 function openGarden() {
   if (
     gardenOverlay.open ||
@@ -1454,6 +1465,7 @@ function showGardenOverlay() {
 function closeGarden() {
   if (!gardenOverlay.open) return;
 $('shrineBgm').pause();
+$('rabbitBgm').pause();
 
 gardenOverlay.close();
 
