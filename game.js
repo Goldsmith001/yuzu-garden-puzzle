@@ -1551,10 +1551,21 @@ const rabbitAffection =
   Number.isSafeInteger(saved.rabbitAffection) &&
   saved.rabbitAffection >= 0
     ? Math.min(1000, saved.rabbitAffection)
-    : 0;
+    : 0;const lights = {};
+
+for (const type of Object.keys(YuzuItems.lightSources)) {
+  const count = saved.lights?.[type];
+
+  lights[type] =
+    Number.isSafeInteger(count) && count >= 0
+      ? count
+      : 0;
+}
+
 return {
   weapons,
   fruits,
+  lights,
   carrots,
   rabbitAffection,
 
@@ -1570,6 +1581,7 @@ function loadJournal() {
 const empty = {
   weapons: [],
 fruits: {},
+  lights: {},
   puzzles: 0,
   hp: 0,
   sacredKeys: 0,
@@ -1683,14 +1695,20 @@ if (rewards.fruit) {
 if (rewards.carrot) {
   journalData.carrots++;
 }
+  if (rewards.light) {
+  const type = rewards.light;
+
+  journalData.lights[type] =
+    (journalData.lights[type] || 0) + 1;
+}
 
 saveJournal();
-
 return {
   keyDropped,
   weapon: rewards.weapon,
   fruit: rewards.fruit,
-  carrot: rewards.carrot
+  carrot: rewards.carrot,
+  light: rewards.light
 };
 
 }
@@ -2291,7 +2309,23 @@ addItem(
   '#E9A45E',
   'Feed your rabbit to increase affection.'
 );
-  
+  // Dungeon light sources
+
+for (const [type, count] of
+  Object.entries(journalData.lights)) {
+
+  if (count < 1) continue;
+
+  const light = YuzuItems.lightSources[type];
+
+  addItem(
+    light.icon,
+    light.name,
+    `×${count}`,
+    light.color,
+    `${light.minutes} minutes of exploration`
+  );
+}
   // Weapons
 
   for (const weapon of journalData.weapons) {
