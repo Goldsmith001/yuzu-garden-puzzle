@@ -1275,3 +1275,11 @@ body {
   font-size: 12px;
   margin: 4px 0;
 }
+#completionInventoryFull {
+  color: #80634D;
+  background: #F8E3A5;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-style: italic;
+}
