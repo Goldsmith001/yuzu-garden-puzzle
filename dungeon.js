@@ -205,6 +205,8 @@ function updateExploration() {
     if (explorationPanel.hidden) return;
 
     const status = YuzuExploration.getStatus();
+    document.getElementById('enterBattle').hidden =
+  !status.complete;
     updateRabbitEncounter(status.rabbitPending);
 
     document.getElementById('explorationFill')
