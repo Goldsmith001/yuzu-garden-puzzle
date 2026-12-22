@@ -82,10 +82,26 @@ const YuzuItems = (() => {
 };
 
 const dropChances = {
-  3: { weapon: 0.15, fruit: 0.20, carrot: 0.25 },
-  
-  4: { weapon: 0.30, fruit: 0.35, carrot: 0.40 },
-  5: { weapon: 0.50, fruit: 0.50, carrot: 0.60 }
+  3: {
+    weapon: 0.15,
+    fruit: 0.20,
+    carrot: 0.25,
+    light: 0.35
+  },
+
+  4: {
+    weapon: 0.30,
+    fruit: 0.35,
+    carrot: 0.40,
+    light: 0.50
+  },
+
+  5: {
+    weapon: 0.50,
+    fruit: 0.50,
+    carrot: 0.60,
+    light: 0.65
+  }
 };
   const rarityWeights = {
     3: [70, 20, 7, 2, 1],
@@ -134,7 +150,23 @@ const dropChances = {
   const carrot =
     Math.random() < (chance?.carrot || 0);
 
-  return { weapon, fruit, carrot };
+  let light = null;
+
+if (Math.random() < (chance?.light || 0)) {
+  const grade = rollGrade(size);
+
+  const lightGrades = {
+    common: 'candle',
+    uncommon: 'torch',
+    rare: 'lantern',
+    epic: 'sacredLantern',
+    legendary: 'sacredLantern'
+  };
+
+  light = lightGrades[grade];
+}
+
+return { weapon, fruit, carrot, light };
 }
 
 return {
