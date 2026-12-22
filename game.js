@@ -1479,12 +1479,17 @@ const rabbitAffection =
   saved.rabbitAffection >= 0
     ? Math.min(1000, saved.rabbitAffection)
     : 0;
-
 return {
   weapons,
   fruits,
   carrots,
-  rabbitAffection
+  rabbitAffection,
+
+  rabbitName: typeof saved.rabbitName === 'string'
+    ? saved.rabbitName.trim().slice(0, 20)
+    : '',
+
+  rabbitRescued: saved.rabbitRescued === true
 };
 }
 
@@ -1501,6 +1506,8 @@ fruits: {},
   chapters: [],
     carrots: 0,
   rabbitAffection: 0,
+  rabbitName: '',
+rabbitRescued: false,
   milestones: {}
 };
   try {
