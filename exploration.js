@@ -132,6 +132,54 @@ search: normalizeSearch(saved.search)
 
   // Settle exploration progress and offline timers
 
+function settleSearch(state, journal, now) {
+
+  const search = state.search;
+
+  if (!search) return false;
+
+  if (journal.rabbitRescued || state.rabbitPending) {
+    state.search = null;
+    return true;
+  }
+
+  let changed = false;
+
+  const elapsed = Math.max(
+    0,
+    Math.min(now, search.endsAt) - search.startedAt
+  );
+
+  const checkpoints = Math.floor(
+    elapsed / CHECKPOINT_TIME
+  );
+
+  while (search.checkedCheckpoints < checkpoints) {
+
+    search.checkedCheckpoints++;
+    changed = true;
+
+    // 5% chance of discovering the rabbit
+
+    if (Math.random() < RABBIT_CHANCE) {
+
+      state.rabbitPending = true;
+      state.search = null;
+
+      return true;
+    }
+  }
+
+  // Search ended without a discovery
+
+  if (now >= search.endsAt) {
+    state.search = null;
+    changed = true;
+  }
+
+  return changed;
+}
+  
   function settle(journal, now, dungeon = 1) {
 
     const stateKey = getStateKey(dungeon);
@@ -199,6 +247,13 @@ search: normalizeSearch(saved.search)
       changed = true;
     }
 
+    // Process dungeon searches
+
+if (dungeon === 1) {
+  if (settleSearch(state, journal, now)) {
+    changed = true;
+  }
+}
     if (changed) {
       journal[stateKey] = state;
       saveJournal(journal);
@@ -228,12 +283,35 @@ search: normalizeSearch(saved.search)
       state.remainingMs - elapsed
     );
 
-    return {
-      dungeon,
-      remainingMs: remaining,
-      active,
-      activeLight: state.activeLight,
+  return {
+  dungeon,
+  remainingMs: remaining,
+  active,
+  activeLight: state.activeLight,
 
+  // Dungeon search information
+
+  searchAvailable:
+    dungeon === 1 &&
+    journal.dungeonGateUnlocked === true &&
+    remaining === 0 &&
+    !journal.rabbitRescued &&
+    !state.rabbitPending,
+
+  searchActive:
+    dungeon === 1 &&
+    state.search !== null &&
+    state.search.endsAt > now,
+
+  searchRemainingMs:
+    dungeon === 1 && state.search
+      ? Math.max(0, state.search.endsAt - now)
+      : 0,
+
+  searchLight:
+    dungeon === 1
+      ? state.search?.activeLight || ''
+      : '',
       lightRemainingMs: active
         ? state.endsAt - now
         : 0,
@@ -251,6 +329,68 @@ search: normalizeSearch(saved.search)
   }
 
   // Consume a light source and explore
+function startSearch(lightType, dungeon = 1) {
+
+  const journal = readJournal();
+  const now = Date.now();
+
+  if (dungeon !== 1) {
+    return 'Searching is not available here yet.';
+  }
+
+  if (journal[getGateKey(dungeon)] !== true) {
+    return 'The sacred gate is still locked.';
+  }
+
+  const state = settle(journal, now, dungeon);
+
+  if (state.remainingMs > 0) {
+    return 'Complete dungeon exploration first.';
+  }
+
+  if (journal.rabbitRescued) {
+    return 'There is nothing else to discover here yet.';
+  }
+
+  if (state.rabbitPending) {
+    return 'We have already discovered something!';
+  }
+
+  if (state.search) {
+    return 'A search is already in progress.';
+  }
+
+  const light = YuzuItems.lightSources[lightType];
+
+  if (!light) {
+    return 'Unknown light source.';
+  }
+
+  const count = journal.lights?.[lightType];
+
+  if (!Number.isSafeInteger(count) || count < 1) {
+    return 'You do not have this light source.';
+  }
+
+  // Consume the selected light
+
+  journal.lights[lightType]--;
+
+  // Start the search timer
+
+  state.search = {
+    startedAt: now,
+    endsAt: now + light.minutes * 60 * 1000,
+    activeLight: lightType,
+    checkedCheckpoints: 0
+  };
+
+  journal[getStateKey(dungeon)] = state;
+
+  saveJournal(journal);
+
+  return null;
+}
 
   function start(lightType, dungeon = 1) {
 
@@ -313,12 +453,12 @@ search: normalizeSearch(saved.search)
 
     return null;
   }
-
-  return {
-    normalize,
-    getTotalTime,
-    getStatus,
-    start
-  };
+return {
+  normalize,
+  getTotalTime,
+  getStatus,
+  start,
+  startSearch
+};
 
 })();
