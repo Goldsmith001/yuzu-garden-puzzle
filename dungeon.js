@@ -1,6 +1,24 @@
 // Sacred Dungeon progression
 
 const JOURNAL_KEY = 'yuzuyuGardenJournal';
+const DUNGEON = Number(
+  document.body.dataset.dungeon || 1
+);
+
+const GATE_KEY = DUNGEON === 1
+  ? 'dungeonGateUnlocked'
+  : `dungeon${DUNGEON}GateUnlocked`;
+
+function canAccessDungeon() {
+  if (DUNGEON === 1) return true;
+
+  if (DUNGEON === 2) {
+    return typeof YuzuTree !== 'undefined' &&
+      YuzuTree.getProgress().level >= 2;
+  }
+
+  return false;
+}
 
 const dialogue = document.getElementById('dungeonDialogue');
 const unlockButton = document.getElementById('unlockGate');
@@ -15,7 +33,7 @@ function updateDungeon() {
   try {
     const journal = readDungeonJournal();
 
-    if (journal.dungeonGateUnlocked === true) {
+ if (journal[GATE_KEY] === true) {
       dialogue.textContent =
         'The seal has been broken. ' +
         'We can now venture into the forgotten depths.';
@@ -34,7 +52,7 @@ function unlockDungeonGate() {
   try {
     const journal = readDungeonJournal();
 
-    if (journal.dungeonGateUnlocked === true) {
+   if (journal[GATE_KEY] === true) {
       updateDungeon();
       return;
     }
@@ -52,7 +70,7 @@ function unlockDungeonGate() {
     }
 
     journal.sacredKeys--;
-    journal.dungeonGateUnlocked = true;
+ journal[GATE_KEY] = true;
 
     localStorage.setItem(
       JOURNAL_KEY,
