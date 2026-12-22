@@ -100,7 +100,8 @@ return {
   readHP,
   getProgress,
   restoreHP,
-  restoreAmount
+  restoreAmount,
+  MAX_TOTAL_HP
 };
 
 })();
