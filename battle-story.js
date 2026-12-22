@@ -109,3 +109,115 @@ Now… let's restore the light to our home.`
   ...page,
   image: `./assets/dungeon/boss-scene-${page.scene}.webp`
 }));
+
+// Boss introduction controller
+
+(() => {
+
+  const JOURNAL_KEY = 'yuzuyuGardenJournal';
+
+  const intro = document.getElementById('bossIntro');
+
+  let storyPage = 0;
+
+  function readJournal() {
+    return JSON.parse(
+      localStorage.getItem(JOURNAL_KEY)
+    ) || {};
+  }
+
+  function showStoryPage() {
+    const page = GakuroStory[storyPage];
+
+    const playerName =
+      sessionStorage.getItem('yuzuyuPlayerName') ||
+      'my friend';
+
+    document.getElementById('bossStorySpeaker')
+      .textContent = page.speaker;
+
+    document.getElementById('bossStoryChapter')
+      .textContent = page.chapter;
+
+    document.getElementById('bossStoryText')
+      .textContent = page.text.replace(
+        /\{playerName\}/g,
+        () => playerName
+      );
+
+    document.getElementById('bossStoryScene')
+      .style.backgroundImage = `url("${page.image}")`;
+
+    document.getElementById('bossStoryNext')
+      .textContent =
+        storyPage === GakuroStory.length - 1
+          ? 'Begin Battle ⚔️'
+          : 'Continue ▶';
+  }
+
+  function finishBossIntro() {
+    try {
+      const journal = readJournal();
+
+      journal.bossIntroSeen = true;
+
+      localStorage.setItem(
+        JOURNAL_KEY,
+        JSON.stringify(journal)
+      );
+
+      intro.close();
+
+    } catch (error) {
+      console.error('Could not save boss intro:', error);
+
+      document.getElementById('bossStoryText')
+        .textContent =
+          'Could not save story progress. Please try again.';
+    }
+  }
+
+  // Continue story
+
+  document.getElementById('bossStoryNext')
+    .addEventListener('click', () => {
+
+      if (storyPage < GakuroStory.length - 1) {
+        storyPage++;
+        showStoryPage();
+      } else {
+        finishBossIntro();
+      }
+
+    });
+
+  // Skip introduction
+
+  document.getElementById('bossStorySkip')
+    .addEventListener('click', finishBossIntro);
+
+  // Prevent accidental dismissal
+
+  intro.addEventListener('cancel', event => {
+    event.preventDefault();
+  });
+
+  // Play introduction only once
+
+  function startBossIntro() {
+    const journal = readJournal();
+
+    if (journal.bossIntroSeen) return;
+    if (!journal.dungeonGateUnlocked) return;
+    if (!YuzuExploration.getStatus().complete) return;
+
+    storyPage = 0;
+
+    showStoryPage();
+
+    intro.showModal();
+  }
+
+  startBossIntro();
+
+})();
