@@ -113,14 +113,28 @@ function adoptRabbit(name) {
 
     if (journal.rabbitRescued) return false;
 
+    if (!journal.exploration?.rabbitPending) {
+      return false;
+    }
+
     journal.rabbitName = cleanName;
     journal.rabbitRescued = true;
     journal.rabbitAffection = 0;
+
+    journal.exploration.rabbitPending = false;
 
     localStorage.setItem(
       JOURNAL_KEY,
       JSON.stringify(journal)
     );
+
+    return true;
+
+  } catch (error) {
+    console.error('Rabbit adoption failed:', error);
+    return false;
+  }
+}
 
     return true;
 
