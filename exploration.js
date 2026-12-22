@@ -97,8 +97,9 @@ const YuzuExploration = (() => {
           : 0,
 rabbitPending:
   dungeon === 1 && saved.rabbitPending === true,
+search: normalizeSearch(saved.search),
 
-search: normalizeSearch(saved.search)
+searchIntroSeen: saved.searchIntroSeen === true
     };
 
     if (
@@ -290,6 +291,7 @@ if (dungeon === 1) {
   activeLight: state.activeLight,
 
   // Dungeon search information
+    searchIntroSeen: state.searchIntroSeen,
 searchAvailable:
   dungeon === 1 &&
   journal.dungeonGateUnlocked === true &&
@@ -329,7 +331,33 @@ searchAvailable:
   }
 
   // Consume a light source and explore
-function startSearch(lightType, dungeon = 1) {
+function finishSearchIntro(dungeon = 1) {
+
+  const journal = readJournal();
+
+  if (
+    dungeon !== 1 ||
+    journal.bossHP !== 0 ||
+    journal.dungeonGateUnlocked !== true
+  ) {
+    return false;
+  }
+
+  const state = settle(journal, Date.now(), dungeon);
+
+  if (state.remainingMs > 0) {
+    return false;
+  }
+
+  state.searchIntroSeen = true;
+
+  journal[getStateKey(dungeon)] = state;
+
+  saveJournal(journal);
+
+  return true;
+}
+  function startSearch(lightType, dungeon = 1) {
 
   const journal = readJournal();
   const now = Date.now();
@@ -461,7 +489,8 @@ return {
   getTotalTime,
   getStatus,
   start,
-  startSearch
+  startSearch,
+  finishSearchIntro
 };
 
 })();
