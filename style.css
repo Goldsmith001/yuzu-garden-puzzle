@@ -1245,3 +1245,33 @@ body {
   margin: 8px 0;
   font-style: italic;
 }
+/* Weapon and fruit rewards */
+
+#completionItemRewards:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.completion-item {
+  min-width: 120px;
+  padding: 10px;
+  background: #49392c;
+  color: var(--yuzu-cream);
+  border: 2px solid;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.completion-item-icon {
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+.completion-item-grade {
+  text-transform: capitalize;
+  font-size: 12px;
+  margin: 4px 0;
+}
