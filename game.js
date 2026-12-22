@@ -1468,7 +1468,24 @@ const JOURNAL_KEY = 'yuzuyuGardenJournal';
         : 0;
   }
 
-  return { weapons, fruits };
+const carrots =
+  Number.isSafeInteger(saved.carrots) &&
+  saved.carrots >= 0
+    ? saved.carrots
+    : 0;
+
+const rabbitAffection =
+  Number.isSafeInteger(saved.rabbitAffection) &&
+  saved.rabbitAffection >= 0
+    ? Math.min(1000, saved.rabbitAffection)
+    : 0;
+
+return {
+  weapons,
+  fruits,
+  carrots,
+  rabbitAffection
+};
 }
 
 function loadJournal() {
@@ -1482,6 +1499,8 @@ fruits: {},
   shrineIntroSeen: false,
   illustrations: [],
   chapters: [],
+    carrots: 0,
+  rabbitAffection: 0,
   milestones: {}
 };
   try {
@@ -1587,6 +1606,18 @@ return {
   keyDropped,
   weapon: rewards.weapon,
   fruit: rewards.fruit
+};
+  if (rewards.carrot) {
+  journalData.carrots++;
+}
+
+saveJournal();
+
+return {
+  keyDropped,
+  weapon: rewards.weapon,
+  fruit: rewards.fruit,
+  carrot: rewards.carrot
 };
 }
 // Record discovered story chapters
@@ -2176,6 +2207,16 @@ function renderJournalInventory() {
     'Unlocks an ancient sacred gate.'
   );
 
+  // Carrots
+
+addItem(
+  '🥕',
+  'Carrot',
+  `×${journalData.carrots}`,
+  '#E9A45E',
+  'Feed your rabbit to increase affection.'
+);
+  
   // Weapons
 
   for (const weapon of journalData.weapons) {
