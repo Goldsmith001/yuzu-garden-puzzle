@@ -15,6 +15,9 @@ const YuzuItems = (() => {
     uncommon: {
       color: '#A9C987',
       weapon: 'Iron Sword',
+
+
+      
       damage: 10,
       uses: 4,
       fruit: 'Ripe Yuzu',
@@ -49,12 +52,12 @@ const YuzuItems = (() => {
     }
   };
 
-  const dropChances = {
-    3: { weapon: 0.15, fruit: 0.20 },
-    4: { weapon: 0.30, fruit: 0.35 },
-    5: { weapon: 0.50, fruit: 0.50 }
-  };
-
+const dropChances = {
+  3: { weapon: 0.15, fruit: 0.20, carrot: 0.25 },
+  
+  4: { weapon: 0.30, fruit: 0.35, carrot: 0.40 },
+  5: { weapon: 0.50, fruit: 0.50, carrot: 0.60 }
+};
   const rarityWeights = {
     3: [70, 20, 7, 2, 1],
     4: [45, 30, 18, 5, 2],
@@ -99,9 +102,10 @@ const YuzuItems = (() => {
       }
     }
 
-    return { weapon, fruit };
-  }
+   const carrot =
+  Math.random() < (chance?.carrot || 0);
 
+return { weapon, fruit, carrot };
   return {
     grades,
     rollGrade,
