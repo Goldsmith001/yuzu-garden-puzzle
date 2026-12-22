@@ -1344,6 +1344,32 @@ function recordJournalCompletion(restoredHP) {
     journalData.illustrations.push(picture);
   }
 
+  // Sacred Key drop chances
+
+  const keyDropChance = {
+    3: 0.10,
+    4: 0.20,
+    5: 0.30
+  };
+
+  const keyDropped =
+    Math.random() < (keyDropChance[size] || 0);
+
+  if (keyDropped) {
+    journalData.sacredKeys++;
+  }
+
+  saveJournal();
+
+  return keyDropped;
+}
+  const picture = pictures[current]?.name;
+
+  if (picture &&
+      !journalData.illustrations.includes(picture)) {
+    journalData.illustrations.push(picture);
+  }
+
   saveJournal();
 }
 
