@@ -2481,6 +2481,8 @@ function useJournalFruit(rarity) {
 
     $('journalPlayerHealth').textContent =
   `${playerName} — ${journalData.playerHP}/100 HP`;
+    $('journalPlayerHealthFill').style.width =
+  `${journalData.playerHP}%`;
 
   container.replaceChildren();
 function addItem(icon, name, count, color, description, action = null) {
