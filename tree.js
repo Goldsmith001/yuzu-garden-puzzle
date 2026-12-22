@@ -69,28 +69,38 @@ const YuzuTree = (() => {
     }
   }
 
-  function restoreHP(size) {
-    const previousHP = readHP();
-
-    const totalHP = Math.min(
-      MAX_TOTAL_HP,
-      previousHP + (rewards[size] || 0)
-    );
-
-    try {
-      localStorage.setItem(HP_KEY, String(totalHP));
-    } catch (error) {
-      console.error('Could not save tree HP:', error);
-      return 0;
-    }
-
-    return totalHP - previousHP;
+  function restoreAmount(amount) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    return 0;
   }
 
-  return {
-    readHP,
-    getProgress,
-    restoreHP
-  };
+  const previousHP = readHP();
+
+  const totalHP = Math.min(
+    MAX_TOTAL_HP,
+    previousHP + amount
+  );
+
+  try {
+    localStorage.setItem(HP_KEY, String(totalHP));
+
+  } catch (error) {
+    console.error('Could not save tree HP:', error);
+    return 0;
+  }
+
+  return totalHP - previousHP;
+}
+
+function restoreHP(size) {
+  return restoreAmount(rewards[size] || 0);
+}
+
+return {
+  readHP,
+  getProgress,
+  restoreHP,
+  restoreAmount
+};
 
 })();
