@@ -1310,6 +1310,15 @@ document.addEventListener('fullscreenchange', () => {
     : 'Enter fullscreen';
 });
 function showCompletionPopup(restoredHP, rewards = {}) {
+  const fullNotice = $('completionInventoryFull');
+
+const fullItems = rewards.inventoryFull || [];
+
+fullNotice.hidden = fullItems.length === 0;
+
+fullNotice.textContent = fullItems.length
+  ? `Koharu: Our inventory is full! We couldn't carry: ${fullItems.join(', ')}.`
+  : '';
   const picture = pictures[current];
   const song = puzzleSongs[picture.name];
 const { keyDropped, weapon, fruit, carrot, light } = rewards;
