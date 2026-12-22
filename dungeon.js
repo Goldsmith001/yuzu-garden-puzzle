@@ -194,7 +194,14 @@ for (const [type, light] of
   button.addEventListener('click', () => {
 
     try {
-     const error = YuzuExploration.start(type, DUNGEON);
+     const status = YuzuExploration.getStatus(DUNGEON);
+
+const searching =
+  status.complete && status.searchAvailable;
+
+const error = searching
+  ? YuzuExploration.startSearch(type, DUNGEON)
+  : YuzuExploration.start(type, DUNGEON);
 
       if (error) {
         dialogue.textContent = error;
@@ -234,6 +241,32 @@ function updateExploration() {
       DUNGEON !== 1 || !status.complete;
 
     updateRabbitEncounter(status.rabbitPending);
+    // Dungeon search interface
+
+const searchPanel =
+  document.getElementById('dungeonSearchPanel');
+
+const searchText =
+  document.getElementById('dungeonSearchText');
+
+if (searchPanel && searchText) {
+
+  searchPanel.hidden =
+    !status.searchAvailable && !status.searchActive;
+
+  if (status.searchActive) {
+
+    searchText.textContent =
+      'Searching the ruins: ' +
+      formatExplorationTime(status.searchRemainingMs);
+
+  } else {
+
+    searchText.textContent =
+      'Select a light source to search the remaining ruins.';
+
+  }
+}
 
     document.getElementById('explorationFill')
       .style.width = `${status.percentage}%`;
@@ -281,11 +314,11 @@ function updateExploration() {
         <div>${light.minutes} min</div>
         <div>×${count}</div>
       `;
-
-      button.disabled =
-        count < 1 ||
-        status.active ||
-        status.complete;
+button.disabled =
+  count < 1 ||
+  status.active ||
+  status.searchActive ||
+  (status.complete && !status.searchAvailable);
     }
 
   } catch (error) {
