@@ -1699,6 +1699,9 @@ gakuroReward: null,
   bossHP: Number.isSafeInteger(saved.bossHP)
     ? Math.max(0, Math.min(1000, saved.bossHP))
     : 1000,
+     awakeningTalisman:
+  saved.awakeningTalisman === true ||
+  saved.bossHP === 0,
 
   puzzles: Number(saved.puzzles) || 0,
   hp: Number(saved.hp) || 0,
@@ -2335,9 +2338,11 @@ gakuroReward: journal.gakuroReward || null,
     && journal.sacredKeys >= 0
     ? Math.min(1, journal.sacredKeys)
       : 0,
-
   illustrations: journal.illustrations,
   chapters: journal.chapters,
+      awakeningTalisman:
+  journal.awakeningTalisman === true ||
+  journal.bossHP === 0,
   milestones: {}
 };
     try {
