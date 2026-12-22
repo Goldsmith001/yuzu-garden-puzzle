@@ -1440,32 +1440,45 @@ const gardenOverlay = $('gardenOverlay');
 const gardenFrame = $('gardenFrame');
 let resumePuzzleBgm = false;
 function updateShrineBgm() {
-  const shrineMusic = $('shrineBgm');
-  const rabbitMusic = $('rabbitBgm');
+
+  const tracks = {
+    'garden.html': $('shrineBgm'),
+    'rabbit.html': $('rabbitBgm'),
+    'dungeon.html': $('dungeonBgm'),
+    'battle.html': $('bossBgm')
+  };
 
   const currentPath =
     gardenFrame.contentWindow.location.pathname;
 
-  const inShrine =
-    currentPath.endsWith('/garden.html');
+  const currentPage =
+    currentPath.split('/').pop();
 
-  const inRabbit =
-    currentPath.endsWith('/rabbit.html');
+  // Pause music from all inactive locations
 
-  shrineMusic.volume = 0.25;
-  rabbitMusic.volume = 0.25;
+  for (const [page, music] of Object.entries(tracks)) {
 
-  if (gardenOverlay.open && inShrine && bgmEnabled) {
-    shrineMusic.play().catch(() => {});
-  } else {
-    shrineMusic.pause();
+    if (!music) continue;
+
+    music.volume = 0.25;
+
+    if (
+      !gardenOverlay.open ||
+      !bgmEnabled ||
+      page !== currentPage
+    ) {
+      music.pause();
+    }
   }
 
-  if (gardenOverlay.open && inRabbit && bgmEnabled) {
-    rabbitMusic.play().catch(() => {});
-  } else {
-    rabbitMusic.pause();
+  // Play music for the current location
+
+  const activeMusic = tracks[currentPage];
+
+  if (gardenOverlay.open && bgmEnabled && activeMusic) {
+    activeMusic.play().catch(() => {});
   }
+
 }
 function openGarden() {
   if (
