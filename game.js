@@ -1163,6 +1163,9 @@ function showCompletionPopup(restoredHP, keyDropped = false) {
   $('completionHP').textContent =
     `+${restoredHP} HP`;
   $('completionKeyReward').hidden = !keyDropped;
+  $('completionDialogue').textContent = keyDropped
+  ? '“Oh! A Sacred Key? I haven’t seen one of those since the garden lost its blessing. Perhaps the tree is guiding us toward something forgotten. Keep it safe!”'
+  : '“Little by little, life is returning. Thank you for believing in our garden.”';
 
   $('completionPlayer').style.display = 'none';
   $('completionPlayer').src = '';
