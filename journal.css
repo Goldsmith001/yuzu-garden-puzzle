@@ -495,3 +495,38 @@
   border-radius: 10px;
   transition: width 0.4s ease;
 }
+#journalQuestItems {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.quest-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+  background: #49372a;
+  border: 2px solid #E9A45E;
+  border-radius: 10px;
+  color: #F8E3A5;
+}
+
+.quest-item-icon {
+  font-size: 32px;
+}
+
+.quest-item strong {
+  color: #E9A45E;
+  font-size: 17px;
+}
+
+.quest-item p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+.quest-item.locked {
+  opacity: 0.5;
+  border-color: #80634D;
+}
