@@ -1,0 +1,111 @@
+// Sacred Garden item system
+
+const YuzuItems = (() => {
+
+  const grades = {
+    common: {
+      color: '#BFBFBF',
+      weapon: 'Wooden Sword',
+      damage: 5,
+      uses: 3,
+      fruit: 'Young Yuzu',
+      healing: 5
+    },
+
+    uncommon: {
+      color: '#A9C987',
+      weapon: 'Iron Sword',
+      damage: 10,
+      uses: 4,
+      fruit: 'Ripe Yuzu',
+      healing: 10
+    },
+
+    rare: {
+      color: '#75AAFF',
+      weapon: 'Sacred Blade',
+      damage: 20,
+      uses: 5,
+      fruit: 'Juicy Yuzu',
+      healing: 20
+    },
+
+    epic: {
+      color: '#C59AEE',
+      weapon: 'Spirit Katana',
+      damage: 35,
+      uses: 6,
+      fruit: 'Golden Yuzu',
+      healing: 35
+    },
+
+    legendary: {
+      color: '#E9A45E',
+      weapon: 'Yuzu Divine Blade',
+      damage: 50,
+      uses: 10,
+      fruit: 'Divine Yuzu',
+      healing: 50
+    }
+  };
+
+  const dropChances = {
+    3: { weapon: 0.15, fruit: 0.20 },
+    4: { weapon: 0.30, fruit: 0.35 },
+    5: { weapon: 0.50, fruit: 0.50 }
+  };
+
+  const rarityWeights = {
+    3: [70, 20, 7, 2, 1],
+    4: [45, 30, 18, 5, 2],
+    5: [25, 30, 25, 15, 5]
+  };
+
+  function rollGrade(size) {
+    const names = Object.keys(grades);
+    const weights = rarityWeights[size] || rarityWeights[3];
+
+    let roll = Math.random() * 100;
+
+    for (let i = 0; i < names.length; i++) {
+      roll -= weights[i];
+
+      if (roll < 0) {
+        return names[i];
+      }
+    }
+
+    return 'common';
+  }
+
+  function rollRewards(size) {
+    const chance = dropChances[size];
+
+    let weapon = null;
+    let fruit = null;
+
+    if (chance) {
+      if (Math.random() < chance.weapon) {
+        const grade = rollGrade(size);
+
+        weapon = {
+          grade: grade,
+          uses: grades[grade].uses
+        };
+      }
+
+      if (Math.random() < chance.fruit) {
+        fruit = rollGrade(size);
+      }
+    }
+
+    return { weapon, fruit };
+  }
+
+  return {
+    grades,
+    rollGrade,
+    rollRewards
+  };
+
+})();
