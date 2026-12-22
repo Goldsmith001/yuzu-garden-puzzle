@@ -49,6 +49,13 @@ function updateDungeon() {
 // Unlock the sacred gate
 
 function unlockDungeonGate() {
+
+  if (!canAccessDungeon()) {
+    dialogue.textContent =
+      'The Sacred Yuzu Tree must awaken before we can enter.';
+    return;
+  }
+
   try {
     const journal = readDungeonJournal();
 
@@ -121,6 +128,7 @@ document.getElementById('returnToGarden')
 
 updateDungeon();
 function adoptRabbit(name) {
+  if (DUNGEON !== 1) return false;
   const cleanName =
     String(name || '').trim().slice(0, 20);
 
@@ -187,7 +195,7 @@ for (const [type, light] of
   button.addEventListener('click', () => {
 
     try {
-      const error = YuzuExploration.start(type);
+     const error = YuzuExploration.start(type, DUNGEON);
 
       if (error) {
         dialogue.textContent = error;
@@ -222,9 +230,8 @@ function updateExploration() {
 
     if (explorationPanel.hidden) return;
 
-    const status = YuzuExploration.getStatus();
-    document.getElementById('enterBattle').hidden =
-  !status.complete;
+   document.getElementById('enterBattle').hidden =
+  DUNGEON !== 1 || !status.complete;
     updateRabbitEncounter(status.rabbitPending);
 
     document.getElementById('explorationFill')
@@ -299,7 +306,7 @@ const meetRabbitButton =
 let rabbitEncounterShown = false;
 
 function showRabbitEncounter() {
-  if (rabbitEncounter.open) return;
+  if (DUNGEON !== 1 || rabbitEncounter.open) return;
 
   document.getElementById('rabbitNameStatus')
     .textContent = '';
@@ -362,7 +369,7 @@ document.getElementById('rabbitLater')
 
 document.getElementById('enterBattle')
   .addEventListener('click', () => {
-
+    if (DUNGEON !== 1 || !canAccessDungeon()) return;
     const journal = readDungeonJournal();
     const status = YuzuExploration.getStatus();
 
