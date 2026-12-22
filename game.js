@@ -1448,9 +1448,52 @@ gardenOverlay.addEventListener('cancel', event => {
   // Personal Garden Journal
 
 const JOURNAL_KEY = 'yuzuyuGardenJournal';
+  function loadItemInventory(saved = {}) {
+  const weapons = [];
+  const fruits = {};
+
+  if (Array.isArray(saved.weapons)) {
+    for (const weapon of saved.weapons) {
+
+      if (!weapon) continue;
+
+      const grade = weapon.grade;
+
+      if (
+        !Object.hasOwn(YuzuItems.grades, grade)
+      ) continue;
+
+      const maxUses = YuzuItems.grades[grade].uses;
+
+      if (
+        Number.isSafeInteger(weapon.uses) &&
+        weapon.uses > 0 &&
+        weapon.uses <= maxUses
+      ) {
+        weapons.push({
+          grade: grade,
+          uses: weapon.uses
+        });
+      }
+    }
+  }
+
+  for (const grade of Object.keys(YuzuItems.grades)) {
+    const count = saved.fruits?.[grade];
+
+    fruits[grade] =
+      Number.isSafeInteger(count) && count >= 0
+        ? count
+        : 0;
+  }
+
+  return { weapons, fruits };
+}
 
 function loadJournal() {
 const empty = {
+  weapons: [],
+fruits: {},
   puzzles: 0,
   hp: 0,
   sacredKeys: 0,
@@ -1478,7 +1521,8 @@ const empty = {
         ? saved.illustrations : [],
       chapters: Array.isArray(saved.chapters)
         ? saved.chapters : [],
-      milestones: saved.milestones || {}
+      milestones: saved.milestones || {},
+     ...loadItemInventory(saved)
     };
   } catch (error) {
     return empty;
@@ -1538,13 +1582,28 @@ const keyDropped =
   journalData.sacredKeys < 1 &&
   Math.random() < (keyDropChance[size] || 0);
 
-  if (keyDropped) {
-    journalData.sacredKeys++;
-  }
+if (keyDropped) {
+  journalData.sacredKeys++;
+}
 
-  saveJournal();
+// Weapon and Yuzu Fruit rewards
 
-  return keyDropped;
+const rewards = YuzuItems.rollRewards(size);
+
+if (rewards.weapon) {
+  journalData.weapons.push(rewards.weapon);
+}
+
+if (rewards.fruit) {
+  const grade = rewards.fruit;
+
+  journalData.fruits[grade] =
+    (journalData.fruits[grade] || 0) + 1;
+}
+
+saveJournal();
+
+return keyDropped;
 }
 // Record discovered story chapters
 
@@ -2001,6 +2060,7 @@ $('importSaveFile').addEventListener('change', async event => {
     const restoredJournal = {
   puzzles: journal.puzzles,
   hp: journal.hp,
+      ...loadItemInventory(journal),
   dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
       shrineIntroSeen: journal.shrineIntroSeen === true,
   sacredKeys: Number.isSafeInteger(journal.sacredKeys)
