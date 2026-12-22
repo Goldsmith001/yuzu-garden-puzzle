@@ -404,3 +404,24 @@
 .inventory-symbol {
   font-size: clamp(24px, 5vw, 48px);
 }
+#journalInventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  gap: 12px;
+}
+
+.inventory-item {
+  min-width: 0;
+  text-align: center;
+}
+
+#journalInventory .inventory-slot {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.inventory-item .inventory-name {
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 5px;
+}
