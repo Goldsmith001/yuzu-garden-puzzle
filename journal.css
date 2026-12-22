@@ -401,3 +401,6 @@
     font-size: 11px;
   }
 }
+.inventory-symbol {
+  font-size: clamp(24px, 5vw, 48px);
+}
