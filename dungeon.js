@@ -102,3 +102,30 @@ document.getElementById('returnToGarden')
   });
 
 updateDungeon();
+function adoptRabbit(name) {
+  const cleanName =
+    String(name || '').trim().slice(0, 20);
+
+  if (!cleanName) return false;
+
+  try {
+    const journal = readDungeonJournal();
+
+    if (journal.rabbitRescued) return false;
+
+    journal.rabbitName = cleanName;
+    journal.rabbitRescued = true;
+    journal.rabbitAffection = 0;
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(journal)
+    );
+
+    return true;
+
+  } catch (error) {
+    console.error('Rabbit adoption failed:', error);
+    return false;
+  }
+}
