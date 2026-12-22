@@ -71,7 +71,7 @@ const YuzuItems = (() => {
 
   sacredLantern: {
     name: 'Sacred Lantern',
-    minutes: 30,
+    minutes: 20,
     icon: '✨',
     color: '#E9A45E'
   }
