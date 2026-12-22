@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Gakuro — The Devourer of Faith</title>
+  <link rel="stylesheet" href="battle.css">
+</head>
+
+<body>
+
+<main class="battle-scene">
+
+  <!-- Boss -->
+
+  <div class="boss-title">
+    <h1>Gakuro</h1>
+    <p>The Devourer of Faith</p>
+  </div>
+
+  <div class="boss-health">
+    <div id="bossHealthFill"></div>
+    <span id="bossHealthText">1000 / 1000 HP</span>
+  </div>
+
+  <!-- Player -->
+
+  <div class="player-panel">
+
+    <h2>Yuzuyu — Sacred Guardian</h2>
+
+    <div class="player-health">
+      <div id="playerHealthFill"></div>
+      <span id="playerHealthText">100 / 100 HP</span>
+    </div>
+
+  </div>
+
+  <!-- Dialogue -->
+
+  <div class="battle-dialogue">
+    <h3>Koharu</h3>
+
+    <p id="battleDialogue" aria-live="polite">
+      Be careful! This creature has been gathering
+      its strength for centuries. Even the smallest
+      victory will help our sacred tree.
+    </p>
+  </div>
+
+  <!-- Combat inventory -->
+
+  <div class="battle-inventory">
+
+    <h3>Weapons</h3>
+    <div id="battleWeapons"></div>
+
+    <h3>Yuzu Fruits</h3>
+    <div id="battleFruits"></div>
+
+  </div>
+
+  <button id="retreatBattle" type="button">
+    Retreat to Garden
+  </button>
+
+</main>
+
+<script src="items.js"></script>
+<script src="exploration.js"></script>
+<script src="battle.js"></script>
+
+</body>
+</html>
