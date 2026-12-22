@@ -1672,6 +1672,8 @@ rabbitRescued: false,
   playerHP: 100,
 bossHP: 1000,
   bossIntroSeen: false,
+  bossVictorySeen: false,
+gakuroReward: null,
   milestones: {}
 };
   try {
@@ -1693,6 +1695,8 @@ bossHP: 1000,
   dungeonGateUnlocked: saved.dungeonGateUnlocked === true,
      shrineIntroSeen: saved.shrineIntroSeen === true,
      bossIntroSeen: saved.bossIntroSeen === true,
+     bossVictorySeen: saved.bossVictorySeen === true,
+gakuroReward: saved.gakuroReward || null,
       sacredKeys: Number.isSafeInteger(saved.sacredKeys)
   && saved.sacredKeys >= 0
     ? Math.min(1, saved.sacredKeys)
@@ -2266,6 +2270,8 @@ bossHP: Number.isSafeInteger(journal.bossHP)
   dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
       shrineIntroSeen: journal.shrineIntroSeen === true,
       bossIntroSeen: journal.bossIntroSeen === true,
+      bossVictorySeen: journal.bossVictorySeen === true,
+gakuroReward: journal.gakuroReward || null,
   sacredKeys: Number.isSafeInteger(journal.sacredKeys)
     && journal.sacredKeys >= 0
     ? Math.min(1, journal.sacredKeys)
