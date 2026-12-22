@@ -1629,6 +1629,15 @@ bossHP: 1000,
     ) || {};
 
    return {
+  return {
+  playerHP: Number.isSafeInteger(saved.playerHP)
+    ? Math.max(0, Math.min(100, saved.playerHP))
+    : 100,
+
+  bossHP: Number.isSafeInteger(saved.bossHP)
+    ? Math.max(0, Math.min(1000, saved.bossHP))
+    : 1000,
+
   puzzles: Number(saved.puzzles) || 0,
   hp: Number(saved.hp) || 0,
   dungeonGateUnlocked: saved.dungeonGateUnlocked === true,
