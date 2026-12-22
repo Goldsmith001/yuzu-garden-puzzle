@@ -2424,7 +2424,61 @@ $('journalImagePreview').addEventListener('close', () => {
 });
   // Display inventory
 
-function renderJournalInventory() {
+function useJournalFruit(rarity) {
+
+  const status = $('journalInventoryStatus');
+  const grade = YuzuItems.grades[rarity];
+
+  const count = journalData.fruits[rarity] || 0;
+
+  if (!grade || count < 1) {
+    status.textContent = 'No fruit available.';
+    return;
+  }
+
+  if (journalData.playerHP >= 100) {
+    status.textContent =
+      'Koharu: Yuzuyu is already at full health!';
+    return;
+  }
+
+  const restoredHP = Math.min(
+    100 - journalData.playerHP,
+    grade.healing
+  );
+
+  const updatedJournal = {
+    ...journalData,
+
+    playerHP: journalData.playerHP + restoredHP,
+
+    fruits: {
+      ...journalData.fruits,
+      [rarity]: count - 1
+    }
+  };
+
+  try {
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(updatedJournal)
+    );
+
+    journalData = updatedJournal;
+
+    renderJournalInventory();
+
+    status.textContent =
+      `Koharu: Yuzuyu recovered ${restoredHP} HP!`;
+
+  } catch (error) {
+    status.textContent = 'Could not save healing progress.';
+    console.error('Healing error:', error);
+  }
+}
+  
+  function renderJournalInventory() {
   const container = $('journalInventory');
   const caps = YuzuItems.inventoryCaps;
 
