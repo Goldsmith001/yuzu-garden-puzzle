@@ -2475,6 +2475,32 @@ function useJournalFruit(rarity) {
     console.error('Healing error:', error);
   }
 }
+  function discardWeapon(index) {
+  const weapon = journalData.weapons[index];
+
+  if (!weapon) return;
+
+  const grade = YuzuItems.grades[weapon.grade];
+
+  if (!grade) return;
+
+  const confirmed = confirm(
+    `Discard ${grade.weapon}?\n\n` +
+    `Remaining uses: ${weapon.uses}/${grade.uses}\n\n` +
+    'This action cannot be undone.'
+  );
+
+  if (!confirmed) return;
+
+  journalData.weapons.splice(index, 1);
+
+  saveJournal();
+  renderJournalInventory();
+
+  $('journalInventoryStatus').textContent =
+    `${grade.weapon} has been discarded.`;
+}
+  
   function renderJournalInventory() {
   const container = $('journalInventory');
   const caps = YuzuItems.inventoryCaps;
