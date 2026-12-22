@@ -1600,9 +1600,10 @@ function updateJournal() {
   $('journalHP').textContent =
     journalData.hp;
 
-  renderJournalMilestones();
-  renderJournalCollection();
-  renderJournalChapters();
+ renderJournalMilestones();
+renderJournalCollection();
+renderJournalChapters();
+renderJournalInventory();
 }
 
 // Open and close the journal
@@ -1906,6 +1907,40 @@ $('journalImageClose').addEventListener('click', () => {
 $('journalImagePreview').addEventListener('close', () => {
   $('journalFullImage').removeAttribute('src');
 });
+  // Display inventory
+
+function renderJournalInventory() {
+  const container = $('journalInventory');
+
+  container.replaceChildren();
+
+  // Sacred Key slot
+
+  const keyItem = document.createElement('div');
+
+  keyItem.innerHTML = `
+    <div class="inventory-slot">
+      <span class="inventory-symbol">🔑</span>
+      <span class="inventory-count">
+        ×${journalData.sacredKeys}
+      </span>
+    </div>
+
+    <div class="inventory-name">Sacred Key</div>
+  `;
+
+  container.appendChild(keyItem);
+
+  // Seven empty slots for future items
+
+  for (let i = 0; i < 7; i++) {
+    const slot = document.createElement('div');
+
+    slot.className = 'inventory-slot empty';
+
+    container.appendChild(slot);
+  }
+}
 // Start the game
 
 updateTreeHealth();
