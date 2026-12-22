@@ -222,24 +222,72 @@ playerNameInput.addEventListener('keydown', function(event) {
     enterGarden();
   }
 });
-  const storyPages = [
+const storyPages = [
+
+  {
+    chapter: 'Prologue I — A Childhood Memory',
+    speaker: 'Narrator',
+    image: 'assets/intro/prologue-1.webp',
+    text: 'Many years ago, you lived in a quiet coastal town. At its heart stood the Sacred Yuzu Tree. As a child, you often rested beneath its golden branches, watching its blossoms drift through the air.'
+  },
+
+  {
+    chapter: 'Prologue II — A Forgotten Promise',
+    speaker: 'Narrator',
+    image: 'assets/intro/prologue-1.webp',
+    text: 'An elderly shrine keeper once told you that as long as someone remembered the tree, its light would never truly disappear. Eventually, your family moved away. Years passed, and your childhood promise faded into memory.'
+  },
+
+  {
+    chapter: 'Prologue III — The Mysterious Letter',
+    speaker: 'Koharu’s Letter',
+    image: 'assets/intro/prologue-2.webp',
+    text: 'Dear {playerName}, I hope you still remember our little town. A terrible storm has changed everything. The Sacred Yuzu Tree has fallen, and most people have abandoned the shrine.'
+  },
+
+  {
+    chapter: 'Prologue IV — A Spark of Hope',
+    speaker: 'Koharu’s Letter',
+    image: 'assets/intro/prologue-2.webp',
+    text: 'While praying beside the broken wood, I saw a faint golden light. I found your name in an old book of childhood prayers. Long ago, you promised to return someday. Perhaps that day has finally come. — Koharu'
+  },
+
+  {
+    chapter: 'Prologue V — The Homecoming',
+    speaker: 'Narrator',
+    image: 'assets/intro/prologue-3.webp',
+    text: 'You decide to return to the town of your childhood. The streets are quiet, the lanterns are broken, and the familiar scent of yuzu blossoms has vanished. At the entrance to the ruined garden, a young shrine maiden waits for you.'
+  },
+
+  {
+    chapter: 'Prologue VI — Meeting Koharu',
+    speaker: 'Koharu',
+    image: 'assets/intro/prologue-3.webp',
+    text: 'You came, {playerName}... I was beginning to fear that nobody would answer. I am sorry that you have to see the garden like this. Before we begin, there is something you must know about this place.'
+  },
+
   {
     chapter: 'Chapter I — The Sacred Guardian',
+    speaker: 'Koharu',
     image: 'assets/intro/scene-1.webp',
-    text: 'Long ago, at the heart of our peaceful town, stood the Sacred Yuzu Tree. Its golden fruit and blossoms brought life to the land, and its roots protected our home.'
+    text: 'Long ago, our ancestors imprisoned terrible creatures beneath this land. Above their prison, they planted the Sacred Yuzu Tree. Sustained by the prayers and devotion of our people, its divine power kept the ancient seals intact.'
   },
+
   {
     chapter: 'Chapter II — The Fall',
+    speaker: 'Koharu',
     image: 'assets/intro/scene-2.webp',
-    text: 'But even the oldest legends can be forgotten. The sacred tree was cut down, and our town slowly lost its blessing. The gardens withered, and silence fell upon the land.'
+    text: 'But the people slowly forgot their faith. The tree weakened, and darkness began seeping through the ancient seals, poisoning its roots. When the Great Storm came and enormous waves struck our coast, the weakened guardian could no longer stand.'
   },
+
   {
     chapter: 'Chapter III — The Last Hope',
+    speaker: 'Koharu',
     image: 'assets/intro/scene-3.webp',
-    text: 'Yet, not everything was lost. A fragment of the sacred wood remained. Through patience, meditation and the completion of puzzles, we may restore its blessing. Welcome, ' + playerName + '. Our journey begins!'
+    text: 'Yet a spark of divine life remains. Through patience, meditation and devotion, we can restore the sacred wood. Perhaps in time, we will discover what still lurks beneath its roots. Will you help me, {playerName}?'
   }
-];
 
+];
 let storyPage = 0;
 
 function startStoryIntro() {
