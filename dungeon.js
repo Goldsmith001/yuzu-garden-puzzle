@@ -340,6 +340,20 @@ document.getElementById('rabbitLater')
     rabbitEncounter.close();
   });
 
+// Enter the boss chamber
+
+document.getElementById('enterBattle')
+  .addEventListener('click', () => {
+
+    const journal = readDungeonJournal();
+    const status = YuzuExploration.getStatus();
+
+    if (!journal.dungeonGateUnlocked) return;
+    if (!status.complete) return;
+
+    window.location.href = 'battle.html';
+  });
+
 // Refresh every second
 
 updateExploration();
