@@ -1517,6 +1517,7 @@ $('shrineBgm').pause();
 $('rabbitBgm').pause();
 
 gardenOverlay.close();
+  updateShrineBgm();
 
 if (resumePuzzleBgm && bgmEnabled) {
   $('bgm').play().catch(() => {});
