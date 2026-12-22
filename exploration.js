@@ -290,11 +290,11 @@ if (dungeon === 1) {
   activeLight: state.activeLight,
 
   // Dungeon search information
-
-  searchAvailable:
-    dungeon === 1 &&
-    journal.dungeonGateUnlocked === true &&
-    remaining === 0 &&
+searchAvailable:
+  dungeon === 1 &&
+  journal.dungeonGateUnlocked === true &&
+  journal.bossHP === 0 &&
+  remaining === 0 &&
     !journal.rabbitRescued &&
     !state.rabbitPending,
 
@@ -347,6 +347,9 @@ function startSearch(lightType, dungeon = 1) {
   if (state.remainingMs > 0) {
     return 'Complete dungeon exploration first.';
   }
+if (journal.bossHP !== 0) {
+  return 'Defeat Gakuro before searching the ruins.';
+}
 
   if (journal.rabbitRescued) {
     return 'There is nothing else to discover here yet.';
