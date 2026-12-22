@@ -171,10 +171,10 @@ if (Math.random() < (chance?.light || 0)) {
 
 return { weapon, fruit, carrot, light };
 }
-
-  return {
+return {
   grades,
   lightSources,
+  inventoryCaps,
   rollGrade,
   rollRewards
 };
