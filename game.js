@@ -1764,6 +1764,8 @@ function recordJournalCompletion(restoredHP) {
   }
 
   const caps = YuzuItems.inventoryCaps;
+  $('journalPlayerHealth').textContent =
+  `Yuzuyu — ${journalData.playerHP}/100 HP`;
 
   // Sacred Key drop chances
 
@@ -2427,11 +2429,20 @@ function renderJournalInventory() {
   const caps = YuzuItems.inventoryCaps;
 
   container.replaceChildren();
+function addItem(icon, name, count, color, description, action = null) {
 
-  function addItem(icon, name, count, color, description) {
-    const item = document.createElement('div');
+  const item = document.createElement(
+    action ? 'button' : 'div'
+  );
 
+  if (action) {
+    item.type = 'button';
+    item.addEventListener('click', action);
+  }
     item.className = 'inventory-item';
+  if (action) {
+  item.classList.add('inventory-action');
+}
     item.title = description;
 
     item.innerHTML = `
