@@ -272,6 +272,79 @@ function updateExploration() {
   }
 }
 
+// Rabbit rescue event
+
+const rabbitEncounter =
+  document.getElementById('rabbitEncounter');
+
+const rabbitNameInput =
+  document.getElementById('rabbitNameInput');
+
+const meetRabbitButton =
+  document.getElementById('meetRabbit');
+
+let rabbitEncounterShown = false;
+
+function showRabbitEncounter() {
+  if (rabbitEncounter.open) return;
+
+  document.getElementById('rabbitNameStatus')
+    .textContent = '';
+
+  rabbitEncounter.showModal();
+  rabbitEncounterShown = true;
+}
+
+function updateRabbitEncounter(pending) {
+  meetRabbitButton.hidden = !pending;
+
+  if (pending && !rabbitEncounterShown) {
+    showRabbitEncounter();
+  }
+}
+
+meetRabbitButton.addEventListener(
+  'click',
+  showRabbitEncounter
+);
+
+// Name and adopt the rabbit
+
+document.getElementById('adoptRabbitButton')
+  .addEventListener('click', () => {
+
+    const name = rabbitNameInput.value.trim();
+
+    if (!name) {
+      document.getElementById('rabbitNameStatus')
+        .textContent = 'Please choose a name.';
+
+      return;
+    }
+
+    if (adoptRabbit(name)) {
+
+      rabbitEncounter.close();
+
+      dialogue.textContent =
+        `Welcome home, ${name}! You are safe with us now.`;
+
+      updateExploration();
+
+    } else {
+      document.getElementById('rabbitNameStatus')
+        .textContent = 'Could not adopt your companion.';
+    }
+
+  });
+
+// Postpone adoption
+
+document.getElementById('rabbitLater')
+  .addEventListener('click', () => {
+    rabbitEncounter.close();
+  });
+
 // Refresh every second
 
 updateExploration();
