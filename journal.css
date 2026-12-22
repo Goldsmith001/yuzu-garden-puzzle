@@ -214,3 +214,70 @@
     padding: 7px 10px;
   }
 }
+/* Journal navigation tabs */
+
+.journal-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 20px 0 15px;
+  padding: 5px;
+  background: #E8D8B5;
+  border-radius: 12px;
+}
+
+.journal-tab {
+  flex: 1;
+  padding: 10px 5px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--yuzu-brown);
+  font: bold 15px Georgia, serif;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.journal-tab:hover {
+  background: var(--yuzu-yellow);
+}
+
+.journal-tab.active {
+  background: var(--yuzu-green);
+  color: #354D29;
+  box-shadow: 0 2px 4px #0002;
+}
+
+.journal-page[hidden] {
+  display: none;
+}
+
+/* Collection progress bar */
+
+.journal-progress-track {
+  height: 16px;
+  background: #E8D8B5;
+  border: 2px solid var(--yuzu-brown);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#journalProgressFill {
+  width: 0%;
+  height: 100%;
+  background: var(--yuzu-green);
+  transition: width 0.5s ease;
+}
+
+#journalProgressText {
+  text-align: center;
+  font-weight: bold;
+  color: var(--yuzu-brown);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .journal-tab {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+}
