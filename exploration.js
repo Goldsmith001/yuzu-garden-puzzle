@@ -4,31 +4,64 @@ const YuzuExploration = (() => {
 
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
 
-  const TOTAL_TIME = 30 * 60 * 1000;
-  const CHECKPOINT_TIME = 5 * 60 * 1000;
-const RABBIT_CHANCE = 0.05;
+  const dungeonTimes = {
+    1: 30,
+    2: 60,
+    3: 90,
+    4: 120,
+    5: 180
+  };
 
-  function normalize(saved = {}) {
+  const CHECKPOINT_TIME = 5 * 60 * 1000;
+  const RABBIT_CHANCE = 0.05;
+
+  function getTotalTime(dungeon = 1) {
+    if (!Object.hasOwn(dungeonTimes, dungeon)) {
+      throw new Error('Unknown dungeon.');
+    }
+
+    return dungeonTimes[dungeon] * 60 * 1000;
+  }
+
+  function getStateKey(dungeon) {
+    return dungeon === 1
+      ? 'exploration'
+      : `dungeon${dungeon}Exploration`;
+  }
+
+  function getGateKey(dungeon) {
+    return dungeon === 1
+      ? 'dungeonGateUnlocked'
+      : `dungeon${dungeon}GateUnlocked`;
+  }
+
+  function normalize(saved = {}, dungeon = 1) {
     saved = saved || {};
 
+    const totalTime = getTotalTime(dungeon);
     const remaining = saved.remainingMs;
 
     const state = {
       remainingMs:
         Number.isSafeInteger(remaining) && remaining >= 0
-          ? Math.min(TOTAL_TIME, remaining)
-          : TOTAL_TIME,
-startedAt: 0,
-endsAt: 0,
-activeLight: '',
+          ? Math.min(totalTime, remaining)
+          : totalTime,
 
-checkedCheckpoints:
-  Number.isSafeInteger(saved.checkedCheckpoints) &&
-  saved.checkedCheckpoints >= 0
-    ? Math.min(6, saved.checkedCheckpoints)
-    : 0,
+      startedAt: 0,
+      endsAt: 0,
+      activeLight: '',
 
-rabbitPending: saved.rabbitPending === true
+      checkedCheckpoints:
+        Number.isSafeInteger(saved.checkedCheckpoints) &&
+        saved.checkedCheckpoints >= 0
+          ? Math.min(
+              totalTime / CHECKPOINT_TIME,
+              saved.checkedCheckpoints
+            )
+          : 0,
+
+      rabbitPending:
+        dungeon === 1 && saved.rabbitPending === true
     };
 
     if (
@@ -60,84 +93,92 @@ rabbitPending: saved.rabbitPending === true
     );
   }
 
-  // Finish an expired light source
-function settle(journal, now) {
-  const state = normalize(journal.exploration);
+  // Settle exploration progress and offline timers
 
-  let changed = false;
+  function settle(journal, now, dungeon = 1) {
 
-  // Finish expired light sources
+    const stateKey = getStateKey(dungeon);
+    const totalTime = getTotalTime(dungeon);
 
-  if (state.endsAt && now >= state.endsAt) {
-
-    const duration =
-      state.endsAt - state.startedAt;
-
-    state.remainingMs = Math.max(
-      0,
-      state.remainingMs - duration
+    const state = normalize(
+      journal[stateKey],
+      dungeon
     );
 
-    state.startedAt = 0;
-    state.endsAt = 0;
-    state.activeLight = '';
+    let changed = false;
 
-    changed = true;
-  }
+    // Finish expired light sources
 
-  // Calculate exploration completed
+    if (state.endsAt && now >= state.endsAt) {
 
-  const elapsed = state.endsAt > now
-    ? Math.max(0, now - state.startedAt)
-    : 0;
+      const duration =
+        state.endsAt - state.startedAt;
 
-  const explored = TOTAL_TIME -
-    Math.max(0, state.remainingMs - elapsed);
+      state.remainingMs = Math.max(
+        0,
+        state.remainingMs - duration
+      );
 
-  const checkpoints = Math.floor(
-    explored / CHECKPOINT_TIME
-  );
+      state.startedAt = 0;
+      state.endsAt = 0;
+      state.activeLight = '';
 
-  // Roll once per completed checkpoint
-
-  while (state.checkedCheckpoints < checkpoints) {
-
-    state.checkedCheckpoints++;
-
-    if (
-      !journal.rabbitRescued &&
-      !state.rabbitPending &&
-      Math.random() < RABBIT_CHANCE
-    ) {
-      state.rabbitPending = true;
+      changed = true;
     }
 
-    changed = true;
+    const elapsed = state.endsAt > now
+      ? Math.max(0, now - state.startedAt)
+      : 0;
+
+    const explored = totalTime -
+      Math.max(0, state.remainingMs - elapsed);
+
+    const checkpoints = Math.floor(
+      explored / CHECKPOINT_TIME
+    );
+
+    // Process completed checkpoints
+
+    while (state.checkedCheckpoints < checkpoints) {
+
+      state.checkedCheckpoints++;
+
+      // Rabbit encounter — Dungeon I only
+
+      if (
+        dungeon === 1 &&
+        !journal.rabbitRescued &&
+        !state.rabbitPending &&
+        Math.random() < RABBIT_CHANCE
+      ) {
+        state.rabbitPending = true;
+      }
+
+      changed = true;
+    }
+
+    if (journal.rabbitRescued && state.rabbitPending) {
+      state.rabbitPending = false;
+      changed = true;
+    }
+
+    if (changed) {
+      journal[stateKey] = state;
+      saveJournal(journal);
+    }
+
+    return state;
   }
 
-  // Prevent another encounter after adoption
+  // Calculate exploration progress
 
-  if (journal.rabbitRescued && state.rabbitPending) {
-    state.rabbitPending = false;
-    changed = true;
-  }
-// Save completed exploration and discoveries
+  function getStatus(dungeon = 1) {
 
-if (changed) {
-  journal.exploration = state;
-  saveJournal(journal);
-}
-
-return state;
-}
-
-// Calculate current exploration progress
-
-function getStatus() {
     const journal = readJournal();
     const now = Date.now();
+    const totalTime = getTotalTime(dungeon);
 
-    const state = settle(journal, now);
+    const state = settle(journal, now, dungeon);
 
     const active = state.endsAt > now;
 
@@ -151,6 +192,7 @@ function getStatus() {
     );
 
     return {
+      dungeon,
       remainingMs: remaining,
       active,
       activeLight: state.activeLight,
@@ -160,28 +202,44 @@ function getStatus() {
         : 0,
 
       percentage:
-        (1 - remaining / TOTAL_TIME) * 100,
+        (1 - remaining / totalTime) * 100,
 
       complete: remaining === 0,
 
-rabbitPending:
-  state.rabbitPending &&
-  !journal.rabbitRescued
+      rabbitPending:
+        dungeon === 1 &&
+        state.rabbitPending &&
+        !journal.rabbitRescued
     };
   }
 
   // Consume a light source and explore
 
-  function start(lightType) {
+  function start(lightType, dungeon = 1) {
+
     const journal = readJournal();
     const now = Date.now();
 
-    const state = settle(journal, now);
-    const light = YuzuItems.lightSources[lightType];
+    getTotalTime(dungeon);
 
-    if (!journal.dungeonGateUnlocked) {
+    if (journal[getGateKey(dungeon)] !== true) {
       return 'The sacred gate is still locked.';
     }
+
+    // Dungeon II requires Sacred Tree Lv.2
+
+    if (
+      dungeon === 2 &&
+      (
+        typeof YuzuTree === 'undefined' ||
+        YuzuTree.getProgress().level < 2
+      )
+    ) {
+      return 'The Sacred Yuzu Tree must awaken first.';
+    }
+
+    const state = settle(journal, now, dungeon);
+    const light = YuzuItems.lightSources[lightType];
 
     if (!light) {
       return 'Unknown light source.';
@@ -212,7 +270,7 @@ rabbitPending:
     state.endsAt = now + duration;
     state.activeLight = lightType;
 
-    journal.exploration = state;
+    journal[getStateKey(dungeon)] = state;
 
     saveJournal(journal);
 
@@ -221,6 +279,7 @@ rabbitPending:
 
   return {
     normalize,
+    getTotalTime,
     getStatus,
     start
   };
