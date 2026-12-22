@@ -2479,8 +2479,8 @@ function useJournalFruit(rarity) {
   const container = $('journalInventory');
   const caps = YuzuItems.inventoryCaps;
 
-  $('journalPlayerHealth').textContent =
-    `Yuzuyu — ${journalData.playerHP}/100 HP`;
+    $('journalPlayerHealth').textContent =
+  `${playerName} — ${journalData.playerHP}/100 HP`;
 
   container.replaceChildren();
 function addItem(icon, name, count, color, description, action = null) {
