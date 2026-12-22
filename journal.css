@@ -459,3 +459,10 @@
   box-shadow: 0 0 8px #E9A45E;
 }
 }
+.inventory-symbol {
+  font-family:
+    "Noto Color Emoji",
+    "Segoe UI Emoji",
+    "Apple Color Emoji",
+    sans-serif;
+}
