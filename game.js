@@ -1451,6 +1451,18 @@ function renderJournalCollection() {
 
   $('journalSongs').textContent =
     `${unlockedSongs} / ${totalSongs}`;
+  const totalItems = pictures.length + totalSongs;
+const unlockedItems = collected.length + unlockedSongs;
+
+const collectionPercentage = totalItems > 0
+  ? Math.floor(unlockedItems / totalItems * 100)
+  : 0;
+
+$('journalProgressFill').style.width =
+  `${collectionPercentage}%`;
+
+$('journalProgressText').textContent =
+  `${collectionPercentage}% collected`;
 
   for (const picture of collected) {
     const item = document.createElement('div');
