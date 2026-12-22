@@ -4,26 +4,22 @@ const YuzuItems = (() => {
 
   const grades = {
     common: {
-      color: '#BFBFBF',
-      weapon: 'Wooden Sword',
-      damage: 5,
-      uses: 3,
-      fruit: 'Young Yuzu',
-      healing: 5
-    },
+  color: '#BFBFBF',
+  weapon: 'Wooden Sword',
+  damage: 5,
+  uses: 3,
+  fruit: 'Young Yuzu',
+  healing: 10
+},
 
     uncommon: {
-      color: '#A9C987',
-      weapon: 'Iron Sword',
-
-
-      
-      damage: 10,
-      uses: 4,
-      fruit: 'Ripe Yuzu',
-      healing: 10
-    },
-
+  color: '#A9C987',
+  weapon: 'Iron Sword',
+  damage: 10,
+  uses: 4,
+  fruit: 'Ripe Yuzu',
+  healing: 15
+},
     rare: {
       color: '#75AAFF',
       weapon: 'Sacred Blade',
