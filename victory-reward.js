@@ -15,12 +15,22 @@ const GakuroReward = (() => {
       return 0;
     }
 
-    // Already rewarded
+  // Already rewarded
 
-    if (journal.gakuroReward?.claimed === true) {
-      return journal.gakuroReward.amount;
-    }
+if (journal.gakuroReward?.claimed === true) {
 
+  if (journal.awakeningTalisman !== true) {
+
+    journal.awakeningTalisman = true;
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(journal)
+    );
+  }
+
+  return journal.gakuroReward.amount;
+}
     // Prepare the reward before changing tree HP
 
     if (!journal.gakuroReward) {
@@ -63,9 +73,13 @@ const GakuroReward = (() => {
       throw new Error('Could not save victory HP.');
     }
 
-    // Permanently mark the reward as claimed
+   // Permanently mark the reward as claimed
 
-    reward.claimed = true;
+reward.claimed = true;
+
+// Grant the Talisman of Awakening
+
+journal.awakeningTalisman = true;
 
     journal.hp =
       (Number(journal.hp) || 0) + reward.amount;
