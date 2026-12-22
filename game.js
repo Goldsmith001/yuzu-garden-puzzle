@@ -2583,23 +2583,24 @@ function addItem(icon, name, count, color, description, action = null) {
     );
   }
 
-  // Weapons
+// Weapons
 
-  for (const weapon of journalData.weapons) {
+for (const [index, weapon] of
+  journalData.weapons.entries()) {
 
-    const grade = YuzuItems.grades[weapon.grade];
+  const grade = YuzuItems.grades[weapon.grade];
 
-    if (!grade) continue;
+  if (!grade) continue;
 
-    addItem(
-      '🗡️',
-      grade.weapon,
-      `${weapon.uses}/${grade.uses}`,
-      grade.color,
-      `Damage: ${grade.damage} HP per use`
-    );
-  }
-
+  addItem(
+    '🗡️',
+    grade.weapon,
+    `${weapon.uses}/${grade.uses}`,
+    grade.color,
+    `Damage: ${grade.damage} HP — Click to discard`,
+    () => discardWeapon(index)
+  );
+}
   // Yuzu Fruits
 
   for (const [rarity, count] of
