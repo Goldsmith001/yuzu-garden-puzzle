@@ -213,6 +213,7 @@ function updateExploration() {
     if (explorationPanel.hidden) return;
 
     const status = YuzuExploration.getStatus();
+    updateRabbitEncounter(status.rabbitPending);
 
     document.getElementById('explorationFill')
       .style.width = `${status.percentage}%`;
