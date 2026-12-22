@@ -2583,15 +2583,14 @@ function addItem(icon, name, count, color, description, action = null) {
 
     if (!grade) continue;
 
-    addItem(
-      '🍋',
-      grade.fruit,
-      `${count}/${caps.fruits}`,
-      grade.color,
-      `Restores ${grade.healing} HP`
-    );
-  }
-
+   addItem(
+  '🍋',
+  grade.fruit,
+  `${count}/${caps.fruits}`,
+  grade.color,
+  `Restores ${grade.healing} HP — Click to consume`,
+  () => useJournalFruit(rarity)
+);
   // Keep at least eight inventory slots
 
   while (container.children.length < 8) {
