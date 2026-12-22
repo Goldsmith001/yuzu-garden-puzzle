@@ -1739,8 +1739,8 @@ function saveJournal() {
 }
 
 // Record completed puzzles
-
 function recordJournalCompletion(restoredHP) {
+
   journalData.puzzles++;
 
   if (Number.isFinite(restoredHP)) {
@@ -1754,6 +1754,8 @@ function recordJournalCompletion(restoredHP) {
     journalData.illustrations.push(picture);
   }
 
+  const caps = YuzuItems.inventoryCaps;
+
   // Sacred Key drop chances
 
   const keyDropChance = {
@@ -1762,47 +1764,94 @@ function recordJournalCompletion(restoredHP) {
     5: 0.30
   };
 
-const keyDropped =
-  journalData.sacredKeys < 1 &&
-  Math.random() < (keyDropChance[size] || 0);
+  const keyDropped =
+    journalData.sacredKeys < caps.sacredKeys &&
+    Math.random() < (keyDropChance[size] || 0);
 
-if (keyDropped) {
-  journalData.sacredKeys++;
-}
+  if (keyDropped) {
+    journalData.sacredKeys++;
+  }
 
-// Weapon and Yuzu Fruit rewards
+  // Roll item rewards
 
-const rewards = YuzuItems.rollRewards(size);
+  const rolled = YuzuItems.rollRewards(size);
 
-if (rewards.weapon) {
-  journalData.weapons.push(rewards.weapon);
-}
+  const rewards = {
+    keyDropped,
+    weapon: null,
+    fruit: null,
+    carrot: false,
+    light: null,
+    inventoryFull: []
+  };
 
-if (rewards.fruit) {
-  const grade = rewards.fruit;
+  // Weapons
 
-  journalData.fruits[grade] =
-    (journalData.fruits[grade] || 0) + 1;
-}
-if (rewards.carrot) {
-  journalData.carrots++;
-}
-  if (rewards.light) {
-  const type = rewards.light;
+  if (rolled.weapon) {
+    if (journalData.weapons.length < caps.weapons) {
 
-  journalData.lights[type] =
-    (journalData.lights[type] || 0) + 1;
-}
+      journalData.weapons.push(rolled.weapon);
+      rewards.weapon = rolled.weapon;
 
-saveJournal();
-return {
-  keyDropped,
-  weapon: rewards.weapon,
-  fruit: rewards.fruit,
-  carrot: rewards.carrot,
-  light: rewards.light
-};
+    } else {
+      rewards.inventoryFull.push('Weapons');
+    }
+  }
 
+  // Yuzu Fruits
+
+  if (rolled.fruit) {
+
+    const grade = rolled.fruit;
+    const count = journalData.fruits[grade] || 0;
+
+    if (count < caps.fruits) {
+
+      journalData.fruits[grade] = count + 1;
+      rewards.fruit = grade;
+
+    } else {
+      rewards.inventoryFull.push(
+        YuzuItems.grades[grade].fruit
+      );
+    }
+  }
+
+  // Carrots
+
+  if (rolled.carrot) {
+    if (journalData.carrots < caps.carrots) {
+
+      journalData.carrots++;
+      rewards.carrot = true;
+
+    } else {
+      rewards.inventoryFull.push('Carrots');
+    }
+  }
+
+  // Light sources
+
+  if (rolled.light) {
+
+    const type = rolled.light;
+    const count = journalData.lights[type] || 0;
+
+    if (count < caps.lights) {
+
+      journalData.lights[type] = count + 1;
+      rewards.light = type;
+
+    } else {
+      rewards.inventoryFull.push(
+        YuzuItems.lightSources[type].name
+      );
+    }
+  }
+
+  saveJournal();
+
+  return rewards;
 }
 
   // Record discovered story chapters
