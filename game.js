@@ -1363,16 +1363,6 @@ function recordJournalCompletion(restoredHP) {
 
   return keyDropped;
 }
-  const picture = pictures[current]?.name;
-
-  if (picture &&
-      !journalData.illustrations.includes(picture)) {
-    journalData.illustrations.push(picture);
-  }
-
-  saveJournal();
-}
-
 // Record discovered story chapters
 
 function recordJournalChapter(chapter) {
