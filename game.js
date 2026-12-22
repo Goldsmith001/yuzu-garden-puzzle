@@ -557,7 +557,33 @@ const puzzleSongs = {
     'https://mega.nz/embed/QYJ0WYYC#9g4d1Gy3O6VXV6ZAJh54lEPJrhi6IkZWqb02HahkwqA!1v1c',
 
   '036.webp':
-    'https://mega.nz/embed/xUgQGIqD#2ynJcsulfTgoHksTBPG4FJdu3CY1Mm6LaKGhLVNUJTM!1v1c'
+    'https://mega.nz/embed/xUgQGIqD#2ynJcsulfTgoHksTBPG4FJdu3CY1Mm6LaKGhLVNUJTM!1v1c',
+    '037.webp':
+    'https://mega.nz/embed/4ZRgyZaY#50Sb0ZpUiXfq9BhZd328eB45Cl4kJioOMtv0Dg92T3Q!1v1c',
+
+  '038.webp':
+    'https://mega.nz/embed/xUpAAZ5Q#RlWbNdF8NAgqDz3ghAkhJ_y26gtX7eoInlfxFxw1H20!1v1c',
+
+  '039.webp':
+    'https://mega.nz/embed/VJIC3BZC#oQpBf8Sz6WqcEqZlA5D5bQkOiV8B-E8BZJ5fN1N3YQ8!1v1c',
+
+  '040.webp':
+    'https://mega.nz/embed/dFRHwayD#yGYb6GmncdvGjJ3ig4lTyStXMmACxwCDsne_xnC9Bg8!1v1c',
+
+  '041.webp':
+    'https://mega.nz/embed/EFxAibyB#kwID2Ls-kuOVkrL2qseoIA4vqBBlZEKv60kiGxIEazA!1v1c',
+
+  '042.webp':
+    'https://mega.nz/embed/JNB3XLjK#2I2fzSmpWud04C1KDF8_RqtIqojzm347rq5tebYS6as!1v1c',
+
+  '043.webp':
+    'https://mega.nz/embed/tJ53mCxB#ZqPf9s3UL6ptC3wDTLgoZetO-5hymJmoUq3fy9HPfwA!1v1c',
+
+  '044.webp':
+    'https://mega.nz/embed/wEI21ZrI#5wlIOHQ-RNOIw5OWfIrk8H4U4aLuMSxLJ0Alwr41BPQ!1v1c',
+
+  '045.webp':
+    'https://mega.nz/embed/lQIk0YJL#ep_AXuBItPHiBprmbUpVnYLKyNTUpnd_Qw_yBtpAenU!1v1c'
 };
 
 function updateStats() {
