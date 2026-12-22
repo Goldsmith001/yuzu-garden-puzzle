@@ -1765,6 +1765,8 @@ function recordJournalCompletion(restoredHP) {
 
   const caps = YuzuItems.inventoryCaps;
 
+  // Sacred Key drop chances
+
   const keyDropChance = {
     3: 0.10,
     4: 0.20,
