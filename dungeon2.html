@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Depths of Forgotten Faith</title>
+  <link rel="stylesheet" href="dungeon.css">
+</head>
+
+<body data-dungeon="2">
+
+  <main id="dungeonScene" class="dungeon-scene">
+
+    <div class="dungeon-title">
+      <h1>The Depths of Forgotten Faith</h1>
+      <h2>Dungeon I — The Sealed Gate</h2>
+    </div>
+
+    <button id="dungeonGate" 
+      title="Examine the sealed gate"
+      aria-label="Examine the sealed gate">
+    </button>
+
+    <div class="dungeon-dialogue">
+
+      <h3>Koharu</h3>
+
+      <p id="dungeonDialogue">
+        Beyond this gate lies one of the ancient creatures
+        sealed by our ancestors. Its dark aura continues
+        to poison the sacred roots.
+        We need a Sacred Key to open the gate.
+      </p>
+
+      <div id="explorationPanel" hidden>
+
+  <h3>Dungeon I — Level 1</h3>
+
+  <div class="exploration-track">
+    <div id="explorationFill"></div>
+  </div>
+
+  <p id="explorationRemaining">
+    Exploration remaining: 30:00
+  </p>
+
+  <p id="lightRemaining">
+    No active light source
+  </p>
+
+  <div id="explorationLights"></div>
+        <button id="meetRabbit" type="button" hidden>
+  🐇 A Mysterious Discovery
+</button>
+        <button id="enterBattle" type="button" hidden>
+  Enter the Final Chamber
+</button>
+
+</div>
+      
+      <div class="dungeon-controls">
+        <button id="returnToGarden">Return to Garden</button>
+        <button id="unlockGate">Use Sacred Key</button>
+      </div>
+
+    </div>
+
+    <dialog id="rabbitEncounter">
+
+  <img
+    src="assets/dungeon/rabbit-rescue.webp"
+    alt="Koharu discovering a lost rabbit">
+
+  <div class="rabbit-story">
+
+    <h2>The Lost Companion</h2>
+
+    <h3>Koharu</h3>
+
+    <p>
+      Wait... something is moving among the sacred roots!
+      Oh, you poor little thing. Don't be afraid.
+      You're safe now.
+    </p>
+
+    <p>
+      Look at that golden marking!
+      Perhaps this little creature has been blessed
+      by Yuzuyu herself.
+    </p>
+
+    <p>
+      Let's bring our new friend back to the shrine.
+      Would you like to give it a name?
+    </p>
+
+    <input
+      id="rabbitNameInput"
+      type="text"
+      maxlength="20"
+      placeholder="Your companion's name"
+      autocomplete="off">
+
+    <p id="rabbitNameStatus" role="status"></p>
+
+    <button id="adoptRabbitButton" type="button">
+      Welcome Home
+    </button>
+
+    <button id="rabbitLater" type="button">
+      Return Later
+    </button>
+
+  </div>
+
+</dialog>
+
+  </main>
+<script src="items.js"></script>
+<script src="exploration.js"></script>
+<script src="dungeon.js"></script>
+
+</body>
+</html>
