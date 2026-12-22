@@ -5,7 +5,7 @@ const shrineStoryPages = [
   {
     chapter: 'Shrine I — The Forgotten Shrine',
     speaker: 'Koharu',
-    image: 'assets/shrine/shrine-1.webp',
+   image: 'assets/intro/Shinre entrence/shrine-1.webp',
 
     text: `Welcome home, {playerName}.
     Do you remember this place?
@@ -49,7 +49,7 @@ const shrineStoryPages = [
   {
     chapter: 'Shrine III — The Blessings of Yuzuyu',
     speaker: 'Koharu',
-    image: 'assets/shrine/shrine-battle-v2.webp',
+   image: 'assets/intro/Shinre entrence/shrine-battle-v2.webp',
 
     text: `However, not all hope is lost.
 
@@ -74,7 +74,7 @@ const shrineStoryPages = [
   {
     chapter: 'Shrine IV — Our Childhood Promise',
     speaker: 'Koharu',
-    image: 'assets/shrine/shrine-promise.webp',
+   image: 'assets/intro/Shinre entrence/shrine-promise.webp',
 
     text: `I cannot restore this place alone,
     {playerName}.
