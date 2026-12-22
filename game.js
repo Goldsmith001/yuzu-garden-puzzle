@@ -289,52 +289,115 @@ const storyPages = [
 
 ];
 let storyPage = 0;
+let activeStoryPages = storyPages;
+
+const storyIntroHome = $('storyIntro').parentElement;
+
+// Original introduction
 
 function startStoryIntro() {
+  activeStoryPages = storyPages;
   storyPage = 0;
+
+  $('storySkip').style.display = '';
   $('storyIntro').hidden = false;
+
   showStoryPage();
 }
 
+// First shrine visit
+
+function startShrineStory() {
+  activeStoryPages = shrineStoryPages;
+  storyPage = 0;
+
+  $('storySkip').style.display = 'none';
+
+  if (document.fullscreenElement) {
+    document.fullscreenElement.appendChild(
+      $('storyIntro')
+    );
+  }
+
+  $('storyIntro').hidden = false;
+
+  const music = $('shrineBgm');
+  music.volume = 0.25;
+
+  if (bgmEnabled) {
+    music.play().catch(() => {});
+  }
+
+  showStoryPage();
+}
+
+// Display current story page
+
 function showStoryPage() {
-  const page = storyPages[storyPage];
+  const page = activeStoryPages[storyPage];
+
   recordJournalChapter(page.chapter);
 
   $('storySpeaker').textContent =
-  page.speaker || 'Koharu';
+    page.speaker || 'Koharu';
 
-$('storyChapter').textContent =
-  page.chapter;
+  $('storyChapter').textContent =
+    page.chapter;
 
-$('storyText').textContent =
-  page.text.replaceAll('{playerName}', () => playerName);
+  $('storyText').textContent =
+    page.text.replaceAll('{playerName}', () => playerName);
+
   $('storyScene').style.backgroundImage =
     `url("${page.image}")`;
 
   $('storyNext').textContent =
-    storyPage === storyPages.length - 1
-      ? 'Begin Your Journey 🌸'
+    storyPage === activeStoryPages.length - 1
+      ? activeStoryPages === shrineStoryPages
+        ? 'Begin Your Pilgrimage'
+        : 'Begin Your Journey 🌸'
       : 'Continue ▶';
 }
+
+// Finish story
+
 function finishStoryIntro() {
   $('storyIntro').hidden = true;
+
+  if ($('storyIntro').parentElement !== storyIntroHome) {
+    storyIntroHome.appendChild($('storyIntro'));
+  }
+
+  $('storySkip').style.display = '';
+
+  if (activeStoryPages === shrineStoryPages) {
+    journalData.shrineIntroSeen = true;
+
+    saveJournal();
+
+    activeStoryPages = storyPages;
+
+    showGardenOverlay();
+
+    return;
+  }
 
   const bgm = $('bgm');
   bgm.volume = 0.25;
 
   if (bgmEnabled) {
-    bgm.play().catch(error => {
-      console.error('BGM playback error:', error);
-    });
+    bgm.play().catch(() => {});
   }
 }
+
 $('storyNext').addEventListener('click', () => {
-  if (storyPage < storyPages.length - 1) {
+
+  if (storyPage < activeStoryPages.length - 1) {
     storyPage++;
     showStoryPage();
   } else {
     finishStoryIntro();
   }
+
 });
 
 $('storySkip').addEventListener('click', finishStoryIntro);
@@ -523,10 +586,15 @@ function stopTimer() {
   clearInterval(timer);
   timer = null;
 }
-
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    stopTimer();} else if (started && !solved && !$('gardenOverlay').open) {
+    stopTimer();
+  } else if (
+    started &&
+    !solved &&
+    !$('gardenOverlay').open &&
+    $('storyIntro').hidden
+  ) {
     startTimer();
   }
 });
@@ -1292,19 +1360,37 @@ function updateShrineBgm() {
   playTempleSound();
   stopTimer();
 resumePuzzleBgm = !$('bgm').paused;
+function openGarden() {
+  if (
+    gardenOverlay.open ||
+    !$('storyIntro').hidden
+  ) return;
 
-$('bgm').pause();
+  playTempleSound();
+  stopTimer();
 
-gardenOverlay.showModal();
+  resumePuzzleBgm = !$('bgm').paused;
 
-updateShrineBgm();
+  $('bgm').pause();
+
+  if (!journalData.shrineIntroSeen) {
+    startShrineStory();
+    return;
+  }
+
+  showGardenOverlay();
+}
+
+function showGardenOverlay() {
+  gardenOverlay.showModal();
+
+  updateShrineBgm();
 
   gardenFrame.contentWindow.postMessage(
     { type: 'refreshGarden' },
     window.location.origin
   );
 }
-
 function closeGarden() {
   if (!gardenOverlay.open) return;
 $('shrineBgm').pause();
@@ -1375,6 +1461,7 @@ const empty = {
   hp: 0,
   sacredKeys: 0,
   dungeonGateUnlocked: false,
+  shrineIntroSeen: false,
   illustrations: [],
   chapters: [],
   milestones: {}
@@ -1388,6 +1475,7 @@ const empty = {
   puzzles: Number(saved.puzzles) || 0,
   hp: Number(saved.hp) || 0,
   dungeonGateUnlocked: saved.dungeonGateUnlocked === true,
+     shrineIntroSeen: saved.shrineIntroSeen === true,
       sacredKeys: Number.isSafeInteger(saved.sacredKeys)
   && saved.sacredKeys >= 0
     ? Math.min(1, saved.sacredKeys)
@@ -1659,7 +1747,7 @@ function renderJournalChapters() {
   const container = $('journalChapters');
   container.replaceChildren();
 
-  for (const page of storyPages) {
+for (const page of [...storyPages, ...shrineStoryPages]) {
     if (!journalData.chapters.includes(page.chapter)) {
       const locked = document.createElement('p');
       locked.textContent = '🔒 Undiscovered chapter';
@@ -1886,7 +1974,8 @@ $('importSaveFile').addEventListener('change', async event => {
         pictures.some(picture => picture.name === name)
       ) ||
       !journal.chapters.every(chapter =>
-        storyPages.some(page => page.chapter === chapter)
+      [...storyPages, ...shrineStoryPages]
+  .some(page => page.chapter === chapter)
       )
     ) {
       throw new Error('Invalid journal data.');
@@ -1919,6 +2008,7 @@ $('importSaveFile').addEventListener('change', async event => {
   puzzles: journal.puzzles,
   hp: journal.hp,
   dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
+      shrineIntroSeen: journal.shrineIntroSeen === true,
   sacredKeys: Number.isSafeInteger(journal.sacredKeys)
     && journal.sacredKeys >= 0
     ? Math.min(1, journal.sacredKeys)
