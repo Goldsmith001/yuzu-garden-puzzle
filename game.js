@@ -764,9 +764,9 @@ if (solvedBoard()) {
   const restoredHP = restoreTreeHP();
 
 const unlockedNext = unlockNextLevel();
-const keyDropped = recordJournalCompletion(restoredHP);
+const rewards = recordJournalCompletion(restoredHP);
 
-showCompletionPopup(restoredHP, keyDropped);
+showCompletionPopup(restoredHP, rewards);
     clearInterval(timer);
   timer = null;
 
@@ -1273,30 +1273,11 @@ document.addEventListener('fullscreenchange', () => {
     ? 'Exit fullscreen'
     : 'Enter fullscreen';
 });
-function showCompletionPopup(restoredHP, keyDropped = false) {
+function showCompletionPopup(restoredHP, rewards = {}) {
   const picture = pictures[current];
   const song = puzzleSongs[picture.name];
 
-  $('completionImage').src = picture.url;
-
-  $('completionTitle').textContent =
-    labels[picture.name] || 'Beautifully done!';
-
-  $('completionHP').textContent =
-    `+${restoredHP} HP`;
-  $('completionKeyReward').hidden = !keyDropped;
-  $('completionDialogue').textContent = keyDropped
-  ? '“Oh! A Sacred Key? I haven’t seen one of those since the garden lost its blessing. Perhaps the tree is guiding us toward something forgotten. Keep it safe!”'
-  : '“Little by little, life is returning. Thank you for believing in our garden.”';
-
-  $('completionPlayer').style.display = 'none';
-  $('completionPlayer').src = '';
-
-  $('completionPlay').style.display =
-    song ? 'inline-block' : 'none';
-
-  $('completionBackdrop').classList.add('show');
-}
+  const { keyDropped, weapon, fruit } = rewards;
 
 $('completionPlay').addEventListener('click', () => {
   const song = puzzleSongs[pictures[current].name];
@@ -1602,8 +1583,11 @@ if (rewards.fruit) {
 }
 
 saveJournal();
-
-return keyDropped;
+return {
+  keyDropped,
+  weapon: rewards.weapon,
+  fruit: rewards.fruit
+};
 }
 // Record discovered story chapters
 
