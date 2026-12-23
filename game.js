@@ -3708,21 +3708,35 @@ for (const [grade, count] of
 
 // Weapons
 
-for (const [index, weapon] of
-  journalData.weapons.entries()) {
+// Stacked Weapons
 
-  const grade = YuzuItems.grades[weapon.grade];
+const weaponStacks =
+  YuzuCrafting.getWeaponStacks(journalData.weapons);
+
+for (const stack of weaponStacks) {
+
+  const grade = YuzuItems.grades[stack.grade];
 
   if (!grade) continue;
 
+  const name =
+    `${grade.weapon} (${stack.uses}/${grade.uses})`;
+
+  const description =
+    `Damage: ${grade.damage} HP — ` +
+    `Durability: ${stack.uses}/${grade.uses} — ` +
+    `Quantity: ${stack.count} — ` +
+    'Click to discard one weapon';
+
   addItem(
     '🗡️',
-    grade.weapon,
-    `${weapon.uses}/${grade.uses}`,
+    name,
+    `×${stack.count}`,
     grade.color,
-    `Damage: ${grade.damage} HP — Click to discard`,
-    () => discardWeapon(index)
+    description,
+    () => discardWeapon(stack.indices[0])
   );
+
 }
   // Yuzu Fruits
 
