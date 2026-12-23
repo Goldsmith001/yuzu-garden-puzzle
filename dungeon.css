@@ -567,3 +567,71 @@ body {
     transition: none;
   }
 }
+/* Additional dungeon search rewards */
+
+.search-reward-loot {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.search-loot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 9px 12px;
+
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(182, 154, 98, 0.25);
+  border-radius: 7px;
+
+  font-size: 14px;
+}
+
+.search-loot-row strong {
+  white-space: nowrap;
+}
+
+/* Rare quest item discovery */
+
+.search-reward-rare {
+  margin: 18px 0;
+  padding: 16px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(233, 164, 94, 0.15),
+    rgba(30, 25, 38, 0.8)
+  );
+
+  border: 1px solid #E9A45E;
+  border-radius: 10px;
+
+  color: #F8E3A5;
+
+  box-shadow: 0 0 18px rgba(233, 164, 94, 0.2);
+}
+
+.search-rare-icon {
+  display: block;
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+.search-reward-rare h3 {
+  color: #E9A45E;
+  margin: 5px 0 10px;
+}
+
+.search-reward-rare p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.search-reward-loot[hidden],
+.search-reward-rare[hidden] {
+  display: none !important;
+}
