@@ -2520,6 +2520,7 @@ heading.textContent = page.chapter;
 // Refresh the journal
 
 function updateJournal() {
+    renderDuckJournal();
   $('journalTitle').textContent =
     `${playerName}'s Garden Journal`;
 
