@@ -41,7 +41,32 @@ const YuzuExploration = (() => {
       ? 'dungeonGateUnlocked'
       : `dungeon${dungeon}GateUnlocked`;
   }
+function normalizeSearchReward(saved) {
 
+  if (!saved) return null;
+
+  const crystals = Number.isSafeInteger(saved.crystals)
+    ? Math.max(0, saved.crystals)
+    : 0;
+
+  const mushrooms =
+    YuzuItems.normalizeMushrooms(saved.mushrooms);
+
+  const mirrorFound = saved.mirrorFound === true;
+
+  const mushroomTotal = Object.values(mushrooms)
+    .reduce((sum, count) => sum + count, 0);
+
+  if (crystals === 0 && mushroomTotal === 0 && !mirrorFound) {
+    return null;
+  }
+
+  return {
+    crystals,
+    mushrooms,
+    mirrorFound
+  };
+}
   function normalizeSearch(saved) {
 
   if (!saved) return null;
@@ -61,6 +86,10 @@ const YuzuExploration = (() => {
     startedAt: saved.startedAt,
     endsAt: saved.endsAt,
     activeLight: saved.activeLight,
+    mushroomsEarned:
+  YuzuItems.normalizeMushrooms(saved.mushroomsEarned),
+
+mirrorFound: saved.mirrorFound === true,
     crystalsEarned:
   Number.isSafeInteger(saved.crystalsEarned)
     ? Math.max(0, saved.crystalsEarned)
@@ -109,14 +138,7 @@ const YuzuExploration = (() => {
 rabbitPending:
   dungeon === 1 && saved.rabbitPending === true,
 search: normalizeSearch(saved.search),
-      searchReward:
-  saved.searchReward &&
-  Number.isSafeInteger(saved.searchReward.crystals) &&
-  saved.searchReward.crystals > 0
-    ? {
-        crystals: saved.searchReward.crystals
-      }
-    : null,
+     searchReward: normalizeSearchReward(saved.searchReward),
 
 searchIntroSeen: saved.searchIntroSeen === true,
 crystalIntroSeen: saved.crystalIntroSeen === true
