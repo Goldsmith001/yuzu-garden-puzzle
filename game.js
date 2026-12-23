@@ -1741,7 +1741,7 @@ gakuroReward: saved.gakuroReward || null,
       duckStorySeen: Array.isArray(saved.duckStorySeen)
         ? [...new Set(
             saved.duckStorySeen.filter(
-            chapter => [1, 2, 3].includes(chapter)
+            chapter => [1, 2, 3, 4].includes(chapter)
             )
           )]
         : [],
@@ -2162,7 +2162,7 @@ function checkDuckStoryUnlocks() {
     return;
   }
 
-  for (const chapterNumber of [1, 2, 3]) {
+for (const chapterNumber of [1, 2, 3, 4]) {
 
     if (
       canUnlockDuckChapter(chapterNumber) &&
@@ -3098,7 +3098,7 @@ gakuroReward: journal.gakuroReward || null,
   duckStorySeen: Array.isArray(journal.duckStorySeen)
     ? [...new Set(
         journal.duckStorySeen.filter(
-          chapter => [1, 2, 3].includes(chapter)
+        chapter => [1, 2, 3, 4].includes(chapter)
         )
       )]
     : [],
