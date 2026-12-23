@@ -1,148 +1,117 @@
 // Sacred Dungeon combat system
-
 const YuzuBattle = (() => {
-
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
-
   const PLAYER_MAX_HP = 100;
   const BOSS_MAX_HP = 1000;
   const BOSS_DAMAGE = 5;
 
   function readJournal() {
-    const journal = JSON.parse(
-      localStorage.getItem(JOURNAL_KEY)
-    ) || {};
-
-    journal.playerHP =
-      Number.isSafeInteger(journal.playerHP)
-        ? Math.max(0, Math.min(PLAYER_MAX_HP, journal.playerHP))
-        : PLAYER_MAX_HP;
-
-    journal.bossHP =
-      Number.isSafeInteger(journal.bossHP)
-        ? Math.max(0, Math.min(BOSS_MAX_HP, journal.bossHP))
-        : BOSS_MAX_HP;
-
+    const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY)) || {};
+    journal.playerHP = Number.isSafeInteger(journal.playerHP)
+      ? Math.max(0, Math.min(PLAYER_MAX_HP, journal.playerHP)) : PLAYER_MAX_HP;
+    journal.bossHP = Number.isSafeInteger(journal.bossHP)
+      ? Math.max(0, Math.min(BOSS_MAX_HP, journal.bossHP)) : BOSS_MAX_HP;
+    journal.battleEffect = journal.bossHP === 0 || journal.playerHP === 0
+      ? null : YuzuEnchantments.normalizeActive(journal.battleEffect);
     return journal;
   }
 
   function saveJournal(journal) {
-    localStorage.setItem(
-      JOURNAL_KEY,
-      JSON.stringify(journal)
-    );
+    localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
   }
-
-  // Current battle status
 
   function getStatus() {
     const journal = readJournal();
-
     return {
-      playerHP: journal.playerHP,
-      playerMaxHP: PLAYER_MAX_HP,
-      bossHP: journal.bossHP,
-      bossMaxHP: BOSS_MAX_HP,
-
-      weapons: journal.weapons || [],
-      fruits: journal.fruits || {},
-
-      victory: journal.bossHP === 0,
-      defeated: journal.playerHP === 0
+      playerHP: journal.playerHP, playerMaxHP: PLAYER_MAX_HP,
+      bossHP: journal.bossHP, bossMaxHP: BOSS_MAX_HP,
+      weapons: journal.weapons || [], fruits: journal.fruits || {},
+      battleEffect: journal.battleEffect,
+      victory: journal.bossHP === 0, defeated: journal.playerHP === 0
     };
   }
 
-  // Attack the boss
-
+  // A turn is one successful attack. Refreshing, retreating and fruit
+  // healing never advance a coating timer.
   function attack(index) {
-
-    if (!YuzuExploration.getStatus().complete) {
-      return 'The final chamber has not been reached.';
-    }
-
+    if (!YuzuExploration.getStatus().complete) return 'The final chamber has not been reached.';
     const journal = readJournal();
-
-    if (!journal.dungeonGateUnlocked) {
-      return 'The sacred gate is still locked.';
-    }
-
-    if (journal.playerHP === 0) {
-      return 'You need to recover your health.';
-    }
-
-    if (journal.bossHP === 0) {
-      return 'The boss has already been defeated.';
-    }
+    if (!journal.dungeonGateUnlocked) return 'The sacred gate is still locked.';
+    if (journal.playerHP === 0) return 'You need to recover your health.';
+    if (journal.bossHP === 0) return 'The boss has already been defeated.';
 
     const weapon = journal.weapons?.[index];
-
-    if (!weapon || weapon.uses < 1) {
-      return 'No usable weapon selected.';
-    }
-
+    if (!Number.isSafeInteger(index) || index < 0 || !weapon ||
+        !Number.isSafeInteger(weapon.uses) || weapon.uses < 1) return 'No usable weapon selected.';
+    if (!Object.hasOwn(YuzuItems.grades, weapon.grade)) return 'Unknown weapon.';
     const grade = YuzuItems.grades[weapon.grade];
 
-    if (!grade) {
-      return 'Unknown weapon.';
-    }
-
-    const damage = Math.min(
-      journal.bossHP,
-      grade.damage
-    );
-
+    const damage = Math.min(journal.bossHP, grade.damage);
+    const messages = [`You dealt ${damage} damage!`];
     journal.bossHP -= damage;
+
+    const coating = YuzuEnchantments.fromWeapon(weapon);
+    if (coating) {
+      const info = YuzuEnchantments.describe(coating);
+      if (journal.battleEffect) messages.push('Previous enchantment replaced.');
+      journal.battleEffect = { ...coating, remaining: info.turns };
+      delete weapon.coating;
+      delete weapon.poisonGrade;
+      messages.push(`${info.icon} ${info.name} activated!`);
+    }
+
     weapon.uses--;
+    if (weapon.uses === 0) journal.weapons.splice(index, 1);
 
-    if (weapon.uses === 0) {
-      journal.weapons.splice(index, 1);
+    // One active enchantment at a time. Tick on activation and each
+    // subsequent attack, including attacks made with another weapon.
+    const active = journal.battleEffect;
+    if (active) {
+      const info = YuzuEnchantments.describe(active);
+      if (info.type === 'oil') {
+        const healed = Math.min(PLAYER_MAX_HP - journal.playerHP, info.amount);
+        journal.playerHP += healed;
+        messages.push(`${info.icon} Sacred Yuzu Oil restored ${healed} HP.`);
+      } else {
+        const bonus = Math.min(journal.bossHP, info.amount);
+        journal.bossHP -= bonus;
+        if (bonus > 0) messages.push(`${info.icon} ${info.name}: +${bonus} damage.`);
+      }
+      active.remaining--;
+      if (active.remaining === 0) {
+        journal.battleEffect = null;
+        messages.push(`${info.name} expired.`);
+      }
     }
 
-    // Boss counterattack
-
+    // The enemy cannot counterattack if the weapon or a coating defeated it.
     if (journal.bossHP > 0) {
-      journal.playerHP = Math.max(
-        0,
-        journal.playerHP - BOSS_DAMAGE
-      );
+      journal.playerHP = Math.max(0, journal.playerHP - BOSS_DAMAGE);
     }
+    if (journal.bossHP === 0 || journal.playerHP === 0) journal.battleEffect = null;
 
-    saveJournal(journal);
-
-    return `You dealt ${damage} damage!`;
+    try {
+      saveJournal(journal);
+    } catch (error) {
+      console.error('Battle save failed:', error);
+      return 'Attack could not be saved. No weapon use was consumed.';
+    }
+    return messages.join(' ');
   }
-
-  // Heal using a Yuzu Fruit
 
   function heal(gradeName) {
     const journal = readJournal();
-    const grade = YuzuItems.grades[gradeName];
-
-    if (!grade || !journal.fruits?.[gradeName]) {
+    if (!Object.hasOwn(YuzuItems.grades, gradeName) || !journal.fruits?.[gradeName]) {
       return 'You do not have this fruit.';
     }
-
-    if (journal.playerHP >= PLAYER_MAX_HP) {
-      return 'Your health is already full.';
-    }
-
-    const restoredHP = Math.min(
-      PLAYER_MAX_HP - journal.playerHP,
-      grade.healing
-    );
-
+    if (journal.playerHP >= PLAYER_MAX_HP) return 'Your health is already full.';
+    const grade = YuzuItems.grades[gradeName];
+    const restoredHP = Math.min(PLAYER_MAX_HP - journal.playerHP, grade.healing);
     journal.playerHP += restoredHP;
     journal.fruits[gradeName]--;
-
     saveJournal(journal);
-
     return `Restored ${restoredHP} HP!`;
   }
 
-  return {
-    getStatus,
-    attack,
-    heal
-  };
-
+  return { getStatus, attack, heal };
 })();
