@@ -553,30 +553,62 @@
    SACRED WORKSHOP
    ========================================= */
 
+#journal-workshop {
+  box-sizing: border-box;
+  padding: 18px;
+
+  background: #211E24;
+  color: #E8DECE;
+
+  border: 1px solid #62543F;
+  border-radius: 12px;
+}
+
+#journal-workshop[hidden] {
+  display: none !important;
+}
+
+#journal-workshop h3 {
+  color: #E6CB94;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  margin: 0 0 14px;
+}
+
 #workshopRecipes {
   display: grid;
   gap: 20px;
 }
 
+/* Recipe category */
+
 .workshop-group h4 {
-  margin: 0 0 10px;
-  color: #E8CF9A;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+
+  background: #342D2B;
+  color: #E8CD97;
+
+  border-left: 3px solid #AF9464;
+  border-radius: 5px;
+
   font-family: Georgia, serif;
-  font-size: 19px;
-  font-weight: normal;
+  font-size: 18px;
 }
+
+/* Recipe card */
 
 .workshop-recipe {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  grid-template-columns: 48px 1fr auto;
   align-items: center;
   gap: 14px;
 
   margin-bottom: 8px;
   padding: 14px;
 
-  background: rgba(182, 154, 98, 0.06);
-  border: 1px solid rgba(182, 154, 98, 0.3);
+  background: #2C2830;
+  border: 1px solid #514638;
   border-radius: 9px;
 }
 
@@ -584,10 +616,11 @@
   display: grid;
   place-items: center;
 
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
 
-  background: rgba(0, 0, 0, 0.2);
+  background: #1D1A20;
+  border: 1px solid #68583F;
   border-radius: 8px;
 
   font-size: 27px;
@@ -596,52 +629,70 @@
 .workshop-recipe-name {
   display: block;
   margin-bottom: 6px;
-  color: #F5E5C5;
+
+  color: #F0DDC0;
+  font-size: 15px;
 }
+
+/* Ingredient quantities */
 
 .workshop-ingredient {
   display: block;
   margin: 3px 0;
-  color: #A9C987;
-  font-size: 12px;
+
+  color: #B5CC98;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .workshop-ingredient.missing {
-  color: #C98B8B;
+  color: #D1A09A;
 }
 
-.workshop-craft {
+/* Crafting buttons */
+
+#journal-workshop .workshop-craft {
   min-width: 90px;
   padding: 10px 15px;
 
-  color: #FFF0CF;
+  background: #40573A;
+  color: #E8EFD9;
 
-  background: linear-gradient(
-    #79613F,
-    #4B3825
-  );
-
-  border: 1px solid #B69A62;
+  border: 1px solid #728661;
   border-radius: 7px;
+
+  font-weight: bold;
   cursor: pointer;
 }
 
-.workshop-craft:hover:not(:disabled) {
-  background: #94754A;
+#journal-workshop .workshop-craft:hover:not(:disabled) {
+  background: #526D48;
+  box-shadow: 0 0 10px rgba(114, 134, 97, 0.3);
 }
 
-.workshop-craft:disabled {
-  opacity: 0.45;
+#journal-workshop .workshop-craft:disabled {
+  opacity: 1;
+
+  background: #38343B;
+  color: #A39B9F;
+
+  border-color: #514B53;
   cursor: not-allowed;
 }
 
 #workshopStatus {
-  color: #A9C987;
+  color: #B5CC98;
   min-height: 20px;
   font-size: 14px;
 }
 
+/* Mobile */
+
 @media (max-width: 600px) {
+
+  #journal-workshop {
+    padding: 10px;
+  }
 
   .workshop-recipe {
     grid-template-columns: 36px 1fr;
@@ -655,7 +706,7 @@
     font-size: 23px;
   }
 
-  .workshop-craft {
+  #journal-workshop .workshop-craft {
     grid-column: 2;
     width: 100%;
   }
