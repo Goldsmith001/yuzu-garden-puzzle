@@ -452,3 +452,141 @@
     transform: none;
   }
 }
+/* =========================================
+   GARDEN JOURNAL — HAUNTED DUCK
+   ========================================= */
+
+#journalDuckStory {
+  margin-top: 24px;
+  padding: 16px;
+
+  background: linear-gradient(
+    135deg,
+    #22212b,
+    #161820
+  );
+
+  color: #f5ead8;
+  border: 1px solid #b69a62;
+  border-radius: 10px;
+}
+
+#journalDuckStory h3 {
+  margin: 0 0 10px;
+  color: #f1d8a6;
+  font-family: Georgia, serif;
+}
+
+.duck-journal-description {
+  color: #b7ad9e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#journalDuckChapters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duck-journal-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+
+  background: #292a34;
+  color: #f1d8a6;
+
+  border: 1px solid #806b48;
+  border-radius: 8px;
+
+  text-align: left;
+  cursor: pointer;
+}
+
+.duck-journal-chapter strong {
+  font-size: 15px;
+}
+
+.duck-journal-chapter small {
+  color: #b7ad9e;
+  font-size: 12px;
+}
+
+.duck-journal-chapter:not(:disabled):hover {
+  background: #38343c;
+  border-color: #e0bd79;
+}
+
+.duck-journal-chapter:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#journalPondSection {
+  margin-top: 18px;
+  padding: 14px;
+
+  background: rgba(169, 201, 135, 0.07);
+  border: 1px solid #718a59;
+  border-radius: 8px;
+}
+
+#journalPondSection h4 {
+  margin: 0 0 10px;
+  color: #c7e3a8;
+  font-size: 17px;
+}
+
+#journalPondStatus {
+  color: #d3d8c8;
+  font-size: 13px;
+}
+
+#journalPondFill {
+  width: 0%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #486a39,
+    #A9C987,
+    #d3e6ad
+  );
+
+  border-radius: 20px;
+  transition: width 0.8s linear;
+}
+
+#journalPondCountdown {
+  color: #c7e3a8;
+  font-size: 20px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#journalPondOpen {
+  width: 100%;
+  padding: 10px;
+
+  background: #35482a;
+  color: #edf5dc;
+
+  border: 1px solid #A9C987;
+  border-radius: 6px;
+
+  cursor: pointer;
+}
+
+#journalPondOpen:hover {
+  background: #526c3d;
+}
+
+#journalDuckStory [hidden] {
+  display: none !important;
+}
