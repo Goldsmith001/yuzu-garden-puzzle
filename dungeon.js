@@ -511,6 +511,8 @@ explorationLights.hidden =
     !searchSelectionOpen ||
     !introSeen
   );
+
+    document.getElementById('explorationFill')
       .style.width = `${status.percentage}%`;
 
     document.getElementById('explorationRemaining')
