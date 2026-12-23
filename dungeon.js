@@ -250,6 +250,121 @@ tragedy can never happen again.`
   }
 
 };
+// Open the dungeon search interface
+
+function openSearchInterface() {
+
+  const status = YuzuExploration.getStatus(DUNGEON);
+
+  if (!status.searchAvailable || status.searchActive) {
+    return;
+  }
+
+  if (!status.rabbitRescued && !status.searchIntroSeen) {
+
+    showSearchIntro('cleansing');
+    return;
+
+  }
+
+  if (status.rabbitRescued && !status.crystalIntroSeen) {
+
+    showSearchIntro('crystals');
+    return;
+
+  }
+
+  searchSelectionOpen = true;
+
+  updateExploration();
+}
+
+// Display the appropriate search story
+
+function showSearchIntro(type) {
+
+  if (
+    !searchIntroDialog ||
+    !searchStoryTitle ||
+    !searchStoryText ||
+    searchIntroDialog.open
+  ) {
+    return;
+  }
+
+  const story = searchStories[type];
+
+  if (!story) return;
+
+  currentSearchIntro = type;
+  searchSelectionOpen = false;
+
+  searchStoryTitle.textContent = story.title;
+  searchStoryText.textContent = story.text;
+
+  searchIntroDialog.showModal();
+
+  updateExploration();
+}
+
+// Complete or skip the search introduction
+
+function completeSearchIntro() {
+
+  let success = false;
+
+  if (currentSearchIntro === 'cleansing') {
+
+    success = YuzuExploration.finishSearchIntro(DUNGEON);
+
+  } else if (currentSearchIntro === 'crystals') {
+
+    success = YuzuExploration.finishCrystalIntro();
+
+  }
+
+  if (!success) {
+
+    dialogue.textContent =
+      'Could not save the search introduction.';
+
+    return;
+  }
+
+  currentSearchIntro = null;
+
+  searchIntroDialog.close();
+
+  searchSelectionOpen = true;
+
+  updateExploration();
+}
+
+// Connect search story buttons
+
+openDungeonSearch?.addEventListener(
+  'click',
+  openSearchInterface
+);
+
+searchIntroContinue?.addEventListener(
+  'click',
+  completeSearchIntro
+);
+
+searchIntroSkip?.addEventListener(
+  'click',
+  completeSearchIntro
+);
+
+// Close the story without marking it as completed
+
+searchIntroDialog?.addEventListener('cancel', () => {
+
+  currentSearchIntro = null;
+  searchSelectionOpen = false;
+
+});
 // Format milliseconds as minutes and seconds
 
 function formatExplorationTime(ms) {
