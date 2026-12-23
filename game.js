@@ -2079,33 +2079,36 @@ function startPondCleaning(method) {
   }
 
 }
-
 function openPondCompletionStory() {
 
   const status = getPondEventStatus();
 
   if (!status.completed) return false;
 
+  const alreadySeen = status.completionSeen;
+
   return YuzuDuckStoryUI.open(
     'pondComplete',
     () => {
+
       YuzuPondEvent.finishCompletion(journalData);
+
+      YuzuPondInvestigation.unlock(journalData);
 
       saveJournal();
 
       $('pondCompletionNotice')?.remove();
 
       if ($('gardenJournal').open) {
-
         updateJournal();
-
       }
 
+      if (!alreadySeen) {
+        openPondInvestigation();
+      }
     }
   );
-
 }
-
 function openPondEvent() {
 
   return YuzuPondEventUI.open({
