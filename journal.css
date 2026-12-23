@@ -549,3 +549,115 @@
   border-radius: 10px;
   transition: width 0.4s ease;
 }
+/* =========================================
+   SACRED WORKSHOP
+   ========================================= */
+
+#workshopRecipes {
+  display: grid;
+  gap: 20px;
+}
+
+.workshop-group h4 {
+  margin: 0 0 10px;
+  color: #E8CF9A;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: normal;
+}
+
+.workshop-recipe {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 14px;
+
+  margin-bottom: 8px;
+  padding: 14px;
+
+  background: rgba(182, 154, 98, 0.06);
+  border: 1px solid rgba(182, 154, 98, 0.3);
+  border-radius: 9px;
+}
+
+.workshop-recipe-icon {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+
+  font-size: 27px;
+}
+
+.workshop-recipe-name {
+  display: block;
+  margin-bottom: 6px;
+  color: #F5E5C5;
+}
+
+.workshop-ingredient {
+  display: block;
+  margin: 3px 0;
+  color: #A9C987;
+  font-size: 12px;
+}
+
+.workshop-ingredient.missing {
+  color: #C98B8B;
+}
+
+.workshop-craft {
+  min-width: 90px;
+  padding: 10px 15px;
+
+  color: #FFF0CF;
+
+  background: linear-gradient(
+    #79613F,
+    #4B3825
+  );
+
+  border: 1px solid #B69A62;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.workshop-craft:hover:not(:disabled) {
+  background: #94754A;
+}
+
+.workshop-craft:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#workshopStatus {
+  color: #A9C987;
+  min-height: 20px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+
+  .workshop-recipe {
+    grid-template-columns: 36px 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .workshop-recipe-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 23px;
+  }
+
+  .workshop-craft {
+    grid-column: 2;
+    width: 100%;
+  }
+
+}
