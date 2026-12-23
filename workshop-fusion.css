@@ -1,45 +1,277 @@
-/* Sacred Fusion Cauldron — extends the existing dark Workshop styling. */
-#workshopRecipes .fusion-cauldron {
+/* Workshop layout fix. Load after all other game stylesheets. */
+#gardenJournal #journal-workshop,
+#gardenJournal #workshopRecipes,
+#gardenJournal #workshopRecipes .workshop-view,
+#gardenJournal #workshopRecipes .workshop-group,
+#gardenJournal #workshopRecipes .workshop-recipe,
+#gardenJournal #workshopRecipes .workshop-formula,
+#gardenJournal #workshopRecipes .fusion-body {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#gardenJournal #workshopRecipes .workshop-view[hidden] {
+  display: none !important;
+}
+
+#gardenJournal #workshopRecipes .workshop-switcher {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 0 12px;
+  background: #211f27;
+}
+
+#gardenJournal #workshopRecipes .workshop-switcher button {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 11px 6px;
+  border: 1px solid #806b48;
+  border-radius: 7px;
+  background: #2b2931;
+  color: #d3c5b1;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: bold;
+  white-space: normal;
+  cursor: pointer;
+}
+
+#gardenJournal #workshopRecipes .workshop-switcher button.active {
+  background: #6a5336;
+  color: #fff0cf;
+  border-color: #e6bc7e;
+  box-shadow: inset 0 0 0 1px #e6bc7e;
+}
+
+#gardenJournal #workshopRecipes .workshop-group h4 {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#gardenJournal #workshopRecipes .workshop-recipe {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 10px;
+  padding: 10px;
+  height: auto !important;
+  min-height: 0;
+}
+
+#gardenJournal #workshopRecipes .workshop-formula {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+}
+
+#gardenJournal #workshopRecipes .workshop-slot {
+  box-sizing: border-box;
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 105px;
+  height: auto !important;
+  margin: 0;
+  padding: 9px 5px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+#gardenJournal #workshopRecipes .workshop-slot-name,
+#gardenJournal #workshopRecipes .workshop-slot-info,
+#gardenJournal #workshopRecipes .workshop-slot-quantity {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+#gardenJournal #workshopRecipes .workshop-operator {
+  flex: 0 0 auto;
+  align-self: center;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+}
+
+#gardenJournal #workshopRecipes .workshop-craft {
+  box-sizing: border-box;
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0;
+  white-space: normal;
+}
+
+#gardenJournal #workshopRecipes .workshop-reason {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Fusion uses three input columns and a separate output row. */
+#gardenJournal #workshopRecipes .fusion-cauldron {
   border: 1px solid #806b48;
   border-radius: 12px;
-  padding: clamp(12px, 2vw, 22px);
-  margin: 20px 0;
-  background: linear-gradient(150deg, #211d2b, #151720);
+  padding: 12px;
+  margin: 0 0 16px;
+  background: #1b1923;
   color: #f5ead8;
 }
-#workshopRecipes .fusion-cauldron h4 { color: #f1d8a6; margin: 0 0 12px; }
-#workshopRecipes .fusion-description,
-#workshopRecipes .fusion-status { font-size: .9rem; color: #d3c5b1; margin: 12px 0; line-height: 1.5; }
-#workshopRecipes .fusion-grade-label { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; color: #f1d8a6; }
-#workshopRecipes .fusion-select {
-  background: #22232f;
+
+#gardenJournal #workshopRecipes .fusion-cauldron h4 {
+  margin: 0 0 10px;
+  color: #f1d8a6;
+}
+
+#gardenJournal #workshopRecipes .fusion-description,
+#gardenJournal #workshopRecipes .fusion-status {
+  font-size: .85rem;
+  color: #d3c5b1;
+  line-height: 1.45;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+#gardenJournal #workshopRecipes .fusion-grade-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  color: #f1d8a6;
+}
+
+#gardenJournal #workshopRecipes .fusion-select {
+  box-sizing: border-box;
+  background: #292733;
   border: 1px solid #8e7958;
   color: #fff0dc;
   border-radius: 6px;
-  padding: 8px;
-  min-width: 0;
-  max-width: 100%;
+  padding: 8px 4px;
+  min-width: 0 !important;
+  max-width: 100% !important;
   font: inherit;
+  font-size: .85rem;
   color-scheme: dark;
 }
-#workshopRecipes .fusion-select:focus-visible { outline: 2px solid #f1d8a6; outline-offset: 2px; }
-#workshopRecipes .fusion-formula { align-items: start; flex-wrap: wrap; gap: 8px; }
-#workshopRecipes .fusion-ingredient,
-#workshopRecipes .fusion-output { flex: 1 1 110px; min-width: 0; max-width: 100%; }
-#workshopRecipes .fusion-ingredient .fusion-select { width: 100%; display: block; margin-top: 8px; font-size: .8rem; }
-#workshopRecipes .fusion-preview .workshop-slot,
-#workshopRecipes .fusion-output .workshop-slot { width: 100%; box-sizing: border-box; max-width: 100%; }
-#workshopRecipes .fusion-output > small { display: block; color: #e6ca95; text-align: center; margin-top: 8px; }
-#workshopRecipes .fusion-odds { display: grid; gap: 8px; max-width: 440px; margin: 20px auto; }
-#workshopRecipes .fusion-odds-line { display: grid; grid-template-columns: 90px minmax(0, 1fr) 42px; align-items: center; gap: 10px; font-size: .85rem; }
-#workshopRecipes .fusion-odds-line strong { text-align: right; color: #f5ead8; }
-#workshopRecipes .fusion-odds-track { height: 8px; border-radius: 999px; background: #3a3746; overflow: hidden; }
-#workshopRecipes .fusion-odds-track > span { display: block; height: 100%; border-radius: inherit; }
-#workshopRecipes .fusion-button { display: block; width: min(100%, 300px); margin: 12px auto; }
-#workshopRecipes .fusion-status { text-align: center; }
-@media (max-width: 600px) {
-  #workshopRecipes .fusion-ingredient,
-  #workshopRecipes .fusion-output { flex-basis: 100px; }
-  #workshopRecipes .fusion-formula { justify-content: center; }
-  #workshopRecipes .fusion-odds-line { grid-template-columns: 80px minmax(0, 1fr) 36px; gap: 6px; }
+
+#gardenJournal #workshopRecipes .fusion-select option {
+  background: #292733;
+  color: #fff0dc;
+}
+
+#gardenJournal #workshopRecipes .fusion-select:focus-visible,
+#gardenJournal #workshopRecipes .workshop-switcher button:focus-visible {
+  outline: 2px solid #f1d8a6;
+  outline-offset: 2px;
+}
+
+#gardenJournal #workshopRecipes .fusion-formula {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  gap: 5px;
+  align-items: start;
+}
+
+#gardenJournal #workshopRecipes .fusion-ingredient,
+#gardenJournal #workshopRecipes .fusion-preview,
+#gardenJournal #workshopRecipes .fusion-output {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+#gardenJournal #workshopRecipes .fusion-ingredient .fusion-select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-size: .78rem;
+}
+
+#gardenJournal #workshopRecipes .fusion-preview .workshop-slot,
+#gardenJournal #workshopRecipes .fusion-output .workshop-slot {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#gardenJournal #workshopRecipes .fusion-result-arrow {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 22px;
+  color: #e6ca95;
+}
+
+#gardenJournal #workshopRecipes .fusion-output {
+  grid-column: 1 / -1;
+  width: 180px;
+  justify-self: center;
+}
+
+#gardenJournal #workshopRecipes .fusion-output > small {
+  display: block;
+  color: #e6ca95;
+  text-align: center;
+  margin-top: 4px;
+}
+
+#gardenJournal #workshopRecipes .fusion-odds {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+
+#gardenJournal #workshopRecipes .fusion-odds-line {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: .85rem;
+}
+
+#gardenJournal #workshopRecipes .fusion-odds-line strong {
+  text-align: right;
+  color: #f5ead8;
+}
+
+#gardenJournal #workshopRecipes .fusion-odds-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #3a3746;
+  overflow: hidden;
+}
+
+#gardenJournal #workshopRecipes .fusion-odds-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+#gardenJournal #workshopRecipes .fusion-button { margin-top: 12px; }
+#gardenJournal #workshopRecipes .fusion-status { text-align: center; }
+
+@media (max-width: 480px) {
+  #gardenJournal #workshopRecipes .workshop-recipe { padding: 6px; }
+  #gardenJournal #workshopRecipes .workshop-slot { padding: 6px 3px; font-size: .77rem; }
+  #gardenJournal #workshopRecipes .workshop-formula { gap: 3px; }
+  #gardenJournal #workshopRecipes .fusion-cauldron { padding: 8px; }
+  #gardenJournal #workshopRecipes .fusion-odds-line { grid-template-columns: 70px minmax(0, 1fr) 36px; gap: 5px; }
 }
