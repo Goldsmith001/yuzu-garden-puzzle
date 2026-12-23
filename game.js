@@ -1036,9 +1036,10 @@ pictures.forEach(picture => {
   option.textContent = labels[picture.name] || picture.name;
   puzzleSelect.appendChild(option);
 });
-
     drawGallery();
     newBoard();
+
+    checkDuckStoryUnlocks();
 
   } catch (err) {
     pictures = [];
