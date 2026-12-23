@@ -1713,6 +1713,12 @@ gakuroReward: null,
 
   barrierRestored: saved.barrierRestored === true,
      sacredMirrorFragment: saved.sacredMirrorFragment === true,
+     mushrooms: YuzuItems.normalizeMushrooms(saved.mushrooms),
+
+harutoMushroomsFed:
+  Number.isSafeInteger(saved.harutoMushroomsFed)
+    ? Math.max(0, Math.min(365, saved.harutoMushroomsFed))
+    : 0,
 playerHP: Number.isSafeInteger(saved.playerHP)
     ? Math.max(0, Math.min(100, saved.playerHP))
     : 100,
@@ -3093,6 +3099,12 @@ $('importSaveFile').addEventListener('change', async event => {
 
 barrierRestored: journal.barrierRestored === true,
       sacredMirrorFragment: journal.sacredMirrorFragment === true,
+      mushrooms: YuzuItems.normalizeMushrooms(journal.mushrooms),
+
+harutoMushroomsFed:
+  Number.isSafeInteger(journal.harutoMushroomsFed)
+    ? Math.max(0, Math.min(365, journal.harutoMushroomsFed))
+    : 0,
       playerHP: Number.isSafeInteger(journal.playerHP)
   ? Math.max(0, Math.min(100, journal.playerHP))
   : 100,
