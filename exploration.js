@@ -14,6 +14,13 @@ const YuzuExploration = (() => {
 
   const CHECKPOINT_TIME = 5 * 60 * 1000;
   const RABBIT_CHANCE = 0.05;
+  const crystalRewards = {
+  1: 50,
+  2: 100,
+  3: 200,
+  4: 350,
+  5: 500
+};
 
   function getTotalTime(dungeon = 1) {
     if (!Object.hasOwn(dungeonTimes, dungeon)) {
