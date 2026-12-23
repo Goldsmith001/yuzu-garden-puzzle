@@ -112,6 +112,67 @@ const inventoryCaps = {
     5: [25, 30, 25, 15, 5]
   };
 
+  // =============================================
+// SACRED MUSHROOMS
+// =============================================
+
+const mushrooms = {
+
+  common: {
+    name: 'Woodland Mushroom',
+    color: '#BFBFBF',
+    poisonDamage: 2,
+    cookedHealing: 5
+  },
+
+  uncommon: {
+    name: 'Mosscap Mushroom',
+    color: '#A9C987',
+    poisonDamage: 4,
+    cookedHealing: 10
+  },
+
+  rare: {
+    name: 'Moonveil Mushroom',
+    color: '#75AAFF',
+    poisonDamage: 6,
+    cookedHealing: 15
+  },
+
+  epic: {
+    name: 'Spiritcap Mushroom',
+    color: '#C59AEE',
+    poisonDamage: 10,
+    cookedHealing: 25
+  },
+
+  legendary: {
+    name: 'Golden Yuzu Mushroom',
+    color: '#E9A45E',
+    poisonDamage: 15,
+    cookedHealing: 40
+  }
+
+};
+
+function normalizeMushrooms(saved = {}) {
+
+  saved = saved || {};
+
+  const result = {};
+
+  for (const grade of Object.keys(mushrooms)) {
+
+    const count = saved[grade];
+
+    result[grade] = Number.isSafeInteger(count)
+      ? Math.max(0, Math.min(99, count))
+      : 0;
+
+  }
+
+  return result;
+}
   function rollGrade(size) {
     const names = Object.keys(grades);
     const weights = rarityWeights[size] || rarityWeights[3];
@@ -171,10 +232,13 @@ if (Math.random() < (chance?.light || 0)) {
 
 return { weapon, fruit, carrot, light };
 }
+
 return {
   grades,
   lightSources,
   inventoryCaps,
+  mushrooms,
+  normalizeMushrooms,
   rollGrade,
   rollRewards
 };
