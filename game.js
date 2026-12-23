@@ -3359,6 +3359,7 @@ function craftWorkshopRecipe(recipeId) {
 }
 
   // Fusion keeps its selected grade while the journal is refreshed.
+  let workshopView = 'recipes';
   let fusionGrade = 'common';
   let lastFusionReward = null;
 
@@ -3442,7 +3443,9 @@ function craftWorkshopRecipe(recipeId) {
         formula.appendChild(ingredient);
       }
 
-      formula.appendChild(createOperator('='));
+      const resultArrow = createOperator('↓');
+      resultArrow.classList.add('fusion-result-arrow');
+      formula.appendChild(resultArrow);
       const output = document.createElement('div');
       output.className = 'fusion-output';
 
@@ -3577,6 +3580,49 @@ function renderWorkshop() {
   container.replaceChildren();
 
   const recipes = YuzuCrafting.list(journalData);
+
+  // Separate views: only the selected workshop is visible.
+  const switcher = document.createElement('div');
+  switcher.className = 'workshop-switcher';
+
+  const recipesButton = document.createElement('button');
+  recipesButton.type = 'button';
+  recipesButton.textContent = '⚒️ Recipes';
+
+  const fusionButton = document.createElement('button');
+  fusionButton.type = 'button';
+  fusionButton.textContent = '⚗️ Fusion Cauldron';
+
+  switcher.append(recipesButton, fusionButton);
+
+  const recipesView = document.createElement('div');
+  recipesView.className = 'workshop-view';
+
+  const fusionView = document.createElement('div');
+  fusionView.className = 'workshop-view';
+
+  container.append(switcher, recipesView, fusionView);
+
+  function switchWorkshopView(view, scroll = false) {
+    workshopView = view;
+    const showFusion = view === 'fusion';
+    recipesView.hidden = showFusion;
+    fusionView.hidden = !showFusion;
+    recipesButton.setAttribute('aria-pressed', String(!showFusion));
+    fusionButton.setAttribute('aria-pressed', String(showFusion));
+    recipesButton.classList.toggle('active', !showFusion);
+    fusionButton.classList.toggle('active', showFusion);
+
+    if (scroll) {
+      container.scrollIntoView({ block: 'start', inline: 'nearest' });
+      const journal = $('gardenJournal');
+      if (journal) journal.scrollLeft = 0;
+    }
+  }
+
+  recipesButton.addEventListener('click', () => switchWorkshopView('recipes', true));
+  fusionButton.addEventListener('click', () => switchWorkshopView('fusion', true));
+
 
   // Find the correct item icon, color and information
 
@@ -3784,10 +3830,11 @@ function renderWorkshop() {
       section.appendChild(row);
     }
 
-    container.appendChild(section);
+    recipesView.appendChild(section);
   }
 
-  renderFusionCauldron(container, createSlot, createOperator);
+  renderFusionCauldron(fusionView, createSlot, createOperator);
+  switchWorkshopView(workshopView);
 }
 
 function renderQuestItems() {
