@@ -2083,10 +2083,11 @@ function openPondCompletionStory() {
   return YuzuDuckStoryUI.open(
     'pondComplete',
     () => {
-
       YuzuPondEvent.finishCompletion(journalData);
 
       saveJournal();
+
+      $('pondCompletionNotice')?.remove();
 
       if ($('gardenJournal').open) {
 
@@ -2327,6 +2328,70 @@ setInterval(() => {
   }
 
 }, 1000);
+  // =============================================
+// POND COMPLETION NOTIFICATION
+// =============================================
+
+function showPondCompletionNotice() {
+
+  const status = getPondEventStatus();
+
+  if (!status.completionPending) return;
+
+  if ($('pondCompletionNotice')) return;
+
+  const notice = document.createElement('button');
+
+  notice.id = 'pondCompletionNotice';
+
+  notice.type = 'button';
+
+  notice.innerHTML = `
+    <span class="pond-notice-icon">🌿</span>
+
+    <span class="pond-notice-content">
+
+      <strong>Restoration Complete!</strong>
+
+      <small>
+        Koharu has finished cleaning the pond.
+      </small>
+
+      <small>
+        Continue the story ▸
+      </small>
+
+    </span>
+  `;
+
+  notice.addEventListener('click', () => {
+
+    if (document.querySelector('dialog[open]')) {
+
+      return;
+
+    }
+
+    if (
+      $('completionBackdrop').classList.contains('show')
+    ) {
+
+      return;
+
+    }
+
+    if (openPondCompletionStory()) {
+
+      notice.remove();
+
+    }
+
+  });
+
+  document.body.appendChild(notice);
+
+}
+  
 
 // Display tree milestones
 
