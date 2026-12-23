@@ -2397,7 +2397,132 @@ function showPondCompletionNotice() {
   document.body.appendChild(notice);
 
 }
-  
+  function getPondInvestigationStatus() {
+
+  const cleaning = getPondEventStatus();
+
+  let changed = false;
+
+  if (
+    cleaning.completed &&
+    cleaning.completionSeen &&
+    !journalData.pondInvestigation.unlocked
+  ) {
+    YuzuPondInvestigation.unlock(journalData);
+    changed = true;
+  }
+
+  if (YuzuPondInvestigation.settle(journalData)) {
+    changed = true;
+  }
+
+  if (changed) saveJournal();
+
+  return YuzuPondInvestigation.getStatus(journalData);
+}
+
+
+function startPondInvestigation(method) {
+
+  const updatedJournal = {
+    ...journalData,
+
+    fruits: {
+      ...journalData.fruits
+    },
+
+    pondInvestigation:
+      YuzuPondInvestigation.normalize(
+        journalData.pondInvestigation
+      )
+  };
+
+  const result = YuzuPondInvestigation.start(
+    updatedJournal,
+    method
+  );
+
+  if (!result.success) return result;
+
+  try {
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(updatedJournal)
+    );
+  } catch (error) {
+    console.error('Investigation save failed:', error);
+
+    return {
+      success: false,
+      message: 'Could not save investigation progress. No fruit was consumed.'
+    };
+  }
+
+  journalData = updatedJournal;
+
+  if ($('gardenJournal').open) {
+    updateJournal();
+  }
+
+  return result;
+}
+
+
+function openInvestigationCompletionStory() {
+
+  const status = getPondInvestigationStatus();
+
+  if (!status.completed) return false;
+
+  return YuzuDuckStoryUI.open(
+    'investigationComplete',
+    () => {
+
+      YuzuPondInvestigation.finishCompletion(
+        journalData
+      );
+
+      saveJournal();
+
+      $('investigationCompletionNotice')?.remove();
+
+      if ($('gardenJournal').open) {
+        updateJournal();
+      }
+    }
+  );
+}
+
+
+function openPondInvestigation() {
+
+  const status = getPondInvestigationStatus();
+
+  if (!status.unlocked) return false;
+
+  if (!status.introSeen) {
+
+    return YuzuDuckStoryUI.open(
+      'pondInvestigation',
+      () => {
+
+        YuzuPondInvestigation.finishIntro(
+          journalData
+        );
+
+        saveJournal();
+
+        openPondInvestigation();
+      }
+    );
+  }
+
+  return YuzuPondInvestigationUI.open({
+    getStatus: getPondInvestigationStatus,
+    start: startPondInvestigation,
+    continueStory: openInvestigationCompletionStory
+  });
+}
 
 // Display tree milestones
 
