@@ -2492,11 +2492,12 @@ function openInvestigationCompletionStory() {
 
       if ($('gardenJournal').open) {
         updateJournal();
+      } else {
+        checkDuckStoryUnlocks();
       }
     }
   );
 }
-
 
 function openPondInvestigation() {
 
@@ -2881,6 +2882,7 @@ $('gardenJournal').addEventListener('close', () => {
   }
 
   $('journalButton').focus();
+  checkDuckStoryUnlocks();
 });
 
 // Manual progress saving
