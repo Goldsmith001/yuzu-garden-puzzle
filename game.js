@@ -2157,6 +2157,168 @@ function checkDuckStoryUnlocks() {
   }
 
 }
+  // =============================================
+// HAUNTED DUCK — GARDEN JOURNAL
+// =============================================
+
+function renderDuckJournal() {
+
+  const container = $('journalDuckChapters');
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const completed = getDuckPuzzleCount();
+
+  const roman = ['I', 'II', 'III', 'IV', 'V'];
+
+  for (let number = 1; number <= 5; number++) {
+
+    const chapter = YuzuDuckStory.getChapter(number);
+
+    const required = number * 9;
+
+    const unlocked =
+      !!chapter && completed >= required;
+
+    const seen =
+      journalData.duckStorySeen.includes(number);
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+
+    button.className = 'duck-journal-chapter';
+
+    button.disabled = !unlocked;
+
+    const title = document.createElement('strong');
+
+    title.textContent =
+      `${unlocked ? '✓' : '🔒'} Chapter ${roman[number - 1]} — ${
+        unlocked ? chapter.title : 'Undiscovered'
+      }`;
+
+    const description = document.createElement('small');
+
+    description.textContent = unlocked
+      ? seen
+        ? 'Replay chapter'
+        : 'New story available!'
+      : chapter
+        ? `Requires ${required} unique puzzles (${completed}/${required})`
+        : 'Coming in a future update';
+
+    button.append(title, description);
+
+    button.addEventListener('click', () => {
+
+      openDuckChapter(number);
+
+    });
+
+    container.appendChild(button);
+
+  }
+
+  updatePondJournal();
+
+}
+
+// =============================================
+// POND JOURNAL STATUS
+// =============================================
+
+function updatePondJournal() {
+
+  const section = $('journalPondSection');
+
+  if (!section) return;
+
+  const status = getPondEventStatus();
+
+  section.hidden = !status.unlocked;
+
+  if (!status.unlocked) return;
+
+  $('journalPondProgress').hidden =
+    !status.active;
+
+  if (status.active) {
+
+    $('journalPondStatus').textContent =
+      'Koharu is restoring the pond.';
+
+    $('journalPondFill').style.width =
+      `${status.percentage}%`;
+
+    $('journalPondCountdown').textContent =
+      YuzuPondEvent.formatTime(
+        status.remainingMs
+      );
+
+    $('journalPondOpen').textContent =
+      'View Restoration Progress';
+
+  } else if (status.completed) {
+
+    $('journalPondStatus').textContent =
+      '✓ Restoration complete!';
+
+    $('journalPondOpen').textContent =
+      status.completionSeen
+        ? 'Replay the Restored Pond'
+        : 'Continue the Story';
+
+  } else {
+
+    $('journalPondStatus').textContent =
+      'The pond is waiting to be restored.';
+
+    $('journalPondOpen').textContent =
+      'Visit the Forgotten Pond';
+
+  }
+
+}
+
+// =============================================
+// POND JOURNAL BUTTON
+// =============================================
+
+$('journalPondOpen')?.addEventListener(
+  'click',
+  () => {
+
+    const status = getPondEventStatus();
+
+    if (status.completed) {
+
+      openPondCompletionStory();
+
+    } else {
+
+      openPondEvent();
+
+    }
+
+  }
+);
+
+// =============================================
+// LIVE JOURNAL COUNTDOWN
+// =============================================
+
+setInterval(() => {
+
+  if ($('gardenJournal')?.open) {
+
+    updatePondJournal();
+
+  }
+
+}, 1000);
 
 // Display tree milestones
 
