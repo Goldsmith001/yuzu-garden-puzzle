@@ -712,3 +712,175 @@
   }
 
 }
+/* =========================================
+   VISUAL CRAFTING RECIPES
+   ========================================= */
+
+#journal-workshop .workshop-recipe {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 14px;
+}
+
+/* Ingredient + Ingredient = Result */
+
+.workshop-formula {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+/* Individual item slots */
+
+.workshop-slot {
+  position: relative;
+
+  flex: 1 1 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+
+  padding: 12px 8px;
+
+  background: linear-gradient(
+    145deg,
+    #302B34,
+    #211E25
+  );
+
+  border: 1px solid var(--slot-color, #B69A62);
+  border-radius: 9px;
+
+  text-align: center;
+}
+
+/* Item icon */
+
+.workshop-slot-icon {
+  display: grid;
+  place-items: center;
+
+  width: 48px;
+  height: 48px;
+
+  background: #1B181F;
+  border-radius: 8px;
+
+  font-size: 30px;
+}
+
+/* Required quantity */
+
+.workshop-slot-quantity {
+  color: #E8DECE;
+  font-size: 17px;
+}
+
+/* Item name */
+
+.workshop-slot-name {
+  color: var(--slot-color, #E8DECE);
+
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* Owned quantity or result attributes */
+
+.workshop-slot-info {
+  color: #B5CC98;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.workshop-slot.missing .workshop-slot-info {
+  color: #E49C96;
+}
+
+/* Crafted result */
+
+.workshop-slot.result {
+  background: linear-gradient(
+    145deg,
+    #38342D,
+    #292522
+  );
+
+  box-shadow:
+    inset 0 0 12px rgba(200, 166, 107, 0.1),
+    0 0 10px rgba(200, 166, 107, 0.12);
+}
+
+.workshop-slot.result .workshop-slot-quantity {
+  color: #F0CE92;
+}
+
+/* Plus and equals symbols */
+
+.workshop-operator {
+  flex-shrink: 0;
+  align-self: center;
+
+  color: #C8A66B;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+/* Missing crafting requirements */
+
+.workshop-reason {
+  grid-column: 1 / -1;
+
+  color: #D1A09A;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Mobile support */
+
+@media (max-width: 700px) {
+
+  #journal-workshop .workshop-recipe {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+
+  .workshop-formula {
+    gap: 5px;
+  }
+
+  .workshop-slot {
+    padding: 8px 4px;
+    gap: 4px;
+  }
+
+  .workshop-slot-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+  }
+
+  .workshop-slot-name {
+    font-size: 11px;
+  }
+
+  .workshop-operator {
+    font-size: 20px;
+  }
+
+  #journal-workshop .workshop-craft {
+    grid-column: 1;
+    width: 100%;
+  }
+}
