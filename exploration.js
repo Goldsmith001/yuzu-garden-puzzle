@@ -139,14 +139,13 @@ searchIntroSeen: saved.searchIntroSeen === true
   }
 
   // Settle exploration progress and offline timers
-
-function settleSearch(state, journal, now) {
+function settleSearch(state, journal, now, dungeon = 1) {
 
   const search = state.search;
 
   if (!search) return false;
 
-  if (journal.rabbitRescued || state.rabbitPending) {
+  if (state.rabbitPending && !journal.rabbitRescued) {
     state.search = null;
     return true;
   }
@@ -167,15 +166,46 @@ function settleSearch(state, journal, now) {
     search.checkedCheckpoints++;
     changed = true;
 
-    // 5% chance of discovering the rabbit
+    // Collect crystals with the rabbit's help
 
-    if (Math.random() < RABBIT_CHANCE) {
+    if (journal.rabbitRescued) {
+
+      const reward = crystalRewards[dungeon] || 0;
+
+      const current =
+        Number.isSafeInteger(journal.sacredCrystals) &&
+        journal.sacredCrystals >= 0
+          ? journal.sacredCrystals
+          : 0;
+
+      journal.sacredCrystals = Math.min(
+        Number.MAX_SAFE_INTEGER,
+        current + reward
+      );
+
+    } else if (
+      dungeon === 1 &&
+      Math.random() < RABBIT_CHANCE
+    ) {
+
+      // Discover the rabbit
 
       state.rabbitPending = true;
       state.search = null;
 
       return true;
     }
+  }
+
+  // Search completed
+
+  if (now >= search.endsAt) {
+    state.search = null;
+    changed = true;
+  }
+
+  return changed;
+}
   }
 
   // Search ended without a discovery
@@ -258,7 +288,7 @@ function settleSearch(state, journal, now) {
     // Process dungeon searches
 
 if (dungeon === 1) {
-  if (settleSearch(state, journal, now)) {
+ if (settleSearch(state, journal, now, dungeon)) {
     changed = true;
   }
 }
@@ -304,8 +334,7 @@ searchAvailable:
   journal.dungeonGateUnlocked === true &&
   journal.bossHP === 0 &&
   remaining === 0 &&
-    !journal.rabbitRescued &&
-    !state.rabbitPending,
+  !state.rabbitPending,
 
   searchActive:
     dungeon === 1 &&
@@ -385,12 +414,7 @@ function finishSearchIntro(dungeon = 1) {
 if (journal.bossHP !== 0) {
   return 'Defeat Gakuro before searching the ruins.';
 }
-
-  if (journal.rabbitRescued) {
-    return 'There is nothing else to discover here yet.';
-  }
-
-  if (state.rabbitPending) {
+ if (state.rabbitPending) {
     return 'We have already discovered something!';
   }
 
