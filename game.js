@@ -1609,9 +1609,11 @@ const JOURNAL_KEY = 'yuzuyuGardenJournal';
         weapon.uses > 0 &&
         weapon.uses <= maxUses
       ) {
+        const coating = YuzuEnchantments.fromWeapon(weapon);
         weapons.push({
           grade: grade,
-          uses: weapon.uses
+          uses: weapon.uses,
+          ...(coating ? { coating } : {})
         });
       }
     }
@@ -1649,6 +1651,8 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 
 return {
   weapons,
+  battleEffect: saved.bossHP === 0 || saved.playerHP === 0
+    ? null : YuzuEnchantments.normalizeActive(saved.battleEffect),
   fruits,
   lights,
   carrots,
@@ -1667,6 +1671,7 @@ dungeon2Exploration:
 function loadJournal() {
 const empty = {
   weapons: [],
+  battleEffect: null,
 fruits: {},
   lights: {},
   puzzles: 0,
@@ -3571,6 +3576,113 @@ function craftWorkshopRecipe(recipeId) {
     drawGrade();
   }
 
+  function renderEnchantments(container, createSlot, createOperator) {
+    const section = document.createElement('div');
+    section.className = 'workshop-group fusion-cauldron enchantment-panel';
+    const heading = document.createElement('h4');
+    heading.textContent = '✨ Weapon Enchantments';
+    const description = document.createElement('p');
+    description.className = 'fusion-description';
+    description.textContent = 'Apply one ingredient to a usable, uncoated weapon. The coating activates on its next attack. A new coating replaces the active effect; effects never stack.';
+    section.append(heading, description);
+    container.appendChild(section);
+
+    const stacks = YuzuCrafting.getWeaponStacks(journalData.weapons)
+      .filter(stack => !stack.coating && Number.isSafeInteger(stack.uses) && stack.uses > 0);
+    const materials = YuzuEnchantments.ingredients(journalData);
+
+    function makeSelect(labelText) {
+      const label = document.createElement('label');
+      label.className = 'fusion-grade-label enchantment-label';
+      label.textContent = labelText;
+      const select = document.createElement('select');
+      select.className = 'fusion-select';
+      select.setAttribute('aria-label', labelText);
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Choose ' + labelText.toLowerCase();
+      select.appendChild(placeholder);
+      label.appendChild(select);
+      section.appendChild(label);
+      return select;
+    }
+    const weapons = makeSelect('Weapon');
+    for (const stack of stacks) {
+      const option = document.createElement('option');
+      const grade = YuzuItems.grades[stack.grade];
+      option.value = String(stack.indices[0]);
+      option.textContent = `${grade.weapon} · ${stack.uses}/${grade.uses} uses · ×${stack.count}`;
+      weapons.appendChild(option);
+    }
+
+    const ingredients = makeSelect('Coating ingredient');
+    materials.forEach((material, i) => {
+      const info = YuzuEnchantments.describe(material.coating);
+      const option = document.createElement('option');
+      option.value = String(i);
+      option.textContent = `${info.icon} ${material.name} → ${info.name} (×${material.owned})`;
+      option.disabled = material.owned < 1;
+      ingredients.appendChild(option);
+    });
+
+    const formula = document.createElement('div');
+    formula.className = 'workshop-formula enchantment-formula';
+    const details = document.createElement('p');
+    details.className = 'fusion-status';
+    details.setAttribute('role', 'status');
+    const apply = document.createElement('button');
+    apply.type = 'button';
+    apply.className = 'workshop-craft';
+    apply.textContent = 'Enchant weapon';
+    section.append(formula, details, apply);
+
+    function refresh() {
+      const stack = weapons.value === '' ? null : stacks.find(s => s.indices[0] === Number(weapons.value));
+      const material = ingredients.value === '' ? null : materials[Number(ingredients.value)];
+      const weaponName = stack ? YuzuItems.grades[stack.grade].weapon : 'Choose weapon';
+      const info = material ? YuzuEnchantments.describe(material.coating) : null;
+      const weaponSlot = createSlot(weaponName, 1, stack?.count ?? 0);
+      const ingredientSlot = createSlot(material?.name || 'Choose ingredient', 1, material?.owned ?? 0);
+      const resultSlot = createSlot(stack && info ? weaponName : 'Enchanted weapon', 1);
+      const resultInfo = resultSlot.querySelector('.workshop-slot-info');
+      if (info) {
+        resultSlot.querySelector('.workshop-slot-icon').textContent = info.icon;
+        resultInfo.textContent = info.detail;
+        resultSlot.querySelector('.workshop-slot-name').textContent = info.label + (stack ? ' ' + weaponName : '');
+      }
+      formula.replaceChildren(weaponSlot, createOperator('+'), ingredientSlot, createOperator('='), resultSlot);
+      apply.disabled = !stack || !material || material.owned < 1;
+      details.textContent = !stacks.length ? 'No uncoated weapons available.' :
+        info ? `${info.label}: ${info.detail}. Activates on the next attack.` :
+        'Choose a weapon and a coating ingredient.';
+    }
+
+    weapons.addEventListener('change', refresh);
+    ingredients.addEventListener('change', refresh);
+    apply.addEventListener('click', () => {
+      if (apply.disabled) return;
+      const material = materials[Number(ingredients.value)];
+      const result = YuzuEnchantments.apply(journalData, Number(weapons.value), material.coating);
+      if (!result.success) {
+        details.textContent = result.message;
+        return;
+      }
+      try {
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(result.journal));
+        journalData = result.journal;
+      } catch (error) {
+        console.error('Enchantment save failed:', error);
+        details.textContent = 'Could not save. No ingredient was consumed.';
+        return;
+      }
+      renderJournalInventory();
+      $('workshopStatus').textContent = result.message;
+      const currentDetails = $('workshopRecipes').querySelector('.enchantment-panel .fusion-status');
+      if (currentDetails) currentDetails.textContent = result.message;
+    });
+    refresh();
+  }
+
 function renderWorkshop() {
 
   const container = $('workshopRecipes');
@@ -3593,25 +3705,34 @@ function renderWorkshop() {
   fusionButton.type = 'button';
   fusionButton.textContent = '⚗️ Fusion Cauldron';
 
-  switcher.append(recipesButton, fusionButton);
+  const enchantButton = document.createElement('button');
+  enchantButton.type = 'button';
+  enchantButton.textContent = '✨ Enchantments';
+  switcher.classList.add('workshop-switcher-three');
+  switcher.append(recipesButton, fusionButton, enchantButton);
 
   const recipesView = document.createElement('div');
   recipesView.className = 'workshop-view';
-
   const fusionView = document.createElement('div');
   fusionView.className = 'workshop-view';
+  const enchantView = document.createElement('div');
+  enchantView.className = 'workshop-view';
 
-  container.append(switcher, recipesView, fusionView);
+  container.append(switcher, recipesView, fusionView, enchantView);
 
   function switchWorkshopView(view, scroll = false) {
     workshopView = view;
-    const showFusion = view === 'fusion';
-    recipesView.hidden = showFusion;
-    fusionView.hidden = !showFusion;
-    recipesButton.setAttribute('aria-pressed', String(!showFusion));
-    fusionButton.setAttribute('aria-pressed', String(showFusion));
-    recipesButton.classList.toggle('active', !showFusion);
-    fusionButton.classList.toggle('active', showFusion);
+    const entries = [
+      ['recipes', recipesView, recipesButton],
+      ['fusion', fusionView, fusionButton],
+      ['enchant', enchantView, enchantButton]
+    ];
+    for (const [key, panel, button] of entries) {
+      const selected = view === key;
+      panel.hidden = !selected;
+      button.setAttribute('aria-pressed', String(selected));
+      button.classList.toggle('active', selected);
+    }
 
     if (scroll) {
       container.scrollIntoView({ block: 'start', inline: 'nearest' });
@@ -3622,6 +3743,7 @@ function renderWorkshop() {
 
   recipesButton.addEventListener('click', () => switchWorkshopView('recipes', true));
   fusionButton.addEventListener('click', () => switchWorkshopView('fusion', true));
+  enchantButton.addEventListener('click', () => switchWorkshopView('enchant', true));
 
 
   // Find the correct item icon, color and information
@@ -3834,6 +3956,7 @@ function renderWorkshop() {
   }
 
   renderFusionCauldron(fusionView, createSlot, createOperator);
+  renderEnchantments(enchantView, createSlot, createOperator);
   switchWorkshopView(workshopView);
 }
 
@@ -4088,17 +4211,19 @@ for (const stack of weaponStacks) {
 
   if (!grade) continue;
 
-  const name =
-    `${grade.weapon} (${stack.uses}/${grade.uses})`;
+  const effect = YuzuEnchantments.describe(stack.coating);
+  const name = `${grade.weapon} (${stack.uses}/${grade.uses})` +
+    (effect ? ` · ${effect.label}` : '');
 
   const description =
     `Damage: ${grade.damage} HP — ` +
     `Durability: ${stack.uses}/${grade.uses} — ` +
     `Quantity: ${stack.count} — ` +
+    (effect ? effect.detail + ' — ' : '') +
     'Click to discard one weapon';
 
   addItem(
-    '🗡️',
+    effect ? effect.icon : '🗡️',
     name,
     `×${stack.count}`,
     grade.color,
