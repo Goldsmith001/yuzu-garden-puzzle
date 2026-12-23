@@ -202,6 +202,54 @@ const searchIntroContinue =
 
 let searchSelectionOpen = false;
 let currentSearchIntro = null;
+// Dungeon search stories
+
+const searchStories = {
+
+  cleansing: {
+    title: 'The Cleansing of the Forgotten Depths',
+
+    text: `Now that Gakuro has fallen, the darkness
+that once filled these ruins is slowly fading.
+
+But I can still sense traces of his corruption
+deep within these forgotten chambers.
+
+Perhaps there are things hidden here that
+we could not discover before.
+
+We should return with a light source and
+carefully search the ruins.
+
+Who knows? There may even be a little life
+waiting for someone to rescue it.`
+  },
+
+  crystals: {
+    title: 'The Crystals of Forgotten Faith',
+
+    text: `Look! Do you see those tiny blue lights
+among the ancient stones?
+
+These are Sacred Crystals, remnants of the
+faith that once protected our town.
+
+For centuries, the prayers of the townspeople
+filled these underground chambers with
+sacred energy.
+
+If we gather enough of these crystals,
+we may be able to create a powerful barrier
+around the Sacred Yuzu Tree.
+
+But first, we must defeat all five ancient
+monsters and cleanse their corruption.
+
+One day, we will make sure that this
+tragedy can never happen again.`
+  }
+
+};
 // Format milliseconds as minutes and seconds
 
 function formatExplorationTime(ms) {
