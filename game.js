@@ -2576,6 +2576,19 @@ function renderQuestItems() {
   `${playerName} — ${journalData.playerHP}/100 HP`;
     $('journalPlayerHealthFill').style.width =
   `${journalData.playerHP}%`;
+    // Sacred Crystal progress
+
+const crystals = journalData.sacredCrystals;
+const crystalGoal = 40000;
+
+$('journalCrystalSection').hidden =
+  !journalData.rabbitRescued;
+
+$('journalCrystalText').textContent =
+  `Sacred Crystals — ${crystals.toLocaleString('en-US')} / 40,000`;
+
+$('journalCrystalFill').style.width =
+  `${Math.min(100, crystals / crystalGoal * 100)}%`;
 
   container.replaceChildren();
 function addItem(icon, name, count, color, description, action = null) {
