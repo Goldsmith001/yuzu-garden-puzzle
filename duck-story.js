@@ -393,15 +393,18 @@ const YuzuDuckStory = (() => {
             ['Narrator',
               'But the legend of the Haunted Duck had only just begun…'],
 
-            ['Narrator',
+                       ['Narrator',
               'To be continued…']
+
+          ]
+        }
+
       ]
     },
 
     // =====================================
     // CHAPTER II — THE QUACKING CURSE
     // =====================================
-
     2: {
 
       title: 'The Quacking Curse',
