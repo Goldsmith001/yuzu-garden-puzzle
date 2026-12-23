@@ -513,6 +513,129 @@ const supabaseClient = window.supabase.createClient(
   </div>
 
 </dialog>
+  <dialog id="pondInvestigationDialog"
+        aria-labelledby="pondInvestigationTitle">
+
+  <div class="pond-event-container">
+
+    <header class="pond-event-header">
+      <small>Koharu and the Haunted Duck</small>
+
+      <h2 id="pondInvestigationTitle">
+        Investigate the Forgotten Pond
+      </h2>
+    </header>
+
+    <img
+      id="pondInvestigationImage"
+      src="assets/story/haunted-duck/chapter-2/05-vanishing-water.webp"
+      alt="Koharu investigating the pond"
+    >
+
+    <div class="pond-event-content">
+
+      <p>
+        “I refuse to believe that a duck is drinking
+        an entire pond.”
+        — Koharu
+      </p>
+
+      <div id="pondInvestigationOptions">
+
+        <button id="investigateManual"
+                class="pond-method manual"
+                type="button">
+
+          <span>🔍</span>
+          <strong>Careful Investigation</strong>
+          <small>No items required</small>
+          <strong>90 min</strong>
+
+        </button>
+
+        <button id="investigateUncommon"
+                class="pond-method uncommon"
+                type="button">
+
+          <span>🍋</span>
+          <strong>Energized Investigation</strong>
+          <small>Consumes 1 Ripe Yuzu</small>
+          <small id="investigationUncommonCount">
+            Owned: 0
+          </small>
+          <strong>30 min</strong>
+
+        </button>
+
+        <button id="investigateRare"
+                class="pond-method rare"
+                type="button">
+
+          <span>🍋</span>
+          <strong>Sacred Investigation</strong>
+          <small>Consumes 1 Juicy Yuzu</small>
+          <small id="investigationRareCount">
+            Owned: 0
+          </small>
+          <strong>15 min</strong>
+
+        </button>
+
+      </div>
+
+      <div id="pondInvestigationProgress" hidden>
+
+        <h3>Koharu is investigating...</h3>
+
+        <p id="pondInvestigationMethod"></p>
+
+        <div id="pondInvestigationCountdown">
+          00:00:00
+        </div>
+
+        <div class="pond-progress-track">
+          <div id="pondInvestigationFill"></div>
+        </div>
+
+        <p id="pondInvestigationPercentage">0%</p>
+
+        <p>
+          You can continue your adventure while
+          Koharu searches for the missing water.
+        </p>
+
+      </div>
+
+      <div id="pondInvestigationCompleted" hidden>
+
+        <h3>🔍 Investigation Complete!</h3>
+
+        <p>
+          Koharu has discovered something mysterious
+          hidden beneath the forest.
+        </p>
+
+        <button id="investigationContinueStory"
+                type="button">
+          Continue Story ▸
+        </button>
+
+      </div>
+
+      <p id="pondInvestigationMessage"
+         role="status"
+         hidden></p>
+
+      <button id="pondInvestigationClose"
+              type="button">
+        Return to Adventure
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>
 
   <dialog id="gardenJournal">
 
