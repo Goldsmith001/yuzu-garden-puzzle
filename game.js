@@ -3449,6 +3449,26 @@ function addItem(icon, name, count, color, description, action = null) {
     '#E9A45E',
     'Feed your rabbit to increase affection.'
   );
+    // Sacred Mushrooms
+
+for (const [grade, count] of
+  Object.entries(journalData.mushrooms)) {
+
+  if (count < 1) continue;
+
+  const mushroom = YuzuItems.mushrooms[grade];
+
+  if (!mushroom) continue;
+
+  addItem(
+    '🍄',
+    mushroom.name,
+    `${count}/99`,
+    mushroom.color,
+    'Used for crafting, cooking and feeding Haruto.'
+  );
+
+}
 
   // Dungeon light sources
 
