@@ -180,6 +180,23 @@ const explorationLights =
   document.getElementById('explorationLights');
 
 const lightButtons = {};
+const searchRewardDialog =
+  document.getElementById('searchRewardDialog');
+
+const searchRewardAmount =
+  document.getElementById('searchRewardAmount');
+
+const searchRewardTotal =
+  document.getElementById('searchRewardTotal');
+
+const searchRewardFill =
+  document.getElementById('searchRewardFill');
+
+const searchRewardPercentage =
+  document.getElementById('searchRewardPercentage');
+
+const searchRewardContinue =
+  document.getElementById('searchRewardContinue');
 // Dungeon search story interface
 
 const openDungeonSearch =
