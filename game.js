@@ -2186,9 +2186,7 @@ function renderDuckJournal() {
 
     const required = number * 9;
 
-    const unlocked =
-      !!chapter && completed >= required;
-
+    const unlocked = canUnlockDuckChapter(number);
     const seen =
       journalData.duckStorySeen.includes(number);
 
@@ -2207,15 +2205,15 @@ function renderDuckJournal() {
         unlocked ? chapter.title : 'Undiscovered'
       }`;
 
-    const description = document.createElement('small');
-
-    description.textContent = unlocked
-      ? seen
-        ? 'Replay chapter'
-        : 'New story available!'
-      : chapter
-        ? `Requires ${required} unique puzzles (${completed}/${required})`
-        : 'Coming in a future update';
+  description.textContent = unlocked
+  ? seen
+    ? 'Replay chapter'
+    : 'New story available!'
+  : chapter
+    ? number === 3
+      ? `Requires 27 unique puzzles (${completed}/27) and completion of the pond investigation story.`
+      : `Requires ${required} unique puzzles (${completed}/${required})`
+    : 'Coming in a future update';
 
     button.append(title, description);
 
