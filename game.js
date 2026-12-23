@@ -1740,7 +1740,7 @@ gakuroReward: saved.gakuroReward || null,
       duckStorySeen: Array.isArray(saved.duckStorySeen)
         ? [...new Set(
             saved.duckStorySeen.filter(
-              chapter => [1, 2].includes(chapter)
+            chapter => [1, 2, 3].includes(chapter)
             )
           )]
         : [],
