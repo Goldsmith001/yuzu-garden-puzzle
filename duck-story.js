@@ -1,0 +1,528 @@
+// Koharu and the Haunted Duck
+// Visual Novel Story Engine
+
+const YuzuDuckStory = (() => {
+
+  const ASSET_PATH = 'assets/story/haunted-duck/';
+
+  const chapters = {
+
+    1: {
+
+      title: 'The Midnight Quack',
+
+      requiredPuzzles: 9,
+
+      journalTitle:
+        'Haunted Duck I — The Midnight Quack',
+
+      scenes: [
+
+        // =====================================
+        // SCENE 1 — A MOMENT OF PEACE
+        // =====================================
+
+        {
+          image: '01-peaceful-bath.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'The shrine had finally fallen silent.'],
+
+            ['Narrator',
+              'The last visitors had returned home, the lanterns had been lit, and the moon hung peacefully above the cherry blossom trees.'],
+
+            ['Narrator',
+              'After spending the entire day sweeping the shrine grounds, Koharu could finally enjoy a moment to herself.'],
+
+            ['Koharu',
+              'Ahhhhh… This must be what heaven feels like.'],
+
+            ['Narrator',
+              'She closed her eyes and sank a little deeper into the warm water.'],
+
+            ['Koharu',
+              'No broken seals. No mysterious spirits. No ancient curses. Just me and a lovely warm bath.'],
+
+            ['Narrator',
+              'For once, everything seemed perfect.'],
+
+            ['???',
+              'Scratch… scratch… scratch…'],
+
+            ['Narrator',
+              'Koharu opened one eye.'],
+
+            ['Koharu',
+              '…Probably a mouse.'],
+
+            ['Narrator',
+              'She closed her eyes again.'],
+
+            ['???',
+              'Scratch… scratch… BUMP!'],
+
+            ['Koharu',
+              'A very large mouse?'],
+
+            ['Narrator',
+              'Silence returned. Then, from somewhere beyond the wooden door, came a strange, almost mournful cry.'],
+
+            ['???',
+              'Quaaaaaaaack…'],
+
+            ['Narrator',
+              'Koharu slowly opened both eyes.'],
+
+            ['Koharu',
+              '…Excuse me?']
+
+          ]
+        },
+
+        // =====================================
+        // SCENE 2 — THE MYSTERIOUS SHADOW
+        // =====================================
+
+        {
+          image: '02-mysterious-shadow.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'The lantern beside the bath suddenly flickered.'],
+
+            ['Narrator',
+              'Koharu quickly climbed out of the bath and put on her yukata.'],
+
+            ['???',
+              'Tap… tap… tap…'],
+
+            ['Narrator',
+              'Something was walking along the corridor. Something that apparently had no respect for personal privacy.'],
+
+            ['Koharu',
+              'Yuzuyu? Is that you?'],
+
+            ['Narrator',
+              'No answer.'],
+
+            ['Koharu',
+              'If this is some kind of joke, I am not laughing.'],
+
+            ['Narrator',
+              'A strange silhouette appeared behind the paper door.'],
+
+            ['Narrator',
+              'It had an enormous head, a long beak and what appeared to be two enormous wings.'],
+
+            ['Narrator',
+              "Koharu's heart nearly stopped."],
+
+            ['Koharu',
+              'A bird spirit?! Here?!'],
+
+            ['Narrator',
+              "She desperately tried to remember her grandmother's teachings."] ,
+
+            ['Grandmother’s memory',
+              'Never show fear before an evil spirit.'],
+
+            ['Grandmother’s memory',
+              'Remain calm and maintain your dignity.'],
+
+            ['Grandmother’s memory',
+              'Trust in the protection of the sacred gods.'],
+
+            ['Koharu',
+              'Grandmother… you never mentioned anything about haunted bathhouses!'],
+
+            ['Narrator',
+              'The shadow moved closer.'],
+
+            ['???',
+              'QUAAAAACK!'],
+
+            ['Koharu',
+              'Eeeeeek!']
+
+          ]
+        },
+
+        // =====================================
+        // SCENE 3 — THE BRAVE SHRINE MAIDEN
+        // =====================================
+
+        {
+          image: '03-brave-koharu.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'Koharu searched desperately for something she could use to defend herself.'],
+
+            ['Koharu',
+              'A sacred talisman?'],
+
+            ['Narrator',
+              'No.'],
+
+            ['Koharu',
+              'A purification wand?'],
+
+            ['Narrator',
+              'Also no.'],
+
+            ['Koharu',
+              'A wooden washing bucket?'],
+
+            ['Narrator',
+              'Perfect.'],
+
+            ['Narrator',
+              'She raised the bucket above her shoulder.'],
+
+            ['Koharu',
+              'Very well, evil spirit! You have chosen the wrong shrine maiden!'],
+
+            ['Narrator',
+              'Her hands were trembling.'],
+
+            ['Koharu',
+              'I am Koharu, guardian of this sacred shrine!'],
+
+            ['Narrator',
+              'The corridor remained silent.'],
+
+            ['Koharu',
+              'Protector of the Sacred Yuzu Tree!'],
+
+            ['Narrator',
+              'Still nothing.'],
+
+            ['Koharu',
+              'And… and I would greatly appreciate it if you went somewhere else!'],
+
+            ['???',
+              'THUMP!'],
+
+            ['Narrator',
+              'Koharu jumped.'],
+
+            ['Koharu',
+              'That was a tactical retreat! Not fear!'],
+
+            ['Narrator',
+              'Taking a deep breath, she reached for the wooden door.'],
+
+            ['Koharu',
+              'On the count of three…'],
+
+            ['Koharu',
+              'One…'],
+
+            ['Koharu',
+              'Two…'],
+
+            ['???',
+              'BANG!'],
+
+            ['Narrator',
+              'The door slid open.'],
+
+            ['Koharu',
+              'KYAAAAAAAA!']
+
+          ]
+        },
+
+        // =====================================
+        // SCENE 4 — THE FEATHERED DEMON
+        // =====================================
+
+        {
+          image: '04-duck-reveal.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'Koharu swung her bucket wildly through the air. Then she stopped.'],
+
+            ['Narrator',
+              'Standing in the middle of the corridor was a small white duck.'],
+
+            ['Narrator',
+              'It stared at her. She stared at it.'],
+
+            ['Duck',
+              'Quack.'],
+
+            ['Narrator',
+              'A long, uncomfortable silence followed.'],
+
+            ['Koharu',
+              '…A duck?'],
+
+            ['Duck',
+              'Quack.'],
+
+            ['Koharu',
+              'You mean to tell me that I nearly performed an emergency exorcism… because of a DUCK?!'],
+
+            ['Narrator',
+              'The duck tilted its head. Koharu lowered her bucket and sighed.'],
+
+            ['Koharu',
+              "Please don't tell anyone about this."],
+
+            ['Narrator',
+              'The duck waddled closer.'],
+
+            ['Koharu',
+              "You're actually rather cute, aren't you?"],
+
+            ['Narrator',
+              'For a moment, Koharu smiled.'],
+
+            ['Narrator',
+              'Perhaps the little creature had simply lost its way. Perhaps it was hungry. Perhaps it needed a friend.'],
+
+            ['Narrator',
+              'The duck looked at Koharu. Then at her pink towel. Then back at Koharu.'],
+
+            ['Koharu',
+              "…Don't even think about it."],
+
+            ['Narrator',
+              'The duck grabbed the towel.'],
+
+            ['Koharu',
+              'NO!']
+
+          ]
+        },
+
+        // =====================================
+        // SCENE 5 — THE GREAT MIDNIGHT CHASE
+        // =====================================
+
+        {
+          image: '05-great-escape.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'The duck raced out of the bathhouse, proudly carrying its stolen treasure.'],
+
+            ['Koharu',
+              'GET BACK HERE!'],
+
+            ['Narrator',
+              'It ran past the stone lanterns. It ran beneath the cherry blossom trees.'],
+
+            ['Narrator',
+              'It ran straight through a freshly swept pile of leaves.'],
+
+            ['Koharu',
+              'I SPENT TWO HOURS CLEANING THAT!'],
+
+            ['Narrator',
+              'The duck showed no remorse.'],
+
+            ['Duck',
+              'Quack! Quack! Quack!'],
+
+            ['Koharu',
+              'BY THE POWER OF THE SACRED YUZU TREE, I COMMAND YOU TO RETURN MY TOWEL!'],
+
+            ['Narrator',
+              'Unfortunately, the duck appeared to be immune to divine authority.'],
+
+            ['Narrator',
+              'After several exhausting laps around the shrine, Koharu finally stopped.'],
+
+            ['Narrator',
+              'The little thief disappeared into the forest.'],
+
+            ['Koharu',
+              'Wonderful. Absolutely wonderful.'],
+
+            ['Narrator',
+              'She looked toward the moon.'],
+
+            ['Koharu',
+              "Yuzuyu, if you're watching this… not a single word."],
+
+            ['Narrator',
+              'She turned and began walking back toward the bathhouse.'],
+
+            ['Narrator',
+              'Then something strange happened.'],
+
+            ['???',
+              'Quaaaaaaaack…'],
+
+            ['Narrator',
+              'Another cry answered from the opposite direction.'],
+
+            ['???',
+              'Quaaaaaaaack…'],
+
+            ['Narrator',
+              'And then another. Koharu stopped walking.'],
+
+            ['Koharu',
+              "…There's more than one?"],
+
+            ['Narrator',
+              'The lanterns flickered. Somewhere in the darkness, something rustled.'],
+
+            ['Koharu',
+              'Nope.'],
+
+            ['Narrator',
+              'She hurried inside and locked the door.'],
+
+            ['Koharu',
+              'The shrine is officially closed until morning.'],
+
+            ['Narrator',
+              "And so ended Koharu's first encounter with the mysterious feathered menace."],
+
+            ['Narrator',
+              'But the legend of the Haunted Duck had only just begun…'],
+
+            ['Narrator',
+              'To be continued…']
+
+          ]
+        }
+
+      ]
+    }
+
+  };
+
+  // =====================================
+  // VISUAL NOVEL ENGINE
+  // =====================================
+
+  let currentChapter = null;
+  let sceneIndex = 0;
+  let dialogueIndex = 0;
+  let onComplete = null;
+
+  function getChapter(chapterNumber) {
+    return chapters[chapterNumber] || null;
+  }
+
+  function getCurrentFrame() {
+
+    if (!currentChapter) return null;
+
+    const scene =
+      currentChapter.scenes[sceneIndex];
+
+    const dialogue =
+      scene.dialogue[dialogueIndex];
+
+    const isLast =
+      sceneIndex === currentChapter.scenes.length - 1 &&
+      dialogueIndex === scene.dialogue.length - 1;
+
+    return {
+
+      title: currentChapter.title,
+
+      image: ASSET_PATH + scene.image,
+
+      speaker: dialogue[0],
+
+      text: dialogue[1],
+
+      scene: sceneIndex + 1,
+
+      totalScenes: currentChapter.scenes.length,
+
+      isLast
+
+    };
+  }
+
+  function start(chapterNumber = 1, callback = null) {
+
+    const chapter = getChapter(chapterNumber);
+
+    if (!chapter) return null;
+
+    currentChapter = chapter;
+    sceneIndex = 0;
+    dialogueIndex = 0;
+    onComplete = callback;
+
+    return getCurrentFrame();
+  }
+
+  function finish() {
+
+    if (!currentChapter) return;
+
+    const completedChapter = currentChapter;
+    const callback = onComplete;
+
+    currentChapter = null;
+    sceneIndex = 0;
+    dialogueIndex = 0;
+    onComplete = null;
+
+    if (typeof callback === 'function') {
+      callback(completedChapter);
+    }
+  }
+
+  function next() {
+
+    if (!currentChapter) return null;
+
+    const scene =
+      currentChapter.scenes[sceneIndex];
+
+    dialogueIndex++;
+
+    if (dialogueIndex >= scene.dialogue.length) {
+
+      dialogueIndex = 0;
+      sceneIndex++;
+
+      if (sceneIndex >= currentChapter.scenes.length) {
+
+        finish();
+
+        return null;
+      }
+    }
+
+    return getCurrentFrame();
+  }
+
+  function skip() {
+    finish();
+  }
+
+  function isActive() {
+    return currentChapter !== null;
+  }
+
+  return {
+
+    getChapter,
+    getCurrentFrame,
+    start,
+    next,
+    skip,
+    isActive
+
+  };
+
+})();
