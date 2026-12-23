@@ -452,13 +452,17 @@ if (error) {
 }
 function showSearchReward(status) {
 
-  if (!searchRewardDialog ||
-      !status.searchReward ||
-      searchRewardDialog.open) {
+  if (
+    !searchRewardDialog ||
+    !status.searchReward ||
+    document.querySelector('dialog[open]')
+  ) {
     return;
   }
 
-  const earned = status.searchReward.crystals;
+  const reward = status.searchReward;
+
+  const earned = reward.crystals;
   const total = status.sacredCrystals;
   const goal = 40000;
 
@@ -466,6 +470,8 @@ function showSearchReward(status) {
     100,
     (total / goal) * 100
   );
+
+  // Sacred Crystals
 
   searchRewardAmount.textContent =
     `+${earned.toLocaleString('en-US')} Sacred Crystals`;
@@ -479,9 +485,56 @@ function showSearchReward(status) {
   searchRewardPercentage.textContent =
     `${percentage.toFixed(2)}%`;
 
+  // Mushroom rewards
+
+  const loot =
+    document.getElementById('searchRewardLoot');
+
+  const mushrooms =
+    YuzuItems.normalizeMushrooms(reward.mushrooms);
+
+  if (loot) {
+
+    loot.replaceChildren();
+
+    for (const [grade, count] of
+      Object.entries(mushrooms)) {
+
+      if (count < 1) continue;
+
+      const mushroom = YuzuItems.mushrooms[grade];
+
+      const row = document.createElement('div');
+      row.className = 'search-loot-row';
+
+      const name = document.createElement('span');
+
+      name.textContent = `🍄 ${mushroom.name}`;
+      name.style.color = mushroom.color;
+
+      const quantity = document.createElement('strong');
+
+      quantity.textContent = `+${count}`;
+      quantity.style.color = mushroom.color;
+
+      row.append(name, quantity);
+      loot.appendChild(row);
+    }
+
+    loot.hidden = loot.children.length === 0;
+  }
+
+  // Rare mirror discovery
+
+  const mirror =
+    document.getElementById('searchRewardMirror');
+
+  if (mirror) {
+    mirror.hidden = reward.mirrorFound !== true;
+  }
+
   searchRewardDialog.showModal();
 }
-
 searchRewardContinue?.addEventListener('click', () => {
 
   YuzuExploration.dismissSearchReward(DUNGEON);
@@ -506,9 +559,6 @@ function updateExploration() {
     if (explorationPanel.hidden) return;
 
     const status = YuzuExploration.getStatus(DUNGEON);
-    if (status.searchReward) {
-  showSearchReward(status);
-}
 
     document.getElementById('enterBattle').hidden =
   DUNGEON !== 1 ||
@@ -516,6 +566,9 @@ function updateExploration() {
   journal.bossHP === 0;
 
     updateRabbitEncounter(status.rabbitPending);
+    if (status.searchReward) {
+  showSearchReward(status);
+}
   // Dungeon search interface
 
 const searchPanel =
