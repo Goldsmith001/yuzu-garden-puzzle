@@ -204,9 +204,9 @@ const YuzuCrafting = (() => {
     const stacks = new Map();
     weapons.forEach((weapon, index) => {
       if (!weapon || !Object.hasOwn(YuzuItems.grades, weapon.grade)) return;
-      const poisonGrade = Object.hasOwn(YuzuItems.mushrooms, weapon.poisonGrade) ? weapon.poisonGrade : null;
-      const key = JSON.stringify([weapon.grade, weapon.uses, poisonGrade]);
-      if (!stacks.has(key)) stacks.set(key, { grade: weapon.grade, uses: weapon.uses, poisonGrade, indices: [] });
+      const coating = YuzuEnchantments.fromWeapon(weapon);
+      const key = JSON.stringify([weapon.grade, weapon.uses, coating]);
+      if (!stacks.has(key)) stacks.set(key, { grade: weapon.grade, uses: weapon.uses, coating, indices: [] });
       stacks.get(key).indices.push(index);
     });
     return [...stacks.values()].map(s => ({ ...s, count: s.indices.length }));
