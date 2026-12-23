@@ -3270,14 +3270,18 @@ function useJournalFruit(rarity) {
   $('journalInventoryStatus').textContent =
     `${grade.weapon} has been discarded.`;
 }
-  
 function renderQuestItems() {
+
   const container = $('journalQuestItems');
 
   const obtained =
     journalData.awakeningTalisman === true;
 
+  const mirrorFound =
+    journalData.sacredMirrorFragment === true;
+
   container.innerHTML = `
+
     <div class="quest-item ${obtained ? '' : 'locked'}">
 
       <div class="quest-item-icon">
@@ -3303,6 +3307,31 @@ function renderQuestItems() {
       </div>
 
     </div>
+
+    <div class="quest-item ${mirrorFound ? '' : 'locked'}">
+
+      <div class="quest-item-icon">
+        ${mirrorFound ? '🪞' : '🔒'}
+      </div>
+
+      <div>
+        <strong>Fragment of the Sacred Mirror</strong>
+
+        <p>
+          ${mirrorFound
+            ? 'An ancient relic containing forgotten memories of Yuzuyu.'
+            : 'A rare relic hidden within the sacred dungeons.'}
+        </p>
+
+        <p>
+          ${mirrorFound
+            ? 'Obtained — Required for Haunted Duck Chapter IV.'
+            : 'Not discovered — 1% chance per search checkpoint.'}
+        </p>
+      </div>
+
+    </div>
+
   `;
 }
   
