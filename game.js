@@ -2312,9 +2312,17 @@ $('journalPondOpen')?.addEventListener(
 
 setInterval(() => {
 
+  const status = getPondEventStatus();
+
   if ($('gardenJournal')?.open) {
 
     updatePondJournal();
+
+  }
+
+  if (status.completionPending) {
+
+    showPondCompletionNotice();
 
   }
 
