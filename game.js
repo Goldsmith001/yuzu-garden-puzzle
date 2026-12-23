@@ -2595,6 +2595,47 @@ $('journalInvestigationOpen')?.addEventListener(
 
   }
 );
+  function showInvestigationCompletionNotice() {
+
+  if ($('investigationCompletionNotice')) return;
+
+  if (document.querySelector('dialog[open]')) return;
+
+  if (!$('storyIntro').hidden) return;
+
+  if ($('completionBackdrop').classList.contains('show')) {
+    return;
+  }
+
+  const notice = document.createElement('button');
+
+  notice.id = 'investigationCompletionNotice';
+  notice.type = 'button';
+
+  notice.innerHTML = `
+    <strong>🔍 Investigation Complete!</strong>
+    <span>Koharu has discovered something mysterious.</span>
+    <small>Continue Story ▸</small>
+  `;
+
+  notice.addEventListener('click', () => {
+
+    if (document.querySelector('dialog[open]')) return;
+
+    if (!$('storyIntro').hidden) return;
+
+    if ($('completionBackdrop').classList.contains('show')) {
+      return;
+    }
+
+    if (openInvestigationCompletionStory()) {
+      notice.remove();
+    }
+
+  });
+
+  document.body.appendChild(notice);
+}
 // Display tree milestones
 
 function renderJournalMilestones() {
