@@ -47,14 +47,13 @@
   <p id="lightRemaining">
     No active light source
   </p>
+<div id="dungeonSearchPanel" hidden>
 
-        <div id="dungeonSearchPanel" hidden>
+  <button id="openDungeonSearch" type="button">
+    Search the Dungeon
+  </button>
 
-  <strong>Search the Dungeon</strong>
-
-  <p id="dungeonSearchText">
-    Select a light source to search the remaining ruins.
-  </p>
+  <p id="dungeonSearchText" hidden></p>
 
 </div>
  
@@ -129,6 +128,32 @@
 <script src="items.js"></script>
 <script src="exploration.js"></script>
 <script src="dungeon.js"></script>
+<dialog id="searchIntroDialog">
 
+  <h2>The Cleansing of the Forgotten Depths</h2>
+
+  <h3>Koharu</h3>
+
+  <p>
+    Do you feel it? The darkness has finally lifted.
+    For the first time in centuries, the sacred
+    roots can breathe freely.
+  </p>
+
+  <p>
+    There may still be forgotten things hidden
+    among these ruins. Now that Gakuro is gone,
+    we can search them without fear.
+  </p>
+
+  <button id="searchIntroSkip" type="button">
+    Skip
+  </button>
+
+  <button id="searchIntroContinue" type="button">
+    Begin Searching
+  </button>
+
+</dialog>
 </body>
 </html>
