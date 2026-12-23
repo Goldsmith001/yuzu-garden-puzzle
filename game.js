@@ -1674,6 +1674,7 @@ fruits: {},
   sacredKeys: 0,
   sacredCrystals: 0,
 barrierRestored: false,
+  sacredMirrorFragment: false,
   dungeonGateUnlocked: false,
   dungeon2GateUnlocked: false,
   shrineIntroSeen: false,
@@ -1709,6 +1710,7 @@ gakuroReward: null,
       : 0,
 
   barrierRestored: saved.barrierRestored === true,
+     sacredMirrorFragment: saved.sacredMirrorFragment === true,
 playerHP: Number.isSafeInteger(saved.playerHP)
     ? Math.max(0, Math.min(100, saved.playerHP))
     : 100,
@@ -3062,6 +3064,7 @@ $('importSaveFile').addEventListener('change', async event => {
     : 0,
 
 barrierRestored: journal.barrierRestored === true,
+      sacredMirrorFragment: journal.sacredMirrorFragment === true,
       playerHP: Number.isSafeInteger(journal.playerHP)
   ? Math.max(0, Math.min(100, journal.playerHP))
   : 100,
