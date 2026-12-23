@@ -1697,6 +1697,18 @@ gakuroReward: null,
     ) || {};
 
    return {
+     return {
+  sacredCrystals:
+    Number.isSafeInteger(saved.sacredCrystals) &&
+    saved.sacredCrystals >= 0
+      ? saved.sacredCrystals
+      : 0,
+
+  barrierRestored: saved.barrierRestored === true,
+
+  playerHP: Number.isSafeInteger(saved.playerHP)
+    ? Math.max(0, Math.min(100, saved.playerHP))
+    : 100,
   playerHP: Number.isSafeInteger(saved.playerHP)
     ? Math.max(0, Math.min(100, saved.playerHP))
     : 100,
@@ -2326,6 +2338,13 @@ $('importSaveFile').addEventListener('change', async event => {
       localStorage.getItem(key)
     );
     const restoredJournal = {
+      sacredCrystals:
+  Number.isSafeInteger(journal.sacredCrystals) &&
+  journal.sacredCrystals >= 0
+    ? journal.sacredCrystals
+    : 0,
+
+barrierRestored: journal.barrierRestored === true,
       playerHP: Number.isSafeInteger(journal.playerHP)
   ? Math.max(0, Math.min(100, journal.playerHP))
   : 100,
