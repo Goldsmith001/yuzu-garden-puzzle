@@ -590,3 +590,91 @@
 #journalDuckStory [hidden] {
   display: none !important;
 }
+/* =========================================
+   POND COMPLETION NOTIFICATION
+   ========================================= */
+
+#pondCompletionNotice {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  max-width: calc(100vw - 40px);
+  padding: 16px 20px;
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    135deg,
+    #253427,
+    #151e18
+  );
+
+  color: #edf5dc;
+
+  border: 1px solid #A9C987;
+  border-radius: 12px;
+
+  box-shadow:
+    0 0 20px rgba(169, 201, 135, 0.25),
+    0 8px 30px rgba(0, 0, 0, 0.6);
+
+  cursor: pointer;
+  text-align: left;
+
+  animation: pondNoticeAppear 0.5s ease-out;
+}
+
+.pond-notice-icon {
+  font-size: 32px;
+}
+
+.pond-notice-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pond-notice-content strong {
+  color: #c7e3a8;
+  font-size: 17px;
+}
+
+.pond-notice-content small {
+  color: #d3d8c8;
+  font-size: 12px;
+}
+
+#pondCompletionNotice:hover {
+  background: #35482a;
+}
+
+@keyframes pondNoticeAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  #pondCompletionNotice {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pondCompletionNotice {
+    animation: none;
+  }
+}
