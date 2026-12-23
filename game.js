@@ -1731,8 +1731,20 @@ gakuroReward: saved.gakuroReward || null,
     : 0,
       illustrations: Array.isArray(saved.illustrations)
         ? saved.illustrations : [],
-      chapters: Array.isArray(saved.chapters)
+            chapters: Array.isArray(saved.chapters)
         ? saved.chapters : [],
+
+      duckStorySeen: Array.isArray(saved.duckStorySeen)
+        ? [...new Set(
+            saved.duckStorySeen.filter(
+              chapter => [1, 2].includes(chapter)
+            )
+          )]
+        : [],
+
+      pondEvent:
+        YuzuPondEvent.normalize(saved.pondEvent),
+
       milestones: saved.milestones || {},
      ...loadItemInventory(saved)
     };
@@ -2362,8 +2374,19 @@ gakuroReward: journal.gakuroReward || null,
     && journal.sacredKeys >= 0
     ? Math.min(1, journal.sacredKeys)
       : 0,
-  illustrations: journal.illustrations,
+    illustrations: journal.illustrations,
   chapters: journal.chapters,
+
+  duckStorySeen: Array.isArray(journal.duckStorySeen)
+    ? [...new Set(
+        journal.duckStorySeen.filter(
+          chapter => [1, 2].includes(chapter)
+        )
+      )]
+    : [],
+
+  pondEvent:
+    YuzuPondEvent.normalize(journal.pondEvent),
       awakeningTalisman:
   journal.awakeningTalisman === true ||
   journal.bossHP === 0,
