@@ -1,0 +1,454 @@
+/* =========================================
+   THE FORGOTTEN POND
+   Restoration Event Interface
+   ========================================= */
+
+#pondEventDialog {
+  width: min(760px, 94vw);
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: auto;
+
+  background: #12131b;
+  color: #f5ead8;
+
+  border: 1px solid #b69a62;
+  border-radius: 14px;
+
+  box-shadow:
+    0 0 35px rgba(182, 154, 98, 0.18),
+    0 20px 80px rgba(0, 0, 0, 0.9);
+}
+
+#pondEventDialog::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+}
+
+#pondEventDialog[open] {
+  animation: pondEventAppear 0.4s ease-out;
+}
+
+#pondEventDialog [hidden] {
+  display: none !important;
+}
+
+.pond-event-container {
+  width: 100%;
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+.pond-event-header {
+  padding: 18px 20px;
+  text-align: center;
+
+  background: linear-gradient(
+    90deg,
+    #171722,
+    #29242c,
+    #171722
+  );
+
+  border-bottom: 1px solid #806b48;
+}
+
+.pond-event-header small {
+  color: #c4a878;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+#pondEventTitle {
+  margin: 7px 0 0;
+  color: #f1d8a6;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: normal;
+}
+
+/* =========================================
+   POND ILLUSTRATION
+   ========================================= */
+
+#pondEventImage {
+  display: block;
+  width: 100%;
+  max-height: 32vh;
+  object-fit: contain;
+  background: #08090e;
+
+  border-bottom: 1px solid #806b48;
+}
+
+/* =========================================
+   EVENT CONTENT
+   ========================================= */
+
+.pond-event-content {
+  padding: 20px 24px;
+}
+
+.pond-event-quote {
+  margin: 0 0 20px;
+  color: #f0ce92;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pond-event-quote span {
+  display: block;
+  margin-top: 6px;
+  color: #b7ad9e;
+  font-size: 13px;
+}
+
+.pond-event-description {
+  color: #b7ad9e;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* =========================================
+   CLEANING OPTIONS
+   ========================================= */
+
+#pondEventOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pond-method {
+  --method-color: #b69a62;
+
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  width: 100%;
+  padding: 14px 16px;
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    135deg,
+    #24252e,
+    #191b24
+  );
+
+  color: #f5ead8;
+  border: 1px solid var(--method-color);
+  border-radius: 10px;
+
+  text-align: left;
+  cursor: pointer;
+
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.pond-method-manual {
+  --method-color: #c8a66b;
+}
+
+.pond-method-uncommon {
+  --method-color: #A9C987;
+}
+
+.pond-method-rare {
+  --method-color: #75AAFF;
+}
+
+.pond-method:not(:disabled):hover {
+  background: #30323d;
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 0 14px var(--method-color);
+}
+
+.pond-method:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+
+.pond-method-icon {
+  font-size: 30px;
+  flex-shrink: 0;
+}
+
+.pond-method-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pond-method-info strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--method-color);
+  font-size: 17px;
+}
+
+.pond-method-info small {
+  display: block;
+  margin-top: 3px;
+  color: #b7ad9e;
+  font-size: 12px;
+}
+
+.pond-method-time {
+  color: var(--method-color);
+  font-size: 19px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* =========================================
+   CLEANING PROGRESS
+   ========================================= */
+
+#pondEventProgress {
+  padding: 12px 0;
+  text-align: center;
+}
+
+#pondEventProgress h3 {
+  color: #A9C987;
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: 22px;
+}
+
+#pondEventMethod {
+  color: #b7ad9e;
+  font-size: 14px;
+}
+
+#pondEventCountdown {
+  margin: 22px 0;
+
+  color: #f0ce92;
+  font-size: 42px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 3px;
+
+  text-shadow:
+    0 0 18px rgba(240, 206, 146, 0.25);
+}
+
+.pond-progress-track {
+  height: 15px;
+  overflow: hidden;
+
+  background: #08090e;
+  border: 1px solid #586b48;
+  border-radius: 20px;
+
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+#pondProgressFill {
+  width: 0%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #486a39,
+    #A9C987,
+    #d3e6ad
+  );
+
+  border-radius: 20px;
+
+  box-shadow:
+    0 0 12px rgba(169, 201, 135, 0.5);
+
+  transition: width 0.8s linear;
+}
+
+#pondProgressPercentage {
+  color: #A9C987;
+  font-size: 13px;
+}
+
+/* =========================================
+   COMPLETED RESTORATION
+   ========================================= */
+
+#pondEventCompleted {
+  padding: 16px;
+  text-align: center;
+
+  background: rgba(169, 201, 135, 0.06);
+  border: 1px solid #718a59;
+  border-radius: 10px;
+}
+
+#pondEventCompleted h3 {
+  margin: 0 0 12px;
+  color: #c7e3a8;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: normal;
+}
+
+#pondEventCompleted p {
+  color: #d3d8c8;
+  line-height: 1.6;
+}
+
+#pondContinueStory {
+  padding: 12px 25px;
+
+  background: linear-gradient(
+    #526c3d,
+    #35482a
+  );
+
+  color: #edf5dc;
+  border: 1px solid #A9C987;
+  border-radius: 7px;
+
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#pondContinueStory:hover {
+  background: #69844f;
+}
+
+/* =========================================
+   MESSAGES AND CLOSE BUTTON
+   ========================================= */
+
+#pondEventMessage {
+  padding: 10px;
+  color: #f0ce92;
+  font-size: 14px;
+  text-align: center;
+}
+
+#pondEventClose {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+
+  background: transparent;
+  color: #c4b79e;
+
+  border: 1px solid #806b48;
+  border-radius: 7px;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#pondEventClose:hover {
+  background: rgba(182, 154, 98, 0.12);
+  color: #f1d8a6;
+}
+
+#pondEventDialog button:focus-visible {
+  outline: 2px solid #f0ce92;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   ANIMATION
+   ========================================= */
+
+@keyframes pondEventAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* =========================================
+   MOBILE SUPPORT
+   ========================================= */
+
+@media (max-width: 600px) {
+
+  .pond-event-header {
+    padding: 12px;
+  }
+
+  #pondEventTitle {
+    font-size: 21px;
+  }
+
+  #pondEventImage {
+    max-height: 25vh;
+  }
+
+  .pond-event-content {
+    padding: 14px;
+  }
+
+  .pond-event-quote {
+    font-size: 16px;
+  }
+
+  .pond-method {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .pond-method-icon {
+    font-size: 24px;
+  }
+
+  .pond-method-info strong {
+    font-size: 14px;
+  }
+
+  .pond-method-info small {
+    font-size: 11px;
+  }
+
+  .pond-method-time {
+    font-size: 16px;
+  }
+
+  #pondEventCountdown {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  #pondEventDialog[open] {
+    animation: none;
+  }
+
+  .pond-method,
+  #pondProgressFill {
+    transition: none;
+  }
+
+  .pond-method:not(:disabled):hover {
+    transform: none;
+  }
+}
