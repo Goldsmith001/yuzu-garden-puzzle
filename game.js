@@ -1681,6 +1681,7 @@ barrierRestored: false,
   chapters: [],
  duckStorySeen: [],
   pondEvent: YuzuPondEvent.normalize(),
+    pondInvestigation: YuzuPondInvestigation.normalize(),
     carrots: 0,
   rabbitAffection: 0,
   rabbitName: '',
@@ -1746,6 +1747,10 @@ gakuroReward: saved.gakuroReward || null,
 
       pondEvent:
         YuzuPondEvent.normalize(saved.pondEvent),
+           pondInvestigation:
+        YuzuPondInvestigation.normalize(
+          saved.pondInvestigation
+        ),
 
       milestones: saved.milestones || {},
      ...loadItemInventory(saved)
@@ -2857,9 +2862,15 @@ gakuroReward: journal.gakuroReward || null,
       )]
     : [],
 
-  pondEvent:
+     pondEvent:
     YuzuPondEvent.normalize(journal.pondEvent),
-      awakeningTalisman:
+
+  pondInvestigation:
+    YuzuPondInvestigation.normalize(
+      journal.pondInvestigation
+    ),
+
+  awakeningTalisman:
   journal.awakeningTalisman === true ||
   journal.bossHP === 0,
   milestones: {}
