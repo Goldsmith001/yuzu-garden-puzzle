@@ -2324,16 +2324,22 @@ setInterval(() => {
 
   const status = getPondEventStatus();
 
+  const investigationStatus =
+    getPondInvestigationStatus();
+
   if ($('gardenJournal')?.open) {
 
     updatePondJournal();
+    updateInvestigationJournal();
 
   }
 
   if (status.completionPending) {
-
     showPondCompletionNotice();
+  }
 
+  if (investigationStatus.completionPending) {
+    showInvestigationCompletionNotice();
   }
 
 }, 1000);
