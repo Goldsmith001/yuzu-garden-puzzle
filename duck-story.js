@@ -983,6 +983,327 @@ chapters[3] = {
   ]
 };
   let currentChapter = null;
+  // =============================================
+// CHAPTER IV — THE GODDESS'S UNFINISHED PROMISE
+// =============================================
+
+chapters[4] = {
+
+  title: "The Goddess's Unfinished Promise",
+
+  requiredPuzzles: 36,
+
+  journalTitle:
+    "Haunted Duck IV — The Goddess's Unfinished Promise",
+
+  scenes: [
+
+    // SCENE 1 — THE CHAMBER OF FORGOTTEN REFLECTIONS
+
+    {
+      image: 'chapter-4/01-mirror-chamber.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'After discovering the mysterious mirror fragment within the dungeons, Koharu returned to the forgotten underground sanctuary.'],
+
+        ['Narrator',
+          'As she approached the ancient mural, the fragment began to glow. The stone wall became transparent, revealing a magnificent chamber filled with golden mirrors.'],
+
+        ['Koharu',
+          'This was hidden here all this time?'],
+
+        ['Narrator',
+          'Each mirror reflected a different season. Some revealed gardens in full bloom, while others showed unfamiliar places beneath starlit skies.'],
+
+        ['Narrator',
+          'Yet none of them reflected the chamber itself.'],
+
+        ['Koharu',
+          "These aren't ordinary mirrors. They're preserving memories..."],
+
+        ['Narrator',
+          'Haruto waddled past her, carefully avoiding his own reflection.'],
+
+        ['Koharu',
+          'You seem remarkably nervous for someone who has spent centuries terrorizing innocent shrine maidens.'],
+
+        ['Haruto',
+          '...Quack.'],
+
+        ['Narrator',
+          "The fragment suddenly rose from Koharu's hands."]
+
+      ]
+    },
+
+    // SCENE 2 — THE WORLD BEYOND THE REFLECTION
+
+    {
+      image: 'chapter-4/02-inverted-sanctuary.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'A golden light swept across the chamber.'],
+
+        ['Narrator',
+          'The world turned upside down.'],
+
+        ['Narrator',
+          'A shrine hung from the ceiling, streams flowed above their heads, and cherry blossoms drifted upward rather than falling.'],
+
+        ['Koharu',
+          'Haruto... are we upside down, or is everything else upside down?'],
+
+        ['Haruto',
+          'Quack!'],
+
+        ['Koharu',
+          'Wonderful. Even gravity has abandoned me.'],
+
+        ['Narrator',
+          'At the center of the chamber, an enormous mirror began displaying a living image of the Sacred Yuzu Garden.'],
+
+        ['Narrator',
+          'But something was different. The Sacred Tree was enormous, its branches overflowing with golden fruit.'],
+
+        ['Narrator',
+          'And beneath it stood a familiar, much younger goddess.'],
+
+        ['Koharu',
+          'Is that... Yuzuyu?'],
+
+        ['Narrator',
+          'The reflection drew them into the past.']
+
+      ]
+    },
+
+    // SCENE 3 — WHEN THE GODDESS WALKED AMONG US
+
+    {
+      image: 'chapter-4/03-goddess-of-spring.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          "Centuries ago, the coastal town flourished under Yuzuyu's protection."],
+
+        ['Narrator',
+          'Villagers visited the garden every morning, bringing flowers, fruit and prayers of gratitude.'],
+
+        ['Narrator',
+          'Children gathered around the young goddess, listening to stories and receiving her blessings.'],
+
+        ['Yuzuyu',
+          "Now, now! There's enough fruit for everyone."],
+
+        ['Narrator',
+          'An elderly villager bowed before her.'],
+
+        ['Villager',
+          'May your sacred branches bloom forever.'],
+
+        ['Yuzuyu',
+          "Then promise me you'll take good care of them, even when I'm not here."],
+
+        ['Narrator',
+          'Watching the memory, Koharu smiled.'],
+
+        ['Koharu',
+          'Grandmother was right. This garden really was the heart of our town.'],
+
+        ['Narrator',
+          'The reflection changed again.'],
+
+        ['Narrator',
+          'Many years passed. Yuzuyu had grown into the elegant guardian Koharu recognized from the old mural.'],
+
+        ['Narrator',
+          'And a certain young man had begun causing trouble.']
+
+      ]
+    },
+
+    // SCENE 4 — HARUTO'S GREAT MISTAKE
+
+    {
+      image: 'chapter-4/04-harutos-curse.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'Haruto had heard rumors of a divine mirror capable of revealing true beauty.'],
+
+        ['Narrator',
+          'Naturally, he believed it could make him the most handsome man in the entire kingdom.'],
+
+        ['Narrator',
+          'Ignoring the warnings carved into the sanctuary entrance, he ventured inside.'],
+
+        ['Haruto',
+          'Magnificent! Even my reflection looks better in here!'],
+
+        ['Yuzuyu',
+          'Haruto.'],
+
+        ['Narrator',
+          'He froze.'],
+
+        ['Yuzuyu',
+          'How many times must I tell you that this sanctuary is forbidden?'],
+
+        ['Haruto',
+          'In my defense, the lighting here is exceptional.'],
+
+        ['Narrator',
+          'Yuzuyu sighed.'],
+
+        ['Yuzuyu',
+          "The Sacred Mirror doesn't grant beauty. It reveals what lies within your heart."],
+
+        ['Haruto',
+          'And what does mine reveal?'],
+
+        ['Yuzuyu',
+          'An astonishing amount of nonsense.'],
+
+        ['Narrator',
+          'Golden light surrounded his body.'],
+
+        ['Haruto',
+          'Wait! Surely we can discuss—QUACK?!'],
+
+        ['Yuzuyu',
+          'Oh. Much quieter already.'],
+
+        ['Narrator',
+          'Koharu burst into laughter.'],
+
+        ['Koharu',
+          "So that's how it happened! You ridiculous little narcissist!"],
+
+        ['Narrator',
+          'Haruto turned away in embarrassment.']
+
+      ]
+    },
+
+    // SCENE 5 — THE FORGOTTEN PROMISE
+
+    {
+      image: 'chapter-4/05-forgotten-promise.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'The next memory was different.'],
+
+        ['Narrator',
+          'The garden was quiet. The Sacred Tree was weakening, and the once-busy shrine stood almost deserted.'],
+
+        ['Narrator',
+          'Yuzuyu knelt beside Haruto.'],
+
+        ['Yuzuyu',
+          "I'm afraid I may not have much time left."],
+
+        ['Narrator',
+          'The duck moved closer to her.'],
+
+        ['Yuzuyu',
+          'I never intended for you to remain like this forever.'],
+
+        ['Yuzuyu',
+          'When you learn to cherish something other than yourself, come and find me.'],
+
+        ['Narrator',
+          'She gently touched his head.'],
+
+        ['Yuzuyu',
+          'And if I am no longer here, trust the final reflection of the Sacred Mirror. It will show you where to go.'],
+
+        ['Narrator',
+          'The goddess slowly faded from the memory.'],
+
+        ['Narrator',
+          'Haruto remained beneath the tree, waiting for someone who never returned.'],
+
+        ['Narrator',
+          'Koharu looked down at him.'],
+
+        ['Koharu',
+          'All those years... you were waiting for her?'],
+
+        ['Narrator',
+          "For once, Haruto didn't quack."]
+
+      ]
+    },
+
+    // SCENE 6 — THE ISLAND OF THE FIRST DAWN
+
+    {
+      image: 'chapter-4/06-island-of-the-first-dawn.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'The chamber returned to silence.'],
+
+        ['Narrator',
+          'An ancient parchment emerged from the final mirror. Golden light traced a path from the Sacred Yuzu Garden, through the coastal town and across the sea.'],
+
+        ['Narrator',
+          'At the end of the route lay a forgotten island.'],
+
+        ['Koharu',
+          'The Island of the First Dawn...'],
+
+        ['Koharu',
+          'Grandmother used to tell me stories about this place. I thought it was only a legend.'],
+
+        ['Narrator',
+          'Haruto began quacking excitedly.'],
+
+        ['Koharu',
+          "You recognize it, don't you?"],
+
+        ['Narrator',
+          'He nodded.'],
+
+        ['Koharu',
+          "Well, it appears we're going on a little journey."],
+
+        ['Narrator',
+          'She studied the vast stretch of water separating the town from the island.'],
+
+        ['Koharu',
+          "Although I sincerely hope you're not expecting me to swim."],
+
+        ['Haruto',
+          'Quack!'],
+
+        ['Koharu',
+          'And no, I am absolutely not riding on your back.'],
+
+        ['Narrator',
+          'Carefully folding the ancient map, Koharu smiled.'],
+
+        ['Koharu',
+          "Come on, Haruto. Your story isn't over yet."],
+
+        ['Narrator',
+          'To be continued — Chapter V: The Last Quack.']
+
+      ]
+    }
+
+  ]
+
+};
   let sceneIndex = 0;
   let dialogueIndex = 0;
   let onComplete = null;
