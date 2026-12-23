@@ -882,3 +882,54 @@
 #journalInvestigationProgress[hidden] {
   display: none !important;
 }
+/* Investigation completion notification */
+
+#investigationCompletionNotice {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+
+  width: min(340px, calc(100vw - 40px));
+  padding: 18px;
+
+  border: 1px solid #75aaff;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #17243b,
+    #101722
+  );
+
+  color: #dceaff;
+  box-shadow: 0 0 24px rgba(117, 170, 255, 0.3);
+
+  text-align: left;
+  cursor: pointer;
+}
+
+#investigationCompletionNotice strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #a9ccff;
+  font-size: 17px;
+}
+
+#investigationCompletionNotice span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#investigationCompletionNotice small {
+  display: block;
+  margin-top: 12px;
+  color: #75aaff;
+  font-weight: bold;
+}
+
+#investigationCompletionNotice:hover {
+  border-color: #c4ddff;
+  box-shadow: 0 0 30px rgba(117, 170, 255, 0.5);
+}
