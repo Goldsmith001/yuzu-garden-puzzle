@@ -2211,17 +2211,36 @@ function renderDuckJournal() {
         unlocked ? chapter.title : 'Undiscovered'
       }`;
 
-    const description = document.createElement('small');
+   const description = document.createElement('small');
 
-    description.textContent = unlocked
-      ? seen
-        ? 'Replay chapter'
-        : 'New story available!'
-      : chapter
-        ? number === 3
-          ? `Requires 27 unique puzzles (${completed}/27) and completion of the pond investigation story.`
-          : `Requires ${required} unique puzzles (${completed}/${required})`
-        : 'Coming in a future update';
+if (unlocked) {
+
+  description.textContent = seen
+    ? 'Replay chapter'
+    : 'New story available!';
+
+} else if (!chapter) {
+
+  description.textContent = 'Coming in a future update';
+
+} else if (number === 3) {
+
+  description.textContent =
+    `Requires 27 unique puzzles (${completed}/27) ` +
+    'and completion of the pond investigation story.';
+
+} else if (number === 4) {
+
+  description.textContent =
+    `Requires 36 unique puzzles (${completed}/36), ` +
+    'Chapter III and the Fragment of the Sacred Mirror.';
+
+} else {
+
+  description.textContent =
+    `Requires ${required} unique puzzles (${completed}/${required})`;
+
+}
 
     button.append(title, description);
 
