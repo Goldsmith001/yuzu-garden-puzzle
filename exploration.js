@@ -61,6 +61,10 @@ const YuzuExploration = (() => {
     startedAt: saved.startedAt,
     endsAt: saved.endsAt,
     activeLight: saved.activeLight,
+    crystalsEarned:
+  Number.isSafeInteger(saved.crystalsEarned)
+    ? Math.max(0, saved.crystalsEarned)
+    : 0,
 
     checkedCheckpoints:
       Number.isSafeInteger(saved.checkedCheckpoints)
@@ -105,6 +109,14 @@ const YuzuExploration = (() => {
 rabbitPending:
   dungeon === 1 && saved.rabbitPending === true,
 search: normalizeSearch(saved.search),
+      searchReward:
+  saved.searchReward &&
+  Number.isSafeInteger(saved.searchReward.crystals) &&
+  saved.searchReward.crystals > 0
+    ? {
+        crystals: saved.searchReward.crystals
+      }
+    : null,
 
 searchIntroSeen: saved.searchIntroSeen === true,
 crystalIntroSeen: saved.crystalIntroSeen === true
@@ -183,6 +195,8 @@ function settleSearch(state, journal, now, dungeon = 1) {
         Number.MAX_SAFE_INTEGER,
         current + reward
       );
+      search.crystalsEarned +=
+  journal.sacredCrystals - current;
 
     } else if (
       dungeon === 1 &&
@@ -200,10 +214,19 @@ function settleSearch(state, journal, now, dungeon = 1) {
 
   // Search completed
 
-  if (now >= search.endsAt) {
-    state.search = null;
-    changed = true;
+if (now >= search.endsAt) {
+
+  if (search.crystalsEarned > 0) {
+
+    state.searchReward = {
+      crystals: search.crystalsEarned
+    };
+
   }
+
+  state.search = null;
+  changed = true;
+}
 
  return changed;
 }
@@ -318,6 +341,12 @@ if (dungeon === 1) {
   activeLight: state.activeLight,
 
   // Dungeon search information
+    searchReward: state.searchReward,
+
+sacredCrystals:
+  Number.isSafeInteger(journal.sacredCrystals)
+    ? Math.max(0, journal.sacredCrystals)
+    : 0,
     searchIntroSeen: state.searchIntroSeen,
     crystalIntroSeen: state.crystalIntroSeen,
 rabbitRescued: journal.rabbitRescued === true,
@@ -440,6 +469,9 @@ if (journal.bossHP !== 0) {
   if (state.search) {
     return 'A search is already in progress.';
   }
+    if (state.searchReward) {
+  return 'Collect your previous search notification first.';
+}
 
   const light = YuzuItems.lightSources[lightType];
 
@@ -458,13 +490,13 @@ if (journal.bossHP !== 0) {
   journal.lights[lightType]--;
 
   // Start the search timer
-
-  state.search = {
-    startedAt: now,
-    endsAt: now + light.minutes * 60 * 1000,
-    activeLight: lightType,
-    checkedCheckpoints: 0
-  };
+state.search = {
+  startedAt: now,
+  endsAt: now + light.minutes * 60 * 1000,
+  activeLight: lightType,
+  checkedCheckpoints: 0,
+  crystalsEarned: 0
+};
 
   journal[getStateKey(dungeon)] = state;
 
@@ -534,6 +566,27 @@ if (journal.bossHP !== 0) {
 
     return null;
   }
+function dismissSearchReward(dungeon = 1) {
+
+  const journal = readJournal();
+
+  const state = settle(
+    journal,
+    Date.now(),
+    dungeon
+  );
+
+  if (!state.searchReward) return false;
+
+  state.searchReward = null;
+
+  journal[getStateKey(dungeon)] = state;
+
+  saveJournal(journal);
+
+  return true;
+}
+
 return {
   normalize,
   getTotalTime,
@@ -541,7 +594,7 @@ return {
   start,
   startSearch,
   finishSearchIntro,
-  finishCrystalIntro
+  finishCrystalIntro,
+  dismissSearchReward
 };
-
 })();
