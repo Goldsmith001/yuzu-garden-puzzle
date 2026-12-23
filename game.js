@@ -1424,6 +1424,7 @@ $('completionClose').addEventListener('click', () => {
   $('completionPlayer').style.display = 'none';
   $('completionPlay').style.display = 'inline-block';
   $('completionBackdrop').classList.remove('show');
+    checkDuckStoryUnlocks();
 });
 $('bgmToggle').addEventListener('click', () => {
   bgmEnabled = !bgmEnabled;
@@ -1921,6 +1922,240 @@ function getJournalIllustrations() {
     ...previousPictures,
     ...journalData.illustrations
   ]);
+}
+  // =============================================
+// HAUNTED DUCK STORY CONNECTIONS
+// =============================================
+
+function getDuckPuzzleCount() {
+
+  const unlocked = getJournalIllustrations();
+
+  return pictures.filter(
+    picture => unlocked.has(picture.name)
+  ).length;
+
+}
+
+// Save completed story chapters.
+
+function finishDuckChapter(chapterNumber) {
+
+  if (!journalData.duckStorySeen.includes(chapterNumber)) {
+
+    journalData.duckStorySeen.push(chapterNumber);
+
+  }
+
+  if (chapterNumber === 2) {
+
+    YuzuPondEvent.unlock(journalData);
+
+  }
+
+  saveJournal();
+
+}
+
+// Open an unlocked story chapter.
+
+function openDuckChapter(chapterNumber) {
+
+  const chapter =
+    YuzuDuckStory.getChapter(chapterNumber);
+
+  if (!chapter) return false;
+
+  if (getDuckPuzzleCount() < chapter.requiredPuzzles) {
+
+    return false;
+
+  }
+
+  const alreadySeen =
+    journalData.duckStorySeen.includes(chapterNumber);
+
+  return YuzuDuckStoryUI.open(
+    chapterNumber,
+    () => {
+
+      finishDuckChapter(chapterNumber);
+
+      if (chapterNumber === 2 && !alreadySeen) {
+
+        openPondEvent();
+
+      } else if ($('gardenJournal').open) {
+
+        updateJournal();
+
+      } else {
+
+        checkDuckStoryUnlocks();
+
+      }
+
+    }
+  );
+
+}
+
+// =============================================
+// POND RESTORATION CONNECTIONS
+// =============================================
+
+function getPondEventStatus() {
+
+  if (YuzuPondEvent.settle(journalData)) {
+
+    saveJournal();
+
+  }
+
+  return YuzuPondEvent.getStatus(journalData);
+
+}
+
+function startPondCleaning(method) {
+
+  // Prepare a separate journal object so that
+  // a failed save does not consume any fruit.
+
+  const updatedJournal = {
+
+    ...journalData,
+
+    fruits: {
+      ...journalData.fruits
+    },
+
+    pondEvent:
+      YuzuPondEvent.normalize(journalData.pondEvent)
+
+  };
+
+  const result = YuzuPondEvent.start(
+    updatedJournal,
+    method
+  );
+
+  if (!result.success) return result;
+
+  try {
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(updatedJournal)
+    );
+
+    journalData = updatedJournal;
+
+    if ($('gardenJournal').open) {
+
+      updateJournal();
+
+    }
+
+    return result;
+
+  } catch (error) {
+
+    console.error('Pond event save failed:', error);
+
+    return {
+
+      success: false,
+
+      message: 'Could not save cleaning progress. No fruit was consumed.'
+
+    };
+
+  }
+
+}
+
+function openPondCompletionStory() {
+
+  const status = getPondEventStatus();
+
+  if (!status.completed) return false;
+
+  return YuzuDuckStoryUI.open(
+    'pondComplete',
+    () => {
+
+      YuzuPondEvent.finishCompletion(journalData);
+
+      saveJournal();
+
+      if ($('gardenJournal').open) {
+
+        updateJournal();
+
+      }
+
+    }
+  );
+
+}
+
+function openPondEvent() {
+
+  return YuzuPondEventUI.open({
+
+    getStatus: getPondEventStatus,
+
+    start: startPondCleaning,
+
+    continueStory: openPondCompletionStory
+
+  });
+
+}
+
+// =============================================
+// AUTOMATIC STORY MILESTONES
+// =============================================
+
+function checkDuckStoryUnlocks() {
+
+  if (!pictures.length) return;
+
+  // Never interrupt another open dialog.
+
+  if (document.querySelector('dialog[open]')) {
+
+    return;
+
+  }
+
+  if ($('completionBackdrop').classList.contains('show')) {
+
+    return;
+
+  }
+
+  const completed = getDuckPuzzleCount();
+
+  for (const chapterNumber of [1, 2]) {
+
+    const chapter =
+      YuzuDuckStory.getChapter(chapterNumber);
+
+    if (
+      chapter &&
+      completed >= chapter.requiredPuzzles &&
+      !journalData.duckStorySeen.includes(chapterNumber)
+    ) {
+
+      openDuckChapter(chapterNumber);
+
+      return;
+
+    }
+
+  }
+
 }
 
 // Display tree milestones
