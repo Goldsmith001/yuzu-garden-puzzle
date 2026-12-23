@@ -395,6 +395,286 @@ const YuzuDuckStory = (() => {
 
             ['Narrator',
               'To be continued…']
+      ]
+    },
+
+    // =====================================
+    // CHAPTER II — THE QUACKING CURSE
+    // =====================================
+
+    2: {
+
+      title: 'The Quacking Curse',
+
+      requiredPuzzles: 18,
+
+      journalTitle:
+        'Haunted Duck II — The Quacking Curse',
+
+      scenes: [
+
+        // SCENE 1 — FOOTSTEPS ON THE CEILING
+
+        {
+          image: 'chapter-2/01-footsteps-on-ceiling.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'Several nights had passed since the mysterious bathhouse incident.'],
+
+            ['Narrator',
+              'Koharu had almost managed to convince herself that everything had been a perfectly ordinary misunderstanding.'],
+
+            ['Narrator',
+              'Almost.'],
+
+            ['Narrator',
+              'Wrapped in her warm blanket, she slept peacefully in her bedroom.'],
+
+            ['???',
+              'Tap… tap… tap…'],
+
+            ['Narrator',
+              'Koharu slowly opened her eyes.'],
+
+            ['Koharu',
+              'Please be rain…'],
+
+            ['???',
+              'Tap… tap… tap…'],
+
+            ['Narrator',
+              'The sound was coming from the ceiling.'],
+
+            ['Narrator',
+              'She reached for her bedside lantern.'],
+
+            ['Narrator',
+              'Tiny, wet, webbed footprints stretched across the wooden ceiling.'],
+
+            ['Koharu',
+              '…No.'],
+
+            ['Narrator',
+              'Another footprint appeared.'],
+
+            ['Koharu',
+              'Absolutely not.'],
+
+            ['Narrator',
+              'Another.'],
+
+            ['Koharu',
+              "Ducks cannot walk on ceilings! That's a very important rule of nature!"],
+
+            ['Narrator',
+              'The footsteps stopped directly above her bed.'],
+
+            ['Narrator',
+              'A single drop of water landed on her forehead.'],
+
+            ['???',
+              'Quack.'],
+
+            ['Narrator',
+              'Koharu pulled the blanket over her head.'],
+
+            ['Koharu',
+              'If I cannot see it, it cannot see me.'],
+
+            ['???',
+              'Quack.'],
+
+            ['Koharu',
+              'That is NOT an invitation!'],
+
+            ['Narrator',
+              'She remained beneath her blanket until sunrise.'],
+
+            ['Narrator',
+              'For the first time in generations, the shrine morning prayers were delayed because its shrine maiden was afraid to leave her bed.']
+
+          ]
+        },
+
+        // SCENE 2 — THE FORGOTTEN POND
+
+        {
+          image: 'chapter-2/02-forgotten-pond.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'The following morning, Koharu stepped outside, exhausted after a nearly sleepless night.'],
+
+            ['Narrator',
+              'The warm sunlight and gentle breeze were a welcome change from the horrors of the previous evening.'],
+
+            ['Narrator',
+              'As she looked toward the Sacred Yuzu Tree, she suddenly remembered something.'],
+
+            ['Koharu',
+              'Come to think of it… when was the last time I visited the pond?'],
+
+            ['Narrator',
+              'Ever since she had begun restoring the Sacred Yuzu Tree, her days had been consumed by shrine duties, prayers and caring for the garden.'],
+
+            ['Narrator',
+              'She had almost forgotten about the little pond hidden beyond the shrine grounds.'],
+
+            ['Koharu',
+              'Grandmother used to take me there when I was little.'],
+
+            ['Koharu',
+              "I wonder if it's still as beautiful as I remember…"],
+
+            ['Koharu',
+              'A peaceful morning by the pond sounds wonderful. Especially after last night.'],
+
+            ['Narrator',
+              'Feeling a little more cheerful, Koharu followed the old forest path toward the pond.'],
+
+            ['Narrator',
+              'However, as she approached the water, her smile slowly faded.'],
+
+            ['Narrator',
+              'Something was different.'],
+
+            ['Narrator',
+              'The pond was much shallower than she remembered. Stones that had once been submerged were now exposed.'],
+
+            ['Koharu',
+              "That's strange…"],
+
+            ['Koharu',
+              'I remember it being much deeper than this.'],
+
+            ['Narrator',
+              'There had been no unusual shortage of rain, and the surrounding forest appeared healthy.'],
+
+            ['Koharu',
+              'What could have caused this?'],
+
+            ['Koharu',
+              "I've been so busy caring for the Sacred Yuzu Tree that I haven't visited this place in ages…"],
+
+            ['Koharu',
+              "I'm sorry. I should have come sooner."]
+
+          ]
+        },
+
+        // SCENE 3 — THE POLLUTED POND
+
+        {
+          image: 'chapter-2/03-polluted-pond.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'As Koharu walked around the pond, she noticed something hidden among the bushes.'],
+
+            ['Narrator',
+              'An empty bottle.'],
+
+            ['Narrator',
+              'A little further away, she discovered discarded cans, plastic bags and piles of rubbish scattered along the shore.'],
+
+            ['Koharu',
+              'What in the world…?'],
+
+            ['Narrator',
+              'Some of the waste had even fallen into the water.'],
+
+            ['Koharu',
+              'Someone has been using this beautiful place as a rubbish dump!'],
+
+            ['Narrator',
+              'She clenched her fists.'],
+
+            ['Koharu',
+              'Honestly! The forest is not your personal rubbish bin!'],
+
+            ['Narrator',
+              'She remembered how her grandmother had taught her to respect nature and protect the sacred grounds.'],
+
+            ['Koharu',
+              "I can't leave it like this."],
+
+            ['Narrator',
+              'She rolled up her sleeves.'],
+
+            ['Koharu',
+              'Well… there goes my peaceful morning.'],
+
+            ['Koharu',
+              'This might take a while. Perhaps a Sacred Yuzu Fruit could give me some extra energy?']
+
+          ]
+        }
+
+      ]
+    },
+
+    // =====================================
+    // CHAPTER II — POND EVENT CONTINUATION
+    // =====================================
+
+    pondComplete: {
+
+      title: 'The Quacking Curse',
+
+      requiredPuzzles: 18,
+
+      journalTitle:
+        'Haunted Duck II — The Restored Pond',
+
+      scenes: [
+
+        {
+          image: 'chapter-2/04-cleaned-pond.webp',
+
+          dialogue: [
+
+            ['Narrator',
+              'After a great deal of hard work, the last piece of rubbish had finally been removed.'],
+
+            ['Narrator',
+              'The forest pond was clean once again.'],
+
+            ['Koharu',
+              'Phew! Finally!'],
+
+            ['Narrator',
+              'Koharu wiped the sweat from her forehead and smiled proudly.'],
+
+            ['Koharu',
+              'There you are. Much better!'],
+
+            ['Narrator',
+              'The sunlight danced across the clear water, and the gentle sounds of the forest returned.'],
+
+            ['Koharu',
+              'Grandmother would be happy to see this.'],
+
+            ['Narrator',
+              'However, despite her efforts, the water level remained unusually low.'],
+
+            ['Koharu',
+              'The rubbish is gone… but where has all the water disappeared to?'],
+
+            ['Narrator',
+              'Koharu gazed thoughtfully across the pond.'],
+
+            ['Koharu',
+              'There must be something else going on here.'],
+
+            ['Narrator',
+              'The mystery of the forgotten pond remained unsolved.'],
+
+            ['Narrator',
+              'To be continued…']
 
           ]
         }
