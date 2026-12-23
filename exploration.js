@@ -106,7 +106,8 @@ rabbitPending:
   dungeon === 1 && saved.rabbitPending === true,
 search: normalizeSearch(saved.search),
 
-searchIntroSeen: saved.searchIntroSeen === true
+searchIntroSeen: saved.searchIntroSeen === true,
+crystalIntroSeen: saved.crystalIntroSeen === true
     };
 
     if (
@@ -318,6 +319,8 @@ if (dungeon === 1) {
 
   // Dungeon search information
     searchIntroSeen: state.searchIntroSeen,
+    crystalIntroSeen: state.crystalIntroSeen,
+rabbitRescued: journal.rabbitRescued === true,
 searchAvailable:
   dungeon === 1 &&
   journal.dungeonGateUnlocked === true &&
@@ -377,6 +380,33 @@ function finishSearchIntro(dungeon = 1) {
   state.searchIntroSeen = true;
 
   journal[getStateKey(dungeon)] = state;
+
+  saveJournal(journal);
+
+  return true;
+}
+  function finishCrystalIntro() {
+
+  const journal = readJournal();
+
+  if (
+    journal.rabbitRescued !== true ||
+    journal.bossHP !== 0 ||
+    journal.dungeonGateUnlocked !== true
+  ) {
+    return false;
+  }
+
+  const state = settle(journal, Date.now(), 1);
+
+  if (state.remainingMs > 0) {
+    return false;
+  }
+
+  state.crystalIntroSeen = true;
+  state.searchIntroSeen = true;
+
+  journal.exploration = state;
 
   saveJournal(journal);
 
@@ -510,7 +540,8 @@ return {
   getStatus,
   start,
   startSearch,
-  finishSearchIntro
+  finishSearchIntro,
+  finishCrystalIntro
 };
 
 })();
