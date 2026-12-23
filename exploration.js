@@ -186,6 +186,27 @@ if (
 ) {
   journal.sacredMirrorFragment = true;
 }
+    // Collect mushrooms during dungeon searches
+
+journal.mushrooms =
+  YuzuItems.normalizeMushrooms(journal.mushrooms);
+
+const mushroomAmount =
+  Math.max(1, Math.min(5, dungeon));
+
+const raritySize =
+  dungeon >= 5 ? 5 :
+  dungeon >= 3 ? 4 : 3;
+
+for (let i = 0; i < mushroomAmount; i++) {
+
+  const grade = YuzuItems.rollGrade(raritySize);
+
+  journal.mushrooms[grade] = Math.min(
+    99,
+    journal.mushrooms[grade] + 1
+  );
+}
     // Collect crystals with the rabbit's help
 
     if (journal.rabbitRescued) {
