@@ -448,7 +448,17 @@ const labels = {
   '042.webp': 'The Little Toymaker',
   '043.webp': 'Bell of the Mountain Monastery',
   '044.webp': 'Yuzuyu’s Blooming Atelier',
-  '045.webp': 'The Last Train Home'
+'045.webp': 'The Last Train Home',
+'046.webp': 'A Cup of Christmas at Yuzuyu Market',
+'047.webp': 'The Gingerbread Bunny Workshop',
+'048.webp': 'The Christmas Gift Factory',
+'049.webp': 'The Nutcracker’s Winter Ballroom',
+'050.webp': 'The Crystal Ice Festival',
+'051.webp': 'The Chapel of Christmas Stars',
+'052.webp': 'Yuzuyu’s Christmas Cabin',
+'053.webp': 'The Reindeer Keeper’s Christmas Eve',
+'054.webp': 'Gifts Beneath the Northern Lights'
+  
 };
   
 const puzzleSongs = {
