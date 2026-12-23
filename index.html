@@ -302,7 +302,69 @@ const supabaseClient = window.supabase.createClient(
 
   </div>
 </div>
-<dialog id="gardenJournal">
+  <!-- =====================================
+     KOHARU AND THE HAUNTED DUCK
+     ===================================== -->
+
+<dialog id="duckStoryDialog"
+        aria-labelledby="duckStoryTitle">
+
+  <div class="duck-story-container">
+
+    <header class="duck-story-header">
+
+      <div class="duck-story-heading">
+
+        <small>Koharu and the Haunted Duck</small>
+
+        <h2 id="duckStoryTitle">
+          The Midnight Quack
+        </h2>
+
+      </div>
+
+      <span id="duckStoryScene">
+        Scene 1 / 5
+      </span>
+
+    </header>
+
+    <div class="duck-story-stage">
+
+      <img id="duckStoryImage"
+           alt="Story illustration">
+
+      <div class="duck-story-dialogue">
+
+        <div id="duckStorySpeaker">
+          Narrator
+        </div>
+
+        <p id="duckStoryText"></p>
+
+        <div class="duck-story-controls">
+
+          <button id="duckStorySkip"
+                  type="button">
+            Skip Story
+          </button>
+
+          <button id="duckStoryNext"
+                  type="button">
+            Next ▸
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</dialog>
+
+  <dialog id="gardenJournal">
 
   <button id="journalClose" aria-label="Close journal">×</button>
 
