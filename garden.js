@@ -1,9 +1,8 @@
-
 // Sacred Yuzu Garden
 
 function updateGarden() {
   const progress = YuzuTree.getProgress();
-  
+
   // Change garden artwork according to tree level
 const backgrounds = {
   1: 'assets/garden/level-1.webp',
@@ -14,7 +13,6 @@ const backgrounds = {
 
   document.querySelector('.garden-scene').style.backgroundImage =
   `url("${backgrounds[progress.level] || backgrounds[1]}")`;
-
  document.getElementById('treeLevel').textContent =
   progress.awaitingTalisman
     ? 'Lv.1 — Awakening Sealed'
@@ -26,7 +24,6 @@ const backgrounds = {
     progress.healthText;
 
   let dialogue = '';
-
   switch (progress.level) {
 case 1:
   if (progress.awaitingTalisman) {
@@ -34,7 +31,6 @@ case 1:
       'The sacred wood has gathered enough strength, ' +
       'but a fragment of its spiritual power is still missing. ' +
       'Perhaps Gakuro holds the answer.';
-
   } else if (progress.hp === 0) {
         dialogue =
           'A small spark of life still remains within the sacred wood. Our journey begins here.';
@@ -46,7 +42,6 @@ case 1:
           'The sacred roots are awakening. Soon, we may witness a miracle!';
       }
       break;
-
     case 2:
       dialogue =
         'Look! New life has emerged from the sacred wood. Your devotion has awakened the Yuzu Tree.';
@@ -66,7 +61,6 @@ case 1:
   document.getElementById('koharuDialogue').textContent =
     dialogue;
 }
-
 // Return to puzzle
 
 document.getElementById('returnToPuzzle')
@@ -86,7 +80,6 @@ document.getElementById('returnToPuzzle')
 // Refresh saved HP
 
 window.addEventListener('storage', updateGarden);
-
 window.addEventListener('message', event => {
   if (
     event.origin === window.location.origin &&
@@ -109,7 +102,6 @@ document.getElementById('enterDungeon')
 
 const rabbitButton =
   document.getElementById('enterRabbit');
-
 function updateRabbitButton() {
   try {
     const journal = JSON.parse(
@@ -133,7 +125,6 @@ rabbitButton.addEventListener('click', () => {
 });
 
 window.addEventListener('storage', updateRabbitButton);
-
 window.addEventListener('message', event => {
   if (
     event.origin === window.location.origin &&
@@ -144,3 +135,8 @@ window.addEventListener('message', event => {
 });
 
 updateRabbitButton();
+
+// Training Hall entrance
+document.getElementById('enterDojo').addEventListener('click', () => {
+  window.location.href = 'dojo.html';
+});
