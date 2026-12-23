@@ -1651,6 +1651,7 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 
 return {
   weapons,
+  dojoTraining: YuzuDojo.normalize(saved.dojoTraining),
   battleEffect: saved.bossHP === 0 || saved.playerHP === 0
     ? null : YuzuEnchantments.normalizeActive(saved.battleEffect),
   fruits,
@@ -1671,6 +1672,7 @@ dungeon2Exploration:
 function loadJournal() {
 const empty = {
   weapons: [],
+  dojoTraining: YuzuDojo.normalize(),
   battleEffect: null,
 fruits: {},
   lights: {},
@@ -2863,6 +2865,27 @@ heading.textContent = page.chapter;
     }
 
     details.appendChild(text);
+    container.appendChild(details);
+  }
+
+  if (journalData.dojoTraining?.firstVictory) {
+    const details = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = 'The Forgotten Essence — Sacred Training Hall';
+    details.appendChild(heading);
+    for (const page of YuzuDojo.storyPages()) {
+      const title = document.createElement('h4');
+      title.textContent = page.title;
+      const image = document.createElement('img');
+      image.src = page.image;
+      image.alt = page.title;
+      image.loading = 'lazy';
+      const text = document.createElement('p');
+      text.style.whiteSpace = 'pre-wrap';
+      text.textContent = (page.speaker ? page.speaker + ': ' : '') +
+        page.text.replaceAll('{playerName}', () => playerName || 'Traveler');
+      details.append(title, image, text);
+    }
     container.appendChild(details);
   }
 }
