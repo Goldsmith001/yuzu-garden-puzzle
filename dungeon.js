@@ -450,7 +450,51 @@ if (error) {
 
   explorationLights.appendChild(button);
 }
+function showSearchReward(status) {
 
+  if (!searchRewardDialog ||
+      !status.searchReward ||
+      searchRewardDialog.open) {
+    return;
+  }
+
+  const earned = status.searchReward.crystals;
+  const total = status.sacredCrystals;
+  const goal = 40000;
+
+  const percentage = Math.min(
+    100,
+    (total / goal) * 100
+  );
+
+  searchRewardAmount.textContent =
+    `+${earned.toLocaleString('en-US')} Sacred Crystals`;
+
+  searchRewardTotal.textContent =
+    `${total.toLocaleString('en-US')} / 40,000`;
+
+  searchRewardFill.style.width =
+    `${percentage}%`;
+
+  searchRewardPercentage.textContent =
+    `${percentage.toFixed(2)}%`;
+
+  searchRewardDialog.showModal();
+}
+
+searchRewardContinue?.addEventListener('click', () => {
+
+  YuzuExploration.dismissSearchReward(DUNGEON);
+
+  searchRewardDialog.close();
+
+  updateExploration();
+
+});
+
+searchRewardDialog?.addEventListener('cancel', (event) => {
+  event.preventDefault();
+});
 // Update exploration display
 function updateExploration() {
   try {
@@ -462,6 +506,9 @@ function updateExploration() {
     if (explorationPanel.hidden) return;
 
     const status = YuzuExploration.getStatus(DUNGEON);
+    if (status.searchReward) {
+  showSearchReward(status);
+}
 
     document.getElementById('enterBattle').hidden =
   DUNGEON !== 1 ||
