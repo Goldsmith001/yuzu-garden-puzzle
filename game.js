@@ -3531,7 +3531,46 @@ function renderQuestItems() {
 
   `;
 }
-  
+ // Consume a cooked mushroom
+
+function useCookedMushroom(grade) {
+
+  const status = $('journalInventoryStatus');
+
+  const result = YuzuCrafting.eat(
+    journalData,
+    grade
+  );
+
+  if (!result.success) {
+    status.textContent = result.message;
+    return;
+  }
+
+  try {
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(result.journal)
+    );
+
+    journalData = result.journal;
+
+  } catch (error) {
+
+    console.error('Mushroom healing failed:', error);
+
+    status.textContent =
+      'Could not save healing progress.';
+
+    return;
+  }
+
+  renderJournalInventory();
+
+  status.textContent = result.message;
+
+} 
   function renderJournalInventory() {
   const container = $('journalInventory');
   const caps = YuzuItems.inventoryCaps;
@@ -3626,7 +3665,27 @@ for (const [grade, count] of
   );
 
 }
+// Cooked Mushrooms
 
+for (const [grade, count] of
+  Object.entries(journalData.cookedMushrooms)) {
+
+  if (count < 1) continue;
+
+  const mushroom = YuzuItems.mushrooms[grade];
+
+  if (!mushroom) continue;
+
+  addItem(
+    '🍲',
+    `Cooked ${mushroom.name}`,
+    `${count}/99`,
+    mushroom.color,
+    `Restores ${mushroom.cookedHealing} HP — Click to consume`,
+    () => useCookedMushroom(grade)
+  );
+
+}
   // Dungeon light sources
 
   for (const [type, count] of
