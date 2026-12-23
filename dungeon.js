@@ -447,7 +447,9 @@ function updateExploration() {
     const status = YuzuExploration.getStatus(DUNGEON);
 
     document.getElementById('enterBattle').hidden =
-      DUNGEON !== 1 || !status.complete;
+  DUNGEON !== 1 ||
+  !status.complete ||
+  journal.bossHP === 0;
 
     updateRabbitEncounter(status.rabbitPending);
   // Dungeon search interface
