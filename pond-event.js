@@ -347,3 +347,351 @@ const YuzuPondEvent = (() => {
   };
 
 })();
+// =============================================
+// FORGOTTEN POND INTERFACE CONTROLLER
+// =============================================
+
+const YuzuPondEventUI = (() => {
+
+  const $ = id => document.getElementById(id);
+
+  const dialog = $('pondEventDialog');
+
+  const pollutedImage =
+    'assets/story/haunted-duck/chapter-2/03-polluted-pond.webp';
+
+  const cleanedImage =
+    'assets/story/haunted-duck/chapter-2/04-cleaned-pond.webp';
+
+  let callbacks = null;
+  let timer = null;
+
+  // ===========================================
+  // DISPLAY EVENT MESSAGE
+  // ===========================================
+
+  function showMessage(message = '') {
+
+    $('pondEventMessage').textContent = message;
+
+    $('pondEventMessage').hidden = !message;
+
+  }
+
+  // ===========================================
+  // UPDATE INTERFACE
+  // ===========================================
+
+  function refresh() {
+
+    if (!callbacks) return;
+
+    const status = callbacks.getStatus();
+
+    $('pondEventOptions').hidden =
+      !status.available;
+
+    $('pondEventProgress').hidden =
+      !status.active;
+
+    $('pondEventCompleted').hidden =
+      !status.completed;
+
+    // Update available fruits.
+
+    $('pondUncommonCount').textContent =
+      `Available: ${status.uncommonFruits}`;
+
+    $('pondRareCount').textContent =
+      `Available: ${status.rareFruits}`;
+
+    // Disable unavailable methods.
+
+    $('pondCleanManual').disabled =
+      !status.available;
+
+    $('pondCleanUncommon').disabled =
+      !status.available ||
+      status.uncommonFruits < 1;
+
+    $('pondCleanRare').disabled =
+      !status.available ||
+      status.rareFruits < 1;
+
+    // Update the countdown.
+
+    if (status.active) {
+
+      $('pondEventMethod').textContent =
+        YuzuPondEvent.methods[status.method].name;
+
+      $('pondEventCountdown').textContent =
+        YuzuPondEvent.formatTime(
+          status.remainingMs
+        );
+
+      $('pondProgressFill').style.width =
+        `${status.percentage}%`;
+
+      $('pondProgressPercentage').textContent =
+        `${Math.floor(status.percentage)}% completed`;
+
+    }
+
+    // Change the illustration after completion.
+
+    const image = status.completed
+      ? cleanedImage
+      : pollutedImage;
+
+    if (
+      $('pondEventImage').getAttribute('src') !== image
+    ) {
+
+      $('pondEventImage').src = image;
+
+    }
+
+    $('pondEventImage').alt = status.completed
+      ? 'The restored forest pond'
+      : 'The polluted forest pond';
+
+    $('pondContinueStory').textContent =
+      status.completionSeen
+        ? 'Replay Story ▸'
+        : 'Continue Story ▸';
+
+    if (status.completed) {
+
+      stopTimer();
+
+    }
+
+  }
+
+  // ===========================================
+  // COUNTDOWN MANAGEMENT
+  // ===========================================
+
+  function stopTimer() {
+
+    if (timer !== null) {
+
+      clearInterval(timer);
+
+      timer = null;
+
+    }
+
+  }
+
+  function startTimer() {
+
+    stopTimer();
+
+    timer = setInterval(refresh, 1000);
+
+  }
+
+  // ===========================================
+  // START SELECTED CLEANING METHOD
+  // ===========================================
+
+  function beginCleaning(method) {
+
+    if (!callbacks) return;
+
+    const status = callbacks.getStatus();
+
+    if (!status.available) {
+
+      refresh();
+
+      return;
+
+    }
+
+    const selected = YuzuPondEvent.methods[method];
+
+    if (!selected) return;
+
+    if (selected.fruit) {
+
+      const fruitName =
+        YuzuItems.grades[selected.fruit].fruit;
+
+      const confirmed = window.confirm(
+        `Use 1 ${fruitName} to restore the pond in ${selected.minutes} minutes?`
+      );
+
+      if (!confirmed) return;
+
+    }
+
+    const result = callbacks.start(method);
+
+    if (!result.success) {
+
+      showMessage(result.message);
+
+      refresh();
+
+      return;
+
+    }
+
+    showMessage('');
+
+    refresh();
+
+    startTimer();
+
+  }
+
+  // ===========================================
+  // OPEN RESTORATION WINDOW
+  // ===========================================
+
+  function open(config) {
+
+    if (!dialog || dialog.open || !config) {
+
+      return false;
+
+    }
+
+    const status = config.getStatus();
+
+    if (!status.unlocked) {
+
+      return false;
+
+    }
+
+    callbacks = config;
+
+    showMessage('');
+
+    refresh();
+
+    dialog.showModal();
+
+    if (!status.completed) {
+
+      startTimer();
+
+    }
+
+    return true;
+
+  }
+
+  // ===========================================
+  // CLOSE RESTORATION WINDOW
+  // ===========================================
+
+  function close() {
+
+    stopTimer();
+
+    if (dialog?.open) {
+
+      dialog.close();
+
+    }
+
+  }
+
+  // ===========================================
+  // CONTINUE CHAPTER II
+  // ===========================================
+
+  function continueStory() {
+
+    if (!callbacks) return;
+
+    const status = callbacks.getStatus();
+
+    if (!status.completed) return;
+
+    const continuation = callbacks.continueStory;
+
+    close();
+
+    if (typeof continuation === 'function') {
+
+      continuation();
+
+    }
+
+  }
+
+  // ===========================================
+  // BUTTON EVENTS
+  // ===========================================
+
+  $('pondCleanManual')?.addEventListener(
+    'click',
+    () => beginCleaning('manual')
+  );
+
+  $('pondCleanUncommon')?.addEventListener(
+    'click',
+    () => beginCleaning('uncommon')
+  );
+
+  $('pondCleanRare')?.addEventListener(
+    'click',
+    () => beginCleaning('rare')
+  );
+
+  $('pondEventClose')?.addEventListener(
+    'click',
+    close
+  );
+
+  $('pondContinueStory')?.addEventListener(
+    'click',
+    continueStory
+  );
+
+  dialog?.addEventListener('cancel', event => {
+
+    event.preventDefault();
+
+    close();
+
+  });
+
+  dialog?.addEventListener('close', stopTimer);
+
+  // Refresh after returning to the browser.
+
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+
+      if (!document.hidden && dialog?.open) {
+
+        refresh();
+
+      }
+
+    }
+  );
+
+  // ===========================================
+  // PUBLIC API
+  // ===========================================
+
+  return {
+
+    open,
+
+    close,
+
+    refresh
+
+  };
+
+})();
