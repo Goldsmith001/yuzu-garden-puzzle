@@ -3358,6 +3358,216 @@ function craftWorkshopRecipe(recipeId) {
 
 }
 
+  // Fusion keeps its selected grade while the journal is refreshed.
+  let fusionGrade = 'common';
+  let lastFusionReward = null;
+
+  function renderFusionCauldron(container, createSlot, createOperator) {
+    const section = document.createElement('div');
+    section.className = 'workshop-group fusion-cauldron';
+
+    const heading = document.createElement('h4');
+    heading.textContent = '⚗️ Sacred Fusion Cauldron';
+    section.appendChild(heading);
+    container.appendChild(section);
+
+    if (typeof YuzuCrafting.fusionOptions !== 'function' ||
+        typeof YuzuCrafting.fuse !== 'function') {
+      const notice = document.createElement('p');
+      notice.textContent = 'Update crafting.js and refresh to unlock fusion.';
+      section.appendChild(notice);
+      return;
+    }
+
+    const instructions = document.createElement('p');
+    instructions.className = 'fusion-description';
+    instructions.textContent =
+      'Combine any three raw mushrooms, Yuzu fruits or full-durability, uncoated weapons of the same grade. Receive one random item of a higher grade.';
+    section.appendChild(instructions);
+
+    const gradeLabel = document.createElement('label');
+    gradeLabel.className = 'fusion-grade-label';
+    gradeLabel.textContent = 'Ingredient grade';
+    const gradeSelect = document.createElement('select');
+    gradeSelect.className = 'fusion-select';
+    gradeSelect.setAttribute('aria-label', 'Ingredient grade');
+    for (const grade of Object.keys(YuzuItems.grades)) {
+      if (!YuzuCrafting.fusionOptions(journalData, grade)) continue;
+      const option = document.createElement('option');
+      option.value = grade;
+      option.textContent = grade[0].toUpperCase() + grade.slice(1);
+      gradeSelect.appendChild(option);
+    }
+    gradeSelect.value = fusionGrade;
+    gradeLabel.appendChild(gradeSelect);
+    section.appendChild(gradeLabel);
+
+    const body = document.createElement('div');
+    body.className = 'fusion-body';
+    section.appendChild(body);
+
+    function drawGrade() {
+      body.replaceChildren();
+      const options = YuzuCrafting.fusionOptions(journalData, fusionGrade);
+      if (!options) return;
+
+      const grade = YuzuItems.grades[fusionGrade];
+      const types = {
+        mushrooms: YuzuItems.mushrooms[fusionGrade].name,
+        fruits: grade.fruit,
+        weapons: grade.weapon
+      };
+      const selection = ['', '', ''];
+      const formula = document.createElement('div');
+      formula.className = 'workshop-formula fusion-formula';
+      const selectors = [];
+      const previews = [];
+
+      for (let i = 0; i < 3; i++) {
+        if (i > 0) formula.appendChild(createOperator('+'));
+        const ingredient = document.createElement('div');
+        ingredient.className = 'fusion-ingredient';
+        const preview = document.createElement('div');
+        preview.className = 'fusion-preview';
+        const select = document.createElement('select');
+        select.className = 'fusion-select';
+        select.setAttribute('aria-label', `Fusion ingredient ${i + 1}`);
+        select.addEventListener('change', () => {
+          selection[i] = select.value;
+          refresh();
+        });
+        selectors.push(select);
+        previews.push(preview);
+        ingredient.append(preview, select);
+        formula.appendChild(ingredient);
+      }
+
+      formula.appendChild(createOperator('='));
+      const output = document.createElement('div');
+      output.className = 'fusion-output';
+
+      function drawOutput(reward) {
+        const resultSlot = createSlot(
+          reward ? reward.name : 'Random higher-grade item',
+          1
+        );
+        if (!reward) {
+          resultSlot.querySelector('.workshop-slot-icon').textContent = '❔';
+          resultSlot.querySelector('.workshop-slot-info').textContent = 'Guaranteed upgrade';
+        }
+        const resultLabel = document.createElement('small');
+        resultLabel.textContent = reward ? 'Last fusion reward' : 'Possible reward';
+        output.replaceChildren(resultSlot, resultLabel);
+      }
+      drawOutput(lastFusionReward);
+      formula.appendChild(output);
+      body.appendChild(formula);
+
+      const odds = document.createElement('div');
+      odds.className = 'fusion-odds';
+      for (const chance of options.chances) {
+        const line = document.createElement('div');
+        line.className = 'fusion-odds-line';
+        const label = document.createElement('span');
+        label.textContent = chance.grade[0].toUpperCase() + chance.grade.slice(1);
+        label.style.color = YuzuItems.grades[chance.grade].color;
+        const track = document.createElement('span');
+        track.className = 'fusion-odds-track';
+        const fill = document.createElement('span');
+        fill.style.width = `${chance.chance}%`;
+        fill.style.backgroundColor = YuzuItems.grades[chance.grade].color;
+        track.appendChild(fill);
+        const value = document.createElement('strong');
+        value.textContent = `${chance.chance}%`;
+        line.append(label, track, value);
+        odds.appendChild(line);
+      }
+      body.appendChild(odds);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'workshop-craft fusion-button';
+      button.textContent = 'Fuse three items';
+      const status = document.createElement('p');
+      status.className = 'fusion-status';
+      status.setAttribute('role', 'status');
+      body.append(button, status);
+
+      function refresh() {
+        for (let i = 0; i < selectors.length; i++) {
+          const select = selectors[i];
+          select.replaceChildren();
+
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = 'Select item';
+          select.appendChild(placeholder);
+
+          for (const [type, name] of Object.entries(types)) {
+            const elsewhere = selection.filter((value, j) => j !== i && value === type).length;
+            const available = options.owned[type] - elsewhere;
+            const option = document.createElement('option');
+            option.value = type;
+            option.textContent = `${name} (${Math.max(0, available)})`;
+            option.disabled = available <= 0;
+            select.appendChild(option);
+          }
+          select.value = selection[i];
+
+          const preview = previews[i];
+          if (selection[i]) {
+            preview.replaceChildren(createSlot(types[selection[i]], 1, options.owned[selection[i]]));
+          } else {
+            const empty = createSlot('Empty slot', 1);
+            empty.classList.remove('result');
+            empty.querySelector('.workshop-slot-icon').textContent = '+';
+            empty.querySelector('.workshop-slot-quantity').textContent = '';
+            preview.replaceChildren(empty);
+          }
+        }
+        const selected = selection.filter(Boolean).length;
+        if (selected) lastFusionReward = null;
+        drawOutput(lastFusionReward);
+        button.disabled = selected !== 3;
+        status.textContent = selected === 3
+          ? 'Ready to fuse. Your three selected ingredients will be consumed.'
+          : `${selected}/3 ingredients selected`;
+      }
+
+      button.addEventListener('click', () => {
+        if (selection.some(value => !value)) return;
+        const amounts = { mushrooms: 0, fruits: 0, weapons: 0 };
+        for (const type of selection) amounts[type]++;
+        const result = YuzuCrafting.fuse(journalData, fusionGrade, amounts);
+
+        if (!result.success) {
+          status.textContent = result.message;
+          return;
+        }
+        try {
+          localStorage.setItem(JOURNAL_KEY, JSON.stringify(result.journal));
+          journalData = result.journal;
+        } catch (error) {
+          console.error('Fusion save failed:', error);
+          status.textContent = 'Fusion could not be saved. No ingredients were consumed.';
+          return;
+        }
+        lastFusionReward = result.reward;
+        renderJournalInventory();
+        $('workshopStatus').textContent = result.message;
+      });
+
+      refresh();
+    }
+
+    gradeSelect.addEventListener('change', () => {
+      fusionGrade = gradeSelect.value;
+      lastFusionReward = null;
+      drawGrade();
+    });
+    drawGrade();
+  }
+
 function renderWorkshop() {
 
   const container = $('workshopRecipes');
@@ -3371,6 +3581,16 @@ function renderWorkshop() {
   // Find the correct item icon, color and information
 
   function getItemVisual(name) {
+
+    for (const grade of Object.values(YuzuItems.grades)) {
+      if (name === grade.fruit) {
+        return {
+          icon: '🍋',
+          color: grade.color,
+          info: `+${grade.healing} HP`
+        };
+      }
+    }
 
     for (const light of
       Object.values(YuzuItems.lightSources)) {
@@ -3485,7 +3705,8 @@ function renderWorkshop() {
   const groups = [
     { category: 'Cooking', title: '🔥 Cooking' },
     { category: 'Lights', title: '🏮 Light Sources' },
-    { category: 'Weapons', title: '⚔️ Weapon Upgrades' }
+    { category: 'Weapons', title: '⚔️ Weapon Upgrades' },
+    { category: 'Fruits', title: '🍋 Yuzu Fruit Upgrades' }
   ];
 
   for (const group of groups) {
@@ -3565,8 +3786,11 @@ function renderWorkshop() {
 
     container.appendChild(section);
   }
+
+  renderFusionCauldron(container, createSlot, createOperator);
 }
 
+function renderQuestItems() {
   const container = $('journalQuestItems');
 
   const obtained =
