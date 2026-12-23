@@ -207,6 +207,7 @@ if (
   Math.random() < 0.01
 ) {
   journal.sacredMirrorFragment = true;
+  search.mirrorFound = true;
 }
     // Collect mushrooms during dungeon searches
 
@@ -223,11 +224,13 @@ const raritySize =
 for (let i = 0; i < mushroomAmount; i++) {
 
   const grade = YuzuItems.rollGrade(raritySize);
+if (journal.mushrooms[grade] < 99) {
 
-  journal.mushrooms[grade] = Math.min(
-    99,
-    journal.mushrooms[grade] + 1
-  );
+  journal.mushrooms[grade]++;
+
+  search.mushroomsEarned[grade]++;
+
+}
 }
     // Collect crystals with the rabbit's help
 
@@ -544,8 +547,10 @@ state.search = {
   startedAt: now,
   endsAt: now + light.minutes * 60 * 1000,
   activeLight: lightType,
-  checkedCheckpoints: 0,
-  crystalsEarned: 0
+checkedCheckpoints: 0,
+crystalsEarned: 0,
+mushroomsEarned: YuzuItems.normalizeMushrooms(),
+mirrorFound: false
 };
 
   journal[getStateKey(dungeon)] = state;
