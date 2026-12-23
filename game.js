@@ -1708,10 +1708,6 @@ gakuroReward: null,
   playerHP: Number.isSafeInteger(saved.playerHP)
     ? Math.max(0, Math.min(100, saved.playerHP))
     : 100,
-  playerHP: Number.isSafeInteger(saved.playerHP)
-    ? Math.max(0, Math.min(100, saved.playerHP))
-    : 100,
-
   bossHP: Number.isSafeInteger(saved.bossHP)
     ? Math.max(0, Math.min(1000, saved.bossHP))
     : 1000,
@@ -2360,6 +2356,7 @@ bossHP: Number.isSafeInteger(journal.bossHP)
       bossVictorySeen: journal.bossVictorySeen === true,
 gakuroReward: journal.gakuroReward || null,
   sacredKeys: Number.isSafeInteger(journal.sacredKeys)
+
     && journal.sacredKeys >= 0
     ? Math.min(1, journal.sacredKeys)
       : 0,
