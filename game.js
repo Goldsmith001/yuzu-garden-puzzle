@@ -2526,7 +2526,69 @@ function openPondInvestigation() {
     continueStory: openInvestigationCompletionStory
   });
 }
+function updateInvestigationJournal() {
 
+  const status = getPondInvestigationStatus();
+
+  $('journalInvestigationSection').hidden =
+    !status.unlocked;
+
+  if (!status.unlocked) return;
+
+  $('journalInvestigationProgress').hidden =
+    !status.active;
+
+  const description = $('journalInvestigationStatus');
+  const button = $('journalInvestigationOpen');
+
+  if (status.completed) {
+
+    description.textContent = status.completionSeen
+      ? '✓ The forgotten waterway has been discovered.'
+      : 'Investigation complete! Koharu has discovered something mysterious.';
+
+    button.textContent = status.completionSeen
+      ? 'Replay Story ▸'
+      : 'Continue Story ▸';
+
+  } else if (status.active) {
+
+    description.textContent =
+      'Koharu is investigating the missing water...';
+
+    $('journalInvestigationFill').style.width =
+      `${status.percentage}%`;
+
+    $('journalInvestigationCountdown').textContent =
+      YuzuPondInvestigation.formatTime(status.remainingMs);
+
+    button.textContent = 'View Investigation ▸';
+
+  } else {
+
+    description.textContent =
+      'Discover why the water is disappearing from the pond.';
+
+    button.textContent = 'Investigate the Pond ▸';
+
+  }
+}
+
+
+$('journalInvestigationOpen')?.addEventListener(
+  'click',
+  () => {
+
+    const status = getPondInvestigationStatus();
+
+    if (status.completed) {
+      openInvestigationCompletionStory();
+    } else {
+      openPondInvestigation();
+    }
+
+  }
+);
 // Display tree milestones
 
 function renderJournalMilestones() {
@@ -2727,7 +2789,10 @@ heading.textContent = page.chapter;
 // Refresh the journal
 
 function updateJournal() {
-    renderDuckJournal();
+  
+  renderDuckJournal();
+  updateInvestigationJournal();
+  
   $('journalTitle').textContent =
     `${playerName}'s Garden Journal`;
 
