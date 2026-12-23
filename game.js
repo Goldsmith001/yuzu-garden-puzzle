@@ -2183,19 +2183,16 @@ function renderDuckJournal() {
   for (let number = 1; number <= 5; number++) {
 
     const chapter = YuzuDuckStory.getChapter(number);
-
     const required = number * 9;
-
     const unlocked = canUnlockDuckChapter(number);
+
     const seen =
       journalData.duckStorySeen.includes(number);
 
     const button = document.createElement('button');
 
     button.type = 'button';
-
     button.className = 'duck-journal-chapter';
-
     button.disabled = !unlocked;
 
     const title = document.createElement('strong');
@@ -2205,32 +2202,29 @@ function renderDuckJournal() {
         unlocked ? chapter.title : 'Undiscovered'
       }`;
 
-  description.textContent = unlocked
-  ? seen
-    ? 'Replay chapter'
-    : 'New story available!'
-  : chapter
-    ? number === 3
-      ? `Requires 27 unique puzzles (${completed}/27) and completion of the pond investigation story.`
-      : `Requires ${required} unique puzzles (${completed}/${required})`
-    : 'Coming in a future update';
+    const description = document.createElement('small');
+
+    description.textContent = unlocked
+      ? seen
+        ? 'Replay chapter'
+        : 'New story available!'
+      : chapter
+        ? number === 3
+          ? `Requires 27 unique puzzles (${completed}/27) and completion of the pond investigation story.`
+          : `Requires ${required} unique puzzles (${completed}/${required})`
+        : 'Coming in a future update';
 
     button.append(title, description);
 
     button.addEventListener('click', () => {
-
       openDuckChapter(number);
-
     });
 
     container.appendChild(button);
-
   }
 
   updatePondJournal();
-
 }
-
 // =============================================
 // POND JOURNAL STATUS
 // =============================================
