@@ -1709,8 +1709,7 @@ gakuroReward: null,
       : 0,
 
   barrierRestored: saved.barrierRestored === true,
-
-  playerHP: Number.isSafeInteger(saved.playerHP)
+playerHP: Number.isSafeInteger(saved.playerHP)
     ? Math.max(0, Math.min(100, saved.playerHP))
     : 100,
   bossHP: Number.isSafeInteger(saved.bossHP)
@@ -1992,15 +1991,8 @@ function finishDuckChapter(chapterNumber) {
 
 function openDuckChapter(chapterNumber) {
 
-  const chapter =
-    YuzuDuckStory.getChapter(chapterNumber);
-
-  if (!chapter) return false;
-
-  if (getDuckPuzzleCount() < chapter.requiredPuzzles) {
-
+  if (!canUnlockDuckChapter(chapterNumber)) {
     return false;
-
   }
 
   const alreadySeen =
@@ -2151,46 +2143,26 @@ function openPondEvent() {
 // =============================================
 // AUTOMATIC STORY MILESTONES
 // =============================================
-
 function checkDuckStoryUnlocks() {
 
   if (!pictures.length) return;
 
-  // Never interrupt another open dialog.
-
-  if (document.querySelector('dialog[open]')) {
-
-    return;
-
-  }
+  if (document.querySelector('dialog[open]')) return;
 
   if ($('completionBackdrop').classList.contains('show')) {
-
     return;
-
   }
 
-  const completed = getDuckPuzzleCount();
-
-  for (const chapterNumber of [1, 2]) {
-
-    const chapter =
-      YuzuDuckStory.getChapter(chapterNumber);
+  for (const chapterNumber of [1, 2, 3]) {
 
     if (
-      chapter &&
-      completed >= chapter.requiredPuzzles &&
+      canUnlockDuckChapter(chapterNumber) &&
       !journalData.duckStorySeen.includes(chapterNumber)
     ) {
-
       openDuckChapter(chapterNumber);
-
       return;
-
     }
-
   }
-
 }
   // =============================================
 // HAUNTED DUCK — GARDEN JOURNAL
@@ -3122,7 +3094,7 @@ gakuroReward: journal.gakuroReward || null,
   duckStorySeen: Array.isArray(journal.duckStorySeen)
     ? [...new Set(
         journal.duckStorySeen.filter(
-          chapter => [1, 2].includes(chapter)
+          chapter => [1, 2, 3].includes(chapter)
         )
       )]
     : [],
