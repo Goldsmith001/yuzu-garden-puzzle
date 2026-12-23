@@ -685,6 +685,12 @@ const supabaseClient = window.supabase.createClient(
     data-journal-tab="inventory" aria-pressed="false">
     Inventory
   </button>
+  <button class="journal-tab"
+        data-journal-tab="workshop"
+        type="button"
+        aria-pressed="false">
+  ⚒️ Workshop
+</button>
 
 </div>
 
@@ -843,13 +849,27 @@ const supabaseClient = window.supabase.createClient(
 <div id="journalInventory"></div>
 
 <h3>Quest Items</h3>
-
 <div id="journalQuestItems"></div>
 </section>
-</dialog>
 
+<!-- Sacred Workshop -->
+
+<section id="journal-workshop"
+         class="journal-page"
+         hidden>
+
+  <h3>⚒️ Sacred Workshop</h3>
+
+  <p id="workshopStatus" role="status"></p>
+
+  <div id="workshopRecipes"></div>
+
+</section>
+
+</dialog>
 <script src="tree.js"></script>
 <script src="items.js?v=mushrooms1"></script>
+  <script src="crafting.js"></script>
 <script src="exploration.js?v=loot2"></script>
 <script src="shrine-story.js"></script>
 <script src="duck-story.js?v=chapter4"></script>
