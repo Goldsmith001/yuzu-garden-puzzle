@@ -174,17 +174,34 @@ crystalIntroSeen: saved.crystalIntroSeen === true
   }
 
   // Settle exploration progress and offline timers
+  function finishSearch(state) {
+
+  const search = state.search;
+
+  if (!search) return;
+
+  const reward = normalizeSearchReward({
+    crystals: search.crystalsEarned,
+    mushrooms: search.mushroomsEarned,
+    mirrorFound: search.mirrorFound
+  });
+
+  if (reward) {
+    state.searchReward = reward;
+  }
+
+  state.search = null;
+}
 function settleSearch(state, journal, now, dungeon = 1) {
 
   const search = state.search;
 
   if (!search) return false;
 
-  if (state.rabbitPending && !journal.rabbitRescued) {
-    state.search = null;
-    return true;
-  }
-
+ if (state.rabbitPending && !journal.rabbitRescued) {
+  finishSearch(state);
+  return true;
+}
   let changed = false;
 
   const elapsed = Math.max(
@@ -259,7 +276,7 @@ if (journal.mushrooms[grade] < 99) {
       // Discover the rabbit
 
       state.rabbitPending = true;
-      state.search = null;
+finishSearch(state);
 
       return true;
     }
@@ -269,15 +286,8 @@ if (journal.mushrooms[grade] < 99) {
 
 if (now >= search.endsAt) {
 
-  if (search.crystalsEarned > 0) {
+  finishSearch(state);
 
-    state.searchReward = {
-      crystals: search.crystalsEarned
-    };
-
-  }
-
-  state.search = null;
   changed = true;
 }
 
