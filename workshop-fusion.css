@@ -275,3 +275,19 @@
   #gardenJournal #workshopRecipes .fusion-cauldron { padding: 8px; }
   #gardenJournal #workshopRecipes .fusion-odds-line { grid-template-columns: 70px minmax(0, 1fr) 36px; gap: 5px; }
 }
+
+#gardenJournal #workshopRecipes .workshop-switcher-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#gardenJournal #workshopRecipes .workshop-switcher-three button {
+  font-size: .79rem;
+  padding: 9px 3px;
+  overflow-wrap: anywhere;
+}
+#gardenJournal #workshopRecipes .enchantment-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#gardenJournal #workshopRecipes .enchantment-label select { width: 100%; }
+#gardenJournal #workshopRecipes .enchantment-formula { margin: 14px 0; }
