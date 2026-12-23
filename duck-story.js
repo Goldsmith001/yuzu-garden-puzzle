@@ -526,3 +526,118 @@ const YuzuDuckStory = (() => {
   };
 
 })();
+// =====================================
+// VISUAL NOVEL INTERFACE CONTROLLER
+// =====================================
+
+const YuzuDuckStoryUI = (() => {
+
+  const dialog = document.getElementById('duckStoryDialog');
+  const title = document.getElementById('duckStoryTitle');
+  const scene = document.getElementById('duckStoryScene');
+  const image = document.getElementById('duckStoryImage');
+  const speaker = document.getElementById('duckStorySpeaker');
+  const text = document.getElementById('duckStoryText');
+  const nextButton = document.getElementById('duckStoryNext');
+  const skipButton = document.getElementById('duckStorySkip');
+
+  let previousImage = '';
+
+  function render(frame) {
+
+    if (!frame) return;
+
+    title.textContent = frame.title;
+
+    scene.textContent =
+      `Scene ${frame.scene} / ${frame.totalScenes}`;
+
+    speaker.textContent = frame.speaker;
+
+    text.textContent = frame.text;
+
+    if (previousImage !== frame.image) {
+
+      image.classList.remove('scene-transition');
+
+      image.src = frame.image;
+
+      image.alt =
+        `${frame.title} — Scene ${frame.scene}`;
+
+      void image.offsetWidth;
+
+      image.classList.add('scene-transition');
+
+      previousImage = frame.image;
+    }
+
+    nextButton.textContent =
+      frame.isLast ? 'Finish ✓' : 'Next ▸';
+  }
+
+  function open(chapterNumber = 1, callback = null) {
+
+    if (!dialog || dialog.open) return false;
+
+    previousImage = '';
+
+    const frame = YuzuDuckStory.start(
+      chapterNumber,
+      () => {
+
+        dialog.close();
+
+        previousImage = '';
+
+        if (typeof callback === 'function') {
+          callback();
+        }
+      }
+    );
+
+    if (!frame) return false;
+
+    render(frame);
+
+    dialog.showModal();
+
+    return true;
+  }
+
+  function advance() {
+
+    const frame = YuzuDuckStory.next();
+
+    if (frame) {
+      render(frame);
+    }
+  }
+
+  function skip() {
+
+    const confirmed = window.confirm(
+      'Skip this chapter?'
+    );
+
+    if (confirmed) {
+      YuzuDuckStory.skip();
+    }
+  }
+
+  nextButton?.addEventListener('click', advance);
+
+  skipButton?.addEventListener('click', skip);
+
+  dialog?.addEventListener('cancel', event => {
+
+    event.preventDefault();
+
+    skip();
+  });
+
+  return {
+    open
+  };
+
+})();
