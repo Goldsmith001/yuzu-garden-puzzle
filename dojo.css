@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #211b18; color: #f7e8cc; font-family: Georgia, serif; }
+body { display: flex; justify-content: center; padding: 0; }
+[hidden] { display: none !important; }
+.dojo { max-width: 1150px; width: 100%; padding: 0 0 12px; }
+.dojo-stage { aspect-ratio: 1672 / 941; position: relative; background: url('assets/dojo/training-hall.webp') center / contain no-repeat; width: 100%; }
+.dojo-hud { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 18px; text-align: center; background: linear-gradient(#211707db,transparent); text-shadow: 0 1px 5px #000; pointer-events: none; }
+.dojo-hud h1 { margin: 0 0 3px; font-size: clamp(18px, 3vw, 36px); }
+.dojo-hud p { margin: 0 0 5px; font-size: clamp(12px, 1.7vw, 18px); }
+.dojo-health { width: min(60%, 540px); position: relative; height: clamp(18px, 2.4vw, 26px); margin: auto; border: 1px solid #dcb987; background: #4b3029; overflow: hidden; border-radius: 6px; }
+#dojoHealthFill { height: 100%; width: 100%; background: linear-gradient(#be6d56,#8d352c); transition: width .25s ease; }
+#dojoHealthText { position: absolute; inset: 0; display: grid; place-items: center; color: white; font-size: clamp(12px, 1.6vw, 16px); }
+#dojoTarget { position: absolute; top: 31%; left: 40%; width: 21%; height: 46%; background: transparent; border: 0; border-radius: 8px; cursor: crosshair; }
+#dojoTarget:hover:not(:disabled) { box-shadow: inset 0 0 18px #f4d6a53b; }
+#dojoTarget:focus-visible { outline: 2px solid #f8dca8; }
+#dojoTarget:disabled { cursor: default; }
+.dojo-controls { background: #282029; border: 1px solid #846d4b; padding: clamp(10px,2vw,18px); margin: 0 8px; border-radius: 10px; min-width: 0; }
+.dojo-controls p { margin: 8px 0; line-height: 1.45; }
+.dojo-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#dojoDailyStatus { font-size: 14px; color: #e6c590; }
+.dojo-button, #dojoWeapon { font: inherit; color: #fff0cf; border: 1px solid #ba9966; border-radius: 7px; background: #51412e; padding: 10px 14px; text-decoration: none; text-align: center; cursor: pointer; }
+.dojo-button:hover:not(:disabled) { background: #806344; }
+.dojo-button:disabled { opacity: .5; cursor: not-allowed; }
+.dojo-weapon-row { display: flex; gap: 8px; margin: 8px 0; }
+#dojoWeapon { flex: 1 1 0; min-width: 0; max-width: 100%; background: #24232d; color-scheme: dark; text-align: left; }
+#dojoAttack { min-width: 110px; }
+#dojoEffect { color: #d7bc82; }
+#dojoRewards h2 { font-size: 19px; color: #efd39f; margin: 10px 0; }
+.dojo-rewards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.dojo-reward { border: 1px solid #a79880; border-radius: 8px; padding: 8px; text-align: center; background: #35303a; min-width: 0; overflow-wrap: anywhere; }
+.dojo-reward span { font-size: 26px; display: block; }
+#dojoFirstReward { color: #b8db8e; }
+#dojoPending { margin: 12px 0; color: #f0c992; }
+#dojoReplay { margin-top: 12px; }
+#dojoStory { padding: 0; width: min(1020px,96vw); max-height: 96vh; overflow: auto; background: #17141e; color: #fbefdc; border: 1px solid #b69a62; border-radius: 12px; }
+#dojoStory::backdrop { background: #08060bdc; }
+#dojoStory h2 { font-size: clamp(18px,2.4vw,24px); color: #e5c590; padding: 10px 16px; margin: 0; border-bottom: 1px solid #806b48; }
+.dojo-story-stage { position: relative; }
+#dojoStoryImage { display: block; width: 100%; height: auto; }
+.dojo-story-text { padding: 16px; background: #211b29; border-top: 1px solid #806b48; }
+#dojoStorySpeaker { color: #eac994; }
+#dojoStoryText { white-space: pre-wrap; line-height: 1.5; margin: 8px 0 14px; }
+.dojo-story-actions { display: flex; justify-content: space-between; gap: 10px; }
+@media (max-width: 480px) { .dojo-weapon-row { flex-wrap: wrap; } #dojoWeapon, #dojoAttack { flex-basis: 100%; width: 100%; } .dojo-reward { font-size: 12px; padding: 6px 3px; } }
