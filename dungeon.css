@@ -358,3 +358,212 @@ body {
 [hidden] {
   display: none !important;
 }
+/* =========================================
+   SACRED CRYSTAL SEARCH REWARD
+   ========================================= */
+
+#searchRewardDialog {
+  width: min(420px, 90vw);
+  max-height: 90vh;
+  box-sizing: border-box;
+  padding: 28px;
+  overflow-y: auto;
+
+  background: radial-gradient(
+    ellipse at top,
+    #25374b 0%,
+    #171e29 45%,
+    #10151d 100%
+  );
+
+  color: #ead9b5;
+  border: 1px solid #b69a62;
+  border-radius: 18px;
+
+  box-shadow:
+    0 0 30px rgba(80, 160, 255, 0.18),
+    0 15px 60px rgba(0, 0, 0, 0.8);
+
+  text-align: center;
+}
+
+#searchRewardDialog[open] {
+  animation: searchRewardAppear 0.5s ease-out;
+}
+
+#searchRewardDialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+#searchRewardTitle {
+  font-size: 28px;
+  color: #f0d7a0;
+  margin: 0 0 18px;
+}
+
+/* Glowing Sacred Crystals */
+
+.search-reward-crystals {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 100px;
+  margin: 12px 0;
+}
+
+.search-reward-crystals span {
+  display: inline-block;
+  font-size: 42px;
+  filter: drop-shadow(0 0 12px #42bfff);
+  animation: sacredCrystalFloat 3s ease-in-out infinite;
+}
+
+.search-reward-crystals span:nth-child(2) {
+  font-size: 76px;
+  animation-delay: 0.4s;
+}
+
+.search-reward-crystals span:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+/* Earned crystal amount */
+
+#searchRewardAmount {
+  color: #8ad9ff;
+  font-size: 25px;
+  margin: 16px 0;
+
+  text-shadow:
+    0 0 12px rgba(70, 180, 255, 0.6);
+}
+
+/* Koharu's dialogue */
+
+.search-reward-dialogue {
+  color: #e6d5aa;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 20px 0 5px;
+}
+
+.search-reward-speaker {
+  color: #b9a582;
+  font-size: 14px;
+  margin: 0 0 22px;
+}
+
+/* Crystal progress summary */
+
+.search-reward-summary {
+  border-top: 1px solid rgba(182, 154, 98, 0.3);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+
+.search-reward-summary p {
+  margin: 8px 0;
+  color: #b8c5d5;
+  font-size: 14px;
+}
+
+#searchRewardTotal {
+  display: block;
+  color: #a4dfff;
+  font-size: 22px;
+  margin: 12px 0;
+}
+
+.search-reward-track {
+  height: 12px;
+  background: #293a50;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #425974;
+}
+
+#searchRewardFill {
+  height: 100%;
+  width: 0%;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    #237bc4,
+    #54baff,
+    #a0eaff
+  );
+
+  box-shadow: 0 0 12px #42bfff;
+  transition: width 0.8s ease;
+}
+
+#searchRewardPercentage {
+  color: #8ad9ff;
+  font-size: 13px;
+}
+
+/* Continue button */
+
+#searchRewardContinue {
+  width: 100%;
+  padding: 13px 20px;
+  margin-top: 20px;
+
+  background: linear-gradient(
+    #665238,
+    #443421
+  );
+
+  border: 1px solid #b69a62;
+  border-radius: 10px;
+  color: #f5e3bc;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+#searchRewardContinue:hover {
+  background: #806541;
+  box-shadow: 0 0 15px rgba(182, 154, 98, 0.35);
+}
+
+/* Animations */
+
+@keyframes sacredCrystalFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes searchRewardAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #searchRewardDialog[open],
+  .search-reward-crystals span {
+    animation: none;
+  }
+
+  #searchRewardFill {
+    transition: none;
+  }
+}
