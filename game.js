@@ -3315,6 +3315,158 @@ function useJournalFruit(rarity) {
   $('journalInventoryStatus').textContent =
     `${grade.weapon} has been discarded.`;
 }
+  // =============================================
+// SACRED WORKSHOP
+// =============================================
+
+function craftWorkshopRecipe(recipeId) {
+
+  const status = $('workshopStatus');
+
+  const result = YuzuCrafting.craft(
+    journalData,
+    recipeId
+  );
+
+  if (!result.success) {
+    status.textContent = result.message;
+    return;
+  }
+
+  try {
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(result.journal)
+    );
+
+    journalData = result.journal;
+
+  } catch (error) {
+
+    console.error('Crafting save failed:', error);
+
+    status.textContent =
+      'Crafting failed. No ingredients were consumed.';
+
+    return;
+  }
+
+  renderJournalInventory();
+
+  status.textContent = result.message;
+
+}
+
+
+function renderWorkshop() {
+
+  const container = $('workshopRecipes');
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const recipes = YuzuCrafting.list(journalData);
+
+  const groups = [
+    {
+      category: 'Cooking',
+      title: '🔥 Cooking',
+      icon: '🍄'
+    },
+    {
+      category: 'Lights',
+      title: '🏮 Light Sources',
+      icon: '🏮'
+    },
+    {
+      category: 'Weapons',
+      title: '⚔️ Weapon Upgrades',
+      icon: '🗡️'
+    }
+  ];
+
+  for (const group of groups) {
+
+    const section = document.createElement('div');
+    section.className = 'workshop-group';
+
+    const heading = document.createElement('h4');
+    heading.textContent = group.title;
+
+    section.appendChild(heading);
+
+    const groupRecipes = recipes.filter(
+      recipe => recipe.category === group.category
+    );
+
+    for (const recipe of groupRecipes) {
+
+      const row = document.createElement('div');
+      row.className = 'workshop-recipe';
+
+      const icon = document.createElement('div');
+      icon.className = 'workshop-recipe-icon';
+      icon.textContent = group.icon;
+
+      const details = document.createElement('div');
+
+      const name = document.createElement('strong');
+      name.className = 'workshop-recipe-name';
+      name.textContent = recipe.name;
+
+      details.appendChild(name);
+
+      for (const ingredient of recipe.ingredients) {
+
+        const requirement = document.createElement('span');
+
+        requirement.className = 'workshop-ingredient';
+
+        if (ingredient.owned < ingredient.amount) {
+          requirement.classList.add('missing');
+        }
+
+        requirement.textContent =
+          `${ingredient.name}: ${ingredient.owned}/${ingredient.amount}`;
+
+        details.appendChild(requirement);
+      }
+
+      if (!recipe.available && recipe.reason) {
+
+        const reason = document.createElement('small');
+
+        reason.className = 'workshop-ingredient missing';
+        reason.textContent = recipe.reason;
+
+        details.appendChild(reason);
+      }
+
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'workshop-craft';
+
+      button.disabled = !recipe.available;
+
+      button.textContent = recipe.output > 1
+        ? `Craft ×${recipe.output}`
+        : 'Craft';
+
+      button.addEventListener('click', () => {
+        craftWorkshopRecipe(recipe.id);
+      });
+
+      row.append(icon, details, button);
+
+      section.appendChild(row);
+    }
+
+    container.appendChild(section);
+  }
+}
 function renderQuestItems() {
 
   const container = $('journalQuestItems');
@@ -3556,6 +3708,7 @@ for (const [index, weapon] of
 
   container.prepend(weaponCapacity);
     renderQuestItems();
+    renderWorkshop();
 }
 // Start the game
 
