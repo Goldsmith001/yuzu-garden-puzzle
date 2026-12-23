@@ -355,6 +355,163 @@ const supabaseClient = window.supabase.createClient(
   </div>
 
 </dialog>
+  <!-- Forgotten Pond Restoration Event -->
+
+<dialog id="pondEventDialog"
+        aria-labelledby="pondEventTitle">
+
+  <div class="pond-event-container">
+
+    <header class="pond-event-header">
+      <small>Koharu and the Haunted Duck</small>
+
+      <h2 id="pondEventTitle">
+        Restore the Forgotten Pond
+      </h2>
+    </header>
+
+    <img
+      id="pondEventImage"
+      src="assets/story/haunted-duck/chapter-2/03-polluted-pond.webp"
+      alt="The forgotten forest pond"
+    >
+
+    <div class="pond-event-content">
+
+      <p class="pond-event-quote">
+        “I can't leave this beautiful place like this.”
+        <span>— Koharu</span>
+      </p>
+
+      <!-- Cleaning method selection -->
+
+      <div id="pondEventOptions">
+
+        <p class="pond-event-description">
+          Choose how Koharu will restore the pond.
+        </p>
+
+        <button
+          id="pondCleanManual"
+          class="pond-method pond-method-manual"
+          type="button">
+
+          <span class="pond-method-icon">🧹</span>
+
+          <span class="pond-method-info">
+            <strong>Clean by Hand</strong>
+            <small>No items required</small>
+          </span>
+
+          <span class="pond-method-time">
+            60 min
+          </span>
+
+        </button>
+
+        <button
+          id="pondCleanUncommon"
+          class="pond-method pond-method-uncommon"
+          type="button">
+
+          <span class="pond-method-icon">🍋</span>
+
+          <span class="pond-method-info">
+            <strong>Energized Cleaning</strong>
+            <small>Requires 1 Ripe Yuzu</small>
+
+            <small id="pondUncommonCount">
+              Available: 0
+            </small>
+          </span>
+
+          <span class="pond-method-time">
+            20 min
+          </span>
+
+        </button>
+
+        <button
+          id="pondCleanRare"
+          class="pond-method pond-method-rare"
+          type="button">
+
+          <span class="pond-method-icon">🍋</span>
+
+          <span class="pond-method-info">
+            <strong>Sacred Cleaning</strong>
+            <small>Requires 1 Juicy Yuzu</small>
+
+            <small id="pondRareCount">
+              Available: 0
+            </small>
+          </span>
+
+          <span class="pond-method-time">
+            10 min
+          </span>
+
+        </button>
+
+      </div>
+
+      <!-- Active cleaning progress -->
+
+      <div id="pondEventProgress" hidden>
+
+        <h3>Koharu is cleaning the pond...</h3>
+
+        <p id="pondEventMethod"></p>
+
+        <div id="pondEventCountdown">
+          01:00:00
+        </div>
+
+        <div class="pond-progress-track">
+          <div id="pondProgressFill"></div>
+        </div>
+
+        <p id="pondProgressPercentage">
+          0% completed
+        </p>
+
+        <p class="pond-event-description">
+          You can continue your adventure while
+          Koharu restores the pond.
+        </p>
+
+      </div>
+
+      <!-- Completed restoration -->
+
+      <div id="pondEventCompleted" hidden>
+
+        <h3>🌿 Restoration Complete!</h3>
+
+        <p>
+          Koharu has finished cleaning the pond.
+          Discover what happens next.
+        </p>
+
+        <button id="pondContinueStory" type="button">
+          Continue Story ▸
+        </button>
+
+      </div>
+
+      <p id="pondEventMessage"
+         role="status"
+         hidden></p>
+
+      <button id="pondEventClose" type="button">
+        Return to Adventure
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>
 
   <dialog id="gardenJournal">
 
