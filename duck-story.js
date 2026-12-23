@@ -770,6 +770,218 @@ chapters.investigationComplete = {
     }
   ]
 };
+  // CHAPTER III — THE FEATHERED CONSPIRACY
+
+chapters[3] = {
+
+  title: 'The Feathered Conspiracy',
+
+  requiredPuzzles: 27,
+
+  journalTitle:
+    'Haunted Duck III — The Feathered Conspiracy',
+
+  scenes: [
+
+    // SCENE 1 — THE FORBIDDEN SANCTUARY
+
+    {
+      image: 'chapter-3/01-forbidden-sanctuary.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'The passage beneath the forgotten pond led Koharu to a sanctuary untouched for generations.'],
+
+        ['Koharu',
+          'These markings... I have seen something like them in Grandmother’s old books.'],
+
+        ['Narrator',
+          'She held her lantern closer to the inscription and carefully translated the ancient words.'],
+
+        ['Koharu',
+          'Whosoever enters this place uninvited shall surrender their human form until the guardian grants forgiveness.'],
+
+        ['Koharu',
+          'Well. That sounds unnecessarily specific.'],
+
+        ['Duck',
+          '...Quack.'],
+
+        ['Narrator',
+          'Behind her, the duck suddenly became very interested in a nearby wall.'],
+
+        ['Koharu',
+          'Why do I feel like you know something about this?']
+
+      ]
+    },
+
+    // SCENE 2 — THE GODDESS OF THE WATERS
+
+    {
+      image: 'chapter-3/02-yuzuyu-mural.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'Beyond the inscription stood an elaborate mural depicting a guardian surrounded by waves and golden blossoms.'],
+
+        ['Koharu',
+          'Lady Yuzuyu! So this sanctuary belonged to her.'],
+
+        ['Narrator',
+          'The glowing spring in the painting flowed beneath the shrine, nourishing the roots of the Sacred Yuzu Tree.'],
+
+        ['Koharu',
+          'If the tree has lost its power, perhaps the spring has too. That would explain why the pond is drying up.'],
+
+        ['Koharu',
+          'There is another inscription here... Curiosity is a virtue. Foolishness is not.'],
+
+        ['Narrator',
+          'Beside the sacred writing was a rather unflattering carving of a duck.'],
+
+        ['Koharu',
+          'Wait a minute. That looks exactly like you.'],
+
+        ['Duck',
+          'QUACK!'],
+
+        ['Narrator',
+          'The duck attempted to leave with what remained of his dignity.'],
+
+        ['Koharu',
+          'Oh no. You are coming with me. I know where to look for answers now.']
+
+      ]
+    },
+
+    // SCENE 3 — GRANDMOTHER'S DIARY
+
+    {
+      image: 'chapter-3/03-grandmothers-diary.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'Back at the shrine, Koharu searched through a dusty chest of her grandmother’s belongings.'],
+
+        ['Narrator',
+          'At the bottom lay an old diary, tied shut with a faded red ribbon.'],
+
+        ['Koharu',
+          'Grandmother... what secrets were you keeping?'],
+
+        ['Diary',
+          'When I was young, my childhood friend Haruto was the handsomest fool in our village.'],
+
+        ['Diary',
+          'He possessed the confidence of a prince and the wisdom of a turnip.'],
+
+        ['Koharu',
+          'Grandmother, you really did not hold back, did you?'],
+
+        ['Diary',
+          'One summer, Haruto became fascinated by a beautiful woman who often visited the sacred pond.'],
+
+        ['Diary',
+          'I warned him that the grove was sacred, but he insisted that destiny had brought them together.'],
+
+        ['Koharu',
+          'Oh, Haruto. Please tell me you listened.'],
+
+        ['Narrator',
+          'She turned the page. He had not.']
+
+      ]
+    },
+
+    // SCENE 4 — A FOOLISH YOUNG MAN
+
+    {
+      image: 'chapter-3/04-haruto-flashback.webp',
+
+      dialogue: [
+
+        ['Diary',
+          'The woman he pursued was none other than Lady Yuzuyu, the guardian of our town.'],
+
+        ['Diary',
+          'She had shown him kindness once, and he foolishly mistook that kindness for an invitation to follow her.'],
+
+        ['Diary',
+          'Haruto ignored the warnings and entered her private sanctuary.'],
+
+        ['Narrator',
+          'The next few lines had been crossed out so thoroughly that Koharu could barely make out a single word.'],
+
+        ['Koharu',
+          'What on earth did you do?'],
+
+        ['Diary',
+          'The guardian decided that a lesson in humility was long overdue.'],
+
+        ['Diary',
+          'She turned him into a duck, promising to restore his human form when he had learned to respect others.'],
+
+        ['Diary',
+          'But as the villagers lost their faith, Lady Yuzuyu appeared less and less frequently.'],
+
+        ['Diary',
+          'The Sacred Tree weakened, and the promise was never fulfilled.'],
+
+        ['Koharu',
+          'So that is why you have been trying to get my attention. The spring is disappearing, and you are afraid your last connection to her will disappear with it.']
+
+      ]
+    },
+
+    // SCENE 5 — AN UNFINISHED PROMISE
+
+    {
+      image: 'chapter-3/05-unfinished-promise.webp',
+
+      dialogue: [
+
+        ['Narrator',
+          'That evening, Koharu sat on the shrine veranda with the diary open on her lap.'],
+
+        ['Diary',
+          'If my granddaughter should ever read these words, I hope she will find a way to restore our guardian and help my foolish old friend.'],
+
+        ['Koharu',
+          'You waited all these years, Haruto?'],
+
+        ['Duck',
+          '...Quack.'],
+
+        ['Koharu',
+          'All right. I promise I will do everything I can to awaken Lady Yuzuyu and help you.'],
+
+        ['Narrator',
+          'The duck lowered his head, as though offering a small bow of gratitude.'],
+
+        ['Koharu',
+          'However, we need to establish one important rule.'],
+
+        ['Koharu',
+          'If I ever catch you near my bathroom again, I will ask her to turn you into a potato.'],
+
+        ['Haruto',
+          'QUACK?!'],
+
+        ['Narrator',
+          'Somewhere in the garden, a lantern flickered. For a moment, Koharu almost thought she heard someone laughing.'],
+
+        ['Narrator',
+          'To be continued...']
+
+      ]
+    }
+
+  ]
+};
   let currentChapter = null;
   let sceneIndex = 0;
   let dialogueIndex = 0;
