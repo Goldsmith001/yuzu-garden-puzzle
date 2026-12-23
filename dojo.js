@@ -6,6 +6,8 @@
   let selectedWeapon = '-1';
   let pageIndex = 0;
   let storyFirst = false;
+  let storyKind = "essence";
+  const currentPages = () => storyKind === "knight" ? YuzuDojo.knightStoryPages() : YuzuDojo.storyPages();
 
   function render() {
     const s = YuzuDojo.getStatus();
@@ -21,6 +23,7 @@
     $('dojoPending').hidden = !s.pendingCount;
     $('dojoPendingText').textContent = `${s.pendingCount} reward(s) waiting for inventory space.`;
     $('dojoReplay').hidden = !s.firstVictory;
+    $('dojoKnightReplay').hidden = !s.knightUnlocked;
     $('dojoFirstReward').hidden = !s.treeReward;
     if (s.treeReward) {
       $('dojoFirstReward').textContent = s.treeReward.applied
@@ -63,17 +66,18 @@
     weaponSelect.value = selectedWeapon;
   }
 
-  function showStory(first = false) {
+  function showStory(first = false, kind = "essence") {
     if ($('dojoStory').open) return;
     storyFirst = first;
+    storyKind = kind;
     pageIndex = 0;
     drawStory();
     $('dojoStory').showModal();
   }
   function drawStory() {
-    const pages = YuzuDojo.storyPages();
+    const pages = currentPages();
     const page = pages[pageIndex];
-    $('dojoStoryTitle').textContent = 'The Forgotten Essence — ' + page.title;
+    $('dojoStoryTitle').textContent = (storyKind === 'knight' ? 'The Shining Knight I — ' : 'The Forgotten Essence — ') + page.title;
     $('dojoStoryImage').src = page.image;
     $('dojoStoryImage').alt = page.title;
     $('dojoStorySpeaker').textContent = page.speaker;
@@ -82,15 +86,26 @@
   }
   function closeStory() {
     if (storyFirst) {
-      try { YuzuDojo.finishStory(); }
+      try {
+        if (storyKind === "knight") YuzuDojo.finishKnightStory();
+        else YuzuDojo.finishStory();
+      }
       catch (error) {
         $('dojoMessage').textContent = 'Story progress could not be saved. You can try again.';
         console.error(error);
       }
     }
+    const finishedKind = storyKind;
     $('dojoStory').close();
     storyFirst = false;
     render();
+    if (finishedKind === 'essence' && YuzuDojo.getStatus().storySeen) showPendingStory();
+  }
+
+  function showPendingStory() {
+    const s = YuzuDojo.getStatus();
+    if (s.firstVictory && !s.storySeen) showStory(true);
+    else if (s.knightUnlocked && !s.knightSeen) showStory(true, 'knight');
   }
 
   function strike() {
@@ -100,8 +115,7 @@
       const result = YuzuDojo.attack(Number(selectedWeapon));
       $('dojoMessage').textContent = result.message;
       render();
-      const after = YuzuDojo.getStatus();
-      if (result.victory && !after.storySeen) showStory(true);
+      if (result.victory) showPendingStory();
     } catch (error) {
       console.error(error);
       $('dojoMessage').textContent = 'Training could not be updated.';
@@ -116,9 +130,10 @@
     catch (error) { $('dojoMessage').textContent = 'Could not save your rewards.'; }
   });
   $('dojoReplay').addEventListener('click', () => showStory(!YuzuDojo.getStatus().storySeen));
+  $('dojoKnightReplay').addEventListener('click', () => showStory(!YuzuDojo.getStatus().knightSeen, 'knight'));
   $('dojoStorySkip').addEventListener('click', closeStory);
   $('dojoStoryNext').addEventListener('click', () => {
-    if (pageIndex + 1 >= YuzuDojo.storyPages().length) closeStory();
+    if (pageIndex + 1 >= currentPages().length) closeStory();
     else { pageIndex++; drawStory(); }
   });
   $('dojoStory').addEventListener('cancel', event => { event.preventDefault(); closeStory(); });
@@ -138,6 +153,5 @@
   setInterval(refreshDay, 30000);
   try { YuzuDojo.settleTreeReward(); } catch(error) { console.error(error); }
   render();
-  const first = YuzuDojo.getStatus();
-  if (first.firstVictory && !first.storySeen) showStory(true);
+  showPendingStory();
 })();

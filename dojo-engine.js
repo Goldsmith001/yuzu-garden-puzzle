@@ -26,6 +26,8 @@ const YuzuDojo = (() => {
       firstVictory: s.firstVictory === true,
       storySeen: s.firstVictory === true && s.storySeen === true,
       treeReward,
+      knightUnlocked: s.knightUnlocked === true,
+      knightSeen: s.knightUnlocked === true && s.knightSeen === true,
       pending: Object.fromEntries(pool.map(type => [type, int(s.pending?.[type])])),
       lastRewards: reset ? [] : Array.isArray(s.lastRewards)
         ? s.lastRewards.filter(type => pool.includes(type)).slice(0, 3) : [],
@@ -139,6 +141,12 @@ const YuzuDojo = (() => {
     let victory = false;
     if (d.hp === 0) {
       victory = true;
+      // The story takes place in the morning, irrespective of the device clock.
+      // Persist eligibility together with the actual daily victory.
+      if (!d.knightUnlocked && journal.bossHP === 0 &&
+          YuzuTree.getProgress().level >= 2) {
+        d.knightUnlocked = true;
+      }
       d.active = null;
       d.lastRewards = Array.from({ length: 3 }, () => pool[Math.floor(Math.random() * pool.length)]);
       for (const type of d.lastRewards) d.pending[type] = Math.min(Number.MAX_SAFE_INTEGER, d.pending[type] + 1);
@@ -187,5 +195,94 @@ const YuzuDojo = (() => {
   ];
   function storyPages() { return story.map(page => ({...page})); }
 
-  return { MAX_HP, localDay, normalize, getStatus, attack, claimPending, settleTreeReward, finishStory, storyPages, itemName };
+  function finishKnightStory() {
+    const journal = read();
+    if (!journal.dojoTraining.knightUnlocked) return false;
+    journal.dojoTraining.knightSeen = true;
+    save(journal);
+    return true;
+  }
+  const knightScenes = [
+    {
+      title: 'A Rider on the Horizon',
+      image: 'assets/story/shining-knight/01-rider-on-the-horizon.webp',
+      speaker: 'Narrator',
+      text: 'It was a peaceful morning at the Sacred Yuzu Garden. After {playerName} finished the daily training, Koharu stepped outside to enjoy the fresh coastal air. The tree had begun to awaken, and Gakuro was no longer a threat.\n\nSomething flashed along the distant road. A lone rider was approaching on a magnificent white horse.'
+    },
+    {
+      title: 'A Rider on the Horizon',
+      image: 'assets/story/shining-knight/01-rider-on-the-horizon.webp',
+      speaker: 'Koharu',
+      text: 'Is that… a horse? Look, {playerName}! That armour is practically shining in the sunlight. We certainly aren’t expecting any visitors today…'
+    },
+    {
+      title: 'The Shining Knight',
+      image: 'assets/story/shining-knight/02-shining-knight.webp',
+      speaker: 'Alaric',
+      text: 'Greetings, maiden of this sacred land! I am Sir Alaric of the Radiant Order, servant of the Eternal Light and sworn enemy of all creatures that dwell in darkness!'
+    },
+    {
+      title: 'The Shining Knight',
+      image: 'assets/story/shining-knight/02-shining-knight.webp',
+      speaker: 'Koharu',
+      text: 'Um… welcome? I’m Koharu, the caretaker of this shrine.'
+    },
+    {
+      title: 'The Shining Knight',
+      image: 'assets/story/shining-knight/02-shining-knight.webp',
+      speaker: 'Alaric',
+      text: 'Excellent! Then you are precisely the person I seek. I bear a letter of great importance. Allow me to read it aloud!'
+    },
+    {
+      title: 'The Sacred Decree',
+      image: 'assets/story/shining-knight/03-sacred-decree.webp',
+      speaker: 'Alaric',
+      text: 'By decree of Grand Master Aurelius of the Radiant Order. Reports of ancient beasts and unnatural darkness have reached our sacred halls. In the name of the Lord of Eternal Light, this land shall be cleansed of all evil forces.'
+    },
+    {
+      title: 'The Sacred Decree',
+      image: 'assets/story/shining-knight/03-sacred-decree.webp',
+      speaker: 'Alaric',
+      text: 'May our lance bring peace to this place, and may the light guide those who have lost their way. From this day forward, the caretaker of the local shrine is hereby obligated to provide accommodation, nourishment and necessary assistance to Sir Alaric of the Radiant Order until his sacred duty is fulfilled.'
+    },
+    {
+      title: 'The Sacred Decree',
+      image: 'assets/story/shining-knight/03-sacred-decree.webp',
+      speaker: 'Alaric',
+      text: 'May the Eternal Light bless your cooperation! A most generous arrangement, wouldn’t you agree?'
+    },
+    {
+      title: 'An Uninvited Resident',
+      image: 'assets/story/shining-knight/04-uninvited-resident.webp',
+      speaker: 'Koharu',
+      text: 'Wait. Accommodation? And nourishment? Until your duty is fulfilled? How long do you expect that to take?'
+    },
+    {
+      title: 'An Uninvited Resident',
+      image: 'assets/story/shining-knight/04-uninvited-resident.webp',
+      speaker: 'Alaric',
+      text: 'With divine guidance and my exceptional abilities, I imagine no more than a few days!'
+    },
+    {
+      title: 'An Uninvited Resident',
+      image: 'assets/story/shining-knight/04-uninvited-resident.webp',
+      speaker: 'Koharu',
+      text: 'A few days?! Then why have you brought enough luggage to furnish an entire house?'
+    },
+    {
+      title: 'An Uninvited Resident',
+      image: 'assets/story/shining-knight/04-uninvited-resident.webp',
+      speaker: 'Alaric',
+      text: 'Naturally! These are merely my essential belongings!'
+    },
+    {
+      title: 'An Uninvited Resident',
+      image: 'assets/story/shining-knight/04-uninvited-resident.webp',
+      speaker: 'Narrator',
+      text: 'The horse let out an exhausted sigh. Koharu looked helplessly at {playerName}.\n\n“May the gods give me strength…”'
+    }
+  ];
+  function knightStoryPages() { return knightScenes.map(page => ({...page})); }
+
+  return { MAX_HP, localDay, normalize, getStatus, attack, claimPending, settleTreeReward, finishStory, storyPages, finishKnightStory, knightStoryPages, itemName };
 })();
