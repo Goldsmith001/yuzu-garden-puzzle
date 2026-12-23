@@ -353,3 +353,8 @@ body {
   font-weight: bold;
   cursor: pointer;
 }
+/* Respect hidden interface elements */
+
+[hidden] {
+  display: none !important;
+}
