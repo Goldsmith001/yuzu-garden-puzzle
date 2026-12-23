@@ -390,21 +390,35 @@ for (const [type, light] of
 
     try {
      const status = YuzuExploration.getStatus(DUNGEON);
-
 const searching =
   status.complete && status.searchAvailable;
+
+if (searching) {
+
+  const introSeen = status.rabbitRescued
+    ? status.crystalIntroSeen
+    : status.searchIntroSeen;
+
+  if (!searchSelectionOpen || !introSeen) {
+    return;
+  }
+
+}
 
 const error = searching
   ? YuzuExploration.startSearch(type, DUNGEON)
   : YuzuExploration.start(type, DUNGEON);
+if (error) {
+  dialogue.textContent = error;
+} else {
 
-      if (error) {
-        dialogue.textContent = error;
-      } else {
-        dialogue.textContent =
-          `Our ${light.name} will guide us through the darkness.`;
-      }
+  if (searching) {
+    searchSelectionOpen = false;
+  }
 
+  dialogue.textContent =
+    `Our ${light.name} will guide us through the darkness.`;
+}
       updateExploration();
 
     } catch (error) {
@@ -436,7 +450,7 @@ function updateExploration() {
       DUNGEON !== 1 || !status.complete;
 
     updateRabbitEncounter(status.rabbitPending);
-    // Dungeon search interface
+  // Dungeon search interface
 
 const searchPanel =
   document.getElementById('dungeonSearchPanel');
@@ -444,10 +458,29 @@ const searchPanel =
 const searchText =
   document.getElementById('dungeonSearchText');
 
+const introSeen = status.rabbitRescued
+  ? status.crystalIntroSeen
+  : status.searchIntroSeen;
+
+if (
+  status.searchActive ||
+  !status.searchAvailable ||
+  !introSeen
+) {
+  searchSelectionOpen = false;
+}
+
 if (searchPanel && searchText) {
 
   searchPanel.hidden =
     !status.searchAvailable && !status.searchActive;
+
+  if (openDungeonSearch) {
+
+    openDungeonSearch.hidden =
+      status.searchActive || searchSelectionOpen;
+
+  }
 
   if (status.searchActive) {
 
@@ -455,15 +488,29 @@ if (searchPanel && searchText) {
       'Searching the ruins: ' +
       formatExplorationTime(status.searchRemainingMs);
 
-  } else {
+  } else if (searchSelectionOpen) {
 
     searchText.textContent =
       'Select a light source to search the remaining ruins.';
 
+  } else {
+
+    searchText.textContent =
+      'There may still be forgotten treasures hidden within these ruins.';
+
   }
 }
 
-    document.getElementById('explorationFill')
+// Show light sources only when needed
+
+explorationLights.hidden =
+  status.complete &&
+  (
+    !status.searchAvailable ||
+    status.searchActive ||
+    !searchSelectionOpen ||
+    !introSeen
+  );
       .style.width = `${status.percentage}%`;
 
     document.getElementById('explorationRemaining')
@@ -513,7 +560,14 @@ button.disabled =
   count < 1 ||
   status.active ||
   status.searchActive ||
-  (status.complete && !status.searchAvailable);
+  (
+    status.complete &&
+    (
+      !status.searchAvailable ||
+      !searchSelectionOpen ||
+      !introSeen
+    )
+  );
     }
 
   } catch (error) {
