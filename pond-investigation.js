@@ -241,3 +241,242 @@ const YuzuPondInvestigation = (() => {
   };
 
 })();
+const YuzuPondInvestigationUI = (() => {
+
+  const $ = id => document.getElementById(id);
+
+  const dialog = $('pondInvestigationDialog');
+
+  const investigationImage =
+    'assets/story/haunted-duck/chapter-2/05-vanishing-water.webp';
+
+  const completedImage =
+    'assets/story/haunted-duck/chapter-2/06-forgotten-waterway.webp';
+
+  let callbacks = null;
+  let timer = null;
+
+  function showMessage(message = '') {
+    $('pondInvestigationMessage').textContent = message;
+    $('pondInvestigationMessage').hidden = !message;
+  }
+
+  function refresh() {
+    if (!callbacks) return;
+
+    const status = callbacks.getStatus();
+
+    $('pondInvestigationOptions').hidden =
+      !status.available;
+
+    $('pondInvestigationProgress').hidden =
+      !status.active;
+
+    $('pondInvestigationCompleted').hidden =
+      !status.completed;
+
+    $('investigationUncommonCount').textContent =
+      `Owned: ${status.uncommonFruits}`;
+
+    $('investigationRareCount').textContent =
+      `Owned: ${status.rareFruits}`;
+
+    $('investigateManual').disabled =
+      !status.available;
+
+    $('investigateUncommon').disabled =
+      !status.available || status.uncommonFruits < 1;
+
+    $('investigateRare').disabled =
+      !status.available || status.rareFruits < 1;
+
+    if (status.active) {
+
+      $('pondInvestigationMethod').textContent =
+        YuzuPondInvestigation.methods[status.method].name;
+
+      $('pondInvestigationCountdown').textContent =
+        YuzuPondInvestigation.formatTime(
+          status.remainingMs
+        );
+
+      $('pondInvestigationFill').style.width =
+        `${status.percentage}%`;
+
+      $('pondInvestigationPercentage').textContent =
+        `${Math.floor(status.percentage)}%`;
+    }
+
+    const image = status.completed
+      ? completedImage
+      : investigationImage;
+
+    if (
+      $('pondInvestigationImage').getAttribute('src')
+      !== image
+    ) {
+      $('pondInvestigationImage').src = image;
+    }
+
+    $('pondInvestigationImage').alt =
+      status.completed
+        ? 'Koharu discovers the forgotten waterway'
+        : 'Koharu investigates the missing water';
+
+    $('investigationContinueStory').textContent =
+      status.completionSeen
+        ? 'Replay Story ▸'
+        : 'Continue Story ▸';
+
+    if (status.completed) {
+      stopTimer();
+    }
+  }
+
+  function stopTimer() {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+
+    timer = setInterval(refresh, 1000);
+  }
+
+  function beginInvestigation(method) {
+    if (!callbacks) return;
+
+    const status = callbacks.getStatus();
+
+    if (!status.available) {
+      refresh();
+      return;
+    }
+
+    const selected =
+      YuzuPondInvestigation.methods[method];
+
+    if (!selected) return;
+
+    if (selected.fruit) {
+
+      const fruitName =
+        YuzuItems.grades[selected.fruit].fruit;
+
+      const confirmed = window.confirm(
+        `Use 1 ${fruitName} to investigate the pond in ${selected.minutes} minutes?`
+      );
+
+      if (!confirmed) return;
+    }
+
+    const result = callbacks.start(method);
+
+    if (!result.success) {
+      showMessage(result.message);
+      refresh();
+      return;
+    }
+
+    showMessage('');
+    refresh();
+    startTimer();
+  }
+
+  function open(config) {
+    if (!dialog || dialog.open || !config) {
+      return false;
+    }
+
+    const status = config.getStatus();
+
+    if (!status.unlocked || !status.introSeen) {
+      return false;
+    }
+
+    callbacks = config;
+
+    showMessage('');
+    refresh();
+
+    dialog.showModal();
+
+    if (!status.completed) {
+      startTimer();
+    }
+
+    return true;
+  }
+
+  function close() {
+    stopTimer();
+
+    if (dialog?.open) {
+      dialog.close();
+    }
+  }
+
+  function continueStory() {
+    if (!callbacks) return;
+
+    const status = callbacks.getStatus();
+
+    if (!status.completed) return;
+
+    const continuation = callbacks.continueStory;
+
+    close();
+
+    if (typeof continuation === 'function') {
+      continuation();
+    }
+  }
+
+  $('investigateManual')?.addEventListener(
+    'click',
+    () => beginInvestigation('manual')
+  );
+
+  $('investigateUncommon')?.addEventListener(
+    'click',
+    () => beginInvestigation('uncommon')
+  );
+
+  $('investigateRare')?.addEventListener(
+    'click',
+    () => beginInvestigation('rare')
+  );
+
+  $('pondInvestigationClose')?.addEventListener(
+    'click',
+    close
+  );
+
+  $('investigationContinueStory')?.addEventListener(
+    'click',
+    continueStory
+  );
+
+  dialog?.addEventListener('cancel', event => {
+    event.preventDefault();
+    close();
+  });
+
+  dialog?.addEventListener('close', stopTimer);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && dialog?.open) {
+      refresh();
+    }
+  });
+
+  return {
+    open,
+    close,
+    refresh
+  };
+
+})();
