@@ -1965,7 +1965,7 @@ function finishDuckChapter(chapterNumber) {
 }
 
 // Open an unlocked story chapter.
-  function canUnlockDuckChapter(chapterNumber) {
+ function canUnlockDuckChapter(chapterNumber) {
 
   const chapter =
     YuzuDuckStory.getChapter(chapterNumber);
@@ -1985,6 +1985,13 @@ function finishDuckChapter(chapterNumber) {
       journalData.duckStorySeen.includes(2) &&
       investigation.completed &&
       investigation.completionSeen
+    );
+  }
+
+  if (chapterNumber === 4) {
+    return (
+      journalData.duckStorySeen.includes(3) &&
+      journalData.sacredMirrorFragment === true
     );
   }
 
