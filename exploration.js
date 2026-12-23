@@ -178,7 +178,14 @@ function settleSearch(state, journal, now, dungeon = 1) {
 
     search.checkedCheckpoints++;
     changed = true;
+// Discover the Fragment of the Sacred Mirror
 
+if (
+  !journal.sacredMirrorFragment &&
+  Math.random() < 0.01
+) {
+  journal.sacredMirrorFragment = true;
+}
     // Collect crystals with the rabbit's help
 
     if (journal.rabbitRescued) {
