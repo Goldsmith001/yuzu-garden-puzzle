@@ -1,47 +1,77 @@
-
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sacred Yuzu Garden</title>
-  <link rel="stylesheet" href="garden.css">
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sacred Yuzu Garden</title>
+
+<link rel="stylesheet" href="garden.css?v=dojo1">
+
 </head>
+
 <body>
 
-  <main class="garden-scene">
+<main class="garden-scene">
 
-    <div class="tree-title">
-      <div>Sacred Yuzu Tree</div>
-      <div id="treeLevel">Lv.1 — Silent Remnant</div>
-    </div>
+<div class="tree-title">
 
-    <div class="garden-health">
-      <div id="gardenHealthFill"></div>
-      <span id="gardenHealthText">0 / 100 HP</span>
-    </div>
+<div>Sacred Yuzu Tree</div>
 
-    <div class="koharu-dialogue" id="koharuDialogue">
-      Welcome to the Sacred Yuzu Garden.
-      The tree is still weak... but it has not given up.
-      Through meditation, we can restore its life together.
-    </div>
+<div id="treeLevel">Lv.1 — Silent Remnant</div>
 
-    <button id="returnToPuzzle"
-      aria-label="Return to Puzzle">
-    </button>
+</div>
+
+<div class="garden-health">
+
+<div id="gardenHealthFill"></div>
+
+<span id="gardenHealthText">0 / 100 HP</span>
+
+</div>
+
+<div class="koharu-dialogue" id="koharuDialogue">
+
+Welcome to the Sacred Yuzu Garden.
+
+The tree is still weak... but it has not given up.
+Through meditation, we can restore its life together.
+
+</div>
+
+<button id="returnToPuzzle"
+
+aria-label="Return to Puzzle">
+
+</button>
+
 <button id="enterDungeon"
-        class="dungeon-hotspot"
-        type="button"
-        aria-label="Explore beneath the Sacred Yuzu Tree">
+
+class="dungeon-hotspot"
+
+type="button"
+
+aria-label="Explore beneath the Sacred Yuzu Tree">
+
 </button>
-    <button id="enterRabbit" type="button" hidden>
-  🐇 Rabbit
+
+<button id="enterDojo" type="button" aria-label="Enter the Sacred Training Hall" title="Sacred Training Hall"></button>
+
+<button id="enterRabbit" type="button" hidden>
+
+🐇 Rabbit
+
 </button>
-  </main>
+
+</main>
 
 <script src="tree.js"></script>
-<script src="garden.js"></script>
+
+<script src="garden.js?v=dojo1"></script>
 
 </body>
+
 </html>
