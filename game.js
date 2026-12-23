@@ -1697,7 +1697,6 @@ gakuroReward: null,
     ) || {};
 
    return {
-     return {
   sacredCrystals:
     Number.isSafeInteger(saved.sacredCrystals) &&
     saved.sacredCrystals >= 0
