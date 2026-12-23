@@ -180,7 +180,28 @@ const explorationLights =
   document.getElementById('explorationLights');
 
 const lightButtons = {};
+// Dungeon search story interface
 
+const openDungeonSearch =
+  document.getElementById('openDungeonSearch');
+
+const searchIntroDialog =
+  document.getElementById('searchIntroDialog');
+
+const searchStoryTitle =
+  document.getElementById('searchStoryTitle');
+
+const searchStoryText =
+  document.getElementById('searchStoryText');
+
+const searchIntroSkip =
+  document.getElementById('searchIntroSkip');
+
+const searchIntroContinue =
+  document.getElementById('searchIntroContinue');
+
+let searchSelectionOpen = false;
+let currentSearchIntro = null;
 // Format milliseconds as minutes and seconds
 
 function formatExplorationTime(ms) {
