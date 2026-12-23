@@ -676,8 +676,7 @@ const YuzuDuckStory = (() => {
             ['Narrator',
               'The mystery of the forgotten pond remained unsolved.'],
 
-            ['Narrator',
-              'To be continued…']
+           ['Koharu', 'I should investigate before the rest of the water disappears.']
 
           ]
         }
@@ -691,6 +690,86 @@ const YuzuDuckStory = (() => {
   // VISUAL NOVEL ENGINE
   // =====================================
 
+ chapters.pondInvestigation = {
+  title: 'The Mystery of the Vanishing Water',
+  requiredPuzzles: 18,
+  journalTitle: 'Haunted Duck II — The Investigation',
+
+  scenes: [
+    {
+      image: 'chapter-2/05-vanishing-water.webp',
+
+      dialogue: [
+        ['Narrator', 'Koharu kneels beside the freshly cleaned pond. Something is still terribly wrong.'],
+
+        ['Koharu', 'That is strange... I could have sworn the water was a little higher when I arrived.'],
+
+        ['Narrator', 'Koharu places a small stone at the water’s edge. Several minutes later, the stone is completely dry.'],
+
+        ['Koharu', 'It is disappearing right in front of me!'],
+
+        ['Narrator', 'A faint current pulls fallen leaves toward the far side of the pond.'],
+
+        ['Koharu', 'Perhaps there is an underground passage... or an old drainage channel?'],
+
+        ['???', 'Quack.'],
+
+        ['Koharu', 'No. Not you again.'],
+
+        ['Narrator', 'She turns around. Nothing is there.'],
+
+        ['Koharu', 'I refuse to believe that a duck is drinking an entire pond.'],
+
+        ['Koharu', 'I should gather my things and investigate the surrounding forest.'],
+
+        ['Narrator', 'With a lantern and a small notebook, Koharu prepares to uncover the mystery.']
+      ]
+    }
+  ]
+};
+
+
+chapters.investigationComplete = {
+  title: 'The Forgotten Waterway',
+  requiredPuzzles: 18,
+  journalTitle: 'Haunted Duck II — The Forgotten Waterway',
+
+  scenes: [
+    {
+      image: 'chapter-2/06-forgotten-waterway.webp',
+
+      dialogue: [
+        ['Narrator', 'After following the mysterious current, Koharu discovers an ancient stone waterway hidden beneath tangled roots and moss.'],
+
+        ['Koharu', 'So this is where all the water has been going!'],
+
+        ['Narrator', 'She brushes moss away from a weathered stone marker.'],
+
+        ['Koharu', 'These markings... Grandmother had something similar in one of her old manuscripts.'],
+
+        ['Narrator', 'Beside the opening, several wet, webbed footprints lead into the darkness.'],
+
+        ['Koharu', 'Oh, you have got to be kidding me.'],
+
+        ['???', 'Quaaaaack...'],
+
+        ['Narrator', 'The distant sound echoes from somewhere deep underground.'],
+
+        ['Koharu', 'Wonderful. A haunted underground duck sanctuary. Exactly what this shrine needed.'],
+
+        ['Narrator', 'Koharu slowly takes a step backwards.'],
+
+        ['Koharu', 'I am going home to find Grandmother’s manuscript.'],
+
+        ['Koharu', 'Preferably before whatever lives down there decides to come out.'],
+
+        ['Narrator', 'Deep within the forgotten waterway, something stirs.'],
+
+        ['Narrator', 'To be continued...']
+      ]
+    }
+  ]
+};
   let currentChapter = null;
   let sceneIndex = 0;
   let dialogueIndex = 0;
