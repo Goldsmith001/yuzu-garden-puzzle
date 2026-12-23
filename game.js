@@ -608,8 +608,21 @@ const puzzleSongs = {
 '049.webp':
   'https://mega.nz/embed/EYx2zBAK#pWF11OcfEZtrWup37x-gxanEOTznj5hMjJsQZr0ajOY!1v1c',
 
-'050.webp':
-  'https://mega.nz/embed/pdZEHZwD#qu6ey1baeyhLGvBDbfqu8S3xFtQ7CdoC_JwQwFa9io4!1v1c'
+  '050.webp':
+  'https://mega.nz/embed/pdZEHZwD#qu6ey1baeyhLGvBDbfqu8S3xFtQ7CdoC_JwQwFa9io4!1v1c',
+
+'051.webp':
+  'https://mega.nz/embed/AIp3zIwA#DmzlsNxbMHgYRgkRrigmO-bd-rSF3otbx60mDTy8vdk!1v1c',
+
+'052.webp':
+  'https://mega.nz/embed/ZFwkCC5Y#sFK_7CWHoZmqQKn0fCRubkY9WfspFpAJr2tnOEUAmlc!1v1c',
+
+'053.webp':
+  'https://mega.nz/embed/gNZ3WKJJ#Bzx8m2kbJqMN1U7nKONTdD5dUtSW9fY3hx-Bd8_dqTc!1v1c',
+
+'054.webp':
+  'https://mega.nz/embed/dZ5y0CSb#T7LzWpdKvAdRdaU9coUBBe0X7k7llJ3Yc7p7LbAXnPk!1v1c'
+};
 };
 
 function updateStats() {
