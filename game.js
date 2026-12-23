@@ -1964,6 +1964,31 @@ function finishDuckChapter(chapterNumber) {
 }
 
 // Open an unlocked story chapter.
+  function canUnlockDuckChapter(chapterNumber) {
+
+  const chapter =
+    YuzuDuckStory.getChapter(chapterNumber);
+
+  if (!chapter) return false;
+
+  if (getDuckPuzzleCount() < chapter.requiredPuzzles) {
+    return false;
+  }
+
+  if (chapterNumber === 3) {
+
+    const investigation =
+      YuzuPondInvestigation.getStatus(journalData);
+
+    return (
+      journalData.duckStorySeen.includes(2) &&
+      investigation.completed &&
+      investigation.completionSeen
+    );
+  }
+
+  return true;
+}
 
 function openDuckChapter(chapterNumber) {
 
