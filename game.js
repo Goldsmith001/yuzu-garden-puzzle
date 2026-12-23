@@ -3358,7 +3358,6 @@ function craftWorkshopRecipe(recipeId) {
 
 }
 
-
 function renderWorkshop() {
 
   const container = $('workshopRecipes');
@@ -3369,22 +3368,124 @@ function renderWorkshop() {
 
   const recipes = YuzuCrafting.list(journalData);
 
-  const groups = [
-    {
-      category: 'Cooking',
-      title: '🔥 Cooking',
-      icon: '🍄'
-    },
-    {
-      category: 'Lights',
-      title: '🏮 Light Sources',
-      icon: '🏮'
-    },
-    {
-      category: 'Weapons',
-      title: '⚔️ Weapon Upgrades',
-      icon: '🗡️'
+  // Find the correct item icon, color and information
+
+  function getItemVisual(name) {
+
+    for (const light of
+      Object.values(YuzuItems.lightSources)) {
+
+      if (name === light.name) {
+        return {
+          icon: light.icon,
+          color: light.color,
+          info: `${light.minutes} min`
+        };
+      }
     }
+
+    for (const mushroom of
+      Object.values(YuzuItems.mushrooms)) {
+
+      if (name === `Cooked ${mushroom.name}`) {
+        return {
+          icon: '🍲',
+          color: mushroom.color,
+          info: `+${mushroom.cookedHealing} HP`
+        };
+      }
+
+      if (name === mushroom.name) {
+        return {
+          icon: '🍄',
+          color: mushroom.color,
+          info: ''
+        };
+      }
+    }
+
+    for (const grade of
+      Object.values(YuzuItems.grades)) {
+
+      if (name.startsWith(grade.weapon)) {
+        return {
+          icon: '🗡️',
+          color: grade.color,
+          info: `${grade.damage} DMG · ${grade.uses} uses`
+        };
+      }
+    }
+
+    return {
+      icon: '✨',
+      color: '#B69A62',
+      info: ''
+    };
+  }
+
+  // Create an individual crafting slot
+
+  function createSlot(name, amount, owned = null) {
+
+    const visual = getItemVisual(name);
+
+    const slot = document.createElement('div');
+
+    slot.className = 'workshop-slot';
+
+    slot.style.setProperty(
+      '--slot-color',
+      visual.color
+    );
+
+    const isResult = owned === null;
+
+    if (isResult) {
+      slot.classList.add('result');
+    } else if (owned < amount) {
+      slot.classList.add('missing');
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 'workshop-slot-icon';
+    icon.textContent = visual.icon;
+
+    const quantity = document.createElement('strong');
+    quantity.className = 'workshop-slot-quantity';
+    quantity.textContent = `×${amount}`;
+
+    const label = document.createElement('span');
+    label.className = 'workshop-slot-name';
+    label.textContent = name;
+
+    const info = document.createElement('small');
+    info.className = 'workshop-slot-info';
+
+    info.textContent = isResult
+      ? visual.info
+      : `Owned: ${owned}`;
+
+    slot.append(icon, quantity, label, info);
+
+    return slot;
+  }
+
+  // Mathematical symbols between slots
+
+  function createOperator(symbol) {
+
+    const operator = document.createElement('span');
+
+    operator.className = 'workshop-operator';
+    operator.textContent = symbol;
+
+    return operator;
+  }
+
+  const groups = [
+    { category: 'Cooking', title: '🔥 Cooking' },
+    { category: 'Lights', title: '🏮 Light Sources' },
+    { category: 'Weapons', title: '⚔️ Weapon Upgrades' }
   ];
 
   for (const group of groups) {
@@ -3406,49 +3507,37 @@ function renderWorkshop() {
       const row = document.createElement('div');
       row.className = 'workshop-recipe';
 
-      const icon = document.createElement('div');
-      icon.className = 'workshop-recipe-icon';
-      icon.textContent = group.icon;
+      const formula = document.createElement('div');
+      formula.className = 'workshop-formula';
 
-      const details = document.createElement('div');
+      recipe.ingredients.forEach((ingredient, index) => {
 
-      const name = document.createElement('strong');
-      name.className = 'workshop-recipe-name';
-      name.textContent = recipe.name;
-
-      details.appendChild(name);
-
-      for (const ingredient of recipe.ingredients) {
-
-        const requirement = document.createElement('span');
-
-        requirement.className = 'workshop-ingredient';
-
-        if (ingredient.owned < ingredient.amount) {
-          requirement.classList.add('missing');
+        if (index > 0) {
+          formula.appendChild(createOperator('+'));
         }
 
-        requirement.textContent =
-          `${ingredient.name}: ${ingredient.owned}/${ingredient.amount}`;
+        formula.appendChild(
+          createSlot(
+            ingredient.name,
+            ingredient.amount,
+            ingredient.owned
+          )
+        );
+      });
 
-        details.appendChild(requirement);
-      }
+      formula.appendChild(createOperator('='));
 
-      if (!recipe.available && recipe.reason) {
-
-        const reason = document.createElement('small');
-
-        reason.className = 'workshop-ingredient missing';
-        reason.textContent = recipe.reason;
-
-        details.appendChild(reason);
-      }
+      formula.appendChild(
+        createSlot(
+          recipe.name,
+          recipe.output || '1–5'
+        )
+      );
 
       const button = document.createElement('button');
 
       button.type = 'button';
       button.className = 'workshop-craft';
-
       button.disabled = !recipe.available;
 
       button.textContent = recipe.output > 1
@@ -3459,7 +3548,17 @@ function renderWorkshop() {
         craftWorkshopRecipe(recipe.id);
       });
 
-      row.append(icon, details, button);
+      row.append(formula, button);
+
+      if (!recipe.available && recipe.reason) {
+
+        const reason = document.createElement('small');
+
+        reason.className = 'workshop-reason';
+        reason.textContent = recipe.reason;
+
+        row.appendChild(reason);
+      }
 
       section.appendChild(row);
     }
@@ -3467,7 +3566,6 @@ function renderWorkshop() {
     container.appendChild(section);
   }
 }
-function renderQuestItems() {
 
   const container = $('journalQuestItems');
 
