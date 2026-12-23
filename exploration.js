@@ -204,21 +204,10 @@ function settleSearch(state, journal, now, dungeon = 1) {
     changed = true;
   }
 
-  return changed;
+ return changed;
 }
-  }
 
-  // Search ended without a discovery
-
-  if (now >= search.endsAt) {
-    state.search = null;
-    changed = true;
-  }
-
-  return changed;
-}
-  
-  function settle(journal, now, dungeon = 1) {
+function settle(journal, now, dungeon = 1) {
 
     const stateKey = getStateKey(dungeon);
     const totalTime = getTotalTime(dungeon);
