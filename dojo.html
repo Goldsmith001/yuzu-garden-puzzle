@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sacred Training Hall</title>
+  <link rel="stylesheet" href="dojo.css?v=1">
+</head>
+<body>
+  <main class="dojo">
+    <section class="dojo-stage" aria-label="Sacred Training Hall">
+      <div class="dojo-hud">
+        <h1>Sacred Training Hall</h1>
+        <p>Wooden Training Dummy</p>
+        <div class="dojo-health"><div id="dojoHealthFill"></div><strong id="dojoHealthText">100 / 100 HP</strong></div>
+      </div>
+      <button id="dojoTarget" type="button" aria-label="Strike the training dummy" title="Strike the training dummy"></button>
+    </section>
+    <section class="dojo-controls">
+      <div class="dojo-topline">
+        <p id="dojoDailyStatus">One reward per day</p>
+        <a href="garden.html" class="dojo-button">Return to Garden</a>
+      </div>
+      <p id="dojoMessage" role="status">Koharu: Let's practice here. Your weapons won't lose durability.</p>
+      <div id="dojoAttackControls">
+        <label for="dojoWeapon">Practice weapon</label>
+        <div class="dojo-weapon-row">
+          <select id="dojoWeapon"></select>
+          <button id="dojoAttack" type="button" class="dojo-button">Strike</button>
+        </div>
+        <p id="dojoEffect" hidden></p>
+      </div>
+      <section id="dojoRewards" hidden>
+        <h2>Training completed!</h2>
+        <div id="dojoRewardItems" class="dojo-rewards"></div>
+        <p id="dojoFirstReward" hidden></p>
+      </section>
+      <div id="dojoPending" hidden>
+        <p id="dojoPendingText"></p>
+        <button id="dojoClaim" type="button" class="dojo-button">Claim remaining rewards</button>
+      </div>
+      <button id="dojoReplay" type="button" class="dojo-button" hidden>Replay The Forgotten Essence</button>
+    </section>
+  </main>
+
+  <dialog id="dojoStory" aria-labelledby="dojoStoryTitle">
+    <h2 id="dojoStoryTitle">The Forgotten Essence</h2>
+    <div class="dojo-story-stage">
+      <img id="dojoStoryImage" alt="">
+      <div class="dojo-story-text">
+        <strong id="dojoStorySpeaker"></strong>
+        <p id="dojoStoryText"></p>
+        <div class="dojo-story-actions">
+          <button id="dojoStorySkip" type="button" class="dojo-button">Skip</button>
+          <button id="dojoStoryNext" type="button" class="dojo-button">Continue</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script src="tree.js"></script>
+  <script src="items.js?v=mushrooms1"></script>
+  <script src="enchantments.js?v=1"></script>
+  <script src="dojo-engine.js?v=1"></script>
+  <script src="dojo.js?v=1"></script>
+</body>
+</html>
