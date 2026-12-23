@@ -1676,6 +1676,7 @@ fruits: {},
 barrierRestored: false,
   sacredMirrorFragment: false,
   mushrooms: YuzuItems.normalizeMushrooms(),
+  cookedMushrooms: YuzuItems.normalizeMushrooms(),
 harutoMushroomsFed: 0,
   dungeonGateUnlocked: false,
   dungeon2GateUnlocked: false,
@@ -1714,6 +1715,8 @@ gakuroReward: null,
   barrierRestored: saved.barrierRestored === true,
      sacredMirrorFragment: saved.sacredMirrorFragment === true,
      mushrooms: YuzuItems.normalizeMushrooms(saved.mushrooms),
+     cookedMushrooms:
+  YuzuItems.normalizeMushrooms(saved.cookedMushrooms),
 
 harutoMushroomsFed:
   Number.isSafeInteger(saved.harutoMushroomsFed)
@@ -3100,6 +3103,8 @@ $('importSaveFile').addEventListener('change', async event => {
 barrierRestored: journal.barrierRestored === true,
       sacredMirrorFragment: journal.sacredMirrorFragment === true,
       mushrooms: YuzuItems.normalizeMushrooms(journal.mushrooms),
+      cookedMushrooms:
+  YuzuItems.normalizeMushrooms(journal.cookedMushrooms),
 
 harutoMushroomsFed:
   Number.isSafeInteger(journal.harutoMushroomsFed)
