@@ -444,6 +444,10 @@ searchRemainingMs:
 
 searchLight:
   state.search?.activeLight || '',
+    lightRemainingMs:
+  active
+    ? state.endsAt - now
+    : 0,
 
       percentage:
         (1 - remaining / totalTime) * 100,
@@ -482,9 +486,19 @@ function finishSearchIntro(dungeon = 1) {
 
   return true;
 }
-  function finishCrystalIntro() {
+  function finishCrystalIntro(dungeon = 1) {
 
-  const state = settle(journal, Date.now(), 1);
+  const journal = readJournal();
+
+  if (
+    journal.rabbitRescued !== true ||
+    !isBossDefeated(journal, dungeon) ||
+    journal[getGateKey(dungeon)] !== true
+  ) {
+    return false;
+  }
+
+  const state = settle(journal, Date.now(), dungeon);
 
   if (state.remainingMs > 0) {
     return false;
