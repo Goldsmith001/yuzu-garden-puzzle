@@ -114,19 +114,21 @@ renderBattleHoney(status);
 renderCombatSummary(status, message);
 
 if (status.victory) {
-
-  const victoryMessage = status.dungeon === 2
-    ? 'The curse is broken! Shigure remembers us.'
-    : 'We did it! Gakuro has fallen. I can feel the darkness leaving the sacred roots!';
-
+const victoryMessage = {
+  1: 'We did it! Gakuro has fallen. I can feel the darkness leaving the sacred roots!',
+  2: 'The curse is broken! Shigure remembers us.',
+  3: 'The sacred flames have calmed. Kagari is finally free!'
+}[status.dungeon];
   battleDialogue.textContent =
     (message ? message + ' ' : '') + victoryMessage;
 
   window.dispatchEvent(
     new Event(
-      status.dungeon === 2
-        ? 'shigureVictory'
-        : 'gakuroVictory'
+    status.dungeon === 3
+  ? 'kagariVictory'
+  : status.dungeon === 2
+    ? 'shigureVictory'
+    : 'gakuroVictory'
     )
   );
 
