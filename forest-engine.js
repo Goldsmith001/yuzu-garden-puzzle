@@ -394,96 +394,9 @@ const encounterType = rollEncounter(
 );
 
 const rewards = [];
-
-    function addStack(inventory, key, cap, item) {
-
-      const count = inventory[key] || 0;
-      const added = count < cap;
-
-      if (added) {
-        inventory[key] = count + 1;
-      }
-
-      rewards.push({ ...item, added });
-    }
-
-    const types = [
-      'mushroom',
-      'fruit',
-      'carrot',
-      'light',
-      'honey'
-    ];
-
-    // Three random supplies
-
-    for (let i = 0; i < 3; i++) {
-
-      const type = types[
-        Math.floor(Math.random() * types.length)
-      ];
-
-      const grade = rollGrade();
-
-      if (type === 'mushroom') {
-
-        const item = YuzuItems.mushrooms[grade];
-
-        addStack(journal.mushrooms, grade, 99, {
-          icon: '🍄',
-          name: item.name,
-          color: item.color
-        });
-
-      } else if (type === 'fruit') {
-
-        const item = YuzuItems.grades[grade];
-
-        addStack(journal.fruits, grade, caps.fruits, {
-          icon: '🍋',
-          name: item.fruit,
-          color: item.color
-        });
-
-      } else if (type === 'carrot') {
-
-        addStack(journal, 'carrots', caps.carrots, {
-          icon: '🥕',
-          name: 'Carrot',
-          color: '#E9A45E'
-        });
-
-      } else if (type === 'honey') {
-
-        const item = YuzuItems.honey[grade];
-
-        addStack(journal.honey, grade, caps.honey, {
-          icon: '🍯',
-          name: item.name,
-          color: item.color
-        });
-
-      } else {
-
-        const lightGrades = {
-          common: 'candle',
-          uncommon: 'torch',
-          rare: 'lantern',
-          epic: 'sacredLantern',
-          legendary: 'sacredLantern'
-        };
-
-        const key = lightGrades[grade];
-        const item = YuzuItems.lightSources[key];
-
-        addStack(journal.lights, key, caps.lights, {
-          icon: item.icon,
-          name: item.name,
-          color: item.color
-        });
-      }
-    }
-
+// Three random forest supplies
+addForestSupplies(journal, rewards, 3);
+ 
     // Fourth reward — guaranteed Wooden Sword
 
     const sword = YuzuItems.grades.common;
