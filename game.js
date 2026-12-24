@@ -3896,6 +3896,18 @@ function renderWorkshop() {
   // Find the correct item icon, color and information
 
   function getItemVisual(name) {
+    for (const item of Object.values(YuzuItems.honey)) {
+
+  if (name === item.name) {
+
+    return {
+      icon: '🍯',
+      color: item.color,
+      info: `-${Math.round(item.reduction * 100)}% DMG · ${item.turns} turns`
+    };
+
+  }
+}
 
     for (const grade of Object.values(YuzuItems.grades)) {
       if (name === grade.fruit) {
