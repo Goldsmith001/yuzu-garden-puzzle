@@ -361,7 +361,9 @@ canStart:
 
     journal.fruits ||= {};
     journal.lights ||= {};
-    journal.weapons ||= {};
+ if (!Array.isArray(journal.weapons)) {
+  journal.weapons = [];
+}
 
 const encounterType = rollEncounter(
   state.weaponsAtStart ?? journal.weapons.length
@@ -500,12 +502,12 @@ state.startedAt = 0;
     };
   }
 
-  return {
-    normalize,
-    getStatus,
-    finishIntro,
-    start,
-    collect
-  };
-
-})();
+ return {
+  normalize,
+  getStatus,
+  finishIntro,
+  start,
+  collect,
+  resolveEncounter,
+  retreatEncounter
+};
