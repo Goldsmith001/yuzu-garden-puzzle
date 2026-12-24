@@ -9,76 +9,80 @@
   const speaker = document.getElementById('bossStorySpeaker');
   const chapter = document.getElementById('bossStoryChapter');
   const text = document.getElementById('bossStoryText');
-  const next = document.getElementById('KagariStoryNext');
-  const skip = document.getElementById('KagariStorySkip');
+  const next = document.getElementById('kagariStoryNext');
+const skip = document.getElementById('kagariStorySkip');
 
   let currentPage = 0;
   let rewardHP = 0;
+const pages = [
 
-  const pages = [
+  {
+    image: 'victory-scene-1.webp',
+    title: 'The Last Flame',
+    speaker: 'Yuzuyu',
+    text: `Enough, Kagari.
 
-    {
-      image: 'victory-scene-1.webp',
-      title: 'The Guardian’s Last Strike',
-      speaker: 'Yuzuyu',
-      text: `Forgive me, Kagari.
+Open your eyes.
 
-You have carried this burden for far too long.
+The life you were sworn to protect
+is not your enemy.`
+  },
 
-Let my light release you from the darkness.`
-    },
+  {
+    image: 'victory-scene-2.webp',
+    title: 'A Forgotten Duty',
+    speaker: 'Kagari',
+    text: `My lady...?
 
-    {
-      image: 'victory-scene-2.webp',
-      title: 'The Purified Sanctuary',
-      speaker: 'Kagari',
-      text: `My lady... Is it truly you?
+I kept the sacred flame burning.
 
-I waited for your return. But as the centuries passed,
-I forgot what I was meant to protect.`
-    },
+But somewhere along the way,
+I forgot why.`
+  },
 
-    {
-      image: 'victory-scene-2.webp',
-      title: 'The Purified Sanctuary',
-      speaker: 'Yuzuyu',
-      text: `You have not failed me, old friend.
+  {
+    image: 'victory-scene-2.webp',
+    title: 'A Forgotten Duty',
+    speaker: 'Yuzuyu',
+    text: `Fire was never meant to consume everything.
 
-Your long vigil is over.
+It was meant to make room for new life.
 
-Rest now. The sacred waters shall flow freely once again.`
-    },
+Your duty is fulfilled, old friend.`
+  },
 
-    {
-      image: 'victory-scene-3.webp',
-      title: 'The Blessing of Sacred Bloom',
-      speaker: 'Kagari',
-      text: `Take this, my lady.
+  {
+    image: 'victory-scene-3.webp',
+    title: 'Life Among the Ashes',
+    speaker: 'Koharu',
+    text: `Yuzuyu! Look!
 
-I have kept it safe since the day our sanctuary fell.`
-    },
+Something is growing beneath the ashes.
 
-    {
-      image: 'victory-scene-3.webp',
-      title: 'The Blessing of Sacred Bloom',
-      speaker: 'Yuzuyu',
-      text: `The Talisman of Rebirth...
+And there is something shining beside it!`
+  },
 
-So it was here all along.
+  {
+    image: 'victory-scene-3.webp',
+    title: 'The Blessing of Rebirth',
+    speaker: 'Kagari',
+    text: `The Talisman of Rebirth...
 
-With this blessing, the Sacred Yuzu Tree
-may finally blossom once more.`
-    },
+May its warmth guide the sacred roots
+towards a new beginning.`
+  },
 
-    {
-      image: 'victory-scene-3.webp',
-      title: 'Victory Rewards',
-      speaker: 'Koharu',
-      text: `Let's return to the garden.
-The Sacred Yuzu Tree is waiting for us!`
-    }
+  {
+    image: 'victory-scene-3.webp',
+    title: 'Victory Rewards',
+    speaker: 'Koharu',
+    text: `Let's return home.
 
-  ];
+I think our beautiful tree
+is ready for another miracle.`
+  }
+
+];
 
   function renderPage() {
 
@@ -113,7 +117,7 @@ The Sacred Yuzu Tree is waiting for us!`
       localStorage.getItem(JOURNAL_KEY)
     ) || {};
 
-    journal.KagariVictorySeen = true;
+    journal.kagariVictorySeen = true;
 
     localStorage.setItem(
       JOURNAL_KEY,
@@ -135,8 +139,8 @@ The Sacred Yuzu Tree is waiting for us!`
         localStorage.getItem(JOURNAL_KEY)
       ) || {};
 
-      if (journal.KagariHP !== 0) return;
-      if (journal.KagariVictorySeen) return;
+      if (journal.kagariHP !== 0) return;
+      if (journal.kagariVictorySeen) return;
 
       currentPage = 0;
 
@@ -169,7 +173,7 @@ The Sacred Yuzu Tree is waiting for us!`
   });
 
   window.addEventListener(
-    'KagariVictory',
+    'kagariVictory',
     openStory
   );
 
