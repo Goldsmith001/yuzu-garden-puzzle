@@ -353,3 +353,232 @@ document.getElementById('forestEncounterRetreat')
 
     updateForest();
   });
+function handleForestBattleResult(result) {
+
+  if (result.error) {
+
+    document.getElementById('forestPlayerAction')
+      .textContent = result.error;
+
+    return;
+  }
+
+  if (result.finished) {
+
+    encounterDialog.close();
+
+    showForestRewards(
+      result.rewards || [],
+      result.rewards?.length
+        ? 'Encounter Completed!'
+        : 'Return to Safety',
+      result.message
+    );
+
+    updateForest();
+
+    return;
+  }
+
+  renderForestBattle(
+    YuzuForest.getStatus(),
+    result.message
+  );
+}
+
+function renderForestBattle(status, message = '') {
+
+  const enemy = status.encounter;
+
+  if (!enemy) return;
+
+  // Health bars
+
+  document.getElementById('forestEnemyHP')
+    .textContent =
+      `${enemy.name} — ${enemy.hp}/${enemy.maxHP} HP`;
+
+  document.getElementById('forestEnemyFill')
+    .style.width =
+      `${enemy.hp / enemy.maxHP * 100}%`;
+
+  document.getElementById('forestPlayerHP')
+    .textContent =
+      `Yuzuyu — ${status.playerHP}/100 HP`;
+
+  document.getElementById('forestPlayerFill')
+    .style.width =
+      `${status.playerHP}%`;
+
+  // Compact combat summary
+
+  if (message) {
+
+    const counterPattern =
+      /(?:Forest Wolf|Ancient Forest Bear) dealt \d+ damage\./;
+
+    const counter = message.match(counterPattern);
+
+    document.getElementById('forestPlayerAction')
+      .textContent =
+        `⚔️ ${message.replace(counterPattern, '').trim()}`;
+
+    document.getElementById('forestEnemyAction')
+      .textContent = counter
+        ? `${enemy.icon} ${counter[0]}`
+        : 'No counterattack.';
+  }
+
+  const effects = [];
+
+  if (enemy.honeyEffect) {
+
+    effects.push(
+      `🍯 Protection: ${enemy.honeyEffect.remaining} turns`
+    );
+  }
+
+  if (enemy.battleEffect) {
+
+    const item =
+      YuzuEnchantments.describe(enemy.battleEffect);
+
+    if (item) {
+
+      effects.push(
+        `${item.icon} ${item.name}: ${enemy.battleEffect.remaining} turns`
+      );
+    }
+  }
+
+  document.getElementById('forestCombatEffects')
+    .textContent = effects.length
+      ? effects.join(' · ')
+      : 'Choose your next action.';
+
+  // Combat inventory
+
+  const weapons =
+    document.getElementById('forestBattleWeapons');
+
+  const honey =
+    document.getElementById('forestBattleHoney');
+
+  const fruits =
+    document.getElementById('forestBattleFruits');
+
+  weapons.replaceChildren();
+  honey.replaceChildren();
+  fruits.replaceChildren();
+
+  function addButton(
+    container, icon, name,
+    details, color, disabled, action
+  ) {
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+
+    button.style.borderColor = color;
+    button.style.color = color;
+
+    const symbol = document.createElement('span');
+    symbol.textContent = icon;
+
+    const title = document.createElement('strong');
+    title.textContent = name;
+
+    const info = document.createElement('small');
+    info.textContent = details;
+
+    button.append(symbol, title, info);
+
+    button.disabled = disabled;
+
+    button.addEventListener('click', () => {
+
+      handleForestBattleResult(action());
+
+    });
+
+    container.appendChild(button);
+  }
+
+  // Weapons
+
+  status.weapons.forEach((weapon, index) => {
+
+    const grade = YuzuItems.grades[weapon.grade];
+
+    if (!grade) return;
+
+    const coating =
+      YuzuEnchantments.describe(
+        YuzuEnchantments.fromWeapon(weapon)
+      );
+
+    addButton(
+      weapons,
+      coating ? coating.icon : '🗡️',
+      grade.weapon,
+      `${grade.damage} DMG · ${weapon.uses} uses`,
+      grade.color,
+      status.playerHP <= 0,
+      () => YuzuForest.attackEncounter(index)
+    );
+
+  });
+
+  // Honey
+
+  for (const [grade, item] of
+    Object.entries(YuzuItems.honey)) {
+
+    const count = status.honey[grade] || 0;
+
+    if (count < 1) continue;
+
+    addButton(
+      honey,
+      '🍯',
+      item.name,
+      `-${Math.round(item.reduction * 100)}% DMG · ×${count}`,
+      item.color,
+      status.playerHP <= 0 || Boolean(enemy.honeyEffect),
+      () => YuzuForest.useEncounterHoney(grade)
+    );
+  }
+
+  // Healing fruits
+
+  for (const [grade, item] of
+    Object.entries(YuzuItems.grades)) {
+
+    const count = status.fruits[grade] || 0;
+
+    if (count < 1) continue;
+
+    addButton(
+      fruits,
+      '🍋',
+      item.fruit,
+      `+${item.healing} HP · ×${count}`,
+      item.color,
+      status.playerHP <= 0 || status.playerHP >= 100,
+      () => YuzuForest.healEncounter(grade)
+    );
+  }
+
+  if (!weapons.children.length) {
+    weapons.textContent = 'No weapons available.';
+  }
+
+  if (!honey.children.length) {
+    honey.textContent = 'No honey available.';
+  }
+
+  if (!fruits.children.length) {
+    fruits.textContent = 'No fruits available.';
+  }
+}
