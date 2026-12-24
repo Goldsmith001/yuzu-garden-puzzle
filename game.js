@@ -3299,6 +3299,27 @@ shigureReward: journal.shigureReward || null,
 shigureIntroSeen: journal.shigureIntroSeen === true,
 
 shigureVictorySeen: journal.shigureVictorySeen === true,
+      kagariHP: Number.isSafeInteger(journal.kagariHP)
+  ? Math.max(0, Math.min(3000, journal.kagariHP))
+  : 3000,
+
+rebirthTalisman: journal.rebirthTalisman === true,
+
+kagariReward: journal.kagariReward || null,
+
+kagariIntroSeen: journal.kagariIntroSeen === true,
+
+kagariVictorySeen: journal.kagariVictorySeen === true,
+
+kagariBattleEffect:
+  journal.kagariHP === 0 || journal.playerHP === 0
+    ? null
+    : YuzuEnchantments.normalizeActive(journal.kagariBattleEffect),
+
+kagariHoneyBattleEffect:
+  journal.kagariHP === 0 || journal.playerHP === 0
+    ? null
+    : YuzuItems.normalizeHoneyEffect(journal.kagariHoneyBattleEffect),
 
 shigureBattleEffect:
   journal.shigureHP === 0 || journal.playerHP === 0
