@@ -232,3 +232,11 @@ updateRabbitButton();
 document.getElementById('enterDojo').addEventListener('click', () => {
   window.location.href = 'dojo.html';
 });
+// Hidden Forest entrance
+
+document.getElementById('enterForest')
+  .addEventListener('click', () => {
+
+    window.location.href = 'forest.html';
+
+  });
