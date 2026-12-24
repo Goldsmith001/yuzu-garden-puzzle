@@ -1415,6 +1415,20 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 
 return {
   weapons,
+
+  guardianTurns: Object.fromEntries(
+    [1, 2, 3].map(dungeon => {
+      const turns = saved.guardianTurns?.[dungeon];
+
+      return [
+        dungeon,
+        Number.isSafeInteger(turns) && turns >= 0
+          ? turns
+          : 0
+      ];
+    })
+  ),
+
   dojoTraining: YuzuDojo.normalize(saved.dojoTraining),
   honeyBattleEffect:
   saved.bossHP === 0 || saved.playerHP === 0
