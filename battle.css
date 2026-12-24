@@ -169,6 +169,7 @@ body {
   color: var(--yuzu-yellow);
 }
 
+#battleHoney,
 #battleWeapons,
 #battleFruits {
   display: grid;
