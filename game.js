@@ -748,23 +748,15 @@ function selectPicture(i) {
   drawGallery();
   newBoard();
 }
-
 async function loadPictures() {
   try {
-    let data;
+    const r = await fetch('./pictures.json');
 
-    try {
-      const r = await fetch('./pictures/', { cache: 'no-store' });
-      if (r.ok) data = await r.json();
-    } catch (e) {}
-
-    if (!data) {
-      const r = await fetch('./pictures.json', { cache: 'no-store' });
-
-      if (!r.ok) throw Error('pictures.json not found');
-
-      data = await r.json();
+    if (!r.ok) {
+      throw Error('pictures.json not found');
     }
+
+    const data = await r.json();
 
     const files = (data.files || [])
       .filter(f => /\.(jpe?g|png|webp)$/i.test(f))
