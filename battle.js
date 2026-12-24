@@ -69,7 +69,7 @@ honeyEffect: journal[HONEY_KEY],
   // A turn is one successful attack. Refreshing, retreating and fruit
   // healing never advance a coating timer.
   function attack(index) {
-    if (!YuzuExploration.getStatus().complete) return 'The final chamber has not been reached.';
+  if (!YuzuExploration.getStatus(DUNGEON).complete) return 'The final chamber has not been reached.';
     const journal = readJournal();
     if (!journal[GATE_KEY]) return 'The sacred gate is still locked.';
     if (journal.playerHP === 0) return 'You need to recover your health.';
@@ -121,9 +121,45 @@ honeyEffect: journal[HONEY_KEY],
 
     // The enemy cannot counterattack if the weapon or a coating defeated it.
     if (journal[BOSS_KEY] > 0) {
-      journal.playerHP = Math.max(0, journal.playerHP - BOSS_DAMAGE);
+      let incomingDamage = BOSS_DAMAGE;
+
+const honeyEffect = journal[HONEY_KEY];
+
+if (honeyEffect) {
+
+  const item = YuzuItems.honey[honeyEffect.grade];
+
+  incomingDamage = Math.max(
+    1,
+    Math.min(
+      BOSS_DAMAGE - 1,
+      Math.round(BOSS_DAMAGE * (1 - item.reduction))
+    )
+  );
+
+  messages.push(
+    `🍯 Honey prevented ${BOSS_DAMAGE - incomingDamage} damage.`
+  );
+
+  honeyEffect.remaining--;
+
+  if (honeyEffect.remaining <= 0) {
+
+    journal[HONEY_KEY] = null;
+
+    messages.push('The honey protection has expired.');
+  }
+}
+
+journal.playerHP = Math.max(
+  0,
+  journal.playerHP - incomingDamage
+);
     }
-    if (journal[BOSS_KEY] === 0 || journal.playerHP === 0) journal[EFFECT_KEY] = null;
+   if (journal[BOSS_KEY] === 0 || journal.playerHP === 0) {
+  journal[EFFECT_KEY] = null;
+  journal[HONEY_KEY] = null;
+}
 
     try {
       saveJournal(journal);
@@ -187,5 +223,5 @@ honeyEffect: journal[HONEY_KEY],
     return `Restored ${restoredHP} HP!`;
   }
 
-  return { getStatus, attack, heal };
+  return { getStatus, attack, heal, useHoney };
 })();
