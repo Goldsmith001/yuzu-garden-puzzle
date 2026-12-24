@@ -41,6 +41,18 @@ const YuzuExploration = (() => {
       ? 'dungeonGateUnlocked'
       : `dungeon${dungeon}GateUnlocked`;
   }
+  function isBossDefeated(journal, dungeon) {
+
+  if (dungeon === 1) {
+    return journal.bossHP === 0;
+  }
+
+  if (dungeon === 2) {
+    return journal.shigureHP === 0;
+  }
+
+  return false;
+}
 function normalizeSearchReward(saved) {
 
   if (!saved) return null;
