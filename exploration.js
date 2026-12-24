@@ -507,7 +507,7 @@ function finishSearchIntro(dungeon = 1) {
   state.crystalIntroSeen = true;
   state.searchIntroSeen = true;
 
-  journal.exploration = state;
+journal[getStateKey(dungeon)] = state;
 
   saveJournal(journal);
 
