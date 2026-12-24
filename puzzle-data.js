@@ -56,8 +56,6 @@ const labels = {
 };
 
 const puzzleSongs = {
-
-  const puzzleSongs = {
   '001.webp':
     'https://mega.nz/embed/1MoilDCb#vsCoqXCkSmrTSzwGaz6Uvh2KctFynUryeMY3NTGgvbU!1v1c',
 
