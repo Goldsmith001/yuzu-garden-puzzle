@@ -14,6 +14,10 @@ const EFFECT_KEY = DUNGEON === 2
   ? 'shigureBattleEffect'
   : 'battleEffect';
 
+  const HONEY_KEY = DUNGEON === 2
+  ? 'shigureHoneyBattleEffect'
+  : 'honeyBattleEffect';
+
 const GATE_KEY = DUNGEON === 2
   ? 'dungeon2GateUnlocked'
   : 'dungeonGateUnlocked';
@@ -29,6 +33,13 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
       ? Math.max(0, Math.min(BOSS_MAX_HP, journal[BOSS_KEY])) : BOSS_MAX_HP;
     journal[EFFECT_KEY] = journal[BOSS_KEY] === 0 || journal.playerHP === 0
       ? null : YuzuEnchantments.normalizeActive(journal[EFFECT_KEY]);
+   journal.honey =
+  YuzuItems.normalizeHoney(journal.honey);
+
+journal[HONEY_KEY] =
+  journal[BOSS_KEY] === 0 || journal.playerHP === 0
+    ? null
+    : YuzuItems.normalizeHoneyEffect(journal[HONEY_KEY]);
     return journal;
   }
 
