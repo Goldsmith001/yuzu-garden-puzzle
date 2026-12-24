@@ -614,8 +614,26 @@ const bossDefeated =
   DUNGEON === 3 ? journal.kagariHP === 0 :
   false;
 
-document.getElementById('enterBattle').hidden =
-  !status.complete || bossDefeated;
+const victoryPending =
+  DUNGEON === 1
+    ? journal.gakuroReward?.claimed !== true ||
+      journal.bossVictorySeen !== true
+    : DUNGEON === 2
+      ? journal.shigureReward?.claimed !== true ||
+        journal.shigureVictorySeen !== true
+      : journal.kagariReward?.claimed !== true ||
+        journal.kagariVictorySeen !== true;
+
+const battleButton =
+  document.getElementById('enterBattle');
+
+battleButton.hidden =
+  !status.complete ||
+  (bossDefeated && !victoryPending);
+
+battleButton.textContent = bossDefeated
+  ? '✨ Continue Victory Story'
+  : 'Enter the Final Chamber';
   
     updateRabbitEncounter(status.rabbitPending);
     if (status.searchReward) {
