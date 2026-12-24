@@ -138,62 +138,7 @@ function updateLevelNavigation() {
     current >= pictures.length - 1;
 }
 let soundEffectsEnabled = true;
-  function drawGallery() {
-  galleryEl.innerHTML = '';
-
-  const start = galleryPage * 9;
-
-  for (let i = 0; i < 9; i++) {
-    const index = start + i;
-    const p = pictures[index];
-    const b = document.createElement('button');
-
-    const locked = p && !isLevelUnlocked(index);
-
-    b.type = 'button';
-    b.className =
-      'thumb' +
-      (p && index === current ? ' selected' : '') +
-      (locked ? ' locked' : '') +
-      (p ? '' : ' blank');
-
-    if (p) {
-      b.title = locked
-        ? 'Locked level'
-        : labels[p.name] || p.name;
-
-      const im = document.createElement('img');
-      im.loading = 'lazy';
-      im.decoding = 'async';
-      im.src = p.url;
-      im.alt = locked ? 'Locked level' : b.title;
-
-      b.appendChild(im);
-
-      if (locked) {
-        b.disabled = true;
-
-        const lock = document.createElement('span');
-        lock.className = 'thumb-lock';
-        lock.textContent = '🔒';
-        b.appendChild(lock);
-      } else {
-        b.addEventListener('click', () => {
-          playGallerySelectSound();
-          selectPicture(index);
-        });
-      }
-    } else {
-      b.disabled = true;
-      b.setAttribute('aria-label', 'Empty gallery slot');
-      b.title = 'Empty gallery slot';
-    }
-    galleryEl.appendChild(b);
-  }
-
-  updateLevelNavigation();
-}
-
+ 
 const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
 const enterButton = $('enterGame');
