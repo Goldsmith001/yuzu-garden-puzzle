@@ -525,7 +525,196 @@ state.startedAt = 0;
       rewards
     };
   }
+function attackEncounter(index) {
 
+  const journal = readJournal();
+  const state = normalize(journal.forestExpedition);
+  const encounter = state.encounter;
+
+  const rewards = [];
+
+  if (!encounter || encounter.hp <= 0) {
+    return { error: 'No hostile encounter.', rewards };
+  }
+
+  if (journal.playerHP <= 0) {
+    return { error: 'Recover your health first.', rewards };
+  }
+
+  const weapon = journal.weapons?.[index];
+
+  if (
+    !Number.isSafeInteger(index) ||
+    !weapon ||
+    !Object.hasOwn(YuzuItems.grades, weapon.grade) ||
+    !Number.isSafeInteger(weapon.uses) ||
+    weapon.uses < 1
+  ) {
+    return { error: 'No usable weapon.', rewards };
+  }
+
+  const enemy = encounters[encounter.type];
+  const grade = YuzuItems.grades[weapon.grade];
+
+  const damage = Math.min(encounter.hp, grade.damage);
+
+  encounter.hp -= damage;
+
+  const messages = [
+    `You dealt ${damage} damage!`
+  ];
+
+  // Activate weapon enchantment
+
+  const coating =
+    YuzuEnchantments.fromWeapon(weapon);
+
+  if (coating) {
+
+    const info = YuzuEnchantments.describe(coating);
+
+    encounter.battleEffect = {
+      ...coating,
+      remaining: info.turns
+    };
+
+    delete weapon.coating;
+    delete weapon.poisonGrade;
+
+    messages.push(`${info.icon} ${info.name} activated.`);
+  }
+
+  // Consume weapon durability
+
+  weapon.uses--;
+
+  if (weapon.uses === 0) {
+    journal.weapons.splice(index, 1);
+  }
+
+  // Process active weapon enchantments
+
+  const effect = encounter.battleEffect;
+
+  if (effect) {
+
+    const info = YuzuEnchantments.describe(effect);
+
+    if (info.type === 'oil') {
+
+      const healed = Math.min(
+        100 - journal.playerHP,
+        info.amount
+      );
+
+      journal.playerHP += healed;
+
+      messages.push(`Restored ${healed} HP.`);
+
+    } else {
+
+      const bonus = Math.min(
+        encounter.hp,
+        info.amount
+      );
+
+      encounter.hp -= bonus;
+
+      messages.push(`${info.icon} +${bonus} damage.`);
+    }
+
+    effect.remaining--;
+
+    if (effect.remaining <= 0) {
+      encounter.battleEffect = null;
+    }
+  }
+
+  // Victory — the animal retreats deeper into the forest
+
+  if (encounter.hp <= 0) {
+
+    addForestSupplies(
+      journal,
+      rewards,
+      encounter.type === 'bear' ? 2 : 1
+    );
+
+    messages.push(`${enemy.name} retreated!`);
+
+    state.encounter = null;
+
+    saveJournal(journal, state);
+
+    return {
+      error: null,
+      message: messages.join(' '),
+      rewards,
+      finished: true
+    };
+  }
+
+  // Enemy counterattack
+
+  let incomingDamage = enemy.damage;
+
+  if (encounter.honeyEffect) {
+
+    const honey = YuzuItems.honey[
+      encounter.honeyEffect.grade
+    ];
+
+    incomingDamage = Math.max(
+      1,
+      Math.min(
+        enemy.damage - 1,
+        Math.round(enemy.damage * (1 - honey.reduction))
+      )
+    );
+
+    messages.push(
+      `🍯 Honey prevented ${enemy.damage - incomingDamage} damage.`
+    );
+
+    encounter.honeyEffect.remaining--;
+
+    if (encounter.honeyEffect.remaining <= 0) {
+      encounter.honeyEffect = null;
+    }
+  }
+
+  const received = Math.min(
+    journal.playerHP,
+    incomingDamage
+  );
+
+  journal.playerHP -= received;
+
+  messages.push(`${enemy.name} dealt ${received} damage.`);
+
+  // Defeat — retreat without losing the expedition loot
+
+  if (journal.playerHP === 0) {
+
+    state.encounter = null;
+
+    journal.battleEffect = null;
+    journal.shigureBattleEffect = null;
+    journal.honeyBattleEffect = null;
+    journal.shigureHoneyBattleEffect = null;
+
+    messages.push('Koharu helped you retreat to safety.');
+  }
+
+  saveJournal(journal, state);
+
+  return {
+    error: null,
+    message: messages.join(' '),
+    rewards,
+    finished: state.encounter === null
+  };
+}
  return {
   normalize,
   getStatus,
@@ -533,5 +722,6 @@ state.startedAt = 0;
   start,
   collect,
   resolveEncounter,
-  retreatEncounter
+  retreatEncounter,
+attackEncounter
 };
