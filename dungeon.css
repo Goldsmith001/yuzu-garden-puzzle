@@ -635,3 +635,8 @@ body {
 .search-reward-rare[hidden] {
   display: none !important;
 }
+/* Dungeon II — The Sunken Sanctuary */
+
+body[data-dungeon="2"] .dungeon-scene {
+  background-image: url('assets/dungeon2/entrance.webp');
+}
