@@ -142,7 +142,24 @@ if (
     complete: false
   };
 }
+// Lock Level 4 until the Talisman of Rebirth is obtained
 
+if (
+  stage.level === 3 &&
+  !hasRebirthTalisman()
+) {
+  return {
+    level: 3,
+    name: stage.name,
+    hp: stage.requiredHP,
+    maxHP: stage.requiredHP,
+    percentage: 100,
+    healthText: '300 / 300 HP',
+    awaitingTalisman: true,
+    requiredTalisman: 'Talisman of Rebirth',
+    complete: false
+  };
+}
       remainingHP -= stage.requiredHP;
     }
   }
