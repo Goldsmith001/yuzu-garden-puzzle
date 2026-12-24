@@ -516,10 +516,9 @@ function finishSearchIntro(dungeon = 1) {
   const journal = readJournal();
   const now = Date.now();
 
-  if (dungeon !== 1) {
-    return 'Searching is not available here yet.';
-  }
-
+    if (dungeon !== 1 && dungeon !== 2) {
+  return 'Searching is not available here yet.';
+}
   if (journal[getGateKey(dungeon)] !== true) {
     return 'The sacred gate is still locked.';
   }
@@ -529,8 +528,8 @@ function finishSearchIntro(dungeon = 1) {
   if (state.remainingMs > 0) {
     return 'Complete dungeon exploration first.';
   }
-if (journal.bossHP !== 0) {
-  return 'Defeat Gakuro before searching the ruins.';
+if (!isBossDefeated(journal, dungeon)) {
+  return 'Defeat the guardian before searching the ruins.';
 }
  if (state.rabbitPending) {
     return 'We have already discovered something!';
