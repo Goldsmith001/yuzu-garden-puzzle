@@ -76,6 +76,59 @@ const YuzuItems = (() => {
     color: '#E9A45E'
   }
 };
+  const honey = {
+  common: {
+    name: 'Wild Honey',
+    color: '#BFBFBF',
+    reduction: 0.10,
+    turns: 3
+  },
+
+  uncommon: {
+    name: 'Blossom Honey',
+    color: '#A9C987',
+    reduction: 0.20,
+    turns: 3
+  },
+
+  rare: {
+    name: 'Golden Honey',
+    color: '#75AAFF',
+    reduction: 0.30,
+    turns: 4
+  },
+
+  epic: {
+    name: 'Spirit Honey',
+    color: '#C59AEE',
+    reduction: 0.40,
+    turns: 4
+  },
+
+  legendary: {
+    name: 'Sacred Nectar',
+    color: '#E9A45E',
+    reduction: 0.50,
+    turns: 5
+  }
+};
+
+function normalizeHoney(saved = {}) {
+
+  const result = {};
+
+  for (const grade of Object.keys(honey)) {
+
+    const count = saved?.[grade];
+
+    result[grade] = Number.isSafeInteger(count)
+      ? Math.max(0, Math.min(20, count))
+      : 0;
+
+  }
+
+  return result;
+}
 const inventoryCaps = {
   sacredKeys: 1,
   weapons: 30,
