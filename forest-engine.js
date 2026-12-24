@@ -757,11 +757,13 @@ function attackEncounter(index) {
   if (journal.playerHP === 0) {
 
     state.encounter = null;
+journal.battleEffect = null;
+journal.shigureBattleEffect = null;
+journal.kagariBattleEffect = null;
 
-    journal.battleEffect = null;
-    journal.shigureBattleEffect = null;
-    journal.honeyBattleEffect = null;
-    journal.shigureHoneyBattleEffect = null;
+journal.honeyBattleEffect = null;
+journal.shigureHoneyBattleEffect = null;
+journal.kagariHoneyBattleEffect = null;
 
     messages.push('Koharu helped you retreat to safety.');
   }
