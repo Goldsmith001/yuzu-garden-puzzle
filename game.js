@@ -1499,8 +1499,18 @@ function updateShrineBgm() {
   const currentPath =
     gardenFrame.contentWindow.location.pathname;
 
-  const currentPage =
-    currentPath.split('/').pop();
+ const pageName =
+  currentPath.split('/').pop();
+
+const musicPages = {
+  'dungeon2.html': 'dungeon.html',
+  'dungeon3.html': 'dungeon.html',
+  'battle2.html': 'battle.html',
+  'battle3.html': 'battle.html'
+};
+
+const currentPage =
+  musicPages[pageName] || pageName;
 
   // Pause music from all inactive locations
 
