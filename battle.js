@@ -133,6 +133,45 @@ honeyEffect: journal[HONEY_KEY],
     }
     return messages.join(' ');
   }
+  function useHoney(gradeName) {
+
+  if (!YuzuExploration.getStatus(DUNGEON).complete) {
+    return 'The final chamber has not been reached.';
+  }
+
+  const journal = readJournal();
+
+  if (
+    !journal[GATE_KEY] ||
+    journal.playerHP === 0 ||
+    journal[BOSS_KEY] === 0
+  ) {
+    return 'Honey cannot be used right now.';
+  }
+
+  const item = YuzuItems.honey[gradeName];
+
+  if (!item || !journal.honey[gradeName]) {
+    return 'You do not have this honey.';
+  }
+
+  if (journal[HONEY_KEY]) {
+    return 'A honey effect is already active.';
+  }
+
+  journal.honey[gradeName]--;
+
+  journal[HONEY_KEY] = {
+    grade: gradeName,
+    remaining: item.turns
+  };
+
+  saveJournal(journal);
+
+  return `🍯 ${item.name} activated! Enemy damage reduced by ${
+    Math.round(item.reduction * 100)
+  }% for ${item.turns} turns.`;
+}
 
   function heal(gradeName) {
     const journal = readJournal();
