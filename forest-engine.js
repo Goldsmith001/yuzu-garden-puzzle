@@ -725,3 +725,4 @@ function attackEncounter(index) {
   retreatEncounter,
 attackEncounter
 };
+  })();
