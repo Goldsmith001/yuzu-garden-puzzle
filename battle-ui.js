@@ -41,11 +41,10 @@ function renderCombatSummary(status, message = '') {
     const boss = message.match(
    /(?:Gakuro|Shigure|Kagari) dealt \d+ damage\./
     );
-
-    const playerMessage = message.replace(
-   /(?:Gakuro|Shigure|Kagari) dealt \d+ damage\./
-      ''
-    ).trim();
+const playerMessage = message.replace(
+  /(?:Gakuro|Shigure|Kagari) dealt \d+ damage\./,
+  ''
+).trim();
 
     playerLine.textContent = `⚔️ ${playerMessage}`;
 
