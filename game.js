@@ -3120,7 +3120,7 @@ function renderDungeonStats() {
   `;
 }
 function updateJournal() {
-  
+  renderDungeonStats();
   renderDuckJournal();
   updateInvestigationJournal();
   
