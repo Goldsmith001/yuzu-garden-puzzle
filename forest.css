@@ -216,3 +216,118 @@ dialog button {
     flex: 1;
   }
 }
+/* Forest encounter interface */
+
+#forestEncounterDialog {
+  width: min(950px, 94vw);
+  max-height: 92vh;
+}
+
+#forestEncounterArtwork {
+  display: grid;
+  place-items: center;
+
+  min-height: 100px;
+  margin-bottom: 15px;
+
+  background: #131b12;
+  border: 1px solid #806c45;
+  border-radius: 10px;
+
+  font-size: 64px;
+}
+
+#forestEnemyFill,
+#forestPlayerFill {
+  height: 100%;
+  transition: width .3s ease;
+}
+
+#forestEnemyFill {
+  background: linear-gradient(#d96565, #87332f);
+}
+
+#forestPlayerFill {
+  background: linear-gradient(#c5e696, #6c9849);
+}
+
+.forest-combat-summary {
+  margin: 15px 0;
+  padding: 10px 12px;
+
+  background: #151b14;
+  border: 1px solid #b69a62;
+  border-radius: 8px;
+}
+
+.forest-combat-summary p {
+  margin: 0;
+  line-height: 1.5;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#forestPlayerAction {
+  color: #F8E3A5;
+}
+
+#forestEnemyAction {
+  color: #EFA2A2;
+}
+
+#forestCombatEffects {
+  color: #A9C987;
+}
+
+.forest-battle-items {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill, minmax(110px, 1fr)
+  );
+  gap: 8px;
+}
+
+.forest-battle-items button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  margin: 0;
+  padding: 8px;
+
+  background: #283027;
+  border-radius: 8px;
+}
+
+.forest-battle-items button span {
+  font-size: 25px;
+}
+
+.forest-battle-items button strong {
+  font-size: 13px;
+}
+
+.forest-battle-items button small {
+  font-size: 11px;
+  color: #ded3ba;
+}
+
+.forest-encounter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.forest-encounter-controls button {
+  margin: 0;
+}
+
+#forestEncounterRetreat {
+  background: #51332e;
+}
