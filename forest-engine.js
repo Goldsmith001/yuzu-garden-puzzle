@@ -169,13 +169,20 @@ weaponsAtStart:
 
     return {
       introSeen: state.introSeen,
+      encounter: state.encounter
+  ? {
+      ...encounters[state.encounter.type],
+      ...state.encounter,
+      maxHP: encounters[state.encounter.type].hp
+    }
+  : null,
       active,
       ready,
       remainingMs,
-
-      canStart:
-        !state.startedAt &&
-        state.lastDay !== dayKey(now),
+canStart:
+  !state.encounter &&
+  !state.startedAt &&
+  state.lastDay !== dayKey(now),
 
       nextResetMs: nextReset.getTime() - now,
 
@@ -203,6 +210,10 @@ weaponsAtStart:
     const journal = readJournal();
     const state = normalize(journal.forestExpedition);
     const now = Date.now();
+    
+    if (state.encounter) {
+  return 'Resolve your previous forest encounter first.';
+}
 
     if (state.startedAt) {
       return 'An expedition is already awaiting completion.';
@@ -267,9 +278,13 @@ weaponsAtStart:
 
     journal.fruits ||= {};
     journal.lights ||= {};
-    journal.weapons ||= [];
+    journal.weapons ||= {};
 
-    const rewards = [];
+const encounterType = rollEncounter(
+  state.weaponsAtStart ?? journal.weapons.length
+);
+
+const rewards = [];
 
     function addStack(inventory, key, cap, item) {
 
@@ -382,10 +397,17 @@ weaponsAtStart:
       guaranteed: true,
       added
     });
+// Complete expedition and save its encounter
 
-    // Complete expedition without resetting daily limit
+state.encounter = encounterType
+  ? {
+      type: encounterType,
+      hp: encounters[encounterType].hp
+    }
+  : null;
 
-    state.startedAt = 0;
+state.weaponsAtStart = null;
+state.startedAt = 0;
 
     saveJournal(journal, state);
 
