@@ -85,7 +85,23 @@ const playerMessage = message.replace(
         ? effects.join(' · ')
         : 'Choose your next action.';
 
-  effectLine.title = effectLine.textContent;
+ if (
+  status.warning &&
+  !status.victory &&
+  !status.defeated
+) {
+
+  effectLine.textContent +=
+    ` · ⚠️ ${status.warning}`;
+
+  effectLine.style.color = '#FFAD66';
+
+} else {
+
+  effectLine.style.color = '';
+}
+
+effectLine.title = effectLine.textContent;
 }
 
 function updateBattle(message = '') {
