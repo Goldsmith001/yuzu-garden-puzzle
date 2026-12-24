@@ -2,8 +2,24 @@
 const YuzuBattle = (() => {
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
   const PLAYER_MAX_HP = 100;
-  const BOSS_MAX_HP = 1000;
-  const BOSS_DAMAGE = 5;
+const DUNGEON = Number(
+  document.body.dataset.dungeon || 1
+);
+
+const BOSS_KEY = DUNGEON === 2
+  ? 'shigureHP'
+  : 'bossHP';
+
+const EFFECT_KEY = DUNGEON === 2
+  ? 'shigureBattleEffect'
+  : 'battleEffect';
+
+const GATE_KEY = DUNGEON === 2
+  ? 'dungeon2GateUnlocked'
+  : 'dungeonGateUnlocked';
+
+const BOSS_MAX_HP = DUNGEON === 2 ? 2000 : 1000;
+const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
 
   function readJournal() {
     const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY)) || {};
