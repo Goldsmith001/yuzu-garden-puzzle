@@ -137,6 +137,29 @@ const inventoryCaps = {
   carrots: 99,
   honey: 20
 };
+  function normalizeHoneyEffect(saved) {
+
+  if (!saved) return null;
+
+  if (!Object.hasOwn(honey, saved.grade)) {
+    return null;
+  }
+
+  if (
+    !Number.isSafeInteger(saved.remaining) ||
+    saved.remaining < 1
+  ) {
+    return null;
+  }
+
+  return {
+    grade: saved.grade,
+    remaining: Math.min(
+      saved.remaining,
+      honey[saved.grade].turns
+    )
+  };
+}
 
   const dropChances = {
   3: {
@@ -297,6 +320,7 @@ return {
   rollRewards,
   honey,
 normalizeHoney,
+normalizeHoneyEffect,
 };
 
 })();
