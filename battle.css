@@ -317,3 +317,46 @@ body {
   background: var(--yuzu-yellow);
   color: var(--yuzu-brown);
 }
+/* Compact three-line combat summary */
+
+#combatSummary {
+  position: absolute;
+  right: 3%;
+  bottom: 41%;
+  width: 56%;
+  padding: 8px 12px;
+
+  background: rgba(20, 13, 23, .95);
+  border: 1px solid #c9a66b;
+  border-radius: 8px;
+
+  font-size: clamp(10px, 1.1vw, 16px);
+  z-index: 15;
+}
+
+#combatSummary p {
+  margin: 0;
+  line-height: 1.5;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#combatPlayerAction {
+  color: #F8E3A5;
+}
+
+#combatBossAction {
+  color: #EFA2A2;
+}
+
+#combatCurrentEffect {
+  color: #A9C987;
+}
+
+/* Protection is now displayed in the summary */
+
+#battleEffectStatus {
+  display: none !important;
+}
