@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Shigure — The Drowned Guardian</title>
+
+<link rel="stylesheet" href="battle.css?v=combatlog1">
+
+  <style>
+    body[data-dungeon="2"] .battle-scene {
+      background-image: url('assets/dungeon2/shigure.webp');
+    }
+  </style>
+</head>
+
+<body data-dungeon="2">
+
+  <main class="battle-scene">
+
+    <div class="boss-title">
+      <h1>Shigure</h1>
+      <p>The Drowned Guardian</p>
+    </div>
+
+    <div class="boss-health">
+      <div id="bossHealthFill"></div>
+      <div id="bossHealthText">2000 / 2000 HP</div>
+    </div>
+
+    <div class="player-panel">
+      <h2>Yuzuyu — Sacred Guardian</h2>
+
+      <div class="player-health">
+        <div id="playerHealthFill"></div>
+        <div id="playerHealthText">100 / 100 HP</div>
+      </div>
+    </div>
+
+    <div class="battle-dialogue">
+      <h3>Koharu</h3>
+
+      <p id="battleDialogue">
+        That bell once warned our ancestors of approaching
+        storms. Shigure was supposed to protect this land.
+
+        What has the darkness done to you?
+
+        Yuzuyu, please be careful!
+      </p>
+    </div>
+
+    <div class="battle-inventory">
+
+      <h3>Weapons</h3>
+      <div id="battleWeapons"></div>
+
+      <h3>Yuzu Fruits</h3>
+      <div id="battleFruits"></div>
+
+    </div>
+
+    <button id="retreatBattle" type="button">
+      Retreat to Garden
+    </button>
+
+  </main>
+  <dialog id="bossIntro">
+
+  <div id="bossStoryScene">
+
+    <div class="boss-story-heading">
+      Shigure — The Purified Guardian
+    </div>
+
+    <div class="boss-story-dialogue">
+
+      <div id="bossStorySpeaker"></div>
+
+      <div id="bossStoryChapter"></div>
+
+      <p id="bossStoryText"></p>
+
+      <div class="boss-story-controls">
+
+        <button id="shigureStorySkip" type="button">
+          Skip
+        </button>
+
+        <button id="shigureStoryNext" type="button">
+          Continue
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</dialog>
+
+  <script src="tree.js"></script>
+<script src="items.js?v=mushrooms1"></script>
+<script src="enchantments.js?v=1"></script>
+<script src="exploration.js?v=loot2"></script>
+<script src="battle.js?v=combatlog1"></script>
+<script src="shigure-reward.js"></script>
+<script src="shigure-story.js"></script>
+<script src="battle-ui.js?v=shigure1"></script>
+  <script src="battle.js?v=honey2"></script>
+<script src="battle-ui.js?v=combatlog1"></script>
+
+</body>
+</html>
