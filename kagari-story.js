@@ -102,7 +102,7 @@ is ready for another miracle.`
       text.textContent +=
         `\n\n🌳 +${rewardHP} Sacred Tree HP` +
         '\n🌸 Talisman of Rebirth obtained!' +
-        '\n🔓 Dungeon II searches unlocked!';
+        '\n🔓 Dungeon III searches unlocked!';
 
     }
 
