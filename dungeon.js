@@ -852,16 +852,14 @@ document.getElementById('enterBattle')
 
     if (!journal[GATE_KEY]) return;
     if (!status.complete) return;
+const battlePages = {
+  1: 'battle.html',
+  2: 'battle2.html',
+  3: 'battle3.html'
+};
 
-    if (DUNGEON === 1 && journal.bossHP !== 0) {
-      window.location.href = 'battle.html';
-    }
-
-    if (DUNGEON === 2 && journal.shigureHP !== 0) {
-      window.location.href = 'battle2.html';
-    }
-if (DUNGEON === 3 && journal.kagariHP !== 0) {
-  window.location.href = 'battle3.html';
+if (battlePages[DUNGEON]) {
+  window.location.href = battlePages[DUNGEON];
 }
   });
 
