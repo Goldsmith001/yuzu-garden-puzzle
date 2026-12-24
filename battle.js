@@ -36,16 +36,22 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
     localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
   }
 
-  function getStatus() {
-    const journal = readJournal();
-    return {
-      playerHP: journal.playerHP, playerMaxHP: PLAYER_MAX_HP,
-      bossHP: journal[BOSS_KEY], bossMaxHP: BOSS_MAX_HP,
-      weapons: journal.weapons || [], fruits: journal.fruits || {},
-      battleEffect: journal[EFFECT_KEY],
-      victory: journal[BOSS_KEY] === 0, defeated: journal.playerHP === 0
-    };
-  }
+function getStatus() {
+  const journal = readJournal();
+
+  return {
+    dungeon: DUNGEON,
+    playerHP: journal.playerHP,
+    playerMaxHP: PLAYER_MAX_HP,
+    bossHP: journal[BOSS_KEY],
+    bossMaxHP: BOSS_MAX_HP,
+    weapons: journal.weapons || [],
+    fruits: journal.fruits || {},
+    battleEffect: journal[EFFECT_KEY],
+    victory: journal[BOSS_KEY] === 0,
+    defeated: journal.playerHP === 0
+  };
+}
 
   // A turn is one successful attack. Refreshing, retreating and fruit
   // healing never advance a coating timer.
