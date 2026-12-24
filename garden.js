@@ -133,10 +133,62 @@ window.addEventListener('message', event => {
 // Initialize garden
 
 updateGarden();
+// Sacred Depths — Dungeon selection
+
+const dungeonSelectDialog =
+  document.getElementById('dungeonSelectDialog');
+
+const selectDungeon1 =
+  document.getElementById('selectDungeon1');
+
+const selectDungeon2 =
+  document.getElementById('selectDungeon2');
+
+function openDungeonSelection() {
+
+  const journal = JSON.parse(
+    localStorage.getItem('yuzuyuGardenJournal')
+  ) || {};
+
+  const progress = YuzuTree.getProgress();
+
+  document.getElementById('dungeon1Status')
+    .textContent = journal.bossHP === 0
+      ? '✓ Guardian defeated — Search available'
+      : 'Available';
+
+  selectDungeon2.disabled = progress.level < 2;
+
+  document.getElementById('dungeon2Status')
+    .textContent = progress.level < 2
+      ? '🔒 Requires Sacred Yuzu Tree Lv.2'
+      : journal.shigureHP === 0
+        ? '✓ Guardian purified — Search available'
+        : 'Available';
+
+  if (!dungeonSelectDialog.open) {
+    dungeonSelectDialog.showModal();
+  }
+}
 
 document.getElementById('enterDungeon')
+  .addEventListener('click', openDungeonSelection);
+
+selectDungeon1.addEventListener('click', () => {
+  window.location.href = 'dungeon.html';
+});
+
+selectDungeon2.addEventListener('click', () => {
+
+  if (YuzuTree.getProgress().level < 2) return;
+
+  window.location.href = 'dungeon2.html';
+
+});
+
+document.getElementById('closeDungeonSelect')
   .addEventListener('click', () => {
-    window.location.href = 'dungeon.html';
+    dungeonSelectDialog.close();
   });
 // Rabbit Sanctuary navigation
 
