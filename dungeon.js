@@ -559,12 +559,13 @@ function updateExploration() {
     if (explorationPanel.hidden) return;
 
     const status = YuzuExploration.getStatus(DUNGEON);
+const bossDefeated = DUNGEON === 1
+  ? journal.bossHP === 0
+  : journal.shigureHP === 0;
 
-    document.getElementById('enterBattle').hidden =
-  DUNGEON !== 1 ||
-  !status.complete ||
-  journal.bossHP === 0;
-
+document.getElementById('enterBattle').hidden =
+  !status.complete || bossDefeated;
+  
     updateRabbitEncounter(status.rabbitPending);
     if (status.searchReward) {
   showSearchReward(status);
