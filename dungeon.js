@@ -10,11 +10,12 @@ const GATE_KEY = DUNGEON === 1
   : `dungeon${DUNGEON}GateUnlocked`;
 
 function canAccessDungeon() {
+
   if (DUNGEON === 1) return true;
 
-  if (DUNGEON === 2) {
+  if (DUNGEON === 2 || DUNGEON === 3) {
     return typeof YuzuTree !== 'undefined' &&
-      YuzuTree.getProgress().level >= 2;
+      YuzuTree.getProgress().level >= DUNGEON;
   }
 
   return false;
@@ -48,12 +49,17 @@ function updateDungeon() {
     'Shigure is finally free, and the sacred waters ' +
     'are flowing once more. ' +
     'We can now search these ruins safely.';
+} else if (DUNGEON === 3 && journal.kagariHP === 0) {
+
+  dialogue.textContent =
+    'The sacred flames are peaceful once more. ' +
+    'Kagari is finally free from his endless duty. ' +
+    'Perhaps new life will emerge from these ashes. ' +
+    'We can now search the sanctuary safely.';
 
 } else {
   dialogue.textContent =
     'The seal has been broken. ' +
-    'We can now venture into the forgotten depths.';
-
 }
 
       unlockButton.textContent = 'Gate Unlocked';
