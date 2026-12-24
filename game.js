@@ -4261,6 +4261,29 @@ function renderQuestItems() {
         : 'Not discovered'}
     </p>
   </div>
+</div>
+
+<div class="quest-item ${journalData.rebirthTalisman ? '' : 'locked'}">
+
+  <div class="quest-item-icon">
+    ${journalData.rebirthTalisman ? '🔥' : '🔒'}
+  </div>
+
+  <div>
+    <strong>Talisman of Rebirth</strong>
+
+    <p>
+      ${journalData.rebirthTalisman
+        ? 'Required for Sacred Yuzu Tree Lv.4.'
+        : 'Protected by Kagari within the Crimson Sanctuary.'}
+    </p>
+
+    <p>
+      ${journalData.rebirthTalisman
+        ? 'Obtained'
+        : 'Not discovered'}
+    </p>
+  </div>
 
 </div>
   `;
