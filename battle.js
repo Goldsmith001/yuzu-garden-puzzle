@@ -95,9 +95,38 @@ honeyEffect: journal[HONEY_KEY],
     if (!Object.hasOwn(YuzuItems.grades, weapon.grade)) return 'Unknown weapon.';
     const grade = YuzuItems.grades[weapon.grade];
 
-    const damage = Math.min(journal[BOSS_KEY], grade.damage);
-    const messages = [`You dealt ${damage} damage!`];
-    journal[BOSS_KEY] -= damage;
+    journal.guardianTurns = {
+  ...journal.guardianTurns
+};
+
+const previousTurns = journal.guardianTurns[DUNGEON];
+
+const turn =
+  (Number.isSafeInteger(previousTurns) && previousTurns >= 0
+    ? previousTurns
+    : 0) + 1;
+
+journal.guardianTurns[DUNGEON] = turn;
+
+const barrierActive =
+  DUNGEON === 2 && turn % 4 === 0;
+
+const weaponDamage = barrierActive
+  ? Math.ceil(grade.damage * 0.5)
+  : grade.damage;
+
+const damage = Math.min(
+  journal[BOSS_KEY],
+  weaponDamage
+);
+
+const messages = [`You dealt ${damage} damage!`];
+
+if (barrierActive) {
+  messages.push('🛡️ Shigure activated Sacred Barrier!');
+}
+
+journal[BOSS_KEY] -= damage;
 
     const coating = YuzuEnchantments.fromWeapon(weapon);
     if (coating) {
