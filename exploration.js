@@ -428,29 +428,22 @@ sacredCrystals:
     crystalIntroSeen: state.crystalIntroSeen,
 rabbitRescued: journal.rabbitRescued === true,
 searchAvailable:
-  dungeon === 1 &&
-  journal.dungeonGateUnlocked === true &&
-  journal.bossHP === 0 &&
+  isBossDefeated(journal, dungeon) &&
+  journal[getGateKey(dungeon)] === true &&
   remaining === 0 &&
   !state.rabbitPending,
 
-  searchActive:
-    dungeon === 1 &&
-    state.search !== null &&
-    state.search.endsAt > now,
+searchActive:
+  state.search !== null &&
+  state.search.endsAt > now,
 
-  searchRemainingMs:
-    dungeon === 1 && state.search
-      ? Math.max(0, state.search.endsAt - now)
-      : 0,
+searchRemainingMs:
+  state.search
+    ? Math.max(0, state.search.endsAt - now)
+    : 0,
 
-  searchLight:
-    dungeon === 1
-      ? state.search?.activeLight || ''
-      : '',
-      lightRemainingMs: active
-        ? state.endsAt - now
-        : 0,
+searchLight:
+  state.search?.activeLight || '',
 
       percentage:
         (1 - remaining / totalTime) * 100,
