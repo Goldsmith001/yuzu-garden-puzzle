@@ -16,9 +16,11 @@ document.querySelector('.garden-scene').style.backgroundImage =
 document.getElementById('treeLevel').textContent =
   progress.awaitingTalisman
     ? `Lv.${progress.level} — ${
-        progress.level === 1
-          ? 'Awakening Sealed'
-          : 'Sacred Bloom Sealed'
+        {
+          1: 'Awakening Sealed',
+          2: 'Sacred Bloom Sealed',
+          3: 'Rebirth Sealed'
+        }[progress.level]
       }`
     : `Lv.${progress.level} — ${progress.name}`;
 
