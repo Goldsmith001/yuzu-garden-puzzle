@@ -1,4 +1,4 @@
-// Shigure victory visual novel
+// Kagari victory visual novel
 
 (() => {
 
@@ -9,8 +9,8 @@
   const speaker = document.getElementById('bossStorySpeaker');
   const chapter = document.getElementById('bossStoryChapter');
   const text = document.getElementById('bossStoryText');
-  const next = document.getElementById('shigureStoryNext');
-  const skip = document.getElementById('shigureStorySkip');
+  const next = document.getElementById('KagariStoryNext');
+  const skip = document.getElementById('KagariStorySkip');
 
   let currentPage = 0;
   let rewardHP = 0;
@@ -21,7 +21,7 @@
       image: 'victory-scene-1.webp',
       title: 'The Guardian’s Last Strike',
       speaker: 'Yuzuyu',
-      text: `Forgive me, Shigure.
+      text: `Forgive me, Kagari.
 
 You have carried this burden for far too long.
 
@@ -31,7 +31,7 @@ Let my light release you from the darkness.`
     {
       image: 'victory-scene-2.webp',
       title: 'The Purified Sanctuary',
-      speaker: 'Shigure',
+      speaker: 'Kagari',
       text: `My lady... Is it truly you?
 
 I waited for your return. But as the centuries passed,
@@ -52,7 +52,7 @@ Rest now. The sacred waters shall flow freely once again.`
     {
       image: 'victory-scene-3.webp',
       title: 'The Blessing of Sacred Bloom',
-      speaker: 'Shigure',
+      speaker: 'Kagari',
       text: `Take this, my lady.
 
 I have kept it safe since the day our sanctuary fell.`
@@ -62,7 +62,7 @@ I have kept it safe since the day our sanctuary fell.`
       image: 'victory-scene-3.webp',
       title: 'The Blessing of Sacred Bloom',
       speaker: 'Yuzuyu',
-      text: `The Talisman of Sacred Bloom...
+      text: `The Talisman of Rebirth...
 
 So it was here all along.
 
@@ -85,7 +85,7 @@ The Sacred Yuzu Tree is waiting for us!`
     const page = pages[currentPage];
 
     scene.style.backgroundImage =
-      `url('assets/dungeon2/${page.image}')`;
+      `url('assets/dungeon3/${page.image}')`;
 
     speaker.textContent = page.speaker;
     chapter.textContent = page.title;
@@ -97,7 +97,7 @@ The Sacred Yuzu Tree is waiting for us!`
 
       text.textContent +=
         `\n\n🌳 +${rewardHP} Sacred Tree HP` +
-        '\n🌸 Talisman of Sacred Bloom obtained!' +
+        '\n🌸 Talisman of Rebirth obtained!' +
         '\n🔓 Dungeon II searches unlocked!';
 
     }
@@ -113,7 +113,7 @@ The Sacred Yuzu Tree is waiting for us!`
       localStorage.getItem(JOURNAL_KEY)
     ) || {};
 
-    journal.shigureVictorySeen = true;
+    journal.KagariVictorySeen = true;
 
     localStorage.setItem(
       JOURNAL_KEY,
@@ -129,14 +129,14 @@ The Sacred Yuzu Tree is waiting for us!`
 
     try {
 
-      rewardHP = ShigureReward.claim();
+      rewardHP = KagariReward.claim();
 
       const journal = JSON.parse(
         localStorage.getItem(JOURNAL_KEY)
       ) || {};
 
-      if (journal.shigureHP !== 0) return;
-      if (journal.shigureVictorySeen) return;
+      if (journal.KagariHP !== 0) return;
+      if (journal.KagariVictorySeen) return;
 
       currentPage = 0;
 
@@ -145,7 +145,7 @@ The Sacred Yuzu Tree is waiting for us!`
       dialog.showModal();
 
     } catch (error) {
-      console.error('Shigure victory error:', error);
+      console.error('Kagari victory error:', error);
     }
   }
 
@@ -169,7 +169,7 @@ The Sacred Yuzu Tree is waiting for us!`
   });
 
   window.addEventListener(
-    'shigureVictory',
+    'KagariVictory',
     openStory
   );
 
