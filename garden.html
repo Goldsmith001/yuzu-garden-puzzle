@@ -67,6 +67,65 @@ aria-label="Explore beneath the Sacred Yuzu Tree">
 </button>
 
 </main>
+  <dialog id="dungeonSelectDialog">
+
+  <h2>The Sacred Depths</h2>
+
+  <div class="dungeon-selection-list">
+
+    <button id="selectDungeon1"
+            class="dungeon-selection-card"
+            type="button">
+
+      <img src="assets/dungeon/gakuro.webp"
+           alt="Gakuro">
+
+      <div>
+        <strong>Dungeon I</strong>
+        <span>The Depths of Forgotten Faith</span>
+        <small>30 min · 50 crystals per checkpoint</small>
+      </div>
+
+      <span id="dungeon1Status"></span>
+
+    </button>
+
+    <button id="selectDungeon2"
+            class="dungeon-selection-card"
+            type="button">
+
+      <img src="assets/dungeon2/shigure.webp"
+           alt="Shigure">
+
+      <div>
+        <strong>Dungeon II</strong>
+        <span>The Sunken Sanctuary</span>
+        <small>60 min · 100 crystals per checkpoint</small>
+      </div>
+
+      <span id="dungeon2Status"></span>
+
+    </button>
+
+    <div class="dungeon-selection-locked">
+      🔒 Dungeon III — Undiscovered
+    </div>
+
+    <div class="dungeon-selection-locked">
+      🔒 Dungeon IV — Undiscovered
+    </div>
+
+    <div class="dungeon-selection-locked">
+      🔒 Dungeon V — Undiscovered
+    </div>
+
+  </div>
+
+  <button id="closeDungeonSelect" type="button">
+    Return to Garden
+  </button>
+
+</dialog>
 
 <script src="tree.js"></script>
 
