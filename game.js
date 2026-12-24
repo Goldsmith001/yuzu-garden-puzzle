@@ -4152,6 +4152,30 @@ function renderQuestItems() {
 
     </div>
 
+
+  <div class="quest-item ${journalData.bloomTalisman ? '' : 'locked'}">
+
+  <div class="quest-item-icon">
+    ${journalData.bloomTalisman ? '🌸' : '🔒'}
+  </div>
+
+  <div>
+    <strong>Talisman of Sacred Bloom</strong>
+
+    <p>
+      ${journalData.bloomTalisman
+        ? 'Required for Sacred Yuzu Tree Lv.3.'
+        : 'Protected by the guardian of Dungeon II.'}
+    </p>
+
+    <p>
+      ${journalData.bloomTalisman
+        ? 'Obtained'
+        : 'Not discovered'}
+    </p>
+  </div>
+
+</div>
   `;
 }
  // Consume a cooked mushroom
