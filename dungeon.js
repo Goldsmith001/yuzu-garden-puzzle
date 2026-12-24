@@ -309,7 +309,33 @@ function showSearchIntro(type) {
     return;
   }
 
-  const story = searchStories[type];
+const story = DUNGEON === 2
+  ? (
+      type === 'cleansing'
+        ? {
+            title: 'The Purified Sanctuary',
+            text: `Shigure is finally free.
+
+The sacred waters are flowing once more.
+Perhaps there are forgotten treasures beneath
+these ancient ruins.
+
+Let us search the sanctuary together.`
+          }
+        : {
+            title: 'The Light Beneath the Waters',
+            text: `Look at those beautiful blue lights!
+
+Our little companion can sense the Sacred Crystals
+hidden beneath the sanctuary.
+
+There is even more sacred energy here than
+in the first dungeon.
+
+Let us gather it to protect the Sacred Yuzu Tree.`
+          }
+    )
+  : searchStories[type];
 
   if (!story) return;
 
@@ -336,7 +362,7 @@ function completeSearchIntro() {
 
   } else if (currentSearchIntro === 'crystals') {
 
-    success = YuzuExploration.finishCrystalIntro();
+    success = YuzuExploration.finishCrystalIntro(DUNGEON);
 
   }
 
