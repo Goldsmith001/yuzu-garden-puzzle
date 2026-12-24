@@ -4033,7 +4033,8 @@ function renderWorkshop() {
     { category: 'Cooking', title: '🔥 Cooking' },
     { category: 'Lights', title: '🏮 Light Sources' },
     { category: 'Weapons', title: '⚔️ Weapon Upgrades' },
-    { category: 'Fruits', title: '🍋 Yuzu Fruit Upgrades' }
+  { category: 'Fruits', title: '🍋 Yuzu Fruit Upgrades' },
+{ category: 'Honey', title: '🍯 Sacred Honey Upgrades' }
   ];
 
   for (const group of groups) {
