@@ -142,6 +142,63 @@
   </button>
 
 </dialog>
+    <dialog id="searchRewardDialog"
+        aria-labelledby="searchRewardTitle">
+
+  <div class="search-reward-content">
+
+    <h2 id="searchRewardTitle">
+      Search Completed!
+    </h2>
+
+    <div class="search-reward-crystals"
+         aria-hidden="true">
+      <span>💎</span>
+      <span>💎</span>
+      <span>💎</span>
+    </div>
+
+    <h3 id="searchRewardAmount">
+      +100 Sacred Crystals
+    </h3>
+
+    <div id="searchRewardLoot" hidden></div>
+
+    <div id="searchRewardMirror" hidden>
+      🪞 Fragment of the Sacred Mirror discovered!
+    </div>
+
+    <p class="search-reward-dialogue">
+      “The sacred waters have revealed another blessing.”
+    </p>
+
+    <p class="search-reward-speaker">
+      — Koharu
+    </p>
+
+    <div class="search-reward-summary">
+
+      <p>Total Sacred Crystals</p>
+
+      <strong id="searchRewardTotal">
+        0 / 40,000
+      </strong>
+
+      <div class="search-reward-track">
+        <div id="searchRewardFill"></div>
+      </div>
+
+      <p id="searchRewardPercentage">0%</p>
+
+    </div>
+
+    <button id="searchRewardContinue" type="button">
+      Continue
+    </button>
+
+  </div>
+
+</dialog>
  </main>
 
 <script src="items.js?v=mushrooms1"></script>
