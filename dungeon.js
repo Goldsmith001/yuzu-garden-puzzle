@@ -39,10 +39,17 @@ function updateDungeon() {
   dialogue.textContent =
     'Do you feel it? The darkness has finally lifted. ' +
     'There may still be forgotten things hidden among these ruins. ' +
-    'Now that Gakuro is gone, we can search them without fear.';
+  'Now that Gakuro is gone, we can search them without fear.';
+
+} else if (DUNGEON === 2 && journal.shigureHP === 0) {
+
+  dialogue.textContent =
+    'Look how peaceful the sanctuary has become. ' +
+    'Shigure is finally free, and the sacred waters ' +
+    'are flowing once more. ' +
+    'We can now search these ruins safely.';
 
 } else {
-
   dialogue.textContent =
     'The seal has been broken. ' +
     'We can now venture into the forgotten depths.';
