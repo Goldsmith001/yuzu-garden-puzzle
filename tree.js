@@ -79,6 +79,9 @@ function hasAwakeningTalisman() {
       percentage: 100,
       healthText: '100 / 100 HP',
       awaitingTalisman: true,
+      awaitingTalisman: true,
+requiredTalisman: 'Talisman of Awakening',
+complete: false
       complete: false
     };
   }
