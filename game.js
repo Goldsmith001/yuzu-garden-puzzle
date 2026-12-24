@@ -1721,6 +1721,7 @@ barrierRestored: false,
   sacredMirrorFragment: false,
   mushrooms: YuzuItems.normalizeMushrooms(),
   cookedMushrooms: YuzuItems.normalizeMushrooms(),
+  honey: YuzuItems.normalizeHoney(),
 harutoMushroomsFed: 0,
   dungeonGateUnlocked: false,
   dungeon2GateUnlocked: false,
@@ -1765,6 +1766,7 @@ gakuroReward: null,
   barrierRestored: saved.barrierRestored === true,
      sacredMirrorFragment: saved.sacredMirrorFragment === true,
      mushrooms: YuzuItems.normalizeMushrooms(saved.mushrooms),
+     honey: YuzuItems.normalizeHoney(saved.honey),
      cookedMushrooms:
   YuzuItems.normalizeMushrooms(saved.cookedMushrooms),
 
@@ -3223,6 +3225,7 @@ $('importSaveFile').addEventListener('change', async event => {
 barrierRestored: journal.barrierRestored === true,
       sacredMirrorFragment: journal.sacredMirrorFragment === true,
       mushrooms: YuzuItems.normalizeMushrooms(journal.mushrooms),
+      honey: YuzuItems.normalizeHoney(journal.honey),
       cookedMushrooms:
   YuzuItems.normalizeMushrooms(journal.cookedMushrooms),
 
@@ -4309,6 +4312,28 @@ for (const [grade, count] of
     `${count}/99`,
     mushroom.color,
     'Used for crafting, cooking and feeding Haruto.'
+  );
+
+}
+    // Sacred Forest Honey
+
+for (const [grade, count] of
+  Object.entries(journalData.honey)) {
+
+  if (count < 1) continue;
+
+  const item = YuzuItems.honey[grade];
+
+  if (!item) continue;
+
+  addItem(
+    '🍯',
+    item.name,
+    `${count}/${caps.honey}`,
+    item.color,
+    `Reduces enemy damage by ${
+      Math.round(item.reduction * 100)
+    }% for ${item.turns} turns — Used in battle.`
   );
 
 }
