@@ -5,25 +5,39 @@ const YuzuBattle = (() => {
 const DUNGEON = Number(
   document.body.dataset.dungeon || 1
 );
+const BOSS_KEY = {
+  1: 'bossHP',
+  2: 'shigureHP',
+  3: 'kagariHP'
+}[DUNGEON];
 
-const BOSS_KEY = DUNGEON === 2
-  ? 'shigureHP'
-  : 'bossHP';
+const EFFECT_KEY = {
+  1: 'battleEffect',
+  2: 'shigureBattleEffect',
+  3: 'kagariBattleEffect'
+}[DUNGEON];
 
-const EFFECT_KEY = DUNGEON === 2
-  ? 'shigureBattleEffect'
-  : 'battleEffect';
+const HONEY_KEY = {
+  1: 'honeyBattleEffect',
+  2: 'shigureHoneyBattleEffect',
+  3: 'kagariHoneyBattleEffect'
+}[DUNGEON];
 
-  const HONEY_KEY = DUNGEON === 2
-  ? 'shigureHoneyBattleEffect'
-  : 'honeyBattleEffect';
+const GATE_KEY = DUNGEON === 1
+  ? 'dungeonGateUnlocked'
+  : `dungeon${DUNGEON}GateUnlocked`;
 
-const GATE_KEY = DUNGEON === 2
-  ? 'dungeon2GateUnlocked'
-  : 'dungeonGateUnlocked';
+const BOSS_MAX_HP = {
+  1: 1000,
+  2: 2000,
+  3: 3000
+}[DUNGEON];
 
-const BOSS_MAX_HP = DUNGEON === 2 ? 2000 : 1000;
-const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
+const BOSS_DAMAGE = {
+  1: 5,
+  2: 8,
+  3: 12
+}[DUNGEON];
 
   function readJournal() {
     const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY)) || {};
