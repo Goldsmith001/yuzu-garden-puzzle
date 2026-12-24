@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>The Hidden Forest</title>
+
+  <link rel="stylesheet" href="forest.css">
+</head>
+
+<body>
+
+<main class="forest-scene">
+
+  <h1>The Hidden Forest</h1>
+
+  <section class="forest-panel">
+
+    <h3>Koharu</h3>
+
+    <p id="forestDialogue">
+      The forest is full of little treasures.
+      Shall we see what we can find today?
+    </p>
+
+    <div class="forest-track">
+      <div id="forestFill"></div>
+    </div>
+
+    <p id="forestTimer">04:00:00</p>
+
+    <div class="forest-controls">
+
+      <button id="returnToGarden">
+        Return to Garden
+      </button>
+
+      <button id="startForest">
+        Begin Expedition
+      </button>
+
+      <button id="collectForest" hidden>
+        Collect Rewards
+      </button>
+
+    </div>
+
+  </section>
+
+  <dialog id="forestIntroDialog">
+
+    <h2>Beyond the Lantern</h2>
+
+    <h3>Koharu</h3>
+
+    <p>
+      Oh! You found it!
+      Grandmother used to take me along this path
+      when I was little.
+    </p>
+
+    <p>
+      She always said the forest provides for
+      those who treat it with kindness.
+    </p>
+
+    <p>
+      Let's take our time.
+      Not every journey needs to involve
+      fighting ancient monsters.
+    </p>
+
+    <button id="forestIntroContinue">
+      Continue
+    </button>
+
+  </dialog>
+
+  <dialog id="forestRewardDialog">
+
+    <h2>Expedition Completed!</h2>
+
+    <p>Our little adventure was quite fruitful!</p>
+
+    <div id="forestRewards"></div>
+
+    <button id="forestRewardContinue">
+      Continue
+    </button>
+
+  </dialog>
+
+</main>
+
+<script src="items.js?v=honey1"></script>
+<script src="forest-engine.js?v=1"></script>
+<script src="forest.js?v=1"></script>
+
+</body>
+</html>
