@@ -27,6 +27,7 @@ function updateBattle(message = '') {
 
   renderBattleWeapons(status);
   renderBattleFruits(status);
+  renderBattleHoney(status);
 if (status.victory) {
 
   const victoryMessage = status.dungeon === 2
@@ -86,6 +87,75 @@ function renderBattleWeapons(status) {
     container.appendChild(button);
   });
   if (!container.children.length) container.textContent = 'No weapons available.';
+}
+function renderBattleHoney(status) {
+
+  let container =
+    document.getElementById('battleHoney');
+
+  let heading =
+    document.getElementById('battleHoneyHeading');
+
+  if (!container) {
+
+    const inventory =
+      document.getElementById('battleWeapons').parentElement;
+
+    heading = document.createElement('h3');
+    heading.id = 'battleHoneyHeading';
+
+    container = document.createElement('div');
+    container.id = 'battleHoney';
+
+    inventory.prepend(heading, container);
+  }
+
+  container.replaceChildren();
+
+  const active = status.honeyEffect;
+
+  heading.textContent = active
+    ? `🍯 ${YuzuItems.honey[active.grade].name} — ${active.remaining} turns left`
+    : '🍯 Sacred Forest Honey';
+
+  for (const [grade, item] of
+    Object.entries(YuzuItems.honey)) {
+
+    const count = status.honey?.[grade] || 0;
+
+    if (count < 1) continue;
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+
+    button.style.borderColor = item.color;
+    button.style.color = item.color;
+
+    button.innerHTML = `
+      🍯<br>
+      <strong>${item.name}</strong><br>
+      -${Math.round(item.reduction * 100)}% enemy DMG<br>
+      ${item.turns} turns<br>
+      ×${count}
+    `;
+
+    button.disabled =
+      status.victory ||
+      status.defeated ||
+      Boolean(active);
+
+    button.addEventListener('click', () => {
+
+      updateBattle(YuzuBattle.useHoney(grade));
+
+    });
+
+    container.appendChild(button);
+  }
+
+  heading.hidden =
+    !active && container.children.length === 0;
 }
 
 function renderBattleFruits(status) {
