@@ -78,11 +78,9 @@ function hasAwakeningTalisman() {
       maxHP: firstStage.requiredHP,
       percentage: 100,
       healthText: '100 / 100 HP',
-      awaitingTalisman: true,
-      awaitingTalisman: true,
-requiredTalisman: 'Talisman of Awakening',
-complete: false
-      complete: false
+    awaitingTalisman: true,
+    requiredTalisman: 'Talisman of Awakening',
+    complete: false
     };
   }
 
