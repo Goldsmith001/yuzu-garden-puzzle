@@ -64,7 +64,38 @@ journal[HONEY_KEY] =
 function getStatus() {
   const journal = readJournal();
 
+  const nextTurn =
+    (journal.guardianTurns?.[DUNGEON] || 0) + 1;
+
+  let warning = '';
+
+  if (journal[BOSS_KEY] > 0 && journal.playerHP > 0) {
+
+    if (DUNGEON === 1 && nextTurn % 5 === 0) {
+
+      warning = '💥 Incoming Crushing Strike!';
+
+    } else if (DUNGEON === 2 && nextTurn % 4 === 0) {
+
+      warning = '🛡️ Sacred Barrier on the next attack!';
+
+    } else if (DUNGEON === 3 && nextTurn % 4 === 0) {
+
+      warning = '🔥 Eternal Flame incoming!';
+
+    } else if (
+      DUNGEON === 3 &&
+      nextTurn > 4 &&
+      [1, 2].includes(nextTurn % 4)
+    ) {
+
+      warning = '🔥 Burning — additional damage incoming!';
+    }
+  }
+
   return {
+    nextTurn,
+    warning,
     dungeon: DUNGEON,
     playerHP: journal.playerHP,
     playerMaxHP: PLAYER_MAX_HP,
