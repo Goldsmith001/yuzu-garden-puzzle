@@ -10,57 +10,97 @@ const backgrounds = {
   3: 'assets/garden/level-3.webp',
   4: 'assets/garden/level-4.webp'
 };
-
-  document.querySelector('.garden-scene').style.backgroundImage =
+document.querySelector('.garden-scene').style.backgroundImage =
   `url("${backgrounds[progress.level] || backgrounds[1]}")`;
- document.getElementById('treeLevel').textContent =
+
+document.getElementById('treeLevel').textContent =
   progress.awaitingTalisman
-    ? 'Lv.1 — Awakening Sealed'
+    ? `Lv.${progress.level} — ${
+        progress.level === 1
+          ? 'Awakening Sealed'
+          : 'Sacred Bloom Sealed'
+      }`
     : `Lv.${progress.level} — ${progress.name}`;
-  document.getElementById('gardenHealthFill').style.width =
-    `${progress.percentage}%`;
 
-  document.getElementById('gardenHealthText').textContent =
-    progress.healthText;
+document.getElementById('gardenHealthFill').style.width =
+  `${progress.percentage}%`;
 
-  let dialogue = '';
-  switch (progress.level) {
-case 1:
-  if (progress.awaitingTalisman) {
+document.getElementById('gardenHealthText').textContent =
+  progress.healthText;
+
+let dialogue = '';
+
+switch (progress.level) {
+
+  case 1:
+
+    if (progress.awaitingTalisman) {
+
+      dialogue =
+        'The sacred wood has gathered enough strength, ' +
+        'but a fragment of its spiritual power is still missing. ' +
+        'Perhaps Gakuro holds the answer.';
+
+    } else if (progress.hp === 0) {
+
+      dialogue =
+        'A small spark of life still remains within the sacred wood. Our journey begins here.';
+
+    } else if (progress.percentage < 50) {
+
+      dialogue =
+        'Can you feel it? The sacred wood is slowly responding to your meditation.';
+
+    } else {
+
+      dialogue =
+        'The sacred roots are awakening. Soon, we may witness a miracle!';
+
+    }
+
+    break;
+
+  case 2:
+
+    if (progress.awaitingTalisman) {
+
+      dialogue =
+        'The sacred branches are ready to blossom, ' +
+        'but their spiritual power is still incomplete. ' +
+        'We must seek the Talisman of Sacred Bloom ' +
+        'within the Sunken Sanctuary.';
+
+    } else {
+
+      dialogue =
+        'Look! New life has emerged from the sacred wood. ' +
+        'Your devotion has awakened the Yuzu Tree.';
+
+    }
+
+    break;
+
+  case 3:
+
     dialogue =
-      'The sacred wood has gathered enough strength, ' +
-      'but a fragment of its spiritual power is still missing. ' +
-      'Perhaps Gakuro holds the answer.';
-  } else if (progress.hp === 0) {
-        dialogue =
-          'A small spark of life still remains within the sacred wood. Our journey begins here.';
-      } else if (progress.percentage < 50) {
-        dialogue =
-          'Can you feel it? The sacred wood is slowly responding to your meditation.';
-      } else {
-        dialogue =
-          'The sacred roots are awakening. Soon, we may witness a miracle!';
-      }
-      break;
-    case 2:
-      dialogue =
-        'Look! New life has emerged from the sacred wood. Your devotion has awakened the Yuzu Tree.';
-      break;
+      'The sacred blossoms have returned. Their fragrance carries hope throughout our town.';
 
-    case 3:
-      dialogue =
-        'The sacred blossoms have returned. Their fragrance carries hope throughout our town.';
-      break;
+    break;
 
-    case 4:
-      dialogue =
-        'We did it! The Sacred Yuzu Tree stands once more. Our town is finally under its protection.';
-      break;
-  }
+  case 4:
 
-  document.getElementById('koharuDialogue').textContent =
-    dialogue;
+    dialogue =
+      'We did it! The Sacred Yuzu Tree stands once more. Our town is finally under its protection.';
+
+    break;
 }
+
+document.getElementById('koharuDialogue').textContent =
+  dialogue;
+
+}
+
+// Return to puzzle
 // Return to puzzle
 
 document.getElementById('returnToPuzzle')
