@@ -25,10 +25,10 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
     const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY)) || {};
     journal.playerHP = Number.isSafeInteger(journal.playerHP)
       ? Math.max(0, Math.min(PLAYER_MAX_HP, journal.playerHP)) : PLAYER_MAX_HP;
-    journal.bossHP = Number.isSafeInteger(journal.bossHP)
-      ? Math.max(0, Math.min(BOSS_MAX_HP, journal.bossHP)) : BOSS_MAX_HP;
-    journal.battleEffect = journal.bossHP === 0 || journal.playerHP === 0
-      ? null : YuzuEnchantments.normalizeActive(journal.battleEffect);
+    journal[BOSS_KEY] = Number.isSafeInteger(journal[BOSS_KEY])
+      ? Math.max(0, Math.min(BOSS_MAX_HP, journal[BOSS_KEY])) : BOSS_MAX_HP;
+    journal[EFFECT_KEY] = journal[BOSS_KEY] === 0 || journal.playerHP === 0
+      ? null : YuzuEnchantments.normalizeActive(journal[EFFECT_KEY]);
     return journal;
   }
 
@@ -40,10 +40,10 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
     const journal = readJournal();
     return {
       playerHP: journal.playerHP, playerMaxHP: PLAYER_MAX_HP,
-      bossHP: journal.bossHP, bossMaxHP: BOSS_MAX_HP,
+      bossHP: journal[BOSS_KEY], bossMaxHP: BOSS_MAX_HP,
       weapons: journal.weapons || [], fruits: journal.fruits || {},
-      battleEffect: journal.battleEffect,
-      victory: journal.bossHP === 0, defeated: journal.playerHP === 0
+      battleEffect: journal[EFFECT_KEY],
+      victory: journal[BOSS_KEY] === 0, defeated: journal.playerHP === 0
     };
   }
 
@@ -52,9 +52,9 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
   function attack(index) {
     if (!YuzuExploration.getStatus().complete) return 'The final chamber has not been reached.';
     const journal = readJournal();
-    if (!journal.dungeonGateUnlocked) return 'The sacred gate is still locked.';
+    if (!journal[GATE_KEY]) return 'The sacred gate is still locked.';
     if (journal.playerHP === 0) return 'You need to recover your health.';
-    if (journal.bossHP === 0) return 'The boss has already been defeated.';
+    if (journal[BOSS_KEY] === 0) return 'The boss has already been defeated.';
 
     const weapon = journal.weapons?.[index];
     if (!Number.isSafeInteger(index) || index < 0 || !weapon ||
@@ -62,15 +62,15 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
     if (!Object.hasOwn(YuzuItems.grades, weapon.grade)) return 'Unknown weapon.';
     const grade = YuzuItems.grades[weapon.grade];
 
-    const damage = Math.min(journal.bossHP, grade.damage);
+    const damage = Math.min(journal[BOSS_KEY], grade.damage);
     const messages = [`You dealt ${damage} damage!`];
-    journal.bossHP -= damage;
+    journal[BOSS_KEY] -= damage;
 
     const coating = YuzuEnchantments.fromWeapon(weapon);
     if (coating) {
       const info = YuzuEnchantments.describe(coating);
-      if (journal.battleEffect) messages.push('Previous enchantment replaced.');
-      journal.battleEffect = { ...coating, remaining: info.turns };
+      if (journal[EFFECT_KEY]) messages.push('Previous enchantment replaced.');
+      journal[EFFECT_KEY] = { ...coating, remaining: info.turns };
       delete weapon.coating;
       delete weapon.poisonGrade;
       messages.push(`${info.icon} ${info.name} activated!`);
@@ -81,7 +81,7 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
 
     // One active enchantment at a time. Tick on activation and each
     // subsequent attack, including attacks made with another weapon.
-    const active = journal.battleEffect;
+    const active = journal[EFFECT_KEY];
     if (active) {
       const info = YuzuEnchantments.describe(active);
       if (info.type === 'oil') {
@@ -89,22 +89,22 @@ const BOSS_DAMAGE = DUNGEON === 2 ? 8 : 5;
         journal.playerHP += healed;
         messages.push(`${info.icon} Sacred Yuzu Oil restored ${healed} HP.`);
       } else {
-        const bonus = Math.min(journal.bossHP, info.amount);
-        journal.bossHP -= bonus;
+        const bonus = Math.min(journal[BOSS_KEY], info.amount);
+        journal[BOSS_KEY] -= bonus;
         if (bonus > 0) messages.push(`${info.icon} ${info.name}: +${bonus} damage.`);
       }
       active.remaining--;
       if (active.remaining === 0) {
-        journal.battleEffect = null;
+        journal[EFFECT_KEY] = null;
         messages.push(`${info.name} expired.`);
       }
     }
 
     // The enemy cannot counterattack if the weapon or a coating defeated it.
-    if (journal.bossHP > 0) {
+    if (journal[BOSS_KEY] > 0) {
       journal.playerHP = Math.max(0, journal.playerHP - BOSS_DAMAGE);
     }
-    if (journal.bossHP === 0 || journal.playerHP === 0) journal.battleEffect = null;
+    if (journal[BOSS_KEY] === 0 || journal.playerHP === 0) journal[EFFECT_KEY] = null;
 
     try {
       saveJournal(journal);
