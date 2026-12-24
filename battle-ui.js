@@ -109,8 +109,10 @@ function updateBattle(message = '') {
     : '';
 
   renderBattleWeapons(status);
-  renderBattleFruits(status);
-  renderBattleHoney(status);
+renderBattleFruits(status);
+renderBattleHoney(status);
+renderCombatSummary(status, message);
+
 if (status.victory) {
 
   const victoryMessage = status.dungeon === 2
