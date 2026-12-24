@@ -41,17 +41,19 @@ const YuzuExploration = (() => {
       ? 'dungeonGateUnlocked'
       : `dungeon${dungeon}GateUnlocked`;
   }
-  function isBossDefeated(journal, dungeon) {
+function isBossDefeated(journal, dungeon) {
 
-  if (dungeon === 1) {
-    return journal.bossHP === 0;
+  switch (dungeon) {
+    case 1:
+      return journal.bossHP === 0;
+    case 2:
+      return journal.shigureHP === 0;
+    case 3:
+      return journal.kagariHP === 0;
+    default:
+      return false;
   }
 
-  if (dungeon === 2) {
-    return journal.shigureHP === 0;
-  }
-
-  return false;
 }
 function normalizeSearchReward(saved) {
 
@@ -517,8 +519,7 @@ journal[getStateKey(dungeon)] = state;
 
   const journal = readJournal();
   const now = Date.now();
-
-    if (dungeon !== 1 && dungeon !== 2) {
+if (dungeon !== 1 && dungeon !== 2 && dungeon !== 3) {
   return 'Searching is not available here yet.';
 }
   if (journal[getGateKey(dungeon)] !== true) {
