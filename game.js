@@ -623,7 +623,6 @@ const puzzleSongs = {
 '054.webp':
   'https://mega.nz/embed/dZ5y0CSb#T7LzWpdKvAdRdaU9coUBBe0X7k7llJ3Yc7p7LbAXnPk!1v1c'
 };
-};
 
 function updateStats() {
   $('moves').textContent = moves;
