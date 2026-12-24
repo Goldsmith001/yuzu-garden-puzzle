@@ -132,6 +132,48 @@ const YuzuCrafting = (() => {
         ingredients: [{ name: mushroom.name, amount: Math.max(1, amount), owned: raw }, { name: 'Torch', amount: 1, owned: torches }],
         available: amount > 0 && torches > 0, reason, grade };
     }
+    if (id.startsWith('honey:')) {
+
+  const grade = id.slice(6);
+
+  const i = weaponGrades.indexOf(grade);
+
+  if (i < 0 || i >= weaponGrades.length - 1) {
+    return null;
+  }
+
+  const nextGrade = weaponGrades[i + 1];
+
+  const owned = count(journal.honey?.[grade]);
+
+  const full =
+    count(journal.honey?.[nextGrade]) >=
+    YuzuItems.inventoryCaps.honey;
+
+  return {
+    id,
+    category: 'Honey',
+    name: YuzuItems.honey[nextGrade].name,
+    output: 1,
+
+    ingredients: [{
+      name: YuzuItems.honey[grade].name,
+      amount: 3,
+      owned
+    }],
+
+    available: owned >= 3 && !full,
+
+    reason: owned < 3
+      ? 'Requires 3 jars of the same grade.'
+      : full
+        ? 'Honey inventory is full for this grade.'
+        : '',
+
+    grade,
+    nextGrade
+  };
+}
     if (id.startsWith('fruit:')) {
       const grade = id.slice(6);
       const i = weaponGrades.indexOf(grade);
@@ -167,7 +209,8 @@ const YuzuCrafting = (() => {
       ...Object.keys(lightRecipes).map(key => `light:${key}`),
       ...grades.map(grade => `cook:${grade}`),
       ...weaponGrades.slice(0, -1).map(grade => `upgrade:${grade}`),
-      ...weaponGrades.slice(0, -1).map(grade => `fruit:${grade}`)
+   ...weaponGrades.slice(0, -1).map(grade => `fruit:${grade}`),
+...weaponGrades.slice(0, -1).map(grade => `honey:${grade}`)
     ].map(id => plan(journal, id));
   }
 
@@ -188,7 +231,15 @@ const YuzuCrafting = (() => {
       updated.mushrooms[p.grade] -= p.output;
       updated.cookedMushrooms[p.grade] += p.output;
       updated.lights.torch--;
-    } else if (p.category === 'Fruits') {
+   } else if (p.category === 'Honey') {
+
+  updated.honey =
+    YuzuItems.normalizeHoney(journal.honey);
+
+  updated.honey[p.grade] -= 3;
+  updated.honey[p.nextGrade]++;
+
+} else if (p.category === 'Fruits') {
       updated.fruits = { ...journal.fruits };
       updated.fruits[p.grade] -= 3;
       updated.fruits[p.nextGrade] = count(updated.fruits[p.nextGrade]) + 1;
