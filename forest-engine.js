@@ -253,6 +253,89 @@ canStart:
     return 'legendary';
   }
 
+ function addForestSupplies(
+  journal,
+  rewards,
+  amount,
+  types = ['mushroom', 'fruit', 'carrot', 'light', 'honey']
+) {
+
+  const caps = YuzuItems.inventoryCaps;
+
+  journal.mushrooms =
+    YuzuItems.normalizeMushrooms(journal.mushrooms);
+
+  journal.honey =
+    YuzuItems.normalizeHoney(journal.honey);
+
+  journal.fruits ||= {};
+  journal.lights ||= {};
+
+  function add(inventory, key, cap, icon, name, color) {
+
+    const count = inventory[key] || 0;
+    const added = count < cap;
+
+    if (added) {
+      inventory[key] = count + 1;
+    }
+
+    rewards.push({ icon, name, color, added });
+  }
+
+  for (let i = 0; i < amount; i++) {
+
+    const type = types[
+      Math.floor(Math.random() * types.length)
+    ];
+
+    const grade = rollGrade();
+
+    if (type === 'mushroom') {
+
+      const item = YuzuItems.mushrooms[grade];
+
+      add(journal.mushrooms, grade, 99,
+        '🍄', item.name, item.color);
+
+    } else if (type === 'fruit') {
+
+      const item = YuzuItems.grades[grade];
+
+      add(journal.fruits, grade, caps.fruits,
+        '🍋', item.fruit, item.color);
+
+    } else if (type === 'carrot') {
+
+      add(journal, 'carrots', caps.carrots,
+        '🥕', 'Carrot', '#E9A45E');
+
+    } else if (type === 'honey') {
+
+      const item = YuzuItems.honey[grade];
+
+      add(journal.honey, grade, caps.honey,
+        '🍯', item.name, item.color);
+
+    } else if (type === 'light') {
+
+      const lightGrades = {
+        common: 'candle',
+        uncommon: 'torch',
+        rare: 'lantern',
+        epic: 'sacredLantern',
+        legendary: 'sacredLantern'
+      };
+
+      const key = lightGrades[grade];
+      const item = YuzuItems.lightSources[key];
+
+      add(journal.lights, key, caps.lights,
+        item.icon, item.name, item.color);
+    }
+  }
+}
+
   function collect() {
 
     const journal = readJournal();
