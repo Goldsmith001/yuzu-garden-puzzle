@@ -5,6 +5,89 @@ battleEffectStatus.id = 'battleEffectStatus';
 battleEffectStatus.setAttribute('role', 'status');
 battleEffectStatus.style.cssText = 'color:#f5dcad;background:#25202be8;border:1px solid #b69a62;border-radius:6px;padding:8px;font-size:14px;line-height:1.4;margin:8px 0';
 battleDialogue.insertAdjacentElement('afterend', battleEffectStatus);
+function renderCombatSummary(status, message = '') {
+
+  let panel =
+    document.getElementById('combatSummary');
+
+  if (!panel) {
+
+    panel = document.createElement('section');
+
+    panel.id = 'combatSummary';
+    panel.setAttribute('aria-live', 'polite');
+
+    panel.innerHTML = `
+      <p id="combatPlayerAction">⚔️ Awaiting your move.</p>
+      <p id="combatBossAction">🐉 Awaiting enemy action.</p>
+      <p id="combatCurrentEffect">Choose a weapon.</p>
+    `;
+
+    document.querySelector('.battle-scene')
+      .appendChild(panel);
+  }
+
+  const playerLine =
+    document.getElementById('combatPlayerAction');
+
+  const bossLine =
+    document.getElementById('combatBossAction');
+
+  const effectLine =
+    document.getElementById('combatCurrentEffect');
+
+  if (message) {
+
+    const boss = message.match(
+      /(?:Gakuro|Shigure) dealt \d+ damage\./
+    );
+
+    const playerMessage = message.replace(
+      /(?:Gakuro|Shigure) dealt \d+ damage\./,
+      ''
+    ).trim();
+
+    playerLine.textContent = `⚔️ ${playerMessage}`;
+
+    bossLine.textContent = boss
+      ? `🐉 ${boss[0]}`
+      : '🐉 No counterattack.';
+
+    playerLine.title = playerMessage;
+  }
+
+  const effects = [];
+
+  if (status.honeyEffect) {
+
+    effects.push(
+      `🍯 Protection: ${status.honeyEffect.remaining} turns`
+    );
+  }
+
+  if (status.battleEffect) {
+
+    const effect =
+      YuzuEnchantments.describe(status.battleEffect);
+
+    if (effect) {
+
+      effects.push(
+        `${effect.icon} ${effect.label}: ${status.battleEffect.remaining} turns`
+      );
+    }
+  }
+
+  effectLine.textContent = status.victory
+    ? '✓ Victory!'
+    : status.defeated
+      ? 'Recover your health.'
+      : effects.length
+        ? effects.join(' · ')
+        : 'Choose your next action.';
+
+  effectLine.title = effectLine.textContent;
+}
 
 function updateBattle(message = '') {
   const status = YuzuBattle.getStatus();
