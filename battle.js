@@ -59,6 +59,8 @@ function getStatus() {
     weapons: journal.weapons || [],
     fruits: journal.fruits || {},
     battleEffect: journal[EFFECT_KEY],
+    honey: journal.honey,
+honeyEffect: journal[HONEY_KEY],
     victory: journal[BOSS_KEY] === 0,
     defeated: journal.playerHP === 0
   };
