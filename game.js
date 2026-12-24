@@ -3034,7 +3034,91 @@ heading.textContent = page.chapter;
 }
 
 // Refresh the journal
+function renderDungeonStats() {
 
+  const container = $('journalDungeonStats');
+
+  if (!container) return;
+
+  const dungeons = [
+    { level: 1, name: 'Gakuro', key: 'bossHP', maxHP: 1000 },
+    { level: 2, name: 'Shigure', key: 'shigureHP', maxHP: 2000 },
+    { level: 3, name: 'Kagari', key: 'kagariHP', maxHP: 3000 }
+  ];
+
+  const treeLevel = YuzuTree.getProgress().level;
+
+  container.innerHTML = dungeons.map(dungeon => {
+
+    const level = dungeon.level;
+
+    const hp = journalData[dungeon.key] ?? dungeon.maxHP;
+
+    const stateKey = level === 1
+      ? 'exploration'
+      : `dungeon${level}Exploration`;
+
+    const state = YuzuExploration.normalize(
+      journalData[stateKey], level
+    );
+
+    const total = YuzuExploration.getTotalTime(level);
+
+    const elapsed = state.startedAt && state.endsAt
+      ? Math.max(0,
+          Math.min(Date.now(), state.endsAt) - state.startedAt
+        )
+      : 0;
+
+    const remaining = Math.max(0, state.remainingMs - elapsed);
+
+    const percentage = Math.floor(
+      Math.max(0, Math.min(100, (1 - remaining / total) * 100))
+    );
+
+    const gateKey = level === 1
+      ? 'dungeonGateUnlocked'
+      : `dungeon${level}GateUnlocked`;
+
+    const status = hp === 0
+      ? '✓ Guardian purified'
+      : treeLevel < level
+        ? '🔒 Undiscovered'
+        : !journalData[gateKey]
+          ? '🔒 Gate sealed'
+          : 'Guardian undefeated';
+
+    return `
+      <div class="dungeon-stat-card">
+
+        <strong>Dungeon ${['I', 'II', 'III'][level - 1]}
+          — ${dungeon.name}</strong>
+
+        <p>${status}</p>
+
+        <small>Exploration: ${percentage}%</small>
+
+        <div class="dungeon-stat-track">
+          <div style="width:${percentage}%"></div>
+        </div>
+
+        <small>Guardian HP: ${hp} / ${dungeon.maxHP}</small>
+
+      </div>
+    `;
+
+  }).join('') + `
+
+    <div class="dungeon-stat-card locked">
+      🔒 Dungeon IV — Undiscovered
+    </div>
+
+    <div class="dungeon-stat-card locked">
+      🔒 Dungeon V — Undiscovered
+    </div>
+
+  `;
+}
 function updateJournal() {
   
   renderDuckJournal();
