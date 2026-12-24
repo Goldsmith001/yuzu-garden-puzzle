@@ -34,42 +34,43 @@ function updateDungeon() {
   try {
     const journal = readDungeonJournal();
 
- if (journal[GATE_KEY] === true) {
-     if (DUNGEON === 1 && journal.bossHP === 0) {
+    if (journal[GATE_KEY] === true) {
 
-  dialogue.textContent =
-    'Do you feel it? The darkness has finally lifted. ' +
-    'There may still be forgotten things hidden among these ruins. ' +
-  'Now that Gakuro is gone, we can search them without fear.';
+      if (DUNGEON === 1 && journal.bossHP === 0) {
 
-} else if (DUNGEON === 2 && journal.shigureHP === 0) {
+        dialogue.textContent =
+          'The darkness has finally lifted. ' +
+          'Now that Gakuro is gone, we can search these ruins safely.';
 
-  dialogue.textContent =
-    'Look how peaceful the sanctuary has become. ' +
-    'Shigure is finally free, and the sacred waters ' +
-    'are flowing once more. ' +
-    'We can now search these ruins safely.';
-} else if (DUNGEON === 3 && journal.kagariHP === 0) {
+      } else if (DUNGEON === 2 && journal.shigureHP === 0) {
 
-  dialogue.textContent =
-    'The sacred flames are peaceful once more. ' +
-    'Kagari is finally free from his endless duty. ' +
-    'Perhaps new life will emerge from these ashes. ' +
-    'We can now search the sanctuary safely.';
+        dialogue.textContent =
+          'Shigure is finally free, and the sacred waters ' +
+          'are flowing once more. We can now search these ruins safely.';
 
-} else {
-  dialogue.textContent =
-    'The seal has been broken. ' +
-}
+      } else if (DUNGEON === 3 && journal.kagariHP === 0) {
+
+        dialogue.textContent =
+          'The sacred flames are peaceful once more. ' +
+          'Kagari is finally free from his endless duty. ' +
+          'We can now search the sanctuary safely.';
+
+      } else {
+
+        dialogue.textContent =
+          'The seal has been broken. ' +
+          'We can now venture into the forgotten depths.';
+
+      }
 
       unlockButton.textContent = 'Gate Unlocked';
       unlockButton.disabled = true;
     }
+
   } catch (error) {
     console.error('Could not load dungeon:', error);
   }
 }
-
 // Unlock the sacred gate
 
 function unlockDungeonGate() {
