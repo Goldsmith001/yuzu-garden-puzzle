@@ -150,7 +150,15 @@ if (honeyEffect) {
     messages.push('The honey protection has expired.');
   }
 }
+const bossName = DUNGEON === 2
+  ? 'Shigure'
+  : 'Gakuro';
 
+messages.push(
+  `${bossName} dealt ${
+    Math.min(journal.playerHP, incomingDamage)
+  } damage.`
+);
 journal.playerHP = Math.max(
   0,
   journal.playerHP - incomingDamage
