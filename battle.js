@@ -151,7 +151,14 @@ journal[BOSS_KEY] -= damage;
         journal.playerHP += healed;
         messages.push(`${info.icon} Sacred Yuzu Oil restored ${healed} HP.`);
       } else {
-        const bonus = Math.min(journal[BOSS_KEY], info.amount);
+      const enchantmentDamage = barrierActive
+  ? Math.ceil(info.amount * 0.5)
+  : info.amount;
+
+const bonus = Math.min(
+  journal[BOSS_KEY],
+  enchantmentDamage
+);
         journal[BOSS_KEY] -= bonus;
         if (bonus > 0) messages.push(`${info.icon} ${info.name}: +${bonus} damage.`);
       }
@@ -164,7 +171,14 @@ journal[BOSS_KEY] -= damage;
 
     // The enemy cannot counterattack if the weapon or a coating defeated it.
     if (journal[BOSS_KEY] > 0) {
-      let incomingDamage = BOSS_DAMAGE;
+    let incomingDamage = BOSS_DAMAGE;
+
+if (DUNGEON === 1 && turn % 5 === 0) {
+
+  incomingDamage = BOSS_DAMAGE * 2;
+
+  messages.push('💥 Gakuro unleashed Crushing Strike!');
+}
 
 const honeyEffect = journal[HONEY_KEY];
 
