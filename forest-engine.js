@@ -1,0 +1,307 @@
+// Hidden Forest expedition system
+
+const YuzuForest = (() => {
+
+  const JOURNAL_KEY = 'yuzuyuGardenJournal';
+  const DURATION = 4 * 60 * 60 * 1000;
+
+  function dayKey(time = Date.now()) {
+    const date = new Date(time);
+
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  function normalize(saved = {}) {
+
+    const startedAt =
+      Number.isSafeInteger(saved?.startedAt) &&
+      saved.startedAt > 0 &&
+      saved.startedAt <= 8640000000000000
+        ? saved.startedAt
+        : 0;
+
+    return {
+      introSeen: saved?.introSeen === true,
+
+      lastDay: startedAt
+        ? dayKey(startedAt)
+        : typeof saved?.lastDay === 'string'
+          ? saved.lastDay
+          : '',
+
+      startedAt
+    };
+  }
+
+  function readJournal() {
+    return JSON.parse(
+      localStorage.getItem(JOURNAL_KEY)
+    ) || {};
+  }
+
+  function saveJournal(journal, state) {
+
+    journal.forestExpedition = state;
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(journal)
+    );
+  }
+
+  function getStatus() {
+
+    const journal = readJournal();
+    const state = normalize(journal.forestExpedition);
+    const now = Date.now();
+
+    const remainingMs = state.startedAt
+      ? Math.max(0, state.startedAt + DURATION - now)
+      : 0;
+
+    const active =
+      state.startedAt > 0 && remainingMs > 0;
+
+    const ready =
+      state.startedAt > 0 && remainingMs === 0;
+
+    const nextReset = new Date(now);
+    nextReset.setHours(24, 0, 0, 0);
+
+    return {
+      introSeen: state.introSeen,
+      active,
+      ready,
+      remainingMs,
+
+      canStart:
+        !state.startedAt &&
+        state.lastDay !== dayKey(now),
+
+      nextResetMs: nextReset.getTime() - now,
+
+      percentage: state.startedAt
+        ? Math.max(0, Math.min(
+            100,
+            (1 - remainingMs / DURATION) * 100
+          ))
+        : 0
+    };
+  }
+
+  function finishIntro() {
+
+    const journal = readJournal();
+    const state = normalize(journal.forestExpedition);
+
+    state.introSeen = true;
+
+    saveJournal(journal, state);
+  }
+
+  function start() {
+
+    const journal = readJournal();
+    const state = normalize(journal.forestExpedition);
+    const now = Date.now();
+
+    if (state.startedAt) {
+      return 'An expedition is already awaiting completion.';
+    }
+
+    if (state.lastDay === dayKey(now)) {
+      return 'Return tomorrow for another expedition.';
+    }
+
+    if (!state.introSeen) {
+      return 'Complete the forest introduction first.';
+    }
+
+    state.startedAt = now;
+    state.lastDay = dayKey(now);
+
+    saveJournal(journal, state);
+
+    return null;
+  }
+
+  // Forest-specific rarity chances
+
+  function rollGrade() {
+
+    const roll = Math.random() * 100;
+
+    if (roll < 60) return 'common';
+    if (roll < 85) return 'uncommon';
+    if (roll < 95) return 'rare';
+    if (roll < 99) return 'epic';
+
+    return 'legendary';
+  }
+
+  function collect() {
+
+    const journal = readJournal();
+    const state = normalize(journal.forestExpedition);
+
+    if (
+      !state.startedAt ||
+      Date.now() < state.startedAt + DURATION
+    ) {
+      return {
+        error: 'The expedition is not finished.',
+        rewards: []
+      };
+    }
+
+    const caps = YuzuItems.inventoryCaps;
+
+    journal.mushrooms =
+      YuzuItems.normalizeMushrooms(journal.mushrooms);
+
+    journal.honey =
+      YuzuItems.normalizeHoney(journal.honey);
+
+    journal.fruits ||= {};
+    journal.lights ||= {};
+    journal.weapons ||= [];
+
+    const rewards = [];
+
+    function addStack(inventory, key, cap, item) {
+
+      const count = inventory[key] || 0;
+      const added = count < cap;
+
+      if (added) {
+        inventory[key] = count + 1;
+      }
+
+      rewards.push({ ...item, added });
+    }
+
+    const types = [
+      'mushroom',
+      'fruit',
+      'carrot',
+      'light',
+      'honey'
+    ];
+
+    // Three random supplies
+
+    for (let i = 0; i < 3; i++) {
+
+      const type = types[
+        Math.floor(Math.random() * types.length)
+      ];
+
+      const grade = rollGrade();
+
+      if (type === 'mushroom') {
+
+        const item = YuzuItems.mushrooms[grade];
+
+        addStack(journal.mushrooms, grade, 99, {
+          icon: '🍄',
+          name: item.name,
+          color: item.color
+        });
+
+      } else if (type === 'fruit') {
+
+        const item = YuzuItems.grades[grade];
+
+        addStack(journal.fruits, grade, caps.fruits, {
+          icon: '🍋',
+          name: item.fruit,
+          color: item.color
+        });
+
+      } else if (type === 'carrot') {
+
+        addStack(journal, 'carrots', caps.carrots, {
+          icon: '🥕',
+          name: 'Carrot',
+          color: '#E9A45E'
+        });
+
+      } else if (type === 'honey') {
+
+        const item = YuzuItems.honey[grade];
+
+        addStack(journal.honey, grade, caps.honey, {
+          icon: '🍯',
+          name: item.name,
+          color: item.color
+        });
+
+      } else {
+
+        const lightGrades = {
+          common: 'candle',
+          uncommon: 'torch',
+          rare: 'lantern',
+          epic: 'sacredLantern',
+          legendary: 'sacredLantern'
+        };
+
+        const key = lightGrades[grade];
+        const item = YuzuItems.lightSources[key];
+
+        addStack(journal.lights, key, caps.lights, {
+          icon: item.icon,
+          name: item.name,
+          color: item.color
+        });
+      }
+    }
+
+    // Fourth reward — guaranteed Wooden Sword
+
+    const sword = YuzuItems.grades.common;
+
+    const added =
+      journal.weapons.length < caps.weapons;
+
+    if (added) {
+
+      journal.weapons.push({
+        grade: 'common',
+        uses: sword.uses
+      });
+    }
+
+    rewards.push({
+      icon: '🗡️',
+      name: sword.weapon,
+      color: sword.color,
+      guaranteed: true,
+      added
+    });
+
+    // Complete expedition without resetting daily limit
+
+    state.startedAt = 0;
+
+    saveJournal(journal, state);
+
+    return {
+      error: null,
+      rewards
+    };
+  }
+
+  return {
+    normalize,
+    getStatus,
+    finishIntro,
+    start,
+    collect
+  };
+
+})();
