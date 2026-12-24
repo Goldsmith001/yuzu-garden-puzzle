@@ -94,6 +94,81 @@
     </button>
 
   </dialog>
+  <dialog id="forestEncounterDialog">
+
+  <h2 id="forestEncounterTitle">
+    A Mysterious Encounter
+  </h2>
+
+  <div id="forestEncounterArtwork"></div>
+
+  <p id="forestEncounterDialogue"></p>
+
+  <div id="forestEncounterCombat" hidden>
+
+    <p id="forestEnemyHP"></p>
+
+    <div class="forest-track">
+      <div id="forestEnemyFill"></div>
+    </div>
+
+    <p id="forestPlayerHP"></p>
+
+    <div class="forest-track">
+      <div id="forestPlayerFill"></div>
+    </div>
+
+    <div class="forest-combat-summary">
+      <p id="forestPlayerAction">
+        ⚔️ Awaiting your move.
+      </p>
+
+      <p id="forestEnemyAction">
+        Awaiting enemy action.
+      </p>
+
+      <p id="forestCombatEffects">
+        Choose your next action.
+      </p>
+    </div>
+
+    <h3>Weapons</h3>
+
+    <div id="forestBattleWeapons"
+         class="forest-battle-items">
+    </div>
+
+    <h3>Honey</h3>
+
+    <div id="forestBattleHoney"
+         class="forest-battle-items">
+    </div>
+
+    <h3>Yuzu Fruits</h3>
+
+    <div id="forestBattleFruits"
+         class="forest-battle-items">
+    </div>
+
+  </div>
+
+  <div class="forest-encounter-controls">
+
+    <button id="forestEncounterCollect" hidden>
+      Investigate
+    </button>
+
+    <button id="forestEncounterLater">
+      Return Later
+    </button>
+
+    <button id="forestEncounterRetreat">
+      Walk Away
+    </button>
+
+  </div>
+
+</dialog>
 
 </main>
 
