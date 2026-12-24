@@ -1,0 +1,218 @@
+/* Hidden Forest */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #10150f;
+  color: #f5ead5;
+  font-family: Georgia, serif;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.forest-scene {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  max-width: 1800px;
+  margin: auto;
+  padding: 24px 5%;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0,0,0,.25),
+      transparent 35%,
+      rgba(0,0,0,.45)
+    ),
+    url("assets/forest/forest.webp") center / cover no-repeat;
+}
+
+.forest-scene > h1 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(26px, 3vw, 42px);
+  color: #ffe3a2;
+  text-shadow: 0 3px 8px #000;
+}
+
+.forest-panel {
+  width: min(1050px, 100%);
+  margin: 30px auto 0;
+  padding: 24px;
+
+  background: rgba(18, 24, 19, .93);
+  border: 1px solid #b69a62;
+  border-radius: 12px;
+
+  box-shadow: 0 8px 30px #0008;
+}
+
+.forest-panel h3 {
+  color: #e8cc92;
+  margin: 0 0 12px;
+}
+
+#forestDialogue {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.forest-track {
+  height: 18px;
+  overflow: hidden;
+  background: #121810;
+  border: 1px solid #a68e58;
+  border-radius: 10px;
+}
+
+#forestFill {
+  width: 0;
+  height: 100%;
+
+  background: linear-gradient(
+    #c5e696,
+    #6c9849
+  );
+
+  transition: width .4s ease;
+}
+
+#forestTimer {
+  text-align: center;
+  color: #e6d3a4;
+  font-size: 21px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.forest-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+button {
+  background: linear-gradient(
+    #75603d,
+    #463622
+  );
+
+  color: #fff1d2;
+  border: 1px solid #c5a774;
+  border-radius: 7px;
+  padding: 12px 20px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #967649;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Story and reward windows */
+
+dialog {
+  width: min(680px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 25px;
+
+  background: #20271f;
+  color: #f5ead5;
+
+  border: 1px solid #b69a62;
+  border-radius: 14px;
+
+  box-shadow: 0 12px 50px #000b;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, .8);
+  backdrop-filter: blur(5px);
+}
+
+dialog h2 {
+  text-align: center;
+  color: #efd39c;
+}
+
+dialog p {
+  line-height: 1.6;
+}
+
+dialog button {
+  display: block;
+  margin: 20px auto 0;
+}
+
+/* Expedition loot */
+
+#forestRewards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.forest-reward-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 155px;
+  padding: 12px;
+
+  background: #161c15;
+  border: 1px solid #b69a62;
+  border-radius: 9px;
+
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.forest-reward-icon {
+  font-size: 36px;
+}
+
+.forest-reward-slot small {
+  color: #c5bca6;
+}
+
+@media (max-width: 600px) {
+
+  .forest-panel {
+    padding: 15px;
+  }
+
+  #forestDialogue {
+    font-size: 16px;
+  }
+
+  #forestRewards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .forest-controls button {
+    flex: 1;
+  }
+}
