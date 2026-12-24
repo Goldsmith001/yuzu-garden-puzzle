@@ -146,7 +146,9 @@ if (journal[GATE_KEY]) {
 
 document.getElementById('returnToGarden')
   .addEventListener('click', () => {
-    window.location.href = 'garden.html';
+window.location.href = DUNGEON === 1
+  ? 'battle.html'
+  : `battle${DUNGEON}.html`;
   });
 
 updateDungeon();
@@ -322,7 +324,17 @@ function showSearchIntro(type) {
     return;
   }
 
-const story = DUNGEON === 2
+const story = DUNGEON === 3
+  ? (type === 'cleansing'
+    ? {
+        title: 'The Crimson Sanctuary',
+        text: 'Kagari is free. Let us search the ashes for forgotten treasures.'
+      }
+    : {
+        title: 'Crystals Among the Ashes',
+        text: 'Our rabbit has discovered sacred crystals beneath the ashes! Each search checkpoint reveals 200 Sacred Crystals.'
+      })
+  : DUNGEON === 2
   ? (
       type === 'cleansing'
         ? {
@@ -598,9 +610,11 @@ function updateExploration() {
     if (explorationPanel.hidden) return;
 
     const status = YuzuExploration.getStatus(DUNGEON);
-const bossDefeated = DUNGEON === 1
-  ? journal.bossHP === 0
-  : journal.shigureHP === 0;
+const bossDefeated =
+  DUNGEON === 1 ? journal.bossHP === 0 :
+  DUNGEON === 2 ? journal.shigureHP === 0 :
+  DUNGEON === 3 ? journal.kagariHP === 0 :
+  false;
 
 document.getElementById('enterBattle').hidden =
   !status.complete || bossDefeated;
