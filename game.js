@@ -1781,7 +1781,22 @@ playerHP: Number.isSafeInteger(saved.playerHP)
      awakeningTalisman:
   saved.awakeningTalisman === true ||
   saved.bossHP === 0,
+shigureHP: Number.isSafeInteger(saved.shigureHP)
+  ? Math.max(0, Math.min(2000, saved.shigureHP))
+  : 2000,
 
+bloomTalisman: saved.bloomTalisman === true,
+
+shigureReward: saved.shigureReward || null,
+
+shigureIntroSeen: saved.shigureIntroSeen === true,
+
+shigureVictorySeen: saved.shigureVictorySeen === true,
+
+shigureBattleEffect:
+  saved.shigureHP === 0 || saved.playerHP === 0
+    ? null
+    : YuzuEnchantments.normalizeActive(saved.shigureBattleEffect),
   puzzles: Number(saved.puzzles) || 0,
   hp: Number(saved.hp) || 0,
   dungeonGateUnlocked: saved.dungeonGateUnlocked === true,
