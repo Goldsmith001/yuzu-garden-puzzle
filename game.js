@@ -3330,6 +3330,7 @@ shigureBattleEffect:
       ...loadItemInventory(journal),
   dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
       dungeon2GateUnlocked: journal.dungeon2GateUnlocked === true,
+      dungeon3GateUnlocked: journal.dungeon3GateUnlocked === true,
       shrineIntroSeen: journal.shrineIntroSeen === true,
       bossIntroSeen: journal.bossIntroSeen === true,
       bossVictorySeen: journal.bossVictorySeen === true,
