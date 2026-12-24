@@ -27,16 +27,30 @@ function updateBattle(message = '') {
 
   renderBattleWeapons(status);
   renderBattleFruits(status);
+if (status.victory) {
 
-  if (message) battleDialogue.textContent = message;
-  if (status.victory) {
-    battleDialogue.textContent = (message ? message + ' ' : '') +
-      'We did it! Gakuro has fallen. I can feel the darkness leaving the sacred roots!';
-    window.dispatchEvent(new Event('gakuroVictory'));
-  } else if (status.defeated) {
-    battleDialogue.textContent = (message ? message + ' ' : '') +
-      'Yuzuyu! Please, recover your strength. We cannot continue like this!';
-  }
+  const victoryMessage = status.dungeon === 2
+    ? 'The curse is broken! Shigure remembers us.'
+    : 'We did it! Gakuro has fallen. I can feel the darkness leaving the sacred roots!';
+
+  battleDialogue.textContent =
+    (message ? message + ' ' : '') + victoryMessage;
+
+  window.dispatchEvent(
+    new Event(
+      status.dungeon === 2
+        ? 'shigureVictory'
+        : 'gakuroVictory'
+    )
+  );
+
+} else if (status.defeated) {
+
+  battleDialogue.textContent =
+    (message ? message + ' ' : '') +
+    'Yuzuyu! Please, recover your strength. We cannot continue like this!';
+
+}
 }
 
 function renderBattleWeapons(status) {
