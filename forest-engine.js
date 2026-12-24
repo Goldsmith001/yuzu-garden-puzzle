@@ -217,6 +217,10 @@ weaponsAtStart:
     }
 
     state.startedAt = now;
+    state.weaponsAtStart =
+  Array.isArray(journal.weapons)
+    ? journal.weapons.length
+    : 0;
     state.lastDay = dayKey(now);
 
     saveJournal(journal, state);
