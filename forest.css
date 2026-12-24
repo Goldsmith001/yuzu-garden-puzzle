@@ -331,3 +331,33 @@ dialog button {
 #forestEncounterRetreat {
   background: #51332e;
 }
+#forestEncounterArtwork {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  max-height: 44vh;
+
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+#forestEncounterArtwork[data-encounter="wolf"] {
+  background-image: url("assets/forest/wolf.webp");
+}
+
+#forestEncounterArtwork[data-encounter="bear"] {
+  background-image: url("assets/forest/bear.webp");
+}
+
+#forestEncounterArtwork[data-encounter="fox"] {
+  background-image: url("assets/forest/fox.webp");
+}
+
+#forestEncounterArtwork[data-encounter="beehive"] {
+  background-image: url("assets/forest/beehive.webp");
+}
+
+#forestEncounterArtwork[data-encounter="satchel"] {
+  background-image: url("assets/forest/satchel.webp");
+}
