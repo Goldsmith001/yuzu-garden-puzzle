@@ -1705,9 +1705,13 @@ shigureHoneyBattleEffect:
   lights,
   carrots,
   rabbitAffection,
-  exploration: YuzuExploration.normalize(saved.exploration),
+ exploration: YuzuExploration.normalize(saved.exploration),
+
 dungeon2Exploration:
   YuzuExploration.normalize(saved.dungeon2Exploration, 2),
+
+dungeon3Exploration:
+  YuzuExploration.normalize(saved.dungeon3Exploration, 3),
   rabbitName: typeof saved.rabbitName === 'string'
     ? saved.rabbitName.trim().slice(0, 20)
     : '',
