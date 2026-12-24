@@ -143,35 +143,33 @@ document.getElementById('forestIntroContinue')
   });
 
 // Collect expedition rewards
+function showForestRewards(rewards, title, message) {
 
-collectButton.addEventListener('click', () => {
+  document.getElementById('forestRewardTitle')
+    .textContent = title;
 
-  const result = YuzuForest.collect();
-
-  if (result.error) {
-    alert(result.error);
-    updateForest();
-    return;
-  }
+  document.getElementById('forestRewardDialogue')
+    .textContent = message;
 
   const container =
     document.getElementById('forestRewards');
 
   container.replaceChildren();
 
-  for (const reward of result.rewards) {
+  for (const reward of rewards) {
 
     const slot = document.createElement('div');
 
     slot.className = 'forest-reward-slot';
-
     slot.style.borderColor = reward.color;
 
     const icon = document.createElement('span');
+
     icon.className = 'forest-reward-icon';
     icon.textContent = reward.icon;
 
     const name = document.createElement('strong');
+
     name.textContent = reward.name;
     name.style.color = reward.color;
 
@@ -186,10 +184,28 @@ collectButton.addEventListener('click', () => {
     slot.append(icon, name, info);
 
     container.appendChild(slot);
-
   }
 
-  rewardDialog.showModal();
+  if (!rewardDialog.open) {
+    rewardDialog.showModal();
+  }
+}
+
+collectButton.addEventListener('click', () => {
+
+  const result = YuzuForest.collect();
+
+  if (result.error) {
+    alert(result.error);
+    updateForest();
+    return;
+  }
+
+  showForestRewards(
+    result.rewards,
+    'Expedition Completed!',
+    'Our little adventure was quite fruitful!'
+  );
 
   updateForest();
 
