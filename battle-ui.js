@@ -39,11 +39,11 @@ function renderCombatSummary(status, message = '') {
   if (message) {
 
     const boss = message.match(
-      /(?:Gakuro|Shigure) dealt \d+ damage\./
+   /(?:Gakuro|Shigure|Kagari) dealt \d+ damage\./
     );
 
     const playerMessage = message.replace(
-      /(?:Gakuro|Shigure) dealt \d+ damage\./,
+   /(?:Gakuro|Shigure|Kagari) dealt \d+ damage\./
       ''
     ).trim();
 
