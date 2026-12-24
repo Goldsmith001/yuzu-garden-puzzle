@@ -462,14 +462,12 @@ function finishSearchIntro(dungeon = 1) {
 
   const journal = readJournal();
 
-  if (
-    dungeon !== 1 ||
-    journal.bossHP !== 0 ||
-    journal.dungeonGateUnlocked !== true
-  ) {
-    return false;
-  }
-
+ if (
+  !isBossDefeated(journal, dungeon) ||
+  journal[getGateKey(dungeon)] !== true
+) {
+  return false;
+}
   const state = settle(journal, Date.now(), dungeon);
 
   if (state.remainingMs > 0) {
