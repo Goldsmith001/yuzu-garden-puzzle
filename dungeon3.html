@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<body data-dungeon="2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Sunken Sanctuary</title>
+<link rel="stylesheet" href="dungeon.css?v=shigure1">
+</head>
+
+
+  <main id="dungeonScene" class="dungeon-scene">
+
+    <div class="dungeon-title">
+     <h1>The Sunken Sanctuary</h1>
+<h2>Dungeon II — The Sunken Gate</h2>
+    </div>
+
+    <button id="dungeonGate" 
+      title="Examine the sealed gate"
+      aria-label="Examine the sealed gate">
+    </button>
+
+    <div class="dungeon-dialogue">
+
+      <h3>Koharu</h3>
+
+      <p id="dungeonDialogue">
+  Can you hear the water flowing beneath our feet?
+  These ancient waterways once carried life
+  to the Sacred Yuzu Tree.
+
+  Look at the serpent carved into the gate.
+  I fear its guardian is still waiting beyond the seal.
+
+  We will need another Sacred Key.
+</p>
+
+      <div id="explorationPanel" hidden>
+<h3>Dungeon II — Level 2</h3>
+
+  <div class="exploration-track">
+    <div id="explorationFill"></div>
+  </div>
+
+  <p id="explorationRemaining">
+    Exploration remaining: 30:00
+  </p>
+
+  <p id="lightRemaining">
+    No active light source
+  </p>
+<div id="dungeonSearchPanel" hidden>
+
+  <button id="openDungeonSearch" type="button">
+    Search the Dungeon
+  </button>
+
+  <p id="dungeonSearchText"></p>
+
+</div>
+  <div id="explorationLights"></div>
+        <button id="meetRabbit" type="button" hidden>
+  🐇 A Mysterious Discovery
+</button>
+        <button id="enterBattle" type="button" hidden>
+  Enter the Final Chamber
+</button>
+
+</div>
+      
+      <div class="dungeon-controls">
+        <button id="returnToGarden">Return to Garden</button>
+        <button id="unlockGate">Use Sacred Key</button>
+      </div>
+
+    </div>
+
+    <dialog id="rabbitEncounter">
+
+  <img
+    src="assets/dungeon/rabbit-rescue.webp"
+    alt="Koharu discovering a lost rabbit">
+
+  <div class="rabbit-story">
+
+    <h2>The Lost Companion</h2>
+
+    <h3>Koharu</h3>
+
+    <p>
+      Wait... something is moving among the sacred roots!
+      Oh, you poor little thing. Don't be afraid.
+      You're safe now.
+    </p>
+
+    <p>
+      Look at that golden marking!
+      Perhaps this little creature has been blessed
+      by Yuzuyu herself.
+    </p>
+
+    <p>
+      Let's bring our new friend back to the shrine.
+      Would you like to give it a name?
+    </p>
+
+    <input
+      id="rabbitNameInput"
+      type="text"
+      maxlength="20"
+      placeholder="Your companion's name"
+      autocomplete="off">
+
+    <p id="rabbitNameStatus" role="status"></p>
+
+    <button id="adoptRabbitButton" type="button">
+      Welcome Home
+    </button>
+
+    <button id="rabbitLater" type="button">
+      Return Later
+    </button>
+
+  </div>
+
+</dialog>
+<dialog id="searchIntroDialog">
+
+  <h2 id="searchStoryTitle"></h2>
+
+  <h3>Koharu</h3>
+
+  <p id="searchStoryText"></p>
+
+  <button id="searchIntroSkip" type="button">
+    Skip
+  </button>
+
+  <button id="searchIntroContinue" type="button">
+    Begin Searching
+  </button>
+
+</dialog>
+    <dialog id="searchRewardDialog"
+        aria-labelledby="searchRewardTitle">
+
+  <div class="search-reward-content">
+
+    <h2 id="searchRewardTitle">
+      Search Completed!
+    </h2>
+
+    <div class="search-reward-crystals"
+         aria-hidden="true">
+      <span>💎</span>
+      <span>💎</span>
+      <span>💎</span>
+    </div>
+
+    <h3 id="searchRewardAmount">
+      +100 Sacred Crystals
+    </h3>
+
+    <div id="searchRewardLoot" hidden></div>
+
+    <div id="searchRewardMirror" hidden>
+      🪞 Fragment of the Sacred Mirror discovered!
+    </div>
+
+    <p class="search-reward-dialogue">
+      “The sacred waters have revealed another blessing.”
+    </p>
+
+    <p class="search-reward-speaker">
+      — Koharu
+    </p>
+
+    <div class="search-reward-summary">
+
+      <p>Total Sacred Crystals</p>
+
+      <strong id="searchRewardTotal">
+        0 / 40,000
+      </strong>
+
+      <div class="search-reward-track">
+        <div id="searchRewardFill"></div>
+      </div>
+
+      <p id="searchRewardPercentage">0%</p>
+
+    </div>
+
+    <button id="searchRewardContinue" type="button">
+      Continue
+    </button>
+
+  </div>
+
+</dialog>
+ </main>
+
+<script src="items.js?v=mushrooms1"></script>
+<script src="exploration.js?v=shigure4"></script>
+<script src="tree.js?v=bloom1"></script>
+<script src="dungeon.js?v=shigure2"></script>
+
+</body>
+</html>
