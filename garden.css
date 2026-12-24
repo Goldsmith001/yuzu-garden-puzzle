@@ -311,3 +311,33 @@ body {
     font-size: 16px;
   }
 }
+/* Hidden Forest — Stone lantern entrance */
+
+#enterForest {
+  position: absolute;
+
+  left: 3.5%;
+  top: 26.5%;
+  width: 16%;
+  height: 18%;
+
+  z-index: 12;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+
+  cursor: pointer;
+}
+
+#enterForest:hover,
+#enterForest:active {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+#enterForest:focus-visible {
+  outline: 2px solid #F8E3A5;
+}
