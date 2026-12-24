@@ -144,12 +144,9 @@ if (journal[GATE_KEY]) {
   });
 
 // Return to the garden
-
 document.getElementById('returnToGarden')
   .addEventListener('click', () => {
-window.location.href = DUNGEON === 1
-  ? 'battle.html'
-  : `battle${DUNGEON}.html`;
+    window.location.href = 'garden.html';
   });
 
 updateDungeon();
@@ -845,7 +842,9 @@ document.getElementById('enterBattle')
     if (DUNGEON === 2 && journal.shigureHP !== 0) {
       window.location.href = 'battle2.html';
     }
-
+if (DUNGEON === 3 && journal.kagariHP !== 0) {
+  window.location.href = 'battle3.html';
+}
   });
 
 // Refresh every second
