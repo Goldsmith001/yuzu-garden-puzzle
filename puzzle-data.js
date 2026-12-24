@@ -1,4 +1,3 @@
-
 const labels = {
   '001.webp': 'Spring at School',
   '002.webp': 'Telescope Dreams',
