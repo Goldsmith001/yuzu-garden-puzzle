@@ -244,3 +244,112 @@ encounterButton.addEventListener('click', () => {
   showForestEncounter();
 
 });
+function showForestEncounter() {
+
+  const status = YuzuForest.getStatus();
+  const encounter = status.encounter;
+
+  if (!encounter) return;
+
+  const stories = {
+
+    wolf:
+      'Koharu: Wait! A wolf is blocking our path. ' +
+      'We can drive it away or quietly retreat.',
+
+    bear:
+      'Koharu: Be careful! That enormous bear ' +
+      'does not look particularly friendly.',
+
+    fox:
+      'Koharu: Look at that little fox! ' +
+      'I wonder what it wants to show us.',
+
+    beehive:
+      'Koharu: What a beautiful golden beehive! ' +
+      'Perhaps we can gather some sacred honey.',
+
+    satchel:
+      'Koharu: Someone seems to have forgotten ' +
+      'their satchel beside this old tree.'
+  };
+
+  document.getElementById('forestEncounterTitle')
+    .textContent = encounter.name;
+
+  document.getElementById('forestEncounterDialogue')
+    .textContent = stories[encounter.type];
+
+  const artwork =
+    document.getElementById('forestEncounterArtwork');
+
+  artwork.dataset.encounter = encounter.type;
+  artwork.textContent = encounter.icon;
+
+  const hostile = encounter.maxHP > 0;
+
+  document.getElementById('forestEncounterCombat')
+    .hidden = !hostile;
+
+  document.getElementById('forestEncounterCollect')
+    .hidden = hostile;
+
+  if (hostile) {
+
+    document.getElementById('forestPlayerAction')
+      .textContent = '⚔️ Awaiting your move.';
+
+    document.getElementById('forestEnemyAction')
+      .textContent = 'Awaiting enemy action.';
+
+    renderForestBattle(status);
+  }
+
+  if (!encounterDialog.open) {
+    encounterDialog.showModal();
+  }
+}
+
+// Peaceful discovery
+
+document.getElementById('forestEncounterCollect')
+  .addEventListener('click', () => {
+
+    const result = YuzuForest.resolveEncounter();
+
+    if (result.error) {
+      alert(result.error);
+      return;
+    }
+
+    encounterDialog.close();
+
+    showForestRewards(
+      result.rewards,
+      'Forest Discovery',
+      result.message
+    );
+
+    updateForest();
+  });
+
+// Postpone encounter
+
+document.getElementById('forestEncounterLater')
+  .addEventListener('click', () => {
+
+    encounterDialog.close();
+
+  });
+
+// Avoid encounter permanently
+
+document.getElementById('forestEncounterRetreat')
+  .addEventListener('click', () => {
+
+    YuzuForest.retreatEncounter();
+
+    encounterDialog.close();
+
+    updateForest();
+  });
