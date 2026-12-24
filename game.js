@@ -2905,6 +2905,40 @@ heading.textContent = page.chapter;
     details.appendChild(text);
     container.appendChild(details);
   }
+  
+  if (journalData.dojoTraining?.knightUnlocked) {
+    const details = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = 'The Chronicles of the Shining Knight — Chapter I: An Unexpected Guest';
+    details.appendChild(heading);
+
+    let lastImage = '';
+
+    for (const page of YuzuDojo.knightStoryPages()) {
+      if (page.image !== lastImage) {
+        const title = document.createElement('h4');
+        title.textContent = page.title;
+
+        const image = document.createElement('img');
+        image.src = page.image;
+        image.alt = page.title;
+        image.loading = 'lazy';
+
+        details.append(title, image);
+        lastImage = page.image;
+      }
+
+      const text = document.createElement('p');
+      text.style.whiteSpace = 'pre-wrap';
+      text.textContent = (page.speaker === 'Narrator' ? '' : page.speaker + ': ') +
+        page.text.replaceAll('{playerName}', () => playerName || 'Traveler');
+
+      details.appendChild(text);
+    }
+
+    container.appendChild(details);
+  }
+
 
   if (journalData.dojoTraining?.firstVictory) {
     const details = document.createElement('details');
