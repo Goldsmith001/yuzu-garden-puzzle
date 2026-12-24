@@ -884,3 +884,55 @@
     width: 100%;
   }
 }
+/* Dungeon progression statistics */
+
+#journalDungeonStats {
+  display: grid;
+  gap: 10px;
+}
+
+.dungeon-stat-card {
+  padding: 14px;
+  background: #26232d;
+  border: 1px solid #9a8058;
+  border-radius: 9px;
+  color: #e8dcc4;
+}
+
+.dungeon-stat-card strong {
+  color: #f0d39a;
+  font-size: 17px;
+}
+
+.dungeon-stat-card p {
+  margin: 8px 0;
+  color: #b6ce91;
+  font-size: 14px;
+}
+
+.dungeon-stat-card small {
+  display: block;
+  margin: 6px 0;
+  font-size: 13px;
+  color: #d3c7b1;
+}
+
+.dungeon-stat-track {
+  height: 8px;
+  background: #15141a;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.dungeon-stat-track > div {
+  height: 100%;
+  background: linear-gradient(90deg, #688b45, #b9d180);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.dungeon-stat-card.locked {
+  opacity: 0.65;
+  color: #aca7a0;
+}
