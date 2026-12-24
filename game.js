@@ -1689,6 +1689,7 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 return {
   weapons,
   dojoTraining: YuzuDojo.normalize(saved.dojoTraining),
+  forestExpedition: YuzuForest.normalize(saved.forestExpedition),
   battleEffect: saved.bossHP === 0 || saved.playerHP === 0
     ? null : YuzuEnchantments.normalizeActive(saved.battleEffect),
   fruits,
@@ -1710,6 +1711,7 @@ function loadJournal() {
 const empty = {
   weapons: [],
   dojoTraining: YuzuDojo.normalize(),
+  forestExpedition: YuzuForest.normalize(),
   battleEffect: null,
 fruits: {},
   lights: {},
