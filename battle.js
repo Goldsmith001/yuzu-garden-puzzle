@@ -164,9 +164,11 @@ if (honeyEffect) {
     messages.push('The honey protection has expired.');
   }
 }
-const bossName = DUNGEON === 2
-  ? 'Shigure'
-  : 'Gakuro';
+const bossName = {
+  1: 'Gakuro',
+  2: 'Shigure',
+  3: 'Kagari'
+}[DUNGEON];
 
 messages.push(
   `${bossName} dealt ${
