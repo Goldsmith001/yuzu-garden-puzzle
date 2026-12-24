@@ -936,3 +936,50 @@
   opacity: 0.65;
   color: #aca7a0;
 }
+/* Inventory visual consistency */
+
+#journalInventory .inventory-item,
+#journalQuestItems .quest-item {
+  background: #26232d;
+  border: 1px solid #9a8058;
+  border-radius: 9px;
+  color: #e8dcc4;
+}
+
+#journalInventory .inventory-slot {
+  background: #18171e;
+  box-shadow: inset 0 2px 8px #0005;
+}
+
+#journalInventory .inventory-count {
+  color: #f5e7cc;
+  background: #17151e;
+}
+
+#journalInventory .inventory-name {
+  font-weight: bold;
+  text-shadow: 0 1px 3px #000;
+}
+
+#journalInventory .inventory-action:hover {
+  background: #35303c;
+  box-shadow: 0 0 10px #b69a6233;
+}
+
+#journalQuestItems .quest-item strong {
+  color: #f0d39a;
+}
+
+#journalQuestItems .quest-item p {
+  color: #d3c7b1;
+}
+
+#journalQuestItems .quest-item-icon {
+  background: #18171e;
+  border: 1px solid #9a8058;
+  border-radius: 8px;
+}
+
+#journalQuestItems .quest-item.locked {
+  opacity: 0.65;
+}
