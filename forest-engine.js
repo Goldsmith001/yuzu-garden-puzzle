@@ -715,6 +715,85 @@ function attackEncounter(index) {
     finished: state.encounter === null
   };
 }
+  function useEncounterHoney(grade) {
+
+  const journal = readJournal();
+  const state = normalize(journal.forestExpedition);
+
+  const encounter = state.encounter;
+
+  if (!encounter || encounter.hp <= 0 ||
+      journal.playerHP <= 0) {
+
+    return { error: 'Honey cannot be used right now.' };
+  }
+
+  if (encounter.honeyEffect) {
+    return { error: 'Honey protection is already active.' };
+  }
+
+  journal.honey =
+    YuzuItems.normalizeHoney(journal.honey);
+
+  if (!Object.hasOwn(YuzuItems.honey, grade) ||
+      journal.honey[grade] < 1) {
+
+    return { error: 'No honey available.' };
+  }
+
+  const item = YuzuItems.honey[grade];
+
+  journal.honey[grade]--;
+
+  encounter.honeyEffect = {
+    grade,
+    remaining: item.turns
+  };
+
+  saveJournal(journal, state);
+
+  return {
+    error: null,
+    message: `🍯 ${item.name} activated!`
+  };
+}
+
+function healEncounter(grade) {
+
+  const journal = readJournal();
+  const state = normalize(journal.forestExpedition);
+
+  if (!state.encounter || state.encounter.hp <= 0 ||
+      journal.playerHP <= 0) {
+
+    return { error: 'Cannot heal right now.' };
+  }
+
+  if (!Object.hasOwn(YuzuItems.grades, grade) ||
+      !journal.fruits?.[grade]) {
+
+    return { error: 'No fruit available.' };
+  }
+
+  if (journal.playerHP >= 100) {
+    return { error: 'Health is already full.' };
+  }
+
+  const restored = Math.min(
+    100 - journal.playerHP,
+    YuzuItems.grades[grade].healing
+  );
+
+  journal.playerHP += restored;
+  journal.fruits[grade]--;
+
+  saveJournal(journal, state);
+
+  return {
+    error: null,
+    message: `🍋 Restored ${restored} HP!`
+  };
+}
  return {
   normalize,
   getStatus,
@@ -723,6 +802,9 @@ function attackEncounter(index) {
   collect,
   resolveEncounter,
   retreatEncounter,
-attackEncounter
+  attackEncounter,
+  useEncounterHoney,
+  healEncounter
 };
-  })();
+
+})();
