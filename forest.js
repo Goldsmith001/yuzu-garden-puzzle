@@ -223,3 +223,8 @@ setInterval(updateForest, 1000);
 if (!YuzuForest.getStatus().introSeen) {
   introDialog.showModal();
 }
+encounterButton.addEventListener('click', () => {
+
+  showForestEncounter();
+
+});
