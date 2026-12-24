@@ -3442,11 +3442,23 @@ gakuroReward: journal.gakuroReward || null,
     YuzuPondInvestigation.normalize(
       journal.pondInvestigation
     ),
-
-  awakeningTalisman:
+awakeningTalisman:
   journal.awakeningTalisman === true ||
   journal.bossHP === 0,
-  milestones: {}
+
+milestones: {
+  1: 'Silent Remnant',
+  ...(save.treeHP >= 100 &&
+    (journal.awakeningTalisman === true ||
+     journal.bossHP === 0)
+    ? { 2: 'First Awakening' } : {}),
+  ...(save.treeHP >= 300 &&
+    journal.bloomTalisman === true
+    ? { 3: 'Sacred Bloom' } : {}),
+  ...(save.treeHP >= 600 &&
+    journal.rebirthTalisman === true
+    ? { 4: 'Guardian Reborn' } : {})
+}
 };
     try {
       localStorage.setItem(
