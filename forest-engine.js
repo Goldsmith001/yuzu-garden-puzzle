@@ -85,6 +85,24 @@ function rollEncounter(weapons) {
       String(date.getDate()).padStart(2, '0')
     ].join('-');
   }
+  function normalizeEncounter(saved) {
+
+  if (!saved || !Object.hasOwn(encounters, saved.type)) {
+    return null;
+  }
+
+  const item = encounters[saved.type];
+
+  return {
+    type: saved.type,
+
+    hp: item.hp === 0
+      ? 0
+      : Number.isSafeInteger(saved.hp)
+        ? Math.max(1, Math.min(item.hp, saved.hp))
+        : item.hp
+  };
+}
 
   function normalize(saved = {}) {
 
