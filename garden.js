@@ -82,19 +82,32 @@ switch (progress.level) {
 
     break;
 
-  case 3:
+case 3:
+
+  if (progress.awaitingTalisman) {
 
     dialogue =
-      'The sacred blossoms have returned. Their fragrance carries hope throughout our town.';
+      'The sacred blossoms are flourishing, but the tree ' +
+      'still awaits its final blessing. ' +
+      'Perhaps Kagari guards the secret of rebirth.';
 
-    break;
+  } else {
+
+    dialogue =
+      'The sacred blossoms have returned. ' +
+      'Their fragrance carries hope throughout our town.';
+
+  }
+
+  break;
 
   case 4:
 
-    dialogue =
-      'We did it! The Sacred Yuzu Tree stands once more. Our town is finally under its protection.';
+  dialogue =
+    'We did it! The Sacred Yuzu Tree stands once more. ' +
+    'Our town is finally under its protection.';
 
-    break;
+  break;
 }
 
 document.getElementById('koharuDialogue').textContent =
