@@ -375,10 +375,12 @@ function settle(journal, now, dungeon = 1) {
 
     // Process dungeon searches
 
-if (dungeon === 1) {
- if (settleSearch(state, journal, now, dungeon)) {
+if (isBossDefeated(journal, dungeon)) {
+
+  if (settleSearch(state, journal, now, dungeon)) {
     changed = true;
   }
+
 }
     if (changed) {
       journal[stateKey] = state;
