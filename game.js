@@ -604,13 +604,14 @@ function stopTimer() {
   clearInterval(timer);
   timer = null;
 }
-document.addEventListener('visibilitychange', () => {
+  document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stopTimer();
   } else if (
     started &&
     !solved &&
     !$('gardenOverlay').open &&
+    !$('gardenJournal').open &&
     $('storyIntro').hidden
   ) {
     startTimer();
