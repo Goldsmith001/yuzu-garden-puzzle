@@ -771,17 +771,27 @@ document.getElementById('rabbitLater')
   });
 
 // Enter the boss chamber
+// Enter the boss chamber
 
 document.getElementById('enterBattle')
   .addEventListener('click', () => {
-    if (DUNGEON !== 1 || !canAccessDungeon()) return;
-    const journal = readDungeonJournal();
-   const status = YuzuExploration.getStatus(DUNGEON);
 
-if (!journal[GATE_KEY]) return;
+    if (!canAccessDungeon()) return;
+
+    const journal = readDungeonJournal();
+    const status = YuzuExploration.getStatus(DUNGEON);
+
+    if (!journal[GATE_KEY]) return;
     if (!status.complete) return;
 
-    window.location.href = 'battle.html';
+    if (DUNGEON === 1 && journal.bossHP !== 0) {
+      window.location.href = 'battle.html';
+    }
+
+    if (DUNGEON === 2 && journal.shigureHP !== 0) {
+      window.location.href = 'battle2.html';
+    }
+
   });
 
 // Refresh every second
