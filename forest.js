@@ -20,6 +20,11 @@ const introDialog =
 
 const rewardDialog =
   document.getElementById('forestRewardDialog');
+const encounterButton =
+  document.getElementById('openForestEncounter');
+
+const encounterDialog =
+  document.getElementById('forestEncounterDialog');
 
 // Format expedition countdown
 
@@ -46,6 +51,23 @@ function updateForest() {
   startButton.disabled = !status.canStart;
 
   collectButton.hidden = !status.ready;
+  encounterButton.hidden = !status.encounter;
+
+if (status.encounter) {
+
+  startButton.hidden = true;
+  collectButton.hidden = true;
+
+  forestFill.style.width = '100%';
+
+  forestTimer.textContent = 'A Mysterious Encounter';
+
+  forestDialogue.textContent =
+    'Wait! Something has caught my attention ' +
+    'among the trees. Shall we take a closer look?';
+
+  return;
+}
 
   if (status.active) {
 
@@ -172,11 +194,14 @@ collectButton.addEventListener('click', () => {
   updateForest();
 
 });
-
 document.getElementById('forestRewardContinue')
   .addEventListener('click', () => {
 
     rewardDialog.close();
+
+    if (YuzuForest.getStatus().encounter) {
+      showForestEncounter();
+    }
 
   });
 
