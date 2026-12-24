@@ -115,6 +115,12 @@ function rollEncounter(weapons) {
 
     return {
       introSeen: saved?.introSeen === true,
+      encounter: normalizeEncounter(saved?.encounter),
+
+weaponsAtStart:
+  Number.isSafeInteger(saved?.weaponsAtStart)
+    ? Math.max(0, saved.weaponsAtStart)
+    : null,
 
       lastDay: startedAt
         ? dayKey(startedAt)
