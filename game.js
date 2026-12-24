@@ -3236,6 +3236,22 @@ harutoMushroomsFed:
 bossHP: Number.isSafeInteger(journal.bossHP)
   ? Math.max(0, Math.min(1000, journal.bossHP))
   : 1000,
+      shigureHP: Number.isSafeInteger(journal.shigureHP)
+  ? Math.max(0, Math.min(2000, journal.shigureHP))
+  : 2000,
+
+bloomTalisman: journal.bloomTalisman === true,
+
+shigureReward: journal.shigureReward || null,
+
+shigureIntroSeen: journal.shigureIntroSeen === true,
+
+shigureVictorySeen: journal.shigureVictorySeen === true,
+
+shigureBattleEffect:
+  journal.shigureHP === 0 || journal.playerHP === 0
+    ? null
+    : YuzuEnchantments.normalizeActive(journal.shigureBattleEffect),
   puzzles: journal.puzzles,
   hp: journal.hp,
       ...loadItemInventory(journal),
