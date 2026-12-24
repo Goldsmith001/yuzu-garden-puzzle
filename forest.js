@@ -284,7 +284,7 @@ function showForestEncounter() {
     document.getElementById('forestEncounterArtwork');
 
   artwork.dataset.encounter = encounter.type;
-  artwork.textContent = encounter.icon;
+  artwork.textContent = '';
 
   const hostile = encounter.maxHP > 0;
 
