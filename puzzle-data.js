@@ -52,7 +52,16 @@ const labels = {
 '051.webp': 'The Chapel of Christmas Stars',
 '052.webp': 'Yuzuyu’s Christmas Cabin',
 '053.webp': 'The Reindeer Keeper’s Christmas Eve',
-'054.webp': 'Gifts Beneath the Northern Lights'
+'054.webp': 'Gifts Beneath the Northern Lights',
+'055.webp': 'Yuzuyu’s Midnight Celebration',
+'056.webp': 'The Snow Globe Atelier',
+'057.webp': 'The Christmas Post Office',
+'058.webp': 'A Lantern Among the Stars',
+'059.webp': 'Yuzuyu’s Winter Tea House',
+'060.webp': 'The Holiday Mail Train',
+'061.webp': 'The Crystal Ice Palace',
+'062.webp': 'The New Year Shrine of Lights',
+'063.webp': 'The Winter Yuzu Greenhouse'
 };
 
 const puzzleSongs = {
@@ -215,5 +224,32 @@ const puzzleSongs = {
   'https://mega.nz/embed/gNZ3WKJJ#Bzx8m2kbJqMN1U7nKONTdD5dUtSW9fY3hx-Bd8_dqTc!1v1c',
 
 '054.webp':
-  'https://mega.nz/embed/dZ5y0CSb#T7LzWpdKvAdRdaU9coUBBe0X7k7llJ3Yc7p7LbAXnPk!1v1c'
+  'https://mega.nz/embed/dZ5y0CSb#T7LzWpdKvAdRdaU9coUBBe0X7k7llJ3Yc7p7LbAXnPk!1v1c',
+  
+'055.webp':
+  'https://mega.nz/embed/oNZCgYhT#1TqFrYI-M1k87yP2GB0CzBiZYvpFnJQGfaMxqp_eZks!1v1c',
+
+'056.webp':
+  'https://mega.nz/embed/gUpSUShR#c7BNRJh8OckVX0A9GwakdtBhdrGfWD_n98LItfrZNXg!1v1c',
+
+'057.webp':
+  'https://mega.nz/embed/YQBjkCQQ#Hhj5qEIGVKtHAyDQ-jNjEmv5w3wsoQDtUIywc6j7xHs!1v1c',
+
+'058.webp':
+  'https://mega.nz/embed/lN4h3ZKI#rJ2-XSgNJg81JuLB6tnJLxKOGAtZPT-Wmzzp6PY7fRk!1v1c',
+
+'059.webp':
+  'https://mega.nz/embed/INozXDJK#YvZKG6hFCfRo0Kc1yLO_QtkIfUNjq_WWJXVWsvEftB4!1v1c',
+
+'060.webp':
+  'https://mega.nz/embed/9JwSFK6I#I8XdlcVEkvfpGKzrbYCn_C9RrZSoUQRafRCk2nDRFFE!1v1c',
+
+'061.webp':
+  'https://mega.nz/embed/UJQWSBAQ#8ds1iRrdnRfmb4SISFPJaYpeRQL98W94MnndFRFkLUE!1v1c',
+
+'062.webp':
+  'https://mega.nz/embed/xARwHBRB#WU2CMzqWqMQyjzLwjke64hNZ3u4VwurcvHfdMfL9SuM!1v1c',
+
+'063.webp':
+  'https://mega.nz/embed/0B5lGZgZ#2a2LdEjF8Rzvj2Z8uyg4cAQrO8xIEqaoPAEGQnTCdnI!1v1c'
 };
