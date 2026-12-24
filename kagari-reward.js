@@ -1,9 +1,9 @@
 // One-time Kagari victory reward
 
-const ShigureReward = (() => {
+const KagariReward = (() => {
 
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
-  const REWARD_HP = 50;
+  const REWARD_HP = 75;
 
   function claim() {
 
@@ -11,17 +11,17 @@ const ShigureReward = (() => {
       localStorage.getItem(JOURNAL_KEY)
     ) || {};
 
-    if (journal.shigureHP !== 0) return 0;
+    if (journal.kagariHP !== 0) return 0;
 
     // Already rewarded
 
-    if (journal.shigureReward?.claimed === true) {
-      return journal.shigureReward.amount;
+    if (journal.kagariReward?.claimed === true) {
+      return journal.kagariReward.amount;
     }
 
     // Prepare the reward
 
-    if (!journal.shigureReward) {
+    if (!journal.kagariReward) {
 
       const previousHP = YuzuTree.readHP();
 
@@ -30,7 +30,7 @@ const ShigureReward = (() => {
         previousHP + REWARD_HP
       );
 
-      journal.shigureReward = {
+      journal.kagariReward = {
         targetHP,
         amount: targetHP - previousHP,
         claimed: false
@@ -42,7 +42,7 @@ const ShigureReward = (() => {
       );
     }
 
-    const reward = journal.shigureReward;
+    const reward = journal.kagariReward;
 
     const remaining = Math.max(
       0,
@@ -59,7 +59,7 @@ const ShigureReward = (() => {
 
     reward.claimed = true;
 
-    journal.bloomTalisman = true;
+    journal.rebirthTalisman = true;
 
     journal.hp =
       (Number(journal.hp) || 0) + reward.amount;
