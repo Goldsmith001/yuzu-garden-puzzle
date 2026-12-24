@@ -110,6 +110,25 @@ function hasAwakeningTalisman() {
           complete: false
         };
       }
+      // Lock Level 3 until Sacred Bloom is obtained
+
+if (
+  stage.level === 2 &&
+  !hasBloomTalisman()
+) {
+  return {
+    level: 2,
+    name: stage.name,
+    hp: stage.requiredHP,
+    maxHP: stage.requiredHP,
+    percentage: 100,
+    healthText:
+      `${stage.requiredHP} / ${stage.requiredHP} HP`,
+    awaitingTalisman: true,
+    requiredTalisman: 'Talisman of Sacred Bloom',
+    complete: false
+  };
+}
 
       remainingHP -= stage.requiredHP;
     }
