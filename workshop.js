@@ -1,3 +1,18 @@
+// Sacred Workshop — Interface
+
+function createWorkshop(
+  game,
+  JOURNAL_KEY,
+  renderJournalInventory
+) {
+
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  // =============================================
+  // SACRED WORKSHOP
+  // =============================================
 function craftWorkshopRecipe(recipeId) {
 
   const status = $('workshopStatus');
