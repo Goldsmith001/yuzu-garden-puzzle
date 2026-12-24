@@ -525,6 +525,66 @@ state.startedAt = 0;
       rewards
     };
   }
+  function resolveEncounter() {
+
+  const journal = readJournal();
+  const state = normalize(journal.forestExpedition);
+  const rewards = [];
+
+  if (!state.encounter) {
+    return { error: 'There is no encounter.', rewards };
+  }
+
+  const type = state.encounter.type;
+
+  let message = '';
+
+  if (type === 'fox') {
+
+    addForestSupplies(journal, rewards, 2, ['carrot']);
+
+    message = 'The little fox left us two carrots.';
+
+  } else if (type === 'beehive') {
+
+    addForestSupplies(journal, rewards, 2, ['honey']);
+
+    message = 'We discovered sacred forest honey!';
+
+  } else if (type === 'satchel') {
+
+    addForestSupplies(journal, rewards, 1, ['light']);
+
+    message = 'We found supplies inside the old satchel.';
+
+  } else {
+
+    return {
+      error: 'This encounter requires combat or retreat.',
+      rewards
+    };
+  }
+
+  state.encounter = null;
+
+  saveJournal(journal, state);
+
+  return { error: null, message, rewards };
+}
+
+function retreatEncounter() {
+
+  const journal = readJournal();
+  const state = normalize(journal.forestExpedition);
+
+  if (!state.encounter) return false;
+
+  state.encounter = null;
+
+  saveJournal(journal, state);
+
+  return true;
+}
 function attackEncounter(index) {
 
   const journal = readJournal();
