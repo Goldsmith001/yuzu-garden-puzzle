@@ -2810,10 +2810,28 @@ function renderJournalMilestones() {
     return;
   }
 
-  journalData.milestones[progress.level] =
-    progress.name;
+ const milestoneNames = {
+  1: 'Silent Remnant',
+  2: 'First Awakening',
+  3: 'Sacred Bloom',
+  4: 'Guardian Reborn'
+};
 
+let milestonesChanged = false;
+
+for (let level = 1; level <= progress.level; level++) {
+
+  if (journalData.milestones[level] !== milestoneNames[level]) {
+
+    journalData.milestones[level] = milestoneNames[level];
+    milestonesChanged = true;
+
+  }
+}
+
+if (milestonesChanged) {
   saveJournal();
+}
 
   const names = {
     1: 'Silent Remnant',
