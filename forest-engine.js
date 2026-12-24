@@ -95,6 +95,13 @@ function rollEncounter(weapons) {
 
   return {
     type: saved.type,
+    battleEffect: item.hp > 0
+  ? YuzuEnchantments.normalizeActive(saved.battleEffect)
+  : null,
+
+honeyEffect: item.hp > 0
+  ? YuzuItems.normalizeHoneyEffect(saved.honeyEffect)
+  : null,
 
     hp: item.hp === 0
       ? 0
@@ -133,10 +140,18 @@ weaponsAtStart:
   }
 
   function readJournal() {
-    return JSON.parse(
-      localStorage.getItem(JOURNAL_KEY)
-    ) || {};
-  }
+
+  const journal = JSON.parse(
+    localStorage.getItem(JOURNAL_KEY)
+  ) || {};
+
+  journal.playerHP =
+    Number.isSafeInteger(journal.playerHP)
+      ? Math.max(0, Math.min(100, journal.playerHP))
+      : 100;
+
+  return journal;
+}
 
   function saveJournal(journal, state) {
 
@@ -169,6 +184,15 @@ weaponsAtStart:
 
     return {
       introSeen: state.introSeen,
+      playerHP: journal.playerHP,
+
+weapons: Array.isArray(journal.weapons)
+  ? journal.weapons
+  : [],
+
+honey: YuzuItems.normalizeHoney(journal.honey),
+
+fruits: journal.fruits || {},
       encounter: state.encounter
   ? {
       ...encounters[state.encounter.type],
