@@ -134,7 +134,8 @@ const inventoryCaps = {
   weapons: 30,
   fruits: 20,
   lights: 10,
-  carrots: 99
+  carrots: 99,
+  honey: 20
 };
 
   const dropChances = {
@@ -293,7 +294,9 @@ return {
   mushrooms,
   normalizeMushrooms,
   rollGrade,
-  rollRewards
+  rollRewards,
+  honey,
+normalizeHoney,
 };
 
 })();
