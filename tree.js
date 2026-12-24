@@ -61,7 +61,19 @@ function hasAwakeningTalisman() {
     return false;
   }
 }
- function getProgress(totalHP = readHP()) {
+function hasRebirthTalisman() {
+  try {
+    const journal = JSON.parse(
+      localStorage.getItem('yuzuyuGardenJournal')
+    ) || {};
+
+    return journal.rebirthTalisman === true;
+
+  } catch (error) {
+    return false;
+  }
+}
+  function getProgress(totalHP = readHP()) {
 
   // Lock Level 2 until Gakuro is defeated
 
