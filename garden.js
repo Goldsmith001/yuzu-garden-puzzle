@@ -144,6 +144,9 @@ const selectDungeon1 =
 const selectDungeon2 =
   document.getElementById('selectDungeon2');
 
+const selectDungeon3 =
+  document.getElementById('selectDungeon3');
+
 function openDungeonSelection() {
 
   const journal = JSON.parse(
@@ -165,6 +168,14 @@ function openDungeonSelection() {
       : journal.shigureHP === 0
         ? '✓ Guardian purified — Search available'
         : 'Available';
+  selectDungeon3.disabled = progress.level < 3;
+
+document.getElementById('dungeon3Status')
+  .textContent = progress.level < 3
+    ? '🔒 Requires Sacred Yuzu Tree Lv.3'
+    : journal.kagariHP === 0
+      ? '✓ Guardian purified — Search available'
+      : 'Available';
 
   if (!dungeonSelectDialog.open) {
     dungeonSelectDialog.showModal();
@@ -240,3 +251,10 @@ document.getElementById('enterForest')
     window.location.href = 'forest.html';
 
   });
+selectDungeon3.addEventListener('click', () => {
+
+  if (YuzuTree.getProgress().level < 3) return;
+
+  window.location.href = 'dungeon3.html';
+
+});
