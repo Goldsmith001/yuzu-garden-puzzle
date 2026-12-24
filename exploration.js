@@ -484,16 +484,6 @@ function finishSearchIntro(dungeon = 1) {
 }
   function finishCrystalIntro() {
 
-  const journal = readJournal();
-
-  if (
-    journal.rabbitRescued !== true ||
-    journal.bossHP !== 0 ||
-    journal.dungeonGateUnlocked !== true
-  ) {
-    return false;
-  }
-
   const state = settle(journal, Date.now(), 1);
 
   if (state.remainingMs > 0) {
