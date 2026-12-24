@@ -4,6 +4,77 @@ const YuzuForest = (() => {
 
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
   const DURATION = 4 * 60 * 60 * 1000;
+  const encounters = {
+
+  wolf: {
+    name: 'Forest Wolf',
+    icon: '🐺',
+    hp: 35,
+    damage: 3
+  },
+
+  bear: {
+    name: 'Ancient Forest Bear',
+    icon: '🐻',
+    hp: 80,
+    damage: 7
+  },
+
+  fox: {
+    name: 'The Lost Fox',
+    icon: '🦊',
+    hp: 0,
+    damage: 0
+  },
+
+  beehive: {
+    name: 'Rare Beehive',
+    icon: '🐝',
+    hp: 0,
+    damage: 0
+  },
+
+  satchel: {
+    name: 'Abandoned Satchel',
+    icon: '🎒',
+    hp: 0,
+    damage: 0
+  }
+
+};
+
+function rollEncounter(weapons) {
+
+  let wolf = 0;
+  let bear = 0;
+
+  if (weapons >= 20) {
+    wolf = 25;
+    bear = 15;
+  } else if (weapons >= 15) {
+    wolf = 20;
+    bear = 10;
+  } else if (weapons >= 10) {
+    wolf = 15;
+    bear = 5;
+  } else if (weapons >= 5) {
+    wolf = 10;
+  }
+
+  const roll = Math.random() * 100;
+
+  if (roll < wolf) return 'wolf';
+
+  if (roll < wolf + bear) return 'bear';
+
+  if (roll < wolf + bear + 4) return 'fox';
+
+  if (roll < wolf + bear + 8) return 'beehive';
+
+  if (roll < wolf + bear + 10) return 'satchel';
+
+  return null;
+}
 
   function dayKey(time = Date.now()) {
     const date = new Date(time);
