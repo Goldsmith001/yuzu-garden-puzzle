@@ -1815,6 +1815,29 @@ shigureReward: saved.shigureReward || null,
 shigureIntroSeen: saved.shigureIntroSeen === true,
 
 shigureVictorySeen: saved.shigureVictorySeen === true,
+     kagariHP: Number.isSafeInteger(saved.kagariHP)
+  ? Math.max(0, Math.min(3000, saved.kagariHP))
+  : 3000,
+
+rebirthTalisman: saved.rebirthTalisman === true,
+
+kagariReward: saved.kagariReward || null,
+
+kagariIntroSeen: saved.kagariIntroSeen === true,
+
+kagariVictorySeen: saved.kagariVictorySeen === true,
+
+dungeon3GateUnlocked: saved.dungeon3GateUnlocked === true,
+
+kagariBattleEffect:
+  saved.kagariHP === 0 || saved.playerHP === 0
+    ? null
+    : YuzuEnchantments.normalizeActive(saved.kagariBattleEffect),
+
+kagariHoneyBattleEffect:
+  saved.kagariHP === 0 || saved.playerHP === 0
+    ? null
+    : YuzuItems.normalizeHoneyEffect(saved.kagariHoneyBattleEffect),
 
 shigureBattleEffect:
   saved.shigureHP === 0 || saved.playerHP === 0
