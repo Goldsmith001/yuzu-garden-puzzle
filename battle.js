@@ -180,22 +180,47 @@ if (DUNGEON === 1 && turn % 5 === 0) {
   messages.push('💥 Gakuro unleashed Crushing Strike!');
 }
 
+if (DUNGEON === 3) {
+
+  const flamePhase = turn % 4;
+
+  if (flamePhase === 0) {
+
+    messages.push(
+      '🔥 Kagari ignited Eternal Flame! Burning for 2 turns.'
+    );
+
+  } else if (
+    turn > 4 &&
+    (flamePhase === 1 || flamePhase === 2)
+  ) {
+
+    incomingDamage += 3;
+
+    messages.push('🔥 Burning: +3 damage.');
+  }
+}
+
+// Honey protects against normal and special attacks
+
 const honeyEffect = journal[HONEY_KEY];
 
 if (honeyEffect) {
 
   const item = YuzuItems.honey[honeyEffect.grade];
 
+  const originalDamage = incomingDamage;
+
   incomingDamage = Math.max(
     1,
     Math.min(
-      BOSS_DAMAGE - 1,
-      Math.round(BOSS_DAMAGE * (1 - item.reduction))
+      originalDamage - 1,
+      Math.round(originalDamage * (1 - item.reduction))
     )
   );
 
   messages.push(
-    `🍯 Honey prevented ${BOSS_DAMAGE - incomingDamage} damage.`
+    `🍯 Honey prevented ${originalDamage - incomingDamage} damage.`
   );
 
   honeyEffect.remaining--;
