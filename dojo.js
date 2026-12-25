@@ -33,8 +33,14 @@
   const stage = document.querySelector('.dojo-stage');
   if (s.active) {
     stage.dataset.guardian = String(s.active.dungeon);
+    $('dojoStageTitle').textContent = s.guardianName;
+    $('dojoStageSubtitle').textContent = 'Sacred Guardian Trial';
+    stage.setAttribute('aria-label',s.guardianName);
   } else {
     delete stage.dataset.guardian;
+    $('dojoStageTitle').textContent = 'Sacred Training Hall';
+    $('dojoStageSubtitle').textContent = 'Wooden Training Dummy';
+    stage.setAttribute('aria-label','Sacred Training Hall');
   }
   $('guardianCombatPanel').hidden = !s.active;
   if (!s.active) return;
