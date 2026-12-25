@@ -3793,9 +3793,90 @@ for (const stack of weaponStacks) {
     renderQuestItems();
     renderWorkshop();
 }
+  (() => {
+  const button = document.getElementById('fortuneButton');
+  const dialog = document.getElementById('fortuneDialog');
+  const cards = [...dialog.querySelectorAll('.fortune-card')];
+  const result = document.getElementById('fortuneResult');
+  const countdown = document.getElementById('fortuneCountdown');
+  const close = document.getElementById('fortuneClose');
+  const labels = {
+    bad: 'Bad Luck',
+    normal: 'Normal Luck',
+    good: 'Good Luck'
+  };
+  const symbols = {
+    bad: '☾',
+    normal: '✦',
+    good: '☀'
+  };
+  let timer = null;
+  let selectedCard = 1;
+  function render() {
+    const status = YuzuFortune.getStatus(journalData.fortune);
+    cards.forEach((card, index) => {
+      const revealed = status.active && index === selectedCard;
+      card.disabled = status.active;
+      card.textContent = revealed ? symbols[status.result] : '?';
+      if (revealed) {
+        card.dataset.result = status.result;
+      } else {
+        delete card.dataset.result;
+      }
+    });
+    if (!status.active) {
+      delete result.dataset.result;
+      result.textContent = 'Choose your fortune!';
+      countdown.textContent = '';
+      return;
+    }
+    result.dataset.result = status.result;
+    result.textContent = labels[status.result];
+    const seconds = Math.ceil(status.remainingMs / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds % 3600 / 60);
+    const remaining = seconds % 60;
+    const time = [hours, minutes, remaining]
+      .map(value => String(value).padStart(2, '0'))
+      .join(':');
+    countdown.textContent = `Next fortune in ${time}`;
+  }
+  cards.forEach((card, index) => {
+    card.addEventListener('click', () => {
+      const drawn = YuzuFortune.draw(journalData.fortune);
+      if (!drawn.success) return;
+      const updated = {
+        ...journalData,
+        fortune: drawn.fortune
+      };
+      try {
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(updated));
+        journalData = updated;
+        selectedCard = index;
+        render();
+      } catch (error) {
+        console.error('Could not save fortune:', error);
+        result.textContent = 'Could not save your fortune. Please try again.';
+      }
+    });
+  });
+  button.addEventListener('click', () => {
+    if (dialog.open) return;
+    render();
+    dialog.showModal();
+    clearInterval(timer);
+    timer = setInterval(render, 1000);
+  });
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    clearInterval(timer);
+    timer = null;
+  });
+})();
 // Start the game
 
 updateTreeHealth();
 loadPictures();
 
 })();
+
