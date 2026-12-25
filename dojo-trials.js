@@ -117,12 +117,13 @@ const YuzuDojoTrials = (() => {
       return 'You do not have the required Sacred Seal.';
     }
 
-    journal.guardianTrial = {
-      dungeon,
-      hp: guardian.hp,
-      turns: 0
-    };
-
+   journal.guardianTrial = {
+  dungeon,
+  hp: guardian.hp,
+  turns: 0,
+  battleEffect: null,
+  honeyEffect: null
+};
     save(journal);
 
     return null;
