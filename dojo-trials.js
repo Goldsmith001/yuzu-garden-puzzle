@@ -418,6 +418,101 @@ function attack(index) {
   return messages.join(' ');
 
 }
+  // Healing fruits
+
+function heal(gradeName) {
+
+  const journal = read();
+
+  if (!journal.guardianTrial || journal.playerHP === 0) {
+    return 'No active guardian battle.';
+  }
+
+  if (
+    !Object.hasOwn(YuzuItems.grades, gradeName) ||
+    !journal.fruits?.[gradeName]
+  ) {
+    return 'You do not have this fruit.';
+  }
+
+  if (journal.playerHP >= 100) {
+    return 'Your health is already full.';
+  }
+
+  const grade = YuzuItems.grades[gradeName];
+
+  const restored = Math.min(
+    100 - journal.playerHP,
+    grade.healing
+  );
+
+  journal.playerHP += restored;
+  journal.fruits[gradeName]--;
+
+  try {
+
+    save(journal);
+
+  } catch (error) {
+
+    console.error(error);
+
+    return 'Healing could not be saved. No fruit was consumed.';
+
+  }
+
+  return `🍋 Restored ${restored} HP!`;
+
+}
+
+// Sacred Forest Honey
+
+function useHoney(gradeName) {
+
+  const journal = read();
+  const trial = journal.guardianTrial;
+
+  if (!trial || journal.playerHP === 0) {
+    return 'No active guardian battle.';
+  }
+
+  if (
+    !Object.hasOwn(YuzuItems.honey, gradeName) ||
+    !journal.honey[gradeName]
+  ) {
+    return 'You do not have this honey.';
+  }
+
+  if (trial.honeyEffect) {
+    return 'A honey effect is already active.';
+  }
+
+  const item = YuzuItems.honey[gradeName];
+
+  journal.honey[gradeName]--;
+
+  trial.honeyEffect = {
+    grade: gradeName,
+    remaining: item.turns
+  };
+
+  try {
+
+    save(journal);
+
+  } catch (error) {
+
+    console.error(error);
+
+    return 'Protection could not be saved. No honey was consumed.';
+
+  }
+
+  return `🍯 ${item.name} activated! Enemy damage reduced by ${
+    Math.round(item.reduction * 100)
+  }% for ${item.turns} turns.`;
+
+}
  
   function getStatus() {
 
@@ -436,6 +531,8 @@ return {
   normalize,
   start,
   attack,
+  heal,
+  useHoney,
   getStatus
 };
 
