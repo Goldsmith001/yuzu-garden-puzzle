@@ -30,8 +30,15 @@
   select.disabled = !options.length;
 }
   function renderGuardianCombat(s) {
+  const stage = document.querySelector('.dojo-stage');
+  if (s.active) {
+    stage.dataset.guardian = String(s.active.dungeon);
+  } else {
+    delete stage.dataset.guardian;
+  }
   $('guardianCombatPanel').hidden = !s.active;
   if (!s.active) return;
+  
   $('guardianCombatName').textContent = s.guardianName;
   $('dojoHealthFill').style.width = `${s.bossHP / s.bossMaxHP * 100}%`;
   $('dojoHealthText').textContent = `${s.bossHP} / ${s.bossMaxHP} HP`;
