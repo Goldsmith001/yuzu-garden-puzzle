@@ -92,6 +92,7 @@ function loadLevelProgress() {
       5: Math.max(0, Math.min(pictures.length - 1, Number(saved[5]) || 0))
     };
   } catch (error) {
+    console.error('Could not load level progress:', error);
     return { 3: 0, 4: 0, 5: 0 };
   }
 }
