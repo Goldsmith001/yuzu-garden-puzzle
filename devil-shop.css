@@ -1,0 +1,119 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #f0dfc5;
+  background: #14090d;
+  font-family: Georgia, serif;
+}
+.devil-shop {
+  max-width: 900px;
+  margin: auto;
+  padding: 16px;
+}
+.shop-header {
+  text-align: center;
+}
+.shop-header h1 {
+  margin: 0;
+  color: #e9bd73;
+  font-size: 28px;
+}
+.shop-header p {
+  margin: 6px 0 16px;
+  color: #d78c8c;
+}
+.merchant-scene {
+  max-width: 360px;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  border: 1px solid #a87b45;
+  border-radius: 12px;
+  background: #241015;
+}
+.merchant-scene::before {
+  content: "";
+  display: block;
+  aspect-ratio: 1;
+  background: url('./assets/devil-shop/akuma.webp') center / contain no-repeat;
+}
+.merchant-dialogue {
+  padding: 12px;
+  text-align: center;
+  font-style: italic;
+  line-height: 1.5;
+}
+.shop-stats {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid #795039;
+  border-radius: 8px;
+  background: #241015;
+  text-align: center;
+}
+.shop-stats strong {
+  color: #e9bd73;
+}
+.shop-offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.shop-offer {
+  padding: 12px;
+  border: 1px solid #795039;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #32151d, #1d0d12);
+  text-align: center;
+}
+.shop-item-icon {
+  font-size: 32px;
+}
+.shop-item-name {
+  margin: 8px 0;
+  color: #e9bd73;
+  font-weight: bold;
+}
+.shop-item-description {
+  font-size: 13px;
+  color: #cbb6a5;
+}
+.shop-greed {
+  margin: 8px 0;
+  color: #ed8989;
+  font-size: 12px;
+}
+button {
+  padding: 10px 12px;
+  border: 1px solid #a87b45;
+  border-radius: 6px;
+  background: #531d29;
+  color: #f0dfc5;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: #792b39;
+}
+button:focus-visible {
+  outline: 2px solid #e9bd73;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.shop-offer button {
+  width: 100%;
+}
+#shopStatus {
+  text-align: center;
+  color: #e9bd73;
+  line-height: 1.5;
+}
+#returnToGarden {
+  display: none;
+}
