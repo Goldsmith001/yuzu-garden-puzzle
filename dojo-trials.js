@@ -523,7 +523,8 @@ function useHoney(gradeName) {
     Math.round(item.reduction * 100)
   }% for ${item.turns} turns.`;
 
-  function claimRewards() {
+ }
+function claimRewards() {
   const journal = read();
   if (journal.guardianTrial) return 'Finish the active guardian challenge first.';
   if (!YuzuGuardianRewards.countPending(journal.guardianRewardChest)) {
@@ -539,8 +540,7 @@ function useHoney(gradeName) {
   }
   return `🎁 Claimed ${result.claimedCount} items! ${result.remainingCount} items remaining in the chest.`;
 }
-
-}function getStatus() {
+function getStatus() {
   const journal = read();
   const trial = journal.guardianTrial;
   const guardian = trial ? guardians[trial.dungeon] : null;
@@ -570,7 +570,7 @@ function useHoney(gradeName) {
     active: trial,
     seals: journal.guardianSeals,
     rewardChest: YuzuGuardianRewards.normalize(journal.guardianRewardChest),
-pendingCount: YuzuGuardianRewards.countPending(journal.guardianRewardChest),
+    pendingCount: YuzuGuardianRewards.countPending(journal.guardianRewardChest),
     guardianName: guardian?.name || '',
     bossHP: trial?.hp || 0,
     bossMaxHP: guardian?.hp || 0,
