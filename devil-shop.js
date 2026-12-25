@@ -50,6 +50,8 @@ const YuzuDevilShop = (() => {
     }
   };
     const DAY_MS = 24 * 60 * 60 * 1000;
+    const JOURNAL_KEY = 'yuzuyuGardenJournal';
+  const HP_KEY = 'yuzuyuTreeHP';
   function getDay(now = Date.now()) {
     return Math.floor(now / DAY_MS);
   }
@@ -166,17 +168,47 @@ const YuzuDevilShop = (() => {
     }
     return updated;
   }
+    function loadShop() {
+    try {
+      const raw = localStorage.getItem(JOURNAL_KEY);
+      const journal = JSON.parse(raw);
+      if (!journal || typeof journal !== 'object' ||
+        Array.isArray(journal)) {
+        return {
+          success: false,
+          message: 'Garden Journal is unavailable.'
+        };
+      }
+      const state = normalize(journal.devilShop);
+      if (JSON.stringify(journal.devilShop) !== JSON.stringify(state)) {
+        journal.devilShop = state;
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
+      }
+      return {
+        success: true,
+        state,
+        treeHP: YuzuTree.readHP()
+      };
+    } catch (error) {
+      console.error('Could not load Devil Shop:', error);
+      return {
+        success: false,
+        message: 'Could not load the shop. Please try again.'
+      };
+    }
+  }
   
   function getRefreshTime(now = Date.now()) {
     return (getDay(now) + 1) * DAY_MS;
   }
-   return {
+     return {
     offers,
     normalize,
     getPrice,
     canReceive,
     createRewards,
     applyRewards,
+    loadShop,
     getRefreshTime
   };
 })();
