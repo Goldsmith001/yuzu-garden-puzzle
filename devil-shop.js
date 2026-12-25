@@ -280,6 +280,49 @@ const YuzuDevilShop = (() => {
       return false;
     }
   }
+    function purchase(id, expectedPrice) {
+    const loaded = loadShop();
+    if (!loaded.success) return loaded;
+    try {
+      const oldJournal = localStorage.getItem(JOURNAL_KEY);
+      const oldHP = localStorage.getItem(HP_KEY);
+      const journal = JSON.parse(oldJournal);
+      const treeHP = oldHP === null ? 0 : Number(oldHP);
+      if (!Number.isSafeInteger(treeHP) ||
+        treeHP < 0 || treeHP > YuzuTree.MAX_TOTAL_HP) {
+        return {
+          success: false,
+          message: 'Invalid Sacred Tree HP.'
+        };
+      }
+      const result = preparePurchase(journal, id, expectedPrice, treeHP);
+      if (!result.success) return result;
+      const transaction = {
+        oldJournal,
+        oldHP,
+        newJournal: JSON.stringify(result.journal),
+        newHP: String(result.treeHP)
+      };
+      localStorage.setItem(TRANSACTION_KEY, JSON.stringify(transaction));
+      localStorage.setItem(HP_KEY, transaction.newHP);
+      localStorage.setItem(JOURNAL_KEY, transaction.newJournal);
+      try {
+        localStorage.removeItem(TRANSACTION_KEY);
+      } catch (error) {
+        console.error('Transaction cleanup failed:', error);
+      }
+      return result;
+    } catch (error) {
+      console.error('Devil Shop purchase failed:', error);
+      const recovered = recoverTransaction();
+      return {
+        success: false,
+        message: recovered
+          ? 'Purchase failed. Please try again.'
+          : 'Transaction recovery required. Shop unavailable.'
+      };
+    }
+  }
   function getRefreshTime(now = Date.now()) {
     return (getDay(now) + 1) * DAY_MS;
   }
