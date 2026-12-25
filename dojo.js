@@ -254,9 +254,34 @@
     if (s.firstVictory && !s.storySeen) showStory(true);
     else if (s.knightUnlocked && !s.knightSeen) showStory(true, 'knight');
   }
-
+function guardianAction(action) {
+  try {
+    const s = YuzuDojoTrials.getStatus();
+    if (!s.active) { render(); return; }
+    let message;
+    if (action === 'attack') {
+      const value = $('guardianWeapon').value;
+      if (value === '') return;
+      message = YuzuDojoTrials.attack(Number(value));
+    } else if (action === 'heal') {
+      const grade = $('guardianFruit').value;
+      if (!grade) return;
+      message = YuzuDojoTrials.heal(grade);
+    } else if (action === 'honey') {
+      const grade = $('guardianHoney').value;
+      if (!grade) return;
+      message = YuzuDojoTrials.useHoney(grade);
+    } else return;
+    $('dojoMessage').textContent = message;
+    render();
+  } catch (error) {
+    console.error(error);
+    $('dojoMessage').textContent = 'Guardian action could not be completed.';
+  }
+}
   function strike() {
-    const s = YuzuDojo.getStatus();
+  if (YuzuDojoTrials.getStatus().active) return;
+  const s = YuzuDojo.getStatus();
     if (s.hp === 0) { render(); return; }
     try {
       const result = YuzuDojo.attack(Number(selectedWeapon));
@@ -271,6 +296,9 @@
 
   $('dojoWeapon').addEventListener('change', () => { selectedWeapon = $('dojoWeapon').value; });
   $('dojoAttack').addEventListener('click', strike);
+  $('guardianAttack').addEventListener('click', () => guardianAction('attack'));
+$('guardianHeal').addEventListener('click', () => guardianAction('heal'));
+$('guardianProtect').addEventListener('click', () => guardianAction('honey'));
   $('guardianClaim').addEventListener('click', () => {
   try {
     $('dojoMessage').textContent = YuzuDojoTrials.claimRewards();
