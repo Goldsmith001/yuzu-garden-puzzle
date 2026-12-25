@@ -145,9 +145,13 @@ The Sacred Yuzu Tree is waiting for us!`
       renderPage();
 
       dialog.showModal();
-
     } catch (error) {
       console.error('Shigure victory error:', error);
+      const dialogue = document.getElementById('battleDialogue');
+      if (dialogue) {
+        dialogue.textContent =
+          'Could not load or save victory rewards. Please reload the battle to try again.';
+      }
     }
   }
 
