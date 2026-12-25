@@ -20,7 +20,12 @@ const YuzuFortune = (() => {
     }
     return {
       result: saved.result,
-      drawnAt: saved.drawnAt
+      drawnAt: saved.drawnAt,
+      cardIndex: Number.isInteger(saved.cardIndex)
+        && saved.cardIndex >= 0
+        && saved.cardIndex <= 2
+        ? saved.cardIndex
+        : 1
     };
   }
   function getStatus(saved) {
