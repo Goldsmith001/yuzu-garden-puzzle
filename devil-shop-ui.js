@@ -49,8 +49,31 @@
           Sacrifice ${price} HP
         </button>
       `;
+            card.querySelector('button').addEventListener('click', () => {
+        confirmPurchase(id, name, price, state.day);
+      });
       container.appendChild(card);
     }
     updateCountdown();
+  }
+    function confirmPurchase(id, name, price, day) {
+    const confirmed = window.confirm(
+      `Purchase ${name} for ${price} Sacred Tree HP?\n\n` +
+      `This sacrifice may reduce the Sacred Tree's level.\n` +
+      `The sacrifice cannot be undone.`
+    );
+    if (!confirmed) return;
+    if (Math.floor(Date.now() / 86400000) !== day) {
+      renderShop();
+      showStatus('Daily prices have changed. Please confirm again.');
+      return;
+    }
+    const result = YuzuDevilShop.purchase(id, price);
+    renderShop();
+    if (!result.success) {
+      showStatus(result.message);
+      return;
+    }
+    showStatus(`Akuma: A delightful bargain... ${price} HP sacrificed. Your items await in the Garden Journal.`);
   }
 })();
