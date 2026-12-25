@@ -124,6 +124,7 @@ function renderGuardianPanels() {
     });
     if (![...weaponSelect.options].some(o => o.value === selectedWeapon)) selectedWeapon = '-1';
     weaponSelect.value = selectedWeapon;
+    renderGuardianPanels();
   }
 
   function showStory(first = false, kind = "essence") {
@@ -184,6 +185,15 @@ function renderGuardianPanels() {
 
   $('dojoWeapon').addEventListener('change', () => { selectedWeapon = $('dojoWeapon').value; });
   $('dojoAttack').addEventListener('click', strike);
+  $('guardianClaim').addEventListener('click', () => {
+  try {
+    $('dojoMessage').textContent = YuzuDojoTrials.claimRewards();
+    render();
+  } catch (error) {
+    console.error(error);
+    $('dojoMessage').textContent = 'Guardian rewards could not be claimed.';
+  }
+});
   $('dojoTarget').addEventListener('click', strike);
   $('dojoClaim').addEventListener('click', () => {
     try { $('dojoMessage').textContent = YuzuDojo.claimPending(); render(); }
