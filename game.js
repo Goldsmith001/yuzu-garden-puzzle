@@ -1628,15 +1628,69 @@ gakuroReward: saved.gakuroReward || null,
         YuzuPondInvestigation.normalize(
           saved.pondInvestigation
         ),
+      milestones: saved.milestones || {},
+      ...loadItemInventory(saved)
+    };
+  } catch (error) {
+    return empty;
+  }
+}
 
-    loadItemInventory(
+let journalData = loadJournal();
+window.addEventListener('storage', event => {
+  if (
+    event.storageArea === localStorage &&
+    event.key === JOURNAL_KEY
+  ) {
+    journalData = loadJournal();
+    if ($('gardenJournal').open) {
+      updateJournal();
+    }
+  }
+});
+
+function saveJournal() {
+  try {
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(journalData)
+    );
+  } catch (error) {
+    console.error('Could not save journal:', error);
+  }
+}
+
+// Record completed puzzles
+function recordJournalCompletion(restoredHP) {
+  journalData.puzzles++;
+  if (Number.isFinite(restoredHP)) {
+    journalData.hp += restoredHP;
+  }
+  const picture = pictures[current]?.name;
+  if (picture && !journalData.illustrations.includes(picture)) {
+    journalData.illustrations.push(picture);
+  }
+  const caps = YuzuItems.inventoryCaps;
+  const keyDropChance = {
+    3: 0.10,
+    4: 0.20,
+    5: 0.30
+  };
+  const keyDropped =
+    journalData.sacredKeys < caps.sacredKeys &&
+    Math.random() < (keyDropChance[size] || 0);
+  if (keyDropped) {
+    journalData.sacredKeys++;
+  }
+  const rolled = YuzuItems.rollRewards(size);
+  const rewards = {
+    keyDropped,
     weapon: null,
     fruit: null,
     carrot: false,
     light: null,
     inventoryFull: []
   };
-
   // Weapons
 
   if (rolled.weapon) {
