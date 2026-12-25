@@ -197,7 +197,46 @@ const YuzuDevilShop = (() => {
       };
     }
   }
-  
+    function preparePurchase(journal, id, expectedPrice, treeHP) {
+    if (!Object.hasOwn(offers, id)) {
+      return { success: false, message: 'Unknown offer.' };
+    }
+    const state = normalize(journal.devilShop);
+    const price = getPrice(id, state);
+    if (price !== expectedPrice) {
+      return {
+        success: false,
+        message: 'The price has changed. Please confirm again.'
+      };
+    }
+    if (!Number.isSafeInteger(treeHP) || treeHP < price) {
+      return {
+        success: false,
+        message: 'Not enough Sacred Tree HP.'
+      };
+    }
+    const rewards = createRewards(id);
+    const updated = applyRewards(journal, rewards);
+    if (!updated) {
+      return {
+        success: false,
+        message: 'Not enough inventory space.'
+      };
+    }
+    state.purchases[id] = Math.min(10, state.purchases[id] + 1);
+    state.sacrificedHP = Math.min(
+      Number.MAX_SAFE_INTEGER,
+      state.sacrificedHP + price
+    );
+    updated.devilShop = state;
+    return {
+      success: true,
+      journal: updated,
+      treeHP: treeHP - price,
+      price,
+      rewards
+    };
+  }
   function getRefreshTime(now = Date.now()) {
     return (getDay(now) + 1) * DAY_MS;
   }
