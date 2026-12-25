@@ -8,7 +8,67 @@
   let storyFirst = false;
   let storyKind = "essence";
   const currentPages = () => storyKind === "knight" ? YuzuDojo.knightStoryPages() : YuzuDojo.storyPages();
-
+function renderGuardianPanels() {
+  const s = YuzuDojoTrials.getStatus();
+  const sealList = $('guardianSealList');
+  sealList.replaceChildren();
+  $('guardianSealPanel').hidden = !!s.active;
+  for (const [dungeon, seal] of Object.entries(YuzuGuardianSeals.seals)) {
+    const count = s.seals[dungeon] || 0;
+    const guardian = YuzuDojoTrials.guardians[dungeon];
+    const row = document.createElement('div');
+    row.className = 'guardian-seal-row';
+    const info = document.createElement('div');
+    info.className = 'guardian-seal-info';
+    const name = document.createElement('div');
+    name.className = 'guardian-seal-name';
+    name.textContent = `📜 ${seal.name}`;
+    const details = document.createElement('div');
+    details.textContent = `${guardian.name} · ${guardian.hp} HP`;
+    const owned = document.createElement('div');
+    owned.className = 'guardian-seal-count';
+    owned.textContent = `Owned: ${count}`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dojo-button';
+    button.textContent = 'Summon';
+    button.disabled = true;
+    button.dataset.dungeon = dungeon;
+    info.append(name,details,owned);
+    row.append(info,button);
+    sealList.appendChild(row);
+  }
+  $('guardianChestPanel').hidden = !s.pendingCount || !!s.active;
+  $('guardianChestCount').textContent = `${s.pendingCount} item(s) awaiting collection.`;
+  $('guardianClaim').disabled = !s.pendingCount || !!s.active;
+  const chestItems = $('guardianChestItems');
+  chestItems.replaceChildren();
+  const types = {
+    weapons:'🗡️',
+    fruits:'🍋',
+    mushrooms:'🍄',
+    honey:'🍯'
+  };
+  for (const [type, icon] of Object.entries(types)) {
+    for (const [grade, count] of Object.entries(s.rewardChest[type])) {
+      if (!count) continue;
+      const item = YuzuItems.grades[grade];
+      const name = type === 'weapons' ? item.weapon
+        : type === 'fruits' ? item.fruit
+        : type === 'mushrooms' ? YuzuItems.mushrooms[grade].name
+        : YuzuItems.honey[grade].name;
+      const row = document.createElement('div');
+      row.className = 'guardian-chest-row';
+      row.style.color = item.color;
+      const label = document.createElement('span');
+      label.textContent = `${icon} ${name}`;
+      const quantity = document.createElement('strong');
+      quantity.textContent = `×${count}`;
+      row.append(label,quantity);
+      chestItems.appendChild(row);
+    }
+  }
+}
   function render() {
     const s = YuzuDojo.getStatus();
     const defeated = s.hp === 0;
