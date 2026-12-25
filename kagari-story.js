@@ -111,20 +111,22 @@ is ready for another miracle.`
       : 'Continue';
   }
 
-  function finishStory() {
-
-    const journal = JSON.parse(
-      localStorage.getItem(JOURNAL_KEY)
-    ) || {};
-
-    journal.kagariVictorySeen = true;
-
-    localStorage.setItem(
-      JOURNAL_KEY,
-      JSON.stringify(journal)
-    );
-
-    dialog.close();
+    function finishStory() {
+    try {
+      const journal = JSON.parse(
+        localStorage.getItem(JOURNAL_KEY)
+      ) || {};
+      journal.kagariVictorySeen = true;
+      localStorage.setItem(
+        JOURNAL_KEY,
+        JSON.stringify(journal)
+      );
+      dialog.close();
+    } catch (error) {
+      console.error('Kagari story save error:', error);
+      text.textContent =
+        'Could not save story progress. Please try again.';
+    }
   }
 
   function openStory() {
