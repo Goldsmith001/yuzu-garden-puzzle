@@ -157,8 +157,8 @@ is ready for another miracle.`
           'Could not load or save victory rewards. Please reload the battle to try again.';
       }
     }
+  }
   next.addEventListener('click', () => {
-
     if (currentPage >= pages.length - 1) {
       finishStory();
       return;
