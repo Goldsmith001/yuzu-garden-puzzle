@@ -49,7 +49,134 @@ const YuzuDevilShop = (() => {
       basePrice: 40
     }
   };
-  return {
-    offers
+    const DAY_MS = 24 * 60 * 60 * 1000;
+  function getDay(now = Date.now()) {
+    return Math.floor(now / DAY_MS);
+  }
+  function normalize(saved = {}, now = Date.now()) {
+    const day = getDay(now);
+    const sameDay = saved?.day === day;
+    const prices = {};
+    const purchases = {};
+    for (const [id, offer] of Object.entries(offers)) {
+      const min = Math.round(offer.basePrice * 0.7);
+      const max = Math.round(offer.basePrice * 1.3);
+      const price = saved?.prices?.[id];
+      const count = saved?.purchases?.[id];
+      prices[id] = sameDay &&
+        Number.isSafeInteger(price) &&
+        price >= min && price <= max
+        ? price
+        : min + Math.floor(Math.random() * (max - min + 1));
+      purchases[id] = sameDay &&
+        Number.isSafeInteger(count) && count >= 0
+        ? Math.min(10, count)
+        : 0;
+    }
+    return {
+      day,
+      prices,
+      purchases,
+      sacrificedHP: Number.isSafeInteger(saved?.sacrificedHP)
+        ? Math.max(0, saved.sacrificedHP)
+        : 0
+    };
+  }
+  function getPrice(id, state) {
+    if (!Object.hasOwn(offers, id)) return null;
+    const greed = Math.min(1, state.purchases[id] * 0.1);
+    return Math.round(state.prices[id] * (1 + greed));
+  }
+
+    function canReceive(journal, type, grade, quantity) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      return false;
+    }
+    if (type === 'weapons') {
+      return Array.isArray(journal.weapons) &&
+        Object.hasOwn(YuzuItems.grades, grade) &&
+        journal.weapons.length + quantity <=
+          YuzuItems.inventoryCaps.weapons;
+    }
+    const definitions = {
+      fruits: YuzuItems.grades,
+      honey: YuzuItems.honey,
+      mushrooms: YuzuItems.mushrooms,
+      lights: YuzuItems.lightSources
+    };
+    const cap = type === 'mushrooms'
+      ? 99
+      : YuzuItems.inventoryCaps[type];
+    if (
+      !Object.hasOwn(definitions, type) ||
+      !Object.hasOwn(definitions[type], grade)
+    ) return false;
+    const count = journal[type]?.[grade] ?? 0;
+    return Number.isSafeInteger(count) &&
+      count >= 0 &&
+      count + quantity <= cap;
+  }
+  
+    function createRewards(id) {
+    const offer = offers[id];
+    if (!Object.hasOwn(offers, id)) return [];
+    if (offer.type !== 'bundle') {
+      return [{
+        type: offer.type,
+        grade: offer.grade,
+        quantity: offer.quantity
+      }];
+    }
+    const types = [
+      'weapons',
+      'fruits',
+      'honey',
+      'mushrooms',
+      'lights'
+    ];
+    const rewards = [];
+    for (let i = 0; i < offer.quantity; i++) {
+      const type = types[Math.floor(Math.random() * types.length)];
+      rewards.push({
+        type,
+        grade: type === 'lights' ? 'sacredLantern' : 'legendary',
+        quantity: 1
+      });
+    }
+    return rewards;
+  }
+  function applyRewards(journal, rewards) {
+    const updated = JSON.parse(JSON.stringify(journal));
+    for (const { type, grade, quantity } of rewards) {
+      if (!canReceive(updated, type, grade, quantity)) {
+        return null;
+      }
+      if (type === 'weapons') {
+        for (let i = 0; i < quantity; i++) {
+          updated.weapons.push({
+            grade,
+            uses: YuzuItems.grades[grade].uses
+          });
+        }
+      } else {
+        updated[type] = updated[type] || {};
+        updated[type][grade] =
+          (updated[type][grade] || 0) + quantity;
+      }
+    }
+    return updated;
+  }
+  
+  function getRefreshTime(now = Date.now()) {
+    return (getDay(now) + 1) * DAY_MS;
+  }
+   return {
+    offers,
+    normalize,
+    getPrice,
+    canReceive,
+    createRewards,
+    applyRewards,
+    getRefreshTime
   };
 })();
