@@ -130,8 +130,8 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'dojo-button';
-    button.textContent = 'Summon';
-    button.disabled = true;
+      button.textContent = 'Summon';
+    button.disabled = count < 1 || !!s.active || s.playerHP < 1;
     button.dataset.dungeon = dungeon;
     info.append(name,details,owned);
     row.append(info,button);
@@ -268,6 +268,20 @@
     if (s.firstVictory && !s.storySeen) showStory(true);
     else if (s.knightUnlocked && !s.knightSeen) showStory(true, 'knight');
   }
+  function summonGuardian(dungeon) {
+  const guardian = YuzuDojoTrials.guardians[dungeon];
+  const seal = YuzuGuardianSeals.seals[dungeon];
+  if (!guardian || !seal) return;
+  if (!confirm(`Summon ${guardian.name}?\n\nThis will consume one ${seal.name}.\nWeapons will lose durability during combat.\nThe seal will not be refunded if you lose.`)) return;
+  try {
+    const error = YuzuDojoTrials.start(dungeon);
+    $('dojoMessage').textContent = error || `✨ ${guardian.name} has been summoned! Prepare for battle.`;
+    render();
+  } catch (error) {
+    console.error(error);
+    $('dojoMessage').textContent = 'Guardian could not be summoned.';
+  }
+}
 function guardianAction(action) {
   try {
     const s = YuzuDojoTrials.getStatus();
@@ -310,6 +324,11 @@ function guardianAction(action) {
 
   $('dojoWeapon').addEventListener('change', () => { selectedWeapon = $('dojoWeapon').value; });
   $('dojoAttack').addEventListener('click', strike);
+    $('guardianSealList').addEventListener('click', event => {
+    const button = event.target.closest('button[data-dungeon]');
+    if (!button || button.disabled) return;
+    summonGuardian(Number(button.dataset.dungeon));
+  });
   $('guardianAttack').addEventListener('click', () => guardianAction('attack'));
 $('guardianHeal').addEventListener('click', () => guardianAction('heal'));
 $('guardianProtect').addEventListener('click', () => guardianAction('honey'));
