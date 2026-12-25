@@ -136,7 +136,289 @@ journal.honey =
     return null;
 
   }
+// Sealed Guardian combat
 
+function attack(index) {
+
+  const journal = read();
+  const trial = journal.guardianTrial;
+
+  if (!trial) {
+    return 'No guardian challenge is active.';
+  }
+
+  if (journal.playerHP === 0) {
+    return 'You need to recover your health.';
+  }
+
+  const weapon = journal.weapons?.[index];
+
+  if (
+    !Number.isSafeInteger(index) ||
+    index < 0 ||
+    !weapon ||
+    !Number.isSafeInteger(weapon.uses) ||
+    weapon.uses < 1 ||
+    !Object.hasOwn(YuzuItems.grades, weapon.grade)
+  ) {
+    return 'Choose a usable weapon.';
+  }
+
+  const guardian = guardians[trial.dungeon];
+  const grade = YuzuItems.grades[weapon.grade];
+
+  trial.turns++;
+
+  const turn = trial.turns;
+  const dungeon = trial.dungeon;
+
+  const barrierActive =
+    dungeon === 2 && turn % 4 === 0;
+
+  const weaponDamage = barrierActive
+    ? Math.ceil(grade.damage * 0.5)
+    : grade.damage;
+
+  const damage = Math.min(trial.hp, weaponDamage);
+
+  trial.hp -= damage;
+
+  const messages = [
+    `You dealt ${damage} damage!`
+  ];
+
+  if (barrierActive) {
+    messages.push(
+      '🛡️ Shigure activated Sacred Barrier!'
+    );
+  }
+
+  // Activate weapon enchantment
+
+  const coating =
+    YuzuEnchantments.fromWeapon(weapon);
+
+  if (coating) {
+
+    const info =
+      YuzuEnchantments.describe(coating);
+
+    if (trial.battleEffect) {
+      messages.push('Previous enchantment replaced.');
+    }
+
+    trial.battleEffect = {
+      ...coating,
+      remaining: info.turns
+    };
+
+    delete weapon.coating;
+    delete weapon.poisonGrade;
+
+    messages.push(
+      `${info.icon} ${info.name} activated!`
+    );
+
+  }
+
+  // Consume weapon durability
+
+  weapon.uses--;
+
+  if (weapon.uses === 0) {
+    journal.weapons.splice(index, 1);
+  }
+
+  // Apply active enchantment
+
+  const active = trial.battleEffect;
+
+  if (active) {
+
+    const info =
+      YuzuEnchantments.describe(active);
+
+    if (info.type === 'oil') {
+
+      const healed = Math.min(
+        100 - journal.playerHP,
+        info.amount
+      );
+
+      journal.playerHP += healed;
+
+      messages.push(
+        `${info.icon} Sacred Yuzu Oil restored ${healed} HP.`
+      );
+
+    } else {
+
+      const enchantmentDamage = barrierActive
+        ? Math.ceil(info.amount * 0.5)
+        : info.amount;
+
+      const bonus = Math.min(
+        trial.hp,
+        enchantmentDamage
+      );
+
+      trial.hp -= bonus;
+
+      if (bonus > 0) {
+        messages.push(
+          `${info.icon} ${info.name}: +${bonus} damage.`
+        );
+      }
+
+    }
+
+    active.remaining--;
+
+    if (active.remaining <= 0) {
+
+      trial.battleEffect = null;
+
+      messages.push(`${info.name} expired.`);
+
+    }
+
+  }
+
+  // Guardian counterattack
+
+  if (trial.hp > 0) {
+
+    let incomingDamage = guardian.damage;
+
+    // Gakuro — Crushing Strike
+
+    if (dungeon === 1 && turn % 5 === 0) {
+
+      incomingDamage *= 2;
+
+      messages.push(
+        '💥 Gakuro unleashed Crushing Strike!'
+      );
+
+    }
+
+    // Kagari — Eternal Flame
+
+    if (dungeon === 3) {
+
+      const phase = turn % 4;
+
+      if (phase === 0) {
+
+        messages.push(
+          '🔥 Kagari ignited Eternal Flame! Burning for 2 turns.'
+        );
+
+      } else if (
+        turn > 4 &&
+        (phase === 1 || phase === 2)
+      ) {
+
+        incomingDamage += 3;
+
+        messages.push('🔥 Burning: +3 damage.');
+
+      }
+
+    }
+
+    // Honey protection
+
+    const honeyEffect = trial.honeyEffect;
+
+    if (honeyEffect) {
+
+      const item =
+        YuzuItems.honey[honeyEffect.grade];
+
+      const originalDamage = incomingDamage;
+
+      incomingDamage = Math.max(
+        1,
+        Math.min(
+          originalDamage - 1,
+          Math.round(
+            originalDamage * (1 - item.reduction)
+          )
+        )
+      );
+
+      messages.push(
+        `🍯 Honey prevented ${
+          originalDamage - incomingDamage
+        } damage.`
+      );
+
+      honeyEffect.remaining--;
+
+      if (honeyEffect.remaining <= 0) {
+
+        trial.honeyEffect = null;
+
+        messages.push(
+          'The honey protection has expired.'
+        );
+
+      }
+
+    }
+
+    const received = Math.min(
+      journal.playerHP,
+      incomingDamage
+    );
+
+    journal.playerHP -= received;
+
+    messages.push(
+      `${guardian.name} dealt ${received} damage.`
+    );
+
+  }
+
+  // Resolve challenge
+
+  if (trial.hp === 0) {
+
+    messages.push(
+      `🏆 ${guardian.name} defeated!`
+    );
+
+    // Victory rewards will be added here.
+
+    journal.guardianTrial = null;
+
+  } else if (journal.playerHP === 0) {
+
+    messages.push(
+      'You were defeated. The Sacred Seal has been consumed.'
+    );
+
+    journal.guardianTrial = null;
+
+  }
+
+  try {
+
+    save(journal);
+
+  } catch (error) {
+
+    console.error('Guardian trial save failed:', error);
+
+    return 'Attack could not be saved. No weapon use was consumed.';
+
+  }
+
+  return messages.join(' ');
+
+}
+ 
   function getStatus() {
 
     const journal = read();
@@ -149,11 +431,12 @@ journal.honey =
 
   }
 
-  return {
-    guardians,
-    normalize,
-    start,
-    getStatus
-  };
+return {
+  guardians,
+  normalize,
+  start,
+  attack,
+  getStatus
+};
 
 })();
