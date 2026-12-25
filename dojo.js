@@ -249,7 +249,8 @@
     if (finishedKind === 'essence' && YuzuDojo.getStatus().storySeen) showPendingStory();
   }
 
-  function showPendingStory() {
+   function showPendingStory() {
+    if (YuzuDojoTrials.getStatus().active) return;
     const s = YuzuDojo.getStatus();
     if (s.firstVictory && !s.storySeen) showStory(true);
     else if (s.knightUnlocked && !s.knightSeen) showStory(true, 'knight');
@@ -310,6 +311,7 @@ $('guardianProtect').addEventListener('click', () => guardianAction('honey'));
 });
   $('dojoTarget').addEventListener('click', strike);
   $('dojoClaim').addEventListener('click', () => {
+    if (YuzuDojoTrials.getStatus().active) return;
     try { $('dojoMessage').textContent = YuzuDojo.claimPending(); render(); }
     catch (error) { $('dojoMessage').textContent = 'Could not save your rewards.'; }
   });
@@ -324,8 +326,10 @@ $('guardianProtect').addEventListener('click', () => guardianAction('honey'));
   function refreshDay() {
     const day = YuzuDojo.localDay();
     if (lastDay !== day) {
-      lastDay = day;
-      $('dojoMessage').textContent = 'A new day has begun. Training is available again.';
+           lastDay = day;
+      if (!YuzuDojoTrials.getStatus().active) {
+        $('dojoMessage').textContent = 'A new day has begun. Training is available again.';
+      }
       render();
     }
   }
