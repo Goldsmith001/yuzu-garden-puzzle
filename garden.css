@@ -268,7 +268,8 @@ body {
 }
 
 #dungeon1Status,
-#dungeon2Status {
+#dungeon2Status,
+#dungeon3Status {
   grid-column: 2;
   color: #b8d990;
   font-size: 13px;
