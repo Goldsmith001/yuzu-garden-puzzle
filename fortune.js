@@ -1,0 +1,53 @@
+const YuzuFortune = (() => {
+  const DURATION = 24 * 60 * 60 * 1000;
+  const outcomes = Object.freeze({
+    bad: -0.01,
+    normal: 0,
+    good: 0.01
+  });
+  function normalize(saved = {}) {
+    if (
+      !saved ||
+      !Object.hasOwn(outcomes, saved.result) ||
+      !Number.isSafeInteger(saved.drawnAt) ||
+      saved.drawnAt <= 0 ||
+      !Number.isSafeInteger(saved.drawnAt + DURATION)
+    ) {
+      return {
+        result: null,
+        drawnAt: 0
+      };
+    }
+    return {
+      result: saved.result,
+      drawnAt: saved.drawnAt
+    };
+  }
+  function getStatus(saved) {
+    const fortune = normalize(saved);
+    const endsAt = fortune.drawnAt + DURATION;
+    const remainingMs = fortune.result
+      ? Math.max(0, endsAt - Date.now())
+      : 0;
+    const active = remainingMs > 0;
+    return {
+      ...fortune,
+      active,
+      canDraw: !active,
+      remainingMs,
+      modifier: active ? outcomes[fortune.result] : 0
+    };
+  }
+  function adjustChance(chance, saved) {
+    if (!Number.isFinite(chance) || chance <= 0) return 0;
+    const modifier = getStatus(saved).modifier;
+    return Math.max(0, Math.min(1, chance + modifier));
+  }
+  return {
+    DURATION,
+    outcomes,
+    normalize,
+    getStatus,
+    adjustChance
+  };
+})();
