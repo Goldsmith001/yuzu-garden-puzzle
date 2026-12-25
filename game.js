@@ -1,5 +1,9 @@
 (() => {
 'use strict';
+if (!YuzuDevilShop.recoverTransaction()) {
+  alert('An unfinished Devil Shop transaction could not be recovered. Game startup stopped to protect your save.');
+  throw new Error('Unresolved Devil Shop transaction.');
+}
 
 const $ = id => document.getElementById(id);
 const gallerySelectSound = new Audio('./sounds/gallery-click.mp3');
@@ -1640,11 +1644,6 @@ gakuroReward: saved.gakuroReward || null,
   } catch (error) {
     return empty;
   }
-}
-
-if (!YuzuDevilShop.recoverTransaction()) {
-  alert('An unfinished Devil Shop transaction could not be recovered. Game startup stopped to protect your save.');
-  throw new Error('Unresolved Devil Shop transaction.');
 }
 let journalData = loadJournal();
 window.addEventListener('storage', event => {
