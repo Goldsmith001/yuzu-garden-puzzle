@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devil's Bargain</title>
+  <link rel="stylesheet" href="./devil-shop.css">
+</head>
+<body>
+  <main class="devil-shop">
+    <header class="shop-header">
+      <h1>Devil's Bargain</h1>
+      <p>Akuma — The Soul Merchant</p>
+    </header>
+    <section class="merchant-scene">
+      <div class="merchant-dialogue">
+        “Everything has a price, little pilgrim. What are you willing to sacrifice?”
+      </div>
+    </section>
+    <section class="shop-stats">
+      <div>Sacred Tree HP: <strong id="shopTreeHP">0</strong></div>
+      <div>Lifetime Sacrifice: <strong id="shopSacrificedHP">0</strong></div>
+      <div>Prices refresh in: <strong id="shopCountdown">--:--:--</strong></div>
+    </section>
+    <section id="shopOffers" class="shop-offers"></section>
+    <p id="shopStatus" role="status" aria-live="polite"></p>
+    <button id="returnToGarden" type="button">Return to Sacred Garden</button>
+  </main>
+  <script src="./items.js"></script>
+  <script src="./tree.js"></script>
+  <script src="./devil-shop.js"></script>
+  <script src="./devil-shop-ui.js"></script>
+</body>
+</html>
