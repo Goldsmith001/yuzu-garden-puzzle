@@ -41,15 +41,26 @@ const YuzuDojoTrials = (() => {
       return null;
     }
 
-    return {
-      dungeon: saved.dungeon,
-      hp: saved.hp,
-      turns:
-        Number.isSafeInteger(saved.turns) &&
-        saved.turns >= 0
-          ? saved.turns
-          : 0
-    };
+   return {
+  dungeon: saved.dungeon,
+  hp: saved.hp,
+
+  turns:
+    Number.isSafeInteger(saved.turns) &&
+    saved.turns >= 0
+      ? saved.turns
+      : 0,
+
+  battleEffect:
+    YuzuEnchantments.normalizeActive(
+      saved.battleEffect
+    ),
+
+  honeyEffect:
+    YuzuItems.normalizeHoneyEffect(
+      saved.honeyEffect
+    )
+};
 
   }
 
