@@ -226,17 +226,19 @@ dialog button {
 #forestEncounterArtwork {
   display: grid;
   place-items: center;
-
-  min-height: 100px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  max-height: 44vh;
   margin-bottom: 15px;
-
   background: #131b12;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
   border: 1px solid #806c45;
   border-radius: 10px;
-
   font-size: 64px;
 }
-
 #forestEnemyFill,
 #forestPlayerFill {
   height: 100%;
@@ -330,16 +332,6 @@ dialog button {
 
 #forestEncounterRetreat {
   background: #51332e;
-}
-#forestEncounterArtwork {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  min-height: 0;
-  max-height: 44vh;
-
-  background-size: contain;
-  background-position: center;
-  background-repeat: no-repeat;
 }
 
 #forestEncounterArtwork[data-encounter="wolf"] {
