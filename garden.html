@@ -32,7 +32,7 @@
 
 </div>
 
-<div class="koharu-dialogue" id="koharuDialogue">
+<div class="koharu-dialogue" id="koharuDialogue" aria-live="polite">
 
 Welcome to the Sacred Yuzu Garden.
 
@@ -64,16 +64,16 @@ aria-label="Explore beneath the Sacred Yuzu Tree">
         title="The Hidden Forest">
 </button>
 
-<button id="enterRabbit" type="button" hidden>
+  <button id="enterRabbit" type="button" aria-label="Visit the Rabbit" hidden>
 
 🐇 Rabbit
 
 </button>
 
 </main>
-  <dialog id="dungeonSelectDialog">
 
-  <h2>The Sacred Depths</h2>
+  <dialog id="dungeonSelectDialog" aria-labelledby="dungeonSelectTitle">
+  <h2 id="dungeonSelectTitle">The Sacred Depths</h2>
 
   <div class="dungeon-selection-list">
 
