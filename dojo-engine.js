@@ -99,8 +99,9 @@ const YuzuDojo = (() => {
   function weaponKey(index, weapon) {
     return JSON.stringify([index, weapon.grade, weapon.uses, YuzuEnchantments.fromWeapon(weapon)]);
   }
-  function attack(index = -1) {
+    function attack(index = -1) {
     const journal = read();
+    if (journal.guardianTrial) return { success:false, message:'Finish the active Guardian Trial first.' };
     const d = journal.dojoTraining;
     if (d.hp === 0) return { success: false, message: 'Training complete. Come back tomorrow.' };
 
@@ -173,8 +174,9 @@ const YuzuDojo = (() => {
     }
     return { success: true, victory, message: messages.join(' ') };
   }
-  function claimPending() {
+    function claimPending() {
     const journal = read();
+    if (journal.guardianTrial) return 'Finish the active Guardian Trial first.';
     const granted = grantPending(journal);
     if (!granted.length) return 'No room for remaining rewards.';
     save(journal);
