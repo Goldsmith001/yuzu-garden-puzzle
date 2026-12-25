@@ -52,6 +52,7 @@ const YuzuDevilShop = (() => {
     const DAY_MS = 24 * 60 * 60 * 1000;
     const JOURNAL_KEY = 'yuzuyuGardenJournal';
   const HP_KEY = 'yuzuyuTreeHP';
+    const TRANSACTION_KEY = 'yuzuyuDevilTransaction';
   function getDay(now = Date.now()) {
     return Math.floor(now / DAY_MS);
   }
