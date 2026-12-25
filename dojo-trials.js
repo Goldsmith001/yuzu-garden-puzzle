@@ -512,19 +512,49 @@ function useHoney(gradeName) {
     Math.round(item.reduction * 100)
   }% for ${item.turns} turns.`;
 
-}
- 
-  function getStatus() {
+}function getStatus() {
+  const journal = read();
+  const trial = journal.guardianTrial;
+  const guardian = trial ? guardians[trial.dungeon] : null;
+  const nextTurn = trial ? trial.turns + 1 : 0;
 
-    const journal = read();
+  let warning = '';
 
-    return {
-      active: journal.guardianTrial,
-      seals: journal.guardianSeals,
-      playerHP: journal.playerHP
-    };
+  if (trial && journal.playerHP > 0) {
+    const dungeon = trial.dungeon;
 
+    if (dungeon === 1 && nextTurn % 5 === 0) {
+      warning = '💥 Incoming Crushing Strike!';
+    } else if (dungeon === 2 && nextTurn % 4 === 0) {
+      warning = '🛡️ Sacred Barrier on the next attack!';
+    } else if (dungeon === 3 && nextTurn % 4 === 0) {
+      warning = '🔥 Eternal Flame incoming!';
+    } else if (
+      dungeon === 3 &&
+      nextTurn > 4 &&
+      [1, 2].includes(nextTurn % 4)
+    ) {
+      warning = '🔥 Burning — additional damage incoming!';
+    }
   }
+
+  return {
+    active: trial,
+    seals: journal.guardianSeals,
+    guardianName: guardian?.name || '',
+    bossHP: trial?.hp || 0,
+    bossMaxHP: guardian?.hp || 0,
+    playerHP: journal.playerHP,
+    playerMaxHP: 100,
+    nextTurn,
+    warning,
+    weapons: journal.weapons || [],
+    fruits: journal.fruits || {},
+    honey: journal.honey,
+    battleEffect: trial?.battleEffect || null,
+    honeyEffect: trial?.honeyEffect || null
+  };
+}
 
 return {
   guardians,
