@@ -96,6 +96,7 @@ body {
   font-size: 1.9cqw;
   font-weight: bold;
   line-height: 1.4;
+  white-space: pre-line;
   overflow-y: auto;
 }
 
@@ -274,7 +275,6 @@ body {
   color: #b8d990;
   font-size: 13px;
 }
-
 .dungeon-selection-locked {
   padding: 16px;
   background: #24212a;
