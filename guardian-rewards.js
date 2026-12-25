@@ -117,7 +117,79 @@ function add(journal, rewards) {
     crystals + rewards.crystals
   );
 }
+// Transfer chest rewards into available inventory space
 
+function claim(journal) {
+  const chest = normalize(journal.guardianRewardChest);
+  const claimed = normalize();
+  const caps = YuzuItems.inventoryCaps;
+
+  journal.weapons = Array.isArray(journal.weapons)
+    ? journal.weapons
+    : [];
+
+  journal.fruits = {...journal.fruits};
+  journal.mushrooms = YuzuItems.normalizeMushrooms(journal.mushrooms);
+  journal.honey = YuzuItems.normalizeHoney(journal.honey);
+
+  // Claim weapons — highest rarity first
+
+  for (const grade of [...grades].reverse()) {
+    const space = Math.max(
+      0,
+      caps.weapons - journal.weapons.length
+    );
+
+    const amount = Math.min(
+      space,
+      chest.weapons[grade]
+    );
+
+    for (let i = 0; i < amount; i++) {
+      journal.weapons.push({
+        grade,
+        uses: YuzuItems.grades[grade].uses
+      });
+    }
+
+    chest.weapons[grade] -= amount;
+    claimed.weapons[grade] = amount;
+  }
+
+  // Claim stackable consumables
+
+  const limits = {
+    fruits: caps.fruits,
+    mushrooms: 99,
+    honey: caps.honey
+  };
+
+  for (const type of Object.keys(limits)) {
+    for (const grade of grades) {
+      const current = journal[type][grade];
+
+      const count =
+        Number.isSafeInteger(current) && current >= 0
+          ? current
+          : 0;
+
+      const space = Math.max(0, limits[type] - count);
+      const amount = Math.min(space, chest[type][grade]);
+
+      journal[type][grade] = count + amount;
+      chest[type][grade] -= amount;
+      claimed[type][grade] = amount;
+    }
+  }
+
+  journal.guardianRewardChest = chest;
+
+  return {
+    claimed,
+    claimedCount: countPending(claimed),
+    remainingCount: countPending(chest)
+  };
+}
 function countPending(saved) {
   const chest = normalize(saved);
 
@@ -164,6 +236,7 @@ return {
   rollGrade,
   rollRewards,
   add,
+  claim,
   countPending
 };
 })();
