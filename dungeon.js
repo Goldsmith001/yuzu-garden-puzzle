@@ -866,7 +866,6 @@ document.getElementById('rabbitLater')
   });
 
 // Enter the boss chamber
-// Enter the boss chamber
 
 document.getElementById('enterBattle')
   .addEventListener('click', () => {
