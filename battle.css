@@ -360,6 +360,3 @@ body {
 #battleEffectStatus {
   display: none !important;
 }
-.dojo-stage[data-guardian="1"] {
-  background-image: url('./assets/dungeon/gakuro.webp');
-}
