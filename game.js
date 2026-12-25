@@ -3816,7 +3816,7 @@ for (const stack of weaponStacks) {
   function render() {
     const status = YuzuFortune.getStatus(journalData.fortune);
     cards.forEach((card, index) => {
-      const revealed = status.active && index === selectedCard;
+      const revealed = status.active && index === status.cardIndex;
       card.disabled = status.active;
       card.textContent = revealed ? symbols[status.result] : '?';
       if (revealed) {
@@ -3856,7 +3856,6 @@ for (const stack of weaponStacks) {
       try {
         localStorage.setItem(JOURNAL_KEY, JSON.stringify(updated));
         journalData = updated;
-        selectedCard = index;
         render();
       } catch (error) {
         console.error('Could not save fortune:', error);
