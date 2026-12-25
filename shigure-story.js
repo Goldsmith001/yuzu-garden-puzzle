@@ -108,19 +108,21 @@ The Sacred Yuzu Tree is waiting for us!`
   }
 
   function finishStory() {
-
-    const journal = JSON.parse(
-      localStorage.getItem(JOURNAL_KEY)
-    ) || {};
-
-    journal.shigureVictorySeen = true;
-
-    localStorage.setItem(
-      JOURNAL_KEY,
-      JSON.stringify(journal)
-    );
-
-    dialog.close();
+    try {
+      const journal = JSON.parse(
+        localStorage.getItem(JOURNAL_KEY)
+      ) || {};
+      journal.shigureVictorySeen = true;
+      localStorage.setItem(
+        JOURNAL_KEY,
+        JSON.stringify(journal)
+      );
+      dialog.close();
+    } catch (error) {
+      console.error('Shigure story save error:', error);
+      text.textContent =
+        'Could not save story progress. Please try again.';
+    }
   }
 
   function openStory() {
