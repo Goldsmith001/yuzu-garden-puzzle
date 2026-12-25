@@ -3165,6 +3165,7 @@ shigureBattleEffect:
   puzzles: journal.puzzles,
   hp: journal.hp,
       ...loadItemInventory(journal),
+        fortune: YuzuFortune.normalize(journal.fortune),
   dungeonGateUnlocked: journal.dungeonGateUnlocked === true,
       dungeon2GateUnlocked: journal.dungeon2GateUnlocked === true,
       dungeon3GateUnlocked: journal.dungeon3GateUnlocked === true,
