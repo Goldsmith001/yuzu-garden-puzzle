@@ -17,3 +17,110 @@
   outline: 2px solid #F8E3A5;
   outline-offset: 3px;
 }
+#fortuneDialog {
+  width: min(480px, 92vw);
+  max-height: 90dvh;
+  padding: 24px;
+  overflow-y: auto;
+  border: 3px solid #D6B879;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #30223F, #493358);
+  color: #FFF6DF;
+  text-align: center;
+  box-shadow: 0 12px 40px #0009;
+}
+#fortuneDialog::backdrop {
+  background: rgba(25, 18, 35, 0.75);
+  backdrop-filter: blur(3px);
+}
+#fortuneTitle {
+  margin: 0 0 14px;
+  color: #F8E3A5;
+}
+.fortune-quote {
+  font-style: italic;
+  color: #E8D3F5;
+  line-height: 1.5;
+}
+#fortuneCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+#fortuneCards[hidden] {
+  display: none;
+}
+.fortune-card {
+  aspect-ratio: 2 / 3;
+  padding: 6px;
+  border: 3px solid #D6B879;
+  border-radius: 12px;
+  background: radial-gradient(ellipse, #80559E, #30223F);
+  color: #F8E3A5;
+  font: bold clamp(22px, 5vw, 42px) Georgia, serif;
+  box-shadow: inset 0 0 0 5px #30223F, 0 5px 12px #0006;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.fortune-card:hover:not(:disabled) {
+  transform: translateY(-6px);
+  box-shadow: 0 0 18px #F8E3A577;
+}
+.fortune-card:disabled {
+  cursor: default;
+}
+.fortune-card[data-result="bad"] {
+  background: linear-gradient(#793E50, #391E2C);
+}
+.fortune-card[data-result="normal"] {
+  background: linear-gradient(#667A91, #303C50);
+}
+.fortune-card[data-result="good"] {
+  background: linear-gradient(#64834B, #30452A);
+}
+#fortuneResult {
+  font-size: 22px;
+  font-weight: bold;
+}
+#fortuneResult[data-result="bad"] {
+  color: #F3A0A0;
+}
+#fortuneResult[data-result="normal"] {
+  color: #C5D6EE;
+}
+#fortuneResult[data-result="good"] {
+  color: #B8D990;
+}
+#fortuneCountdown {
+  color: #F8E3A5;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.fortune-note {
+  color: #D3C3DD;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#fortuneClose {
+  margin-top: 12px;
+  padding: 10px 24px;
+  border: 2px solid #D6B879;
+  border-radius: 20px;
+  background: #65417E;
+  color: #FFF6DF;
+  font-weight: bold;
+  cursor: pointer;
+}
+#fortuneDialog button:focus-visible {
+  outline: 2px solid #F8E3A5;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fortune-card {
+    transition: none;
+  }
+  .fortune-card:hover:not(:disabled) {
+    transform: none;
+  }
+}
