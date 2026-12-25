@@ -1735,6 +1735,27 @@ function recordJournalCompletion(restoredHP) {
       );
     }
   }
+  // Sacred Guardian Seals
+
+const guardianSeals =
+  YuzuGuardianSeals.normalize(journalData.guardianSeals);
+
+for (const [dungeon, count] of
+  Object.entries(guardianSeals)) {
+
+  if (count < 1) continue;
+
+  const seal = YuzuGuardianSeals.seals[dungeon];
+
+  addItem(
+    '📜',
+    seal.name,
+    `×${count}`,
+    '#E9A45E',
+    `Summons ${seal.boss} in the Dojo — Single-use consumable.`
+  );
+
+}
 
   // Carrots
 
