@@ -1525,7 +1525,8 @@ awakeningTalisman: false,
   bossIntroSeen: false,
   bossVictorySeen: false,
 gakuroReward: null,
-  milestones: {}
+    milestones: {},
+  ...loadItemInventory()
 };
   try {
     const saved = JSON.parse(
