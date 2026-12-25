@@ -149,12 +149,14 @@ is ready for another miracle.`
       renderPage();
 
       dialog.showModal();
-
     } catch (error) {
       console.error('Kagari victory error:', error);
+      const dialogue = document.getElementById('battleDialogue');
+      if (dialogue) {
+        dialogue.textContent =
+          'Could not load or save victory rewards. Please reload the battle to try again.';
+      }
     }
-  }
-
   next.addEventListener('click', () => {
 
     if (currentPage >= pages.length - 1) {
