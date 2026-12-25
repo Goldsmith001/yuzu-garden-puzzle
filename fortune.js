@@ -43,7 +43,7 @@ const YuzuFortune = (() => {
     const modifier = getStatus(saved).modifier;
     return Math.max(0, Math.min(1, chance + modifier));
   }
-    function draw(saved) {
+  function draw(saved) {
     const status = getStatus(saved);
     if (!status.canDraw) {
       return {
@@ -69,3 +69,4 @@ const YuzuFortune = (() => {
     adjustChance,
     draw
   };
+})();
