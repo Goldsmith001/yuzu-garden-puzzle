@@ -102,6 +102,8 @@ function normalizeSearchReward(saved) {
     activeLight: saved.activeLight,
     mushroomsEarned:
   YuzuItems.normalizeMushrooms(saved.mushroomsEarned),
+    sealsEarned:
+  YuzuGuardianSeals.normalize(saved.sealsEarned),
 
 mirrorFound: saved.mirrorFound === true,
     crystalsEarned:
@@ -584,6 +586,7 @@ state.search = {
 checkedCheckpoints: 0,
 crystalsEarned: 0,
 mushroomsEarned: YuzuItems.normalizeMushrooms(),
+  sealsEarned: YuzuGuardianSeals.normalize(),
 mirrorFound: false
 };
 
