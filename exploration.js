@@ -67,6 +67,10 @@ function normalizeSearchReward(saved) {
     YuzuItems.normalizeMushrooms(saved.mushrooms);
 
   const mirrorFound = saved.mirrorFound === true;
+  const seals = YuzuGuardianSeals.normalize(saved.seals);
+
+const sealTotal = Object.values(seals)
+  .reduce((sum, count) => sum + count, 0);
 
   const mushroomTotal = Object.values(mushrooms)
     .reduce((sum, count) => sum + count, 0);
