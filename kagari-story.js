@@ -171,10 +171,9 @@ is ready for another miracle.`
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
   });
-
   window.addEventListener(
     'kagariVictory',
     openStory
   );
-
+  openStory();
 })();
