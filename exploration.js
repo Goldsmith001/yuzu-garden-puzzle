@@ -231,6 +231,21 @@ function settleSearch(state, journal, now, dungeon = 1) {
 
     search.checkedCheckpoints++;
     changed = true;
+    // Discover consumable Sacred Guardian Seals
+
+const guardianBossKey = {
+  1: 'bossHP',
+  2: 'shigureHP',
+  3: 'kagariHP'
+}[dungeon];
+
+if (
+  guardianBossKey &&
+  journal[guardianBossKey] === 0 &&
+  YuzuGuardianSeals.roll(dungeon)
+) {
+  YuzuGuardianSeals.add(journal, dungeon);
+}
 // Discover the Fragment of the Sacred Mirror
 
 if (
