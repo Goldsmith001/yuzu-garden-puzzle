@@ -248,6 +248,7 @@ const YuzuDevilShop = (() => {
     createRewards,
     applyRewards,
     loadShop,
+    preparePurchase,
     getRefreshTime
   };
 })();
