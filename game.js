@@ -1685,8 +1685,8 @@ function recordJournalCompletion(restoredHP) {
     Math.random() < (keyDropChance[size] || 0);
   if (keyDropped) {
     journalData.sacredKeys++;
-  }
-  const rolled = YuzuItems.rollRewards(size);
+  }  
+  const rolled = YuzuItems.rollRewards(size, journalData.fortune);
   const rewards = {
     keyDropped,
     weapon: null,
