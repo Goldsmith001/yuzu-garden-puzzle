@@ -23,4 +23,34 @@
   function showStatus(message) {
     $('shopStatus').textContent = message;
   }
+    function renderShop() {
+    const loaded = YuzuDevilShop.loadShop();
+    const container = $('shopOffers');
+    container.replaceChildren();
+    if (!loaded.success) {
+      showStatus(loaded.message);
+      return;
+    }
+    const {state, treeHP} = loaded;
+    $('shopTreeHP').textContent = `${treeHP} / ${YuzuTree.MAX_TOTAL_HP}`;
+    $('shopSacrificedHP').textContent = `${state.sacrificedHP} HP`;
+    for (const [id, offer] of Object.entries(YuzuDevilShop.offers)) {
+      const [icon, name, description] = items[id];
+      const price = YuzuDevilShop.getPrice(id, state);
+      const greed = state.purchases[id] * 10;
+      const card = document.createElement('article');
+      card.className = 'shop-offer';
+      card.innerHTML = `
+        <div class="shop-item-icon">${icon}</div>
+        <div class="shop-item-name">${name}</div>
+        <div class="shop-item-description">${description}</div>
+        <div class="shop-greed">Devil's Greed: +${greed}%</div>
+        <button type="button" ${treeHP < price ? 'disabled' : ''}>
+          Sacrifice ${price} HP
+        </button>
+      `;
+      container.appendChild(card);
+    }
+    updateCountdown();
+  }
 })();
