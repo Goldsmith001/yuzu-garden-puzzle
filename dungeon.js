@@ -570,6 +570,32 @@ function showSearchReward(status) {
       loot.appendChild(row);
     }
 
+    // Sacred Guardian Seal rewards
+
+const seals = YuzuGuardianSeals.normalize(reward.seals);
+
+for (const [dungeon, count] of Object.entries(seals)) {
+
+  if (count < 1) continue;
+
+  const seal = YuzuGuardianSeals.seals[dungeon];
+
+  const row = document.createElement('div');
+  row.className = 'search-loot-row';
+
+  const name = document.createElement('span');
+
+  name.textContent = `📜 ${seal.name}`;
+  name.style.color = '#E9A45E';
+
+  const quantity = document.createElement('strong');
+
+  quantity.textContent = `+${count}`;
+  quantity.style.color = '#E9A45E';
+
+  row.append(name, quantity);
+  loot.appendChild(row);
+}
     loot.hidden = loot.children.length === 0;
   }
 
