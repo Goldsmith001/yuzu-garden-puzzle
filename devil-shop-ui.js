@@ -76,25 +76,7 @@
     }
     showStatus(`Akuma: A delightful bargain... ${price} HP sacrificed. Your items await in the Garden Journal.`);
   }
-    let currentDay = Math.floor(Date.now() / 86400000);
-  setInterval(() => {
-    updateCountdown();
-    const day = Math.floor(Date.now() / 86400000);
-    if (day !== currentDay) {
-      currentDay = day;
-      renderShop();
-      showStatus('Akuma: A new day brings new bargains...');
-    }
-  }, 1000);
-  window.addEventListener('storage', event => {
-    if (event.storageArea === localStorage &&
-      (event.key === 'yuzuyuGardenJournal' ||
-       event.key === 'yuzuyuTreeHP')) {
-      renderShop();
-    }
-  });
-  renderShop();
-    let currentDay = Math.floor(Date.now() / 86400000);
+     let currentDay = Math.floor(Date.now() / 86400000);
   setInterval(() => {
     updateCountdown();
     const day = Math.floor(Date.now() / 86400000);
