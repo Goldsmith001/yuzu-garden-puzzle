@@ -74,16 +74,20 @@ const sealTotal = Object.values(seals)
 
   const mushroomTotal = Object.values(mushrooms)
     .reduce((sum, count) => sum + count, 0);
-
-  if (crystals === 0 && mushroomTotal === 0 && !mirrorFound) {
-    return null;
-  }
-
-  return {
-    crystals,
-    mushrooms,
-    mirrorFound
-  };
+if (
+  crystals === 0 &&
+  mushroomTotal === 0 &&
+  sealTotal === 0 &&
+  !mirrorFound
+) {
+  return null;
+}
+return {
+  crystals,
+  mushrooms,
+  seals,
+  mirrorFound
+};
 }
   function normalizeSearch(saved) {
 
@@ -200,11 +204,12 @@ crystalIntroSeen: saved.crystalIntroSeen === true
 
   if (!search) return;
 
-  const reward = normalizeSearchReward({
-    crystals: search.crystalsEarned,
-    mushrooms: search.mushroomsEarned,
-    mirrorFound: search.mirrorFound
-  });
+    const reward = normalizeSearchReward({
+  crystals: search.crystalsEarned,
+  mushrooms: search.mushroomsEarned,
+  seals: search.sealsEarned,
+  mirrorFound: search.mirrorFound
+});
 
   if (reward) {
     state.searchReward = reward;
