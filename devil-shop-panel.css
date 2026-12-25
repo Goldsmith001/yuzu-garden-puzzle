@@ -1,0 +1,50 @@
+.devil-shop-container {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 760px);
+  z-index: 100;
+  text-align: center;
+}
+#toggleDevilShop {
+  padding: 8px 24px;
+  border: 1px solid #b88a50;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(#451722, #210b10);
+  color: #e9bd73;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#toggleDevilShop:hover {
+  background: #692332;
+}
+#toggleDevilShop:focus-visible {
+  outline: 2px solid #e9bd73;
+  outline-offset: 2px;
+}
+.devil-shop-panel {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  background: #14090d;
+  border-radius: 0 0 12px 12px;
+  transition: height 0.35s ease, visibility 0.35s;
+}
+.devil-shop-panel.open {
+  height: 75vh;
+  visibility: visible;
+  box-shadow: 0 8px 30px #000b;
+}
+#devilShopFrame {
+  display: block;
+  width: 100%;
+  height: 75vh;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .devil-shop-panel {
+    transition: none;
+  }
+}
