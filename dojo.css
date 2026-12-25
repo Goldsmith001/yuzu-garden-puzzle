@@ -57,3 +57,19 @@ body { display: flex; justify-content: center; padding: 0; }
   .guardian-seal-row { flex-wrap: wrap; }
   .guardian-seal-row .dojo-button { width: 100%; }
 }
+/* Guardian combat controls */
+.guardian-player-health { position: relative; height: 24px; background: #302d29; border: 1px solid #a9c987; border-radius: 6px; overflow: hidden; }
+#guardianPlayerFill { height: 100%; width: 100%; background: linear-gradient(#85ad56,#426d35); transition: width .25s ease; }
+#guardianPlayerText { position: absolute; inset: 0; display: grid; place-items: center; color: white; text-shadow: 0 1px 3px #000; }
+#guardianTurn { color: #e6c590; }
+#guardianWarning { color: #E9A45E; font-weight: bold; }
+#guardianBattleEffect { color: #C59AEE; }
+#guardianHoneyEffect { color: #E9A45E; }
+.guardian-combat-row { display: flex; gap: 8px; margin: 8px 0; }
+.guardian-combat-row select { flex: 1; min-width: 0; max-width: 100%; padding: 10px; font: inherit; color: #fff0cf; background: #24232d; border: 1px solid #ba9966; border-radius: 7px; color-scheme: dark; }
+.guardian-combat-row button { min-width: 110px; }
+.guardian-combat-note { color: #d7bc82; font-size: 13px; }
+@media (max-width: 480px) {
+  .guardian-combat-row { flex-wrap: wrap; }
+  .guardian-combat-row select, .guardian-combat-row button { flex-basis: 100%; width: 100%; }
+}
