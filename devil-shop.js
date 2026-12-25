@@ -249,6 +249,14 @@ const YuzuDevilShop = (() => {
       const raw = localStorage.getItem(TRANSACTION_KEY);
       if (raw === null) return true;
       const transaction = JSON.parse(raw);
+            if (!transaction ||
+        typeof transaction.oldJournal !== 'string' ||
+        typeof transaction.newJournal !== 'string' ||
+        typeof transaction.oldHP !== 'string' ||
+        typeof transaction.newHP !== 'string') {
+        console.error('Invalid Devil Shop transaction.');
+        return false;
+      }
       const journal = localStorage.getItem(JOURNAL_KEY);
       const hp = localStorage.getItem(HP_KEY);
       if (
