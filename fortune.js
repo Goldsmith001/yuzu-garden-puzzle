@@ -43,11 +43,29 @@ const YuzuFortune = (() => {
     const modifier = getStatus(saved).modifier;
     return Math.max(0, Math.min(1, chance + modifier));
   }
+    function draw(saved) {
+    const status = getStatus(saved);
+    if (!status.canDraw) {
+      return {
+        success: false,
+        message: 'Your current fortune is still active.'
+      };
+    }
+    const cards = Object.keys(outcomes);
+    const result = cards[Math.floor(Math.random() * cards.length)];
+    return {
+      success: true,
+      fortune: {
+        result,
+        drawnAt: Date.now()
+      }
+    };
+  }
   return {
     DURATION,
     outcomes,
     normalize,
     getStatus,
-    adjustChance
+    adjustChance,
+    draw
   };
-})();
