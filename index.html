@@ -218,6 +218,25 @@
   📖
 </button>
 </div>
+    <dialog id="fortuneDialog" aria-labelledby="fortuneTitle">
+    <h2 id="fortuneTitle">Yuzuyu's Fortune</h2>
+    <p class="fortune-quote">
+      "Feeling lucky today? Choose a card and discover your fate!"
+      — Yuzuyu
+    </p>
+    <div id="fortuneCards">
+      <button class="fortune-card" type="button" aria-label="Choose first card">?</button>
+      <button class="fortune-card" type="button" aria-label="Choose second card">?</button>
+      <button class="fortune-card" type="button" aria-label="Choose third card">?</button>
+    </div>
+    <p id="fortuneResult" role="status"></p>
+    <p id="fortuneCountdown"></p>
+    <p class="fortune-note">
+      Equal chances of Bad, Normal or Good Luck.
+      Puzzle item drop rates: −1, 0 or +1 percentage point for 24 hours.
+    </p>
+    <button id="fortuneClose" type="button">Return to Puzzle</button>
+  </dialog>
 
 </main>
   <dialog id="gardenOverlay" aria-label="Sacred Yuzu Garden">
