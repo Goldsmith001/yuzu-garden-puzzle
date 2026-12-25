@@ -76,3 +76,9 @@ body { display: flex; justify-content: center; padding: 0; }
 .dojo-stage[data-guardian="1"] {
   background-image: url('./assets/dungeon/gakuro.webp');
 }
+.dojo-stage[data-guardian="2"] {
+  background-image: url('./assets/dungeon2/shigure.webp');
+}
+.dojo-stage[data-guardian="3"] {
+  background-image: url('./assets/dungeon3/kagari.webp');
+}
