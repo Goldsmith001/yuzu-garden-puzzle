@@ -10,6 +10,18 @@
 <body data-dungeon="1">
 
   <main id="dungeonScene" class="dungeon-scene">
+        <div class="devil-shop-container">
+      <button id="toggleDevilShop" type="button"
+        aria-expanded="false" aria-controls="devilShopPanel">
+        😈 Devil's Shop ▼
+      </button>
+      <div id="devilShopPanel" class="devil-shop-panel" inert>
+        <iframe id="devilShopFrame"
+          title="Devil's Bargain — Akuma"
+          data-src="./devil-shop.html">
+        </iframe>
+      </div>
+    </div>
 
     <div class="dungeon-title">
       <h1>The Depths of Forgotten Faith</h1>
