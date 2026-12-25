@@ -11,7 +11,7 @@
     panel.classList.toggle('open', open);
     panel.inert = !open;
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? "😈 Devil's Shop ▲" : "😈 Devil's Shop ▼";
+       button.textContent = open ? "Devil's Shop ▲" : "Devil's Shop ▼";
   }
   button.addEventListener('click', () => {
     setOpen(!panel.classList.contains('open'));
