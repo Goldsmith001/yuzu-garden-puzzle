@@ -980,3 +980,11 @@
 #journalQuestItems .quest-item.locked {
   opacity: 0.65;
 }
+@media (prefers-reduced-motion: reduce) {
+  #journalProgressFill,
+  #journalPlayerHealthFill,
+  #journalCrystalFill,
+  .dungeon-stat-track > div {
+    transition: none;
+  }
+}
