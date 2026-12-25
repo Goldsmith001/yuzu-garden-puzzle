@@ -30,6 +30,30 @@
         </div>
         <p id="dojoEffect" hidden></p>
       </div>
+      <section id="guardianCombatPanel" class="guardian-panel" hidden>
+  <h2 id="guardianCombatName">Sacred Guardian Trial</h2>
+  <div class="guardian-player-health">
+    <div id="guardianPlayerFill"></div>
+    <span id="guardianPlayerText">100 / 100 HP</span>
+  </div>
+  <p id="guardianTurn"></p>
+  <p id="guardianWarning" hidden></p>
+  <p id="guardianBattleEffect" hidden></p>
+  <p id="guardianHoneyEffect" hidden></p>
+  <div class="guardian-combat-row">
+    <select id="guardianWeapon" aria-label="Select weapon"></select>
+    <button id="guardianAttack" type="button" class="dojo-button">⚔️ Attack</button>
+  </div>
+  <div class="guardian-combat-row">
+    <select id="guardianFruit" aria-label="Select healing fruit"></select>
+    <button id="guardianHeal" type="button" class="dojo-button">🍋 Heal</button>
+  </div>
+  <div class="guardian-combat-row">
+    <select id="guardianHoney" aria-label="Select protective honey"></select>
+    <button id="guardianProtect" type="button" class="dojo-button">🍯 Protect</button>
+  </div>
+  <p class="guardian-combat-note">Weapons lose durability during Sacred Guardian Trials.</p>
+</section>
       <section id="guardianSealPanel" class="guardian-panel" hidden>
   <h2>📜 Sacred Guardian Seals</h2>
   <p>Insert a Sacred Seal to summon its guardian. Each challenge consumes one seal.</p>
