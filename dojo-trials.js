@@ -388,8 +388,19 @@ function attack(index) {
     messages.push(
       `🏆 ${guardian.name} defeated!`
     );
+const rewards = YuzuGuardianRewards.rollRewards(dungeon);
 
-    // Victory rewards will be added here.
+YuzuGuardianRewards.add(journal, rewards);
+
+const itemCount = YuzuGuardianRewards.countPending(rewards);
+
+messages.push(
+  `🎁 ${itemCount} items added to the Guardian Reward Chest.`
+);
+
+messages.push(
+  `💎 Received ${rewards.crystals.toLocaleString('en-US')} Sacred Crystals!`
+);
 
     journal.guardianTrial = null;
 
