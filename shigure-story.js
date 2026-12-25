@@ -167,10 +167,9 @@ The Sacred Yuzu Tree is waiting for us!`
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
   });
-
   window.addEventListener(
     'shigureVictory',
     openStory
   );
-
+  openStory();
 })();
