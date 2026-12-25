@@ -42,3 +42,18 @@ body { display: flex; justify-content: center; padding: 0; }
 #dojoStoryText { white-space: pre-wrap; line-height: 1.5; margin: 8px 0 14px; }
 .dojo-story-actions { display: flex; justify-content: space-between; gap: 10px; }
 @media (max-width: 480px) { .dojo-weapon-row { flex-wrap: wrap; } #dojoWeapon, #dojoAttack { flex-basis: 100%; width: 100%; } .dojo-reward { font-size: 12px; padding: 6px 3px; } }
+/* Sacred Guardian Trials */
+.guardian-panel { margin: 14px 0; padding: 12px; border: 1px solid #846d4b; border-radius: 8px; background: #211b29; }
+.guardian-panel h2 { margin: 0 0 10px; font-size: 19px; color: #efd39f; }
+.guardian-seal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; margin: 6px 0; border: 1px solid #65513e; border-radius: 7px; background: #35303a; }
+.guardian-seal-info { flex: 1; min-width: 0; }
+.guardian-seal-name { color: #E9A45E; font-weight: bold; }
+.guardian-seal-count { color: #e6c590; font-size: 14px; }
+.guardian-chest-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #65513e; }
+#guardianChestCount { color: #E9A45E; }
+#guardianChestItems { max-height: 260px; overflow-y: auto; margin-bottom: 10px; }
+#guardianClaim { width: 100%; }
+@media (max-width: 480px) {
+  .guardian-seal-row { flex-wrap: wrap; }
+  .guardian-seal-row .dojo-button { width: 100%; }
+}
