@@ -266,9 +266,12 @@ function normalizeMushrooms(saved = {}) {
 
     return 'common';
   }
-
-  function rollRewards(size) {
+function rollRewards(size, fortune = null) {
   const chance = dropChances[size];
+  const adjust = rate =>
+    fortune && typeof YuzuFortune !== 'undefined'
+      ? YuzuFortune.adjustChance(rate, fortune)
+      : rate;
 
   let weapon = null;
   let fruit = null;
