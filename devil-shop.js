@@ -238,6 +238,42 @@ const YuzuDevilShop = (() => {
       rewards
     };
   }
+    function recoverTransaction() {
+    try {
+      const raw = localStorage.getItem(TRANSACTION_KEY);
+      if (raw === null) return true;
+      const transaction = JSON.parse(raw);
+      const journal = localStorage.getItem(JOURNAL_KEY);
+      const hp = localStorage.getItem(HP_KEY);
+      if (
+        journal === transaction.newJournal &&
+        hp === transaction.newHP
+      ) {
+        localStorage.removeItem(TRANSACTION_KEY);
+        return true;
+      }
+      if (
+        (journal !== transaction.oldJournal &&
+          journal !== transaction.newJournal) ||
+        (hp !== transaction.oldHP &&
+          hp !== transaction.newHP)
+      ) {
+        console.error('Devil Shop transaction conflict.');
+        return false;
+      }
+      localStorage.setItem(JOURNAL_KEY, transaction.oldJournal);
+      if (transaction.oldHP === null) {
+        localStorage.removeItem(HP_KEY);
+      } else {
+        localStorage.setItem(HP_KEY, transaction.oldHP);
+      }
+      localStorage.removeItem(TRANSACTION_KEY);
+      return true;
+    } catch (error) {
+      console.error('Devil Shop recovery failed:', error);
+      return false;
+    }
+  }
   function getRefreshTime(now = Date.now()) {
     return (getDay(now) + 1) * DAY_MS;
   }
@@ -249,7 +285,8 @@ const YuzuDevilShop = (() => {
     createRewards,
     applyRewards,
     loadShop,
-    preparePurchase,
+       preparePurchase,
+    recoverTransaction,
     getRefreshTime
   };
 })();
