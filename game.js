@@ -1415,6 +1415,9 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 
 return {
   weapons,
+  guardianSeals: YuzuGuardianSeals.normalize(
+  saved.guardianSeals
+),
 
   guardianTurns: Object.fromEntries(
     [1, 2, 3].map(dungeon => {
