@@ -1421,6 +1421,9 @@ return {
 guardianTrial: YuzuDojoTrials.normalize(
   saved.guardianTrial
 ),
+  guardianRewardChest: YuzuGuardianRewards.normalize(
+  saved.guardianRewardChest
+),
   guardianTurns: Object.fromEntries(
     [1, 2, 3].map(dungeon => {
       const turns = saved.guardianTurns?.[dungeon];
