@@ -3846,9 +3846,12 @@ for (const stack of weaponStacks) {
     card.addEventListener('click', () => {
       const drawn = YuzuFortune.draw(journalData.fortune);
       if (!drawn.success) return;
-      const updated = {
+         const updated = {
         ...journalData,
-        fortune: drawn.fortune
+        fortune: {
+          ...drawn.fortune,
+          cardIndex: index
+        }
       };
       try {
         localStorage.setItem(JOURNAL_KEY, JSON.stringify(updated));
