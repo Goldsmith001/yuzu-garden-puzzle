@@ -335,7 +335,8 @@ const YuzuDevilShop = (() => {
     applyRewards,
     loadShop,
        preparePurchase,
-    recoverTransaction,
+      recoverTransaction,
+    purchase,
     getRefreshTime
   };
 })();
