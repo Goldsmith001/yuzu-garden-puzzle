@@ -145,6 +145,7 @@ body {
 }
 
 .battle-dialogue p {
+  white-space: pre-line;
   margin: 0;
   line-height: 1.4;
 }
