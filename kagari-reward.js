@@ -15,7 +15,14 @@ const KagariReward = (() => {
 
     // Already rewarded
 
-    if (journal.kagariReward?.claimed === true) {
+        if (journal.kagariReward?.claimed === true) {
+      if (journal.rebirthTalisman !== true) {
+        journal.rebirthTalisman = true;
+        localStorage.setItem(
+          JOURNAL_KEY,
+          JSON.stringify(journal)
+        );
+      }
       return journal.kagariReward.amount;
     }
 
