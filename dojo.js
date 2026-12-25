@@ -8,7 +8,93 @@
   let storyFirst = false;
   let storyKind = "essence";
   const currentPages = () => storyKind === "knight" ? YuzuDojo.knightStoryPages() : YuzuDojo.storyPages();
-function renderGuardianPanels() {
+
+  function fillGuardianSelect(id, options, emptyText) {
+  const select = $(id);
+  const previous = select.value;
+  select.replaceChildren();
+  for (const item of options) {
+    const option = document.createElement('option');
+    option.value = item.value;
+    option.textContent = item.label;
+    option.style.color = item.color;
+    select.appendChild(option);
+  }
+  if (!options.length) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = emptyText;
+    select.appendChild(option);
+  }
+  if (options.some(item => item.value === previous)) select.value = previous;
+  select.disabled = !options.length;
+}
+  function renderGuardianCombat(s) {
+  $('guardianCombatPanel').hidden = !s.active;
+  if (!s.active) return;
+  $('guardianCombatName').textContent = s.guardianName;
+  $('dojoHealthFill').style.width = `${s.bossHP / s.bossMaxHP * 100}%`;
+  $('dojoHealthText').textContent = `${s.bossHP} / ${s.bossMaxHP} HP`;
+  $('guardianPlayerFill').style.width = `${s.playerHP}%`;
+  $('guardianPlayerText').textContent = `${s.playerHP} / ${s.playerMaxHP} HP`;
+  $('guardianTurn').textContent = `Turn ${s.nextTurn}`;
+  $('guardianWarning').hidden = !s.warning;
+  $('guardianWarning').textContent = s.warning;
+  const effect = YuzuEnchantments.describe(s.battleEffect);
+  $('guardianBattleEffect').hidden = !effect;
+  $('guardianBattleEffect').textContent = effect
+    ? `${effect.icon} ${effect.label} · ${s.battleEffect.remaining} turn(s) remaining`
+    : '';
+  const honey = s.honeyEffect ? YuzuItems.honey[s.honeyEffect.grade] : null;
+  $('guardianHoneyEffect').hidden = !honey;
+  $('guardianHoneyEffect').textContent = honey
+    ? `🍯 ${honey.name} · ${Math.round(honey.reduction * 100)}% protection · ${s.honeyEffect.remaining} turn(s) remaining`
+    : '';
+  const weapons = [];
+  s.weapons.forEach((weapon,index) => {
+    const grade = YuzuItems.grades[weapon.grade];
+    if (!grade || weapon.uses < 1) return;
+    const coating = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(weapon));
+    weapons.push({
+      value:String(index),
+      label:`${grade.weapon} · ${grade.damage} DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
+      color:grade.color
+    });
+  });
+  const fruits = [];
+  const honeys = [];
+  for (const [grade,item] of Object.entries(YuzuItems.grades)) {
+    const fruitCount = s.fruits[grade] || 0;
+    const honeyCount = s.honey[grade] || 0;
+    const protection = YuzuItems.honey[grade];
+    if (fruitCount > 0) fruits.push({
+      value:grade,
+      label:`${item.fruit} · +${item.healing} HP · ×${fruitCount}`,
+      color:item.color
+    });
+    if (honeyCount > 0) honeys.push({
+      value:grade,
+      label:`${protection.name} · ${Math.round(protection.reduction * 100)}% · ${protection.turns} turns · ×${honeyCount}`,
+      color:protection.color
+    });
+  }
+  fillGuardianSelect('guardianWeapon',weapons,'No usable weapons');
+  fillGuardianSelect('guardianFruit',fruits,'No healing fruits');
+  fillGuardianSelect('guardianHoney',honeys,'No protective honey');
+  $('guardianAttack').disabled = !weapons.length || s.playerHP === 0;
+  $('guardianHeal').disabled = !fruits.length || s.playerHP === 0 || s.playerHP >= s.playerMaxHP;
+  $('guardianProtect').disabled = !honeys.length || !!s.honeyEffect || s.playerHP === 0;
+  $('dojoAttackControls').hidden = true;
+  $('dojoRewards').hidden = true;
+  $('dojoPending').hidden = true;
+  $('dojoReplay').hidden = true;
+  $('dojoKnightReplay').hidden = true;
+  $('dojoEffect').hidden = true;
+  $('dojoTarget').disabled = true;
+  $('dojoDailyStatus').textContent = 'Sacred Guardian Trial · Active';
+}
+  function renderGuardianPanels() {
+
   const s = YuzuDojoTrials.getStatus();
   const sealList = $('guardianSealList');
   sealList.replaceChildren();
@@ -123,10 +209,10 @@ function renderGuardianPanels() {
       weaponSelect.appendChild(option);
     });
     if (![...weaponSelect.options].some(o => o.value === selectedWeapon)) selectedWeapon = '-1';
-    weaponSelect.value = selectedWeapon;
+        weaponSelect.value = selectedWeapon;
     renderGuardianPanels();
+    renderGuardianCombat(YuzuDojoTrials.getStatus());
   }
-
   function showStory(first = false, kind = "essence") {
     if ($('dojoStory').open) return;
     storyFirst = first;
