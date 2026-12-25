@@ -169,7 +169,13 @@ const YuzuDevilShop = (() => {
     }
     return updated;
   }
-    function loadShop() {
+     function loadShop() {
+    if (!recoverTransaction()) {
+      return {
+        success: false,
+        message: 'Unresolved transaction. Shop temporarily unavailable.'
+      };
+    }
     try {
       const raw = localStorage.getItem(JOURNAL_KEY);
       const journal = JSON.parse(raw);
