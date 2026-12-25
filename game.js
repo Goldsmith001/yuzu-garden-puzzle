@@ -3033,14 +3033,14 @@ $('importSaveFile').addEventListener('change', async event => {
       throw new Error('Invalid garden save file.');
     }
 
-    if (
+        if (
       !Number.isInteger(save.treeHP) ||
       save.treeHP < 0 ||
-      save.treeHP > 600
+      save.treeHP > YuzuTree.MAX_TOTAL_HP
     ) {
       throw new Error('Invalid tree HP.');
     }
-
+    
     for (const difficulty of [3, 4, 5]) {
       const progress = save.levelProgress?.[difficulty];
 
