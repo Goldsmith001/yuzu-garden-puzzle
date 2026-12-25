@@ -74,6 +74,13 @@ const YuzuDojoTrials = (() => {
 
     journal.guardianTrial =
       normalize(journal.guardianTrial);
+    journal.playerHP =
+  Number.isSafeInteger(journal.playerHP)
+    ? Math.max(0, Math.min(100, journal.playerHP))
+    : 100;
+
+journal.honey =
+  YuzuItems.normalizeHoney(journal.honey);
 
     return journal;
 
