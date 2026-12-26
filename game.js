@@ -1704,7 +1704,7 @@ gakuroReward: saved.gakuroReward || null,
       duckStorySeen: Array.isArray(saved.duckStorySeen)
         ? [...new Set(
             saved.duckStorySeen.filter(
-            chapter => [1, 2, 3, 4].includes(chapter)
+            chapter => [1, 2, 3, 4, 5].includes(chapter)
             )
           )]
         : [],
@@ -1891,6 +1891,17 @@ function getDuckPuzzleCount() {
 // Save completed story chapters.
 
 function finishDuckChapter(chapterNumber) {
+  if (
+  chapterNumber === 5 &&
+  !journalData.duckStorySeen.includes(5)
+) {
+  const blade = journalData.yuzuyuBlade;
+
+  if (!blade?.obtained) return;
+
+  blade.awakened = true;
+  blade.level = Math.max(1, blade.level || 0);
+}
 
   if (!journalData.duckStorySeen.includes(chapterNumber)) {
 
@@ -2113,7 +2124,7 @@ function checkDuckStoryUnlocks() {
     return;
   }
 
-for (const chapterNumber of [1, 2, 3, 4]) {
+for (const chapterNumber of [1, 2, 3, 4, 5]) {
 
     if (
       canUnlockDuckChapter(chapterNumber) &&
@@ -2173,6 +2184,21 @@ if (unlocked) {
 } else if (!chapter) {
 
   description.textContent = 'Coming in a future update';
+  } else if (number === 5) {
+
+  const count = journalData.harutoMushroomsFed || 0;
+
+  description.textContent = [
+    journalData.duckStorySeen.includes(4)
+      ? '' : 'Complete Chapter IV',
+
+    count >= 365
+      ? '' : `Feed Haruto mushrooms (${count}/365)`,
+
+    journalData.yuzuyuBlade?.obtained
+      ? '' : 'Obtain the Sacred Blade of Yuzuyu'
+
+  ].filter(Boolean).join(' · ');
 
 } else if (number === 3) {
 
@@ -3276,7 +3302,7 @@ gakuroReward: journal.gakuroReward || null,
   duckStorySeen: Array.isArray(journal.duckStorySeen)
     ? [...new Set(
         journal.duckStorySeen.filter(
-        chapter => [1, 2, 3, 4].includes(chapter)
+        chapter => [1, 2, 3, 4, 5].includes(chapter)
         )
       )]
     : [],
