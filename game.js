@@ -182,27 +182,56 @@ const storyPages = [
     text: 'Many years ago, you lived in a quiet coastal town. At its heart stood the Sacred Yuzu Tree. As a child, you often rested beneath its golden branches, watching its blossoms drift through the air.'
   },
 
-  {
-    chapter: 'Prologue II — A Forgotten Promise',
-    speaker: 'Narrator',
-    image: 'assets/intro/prologue-1.webp',
-    text: 'An elderly shrine keeper once told you that as long as someone remembered the tree, its light would never truly disappear. Eventually, your family moved away. Years passed, and your childhood promise faded into memory.'
-  },
+{
+  chapter: 'Prologue II — A Forgotten Promise',
+  speaker: 'Narrator',
+  image: 'assets/intro/prologue-1.webp',
+  text: `The elderly shrine keeper once asked you,
 
-  {
-    chapter: 'Prologue III — The Mysterious Letter',
-    speaker: 'Koharu’s Letter',
-    image: 'assets/intro/prologue-2.webp',
-    text: 'Dear {playerName}, I hope you still remember our little town. A terrible storm has changed everything. The Sacred Yuzu Tree has fallen, and most people have abandoned the shrine.'
-  },
+“Do you know how much love it takes for a tree to grow this magnificent?
 
-  {
-    chapter: 'Prologue IV — A Spark of Hope',
-    speaker: 'Koharu’s Letter',
-    image: 'assets/intro/prologue-2.webp',
-    text: 'While praying beside the broken wood, I saw a faint golden light. I found your name in an old book of childhood prayers. Long ago, you promised to return someday. Perhaps that day has finally come. — Koharu'
-  },
+For generations, the people of this town have cared for it and offered their prayers beneath its branches.
 
+Without us, it could never have grown so strong.
+
+And just as we watch over this tree… it watches over us.”
+
+Eventually, your family moved away. Years passed, and your childhood promise slowly faded into memory.`
+},
+
+{
+  chapter: 'Prologue III — The Mysterious Letter',
+  speaker: 'Koharu’s Letter',
+  image: 'assets/intro/prologue-2.webp',
+  text: `Dear {playerName},
+
+I hope you still remember our little town.
+
+A terrible storm has changed everything. The Sacred Yuzu Tree has fallen, and something dark has begun to stir beneath its roots.
+
+Several strange accidents have occurred, leaving some townspeople injured. Fearing the evil that lurks beneath the shrine, most have chosen to stay away.
+
+I have tried to care for the sacred grounds alone, but I fear this burden is too great for me to bear.`
+},
+
+{
+  chapter: 'Prologue IV — A Spark of Hope',
+  speaker: 'Koharu’s Letter',
+  image: 'assets/intro/prologue-2.webp',
+  text: `Last night, while praying beside the broken tree, I noticed a faint golden light shining from within its wounded trunk.
+
+Searching through the old shrine records, I found your name in a book of childhood prayers… and a promise you made long ago.
+
+A promise to return someday.
+
+I don't know if you still remember it, but perhaps the Sacred Yuzu Tree does.
+
+Please, come home. I need your help.
+
+Perhaps together, we can restore what was lost.
+
+— Koharu`
+},
   {
     chapter: 'Prologue V — The Homecoming',
     speaker: 'Narrator',
