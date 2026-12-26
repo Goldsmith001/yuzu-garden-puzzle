@@ -1433,7 +1433,7 @@ chapters[4] = {
 
       title: currentChapter.title,
 
-      image: ASSET_PATH + scene.image,
+    image: (currentChapter.assetPath ?? ASSET_PATH) + scene.image,
 
       speaker: dialogue[0],
 
@@ -1448,9 +1448,13 @@ chapters[4] = {
     };
   }
 
-  function start(chapterNumber = 1, callback = null) {
+function start(chapterNumber = 1, callback = null) {
 
-    const chapter = getChapter(chapterNumber);
+  const chapter =
+    chapterNumber &&
+    typeof chapterNumber === 'object'
+      ? chapterNumber
+      : getChapter(chapterNumber);
 
     if (!chapter) return null;
 
