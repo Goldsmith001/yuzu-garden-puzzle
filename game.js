@@ -1531,6 +1531,23 @@ dungeon3Exploration:
   rabbitRescued: saved.rabbitRescued === true
 };
 }
+  function normalizeYuzuyuBlade(saved = {}) {
+
+  if (
+    saved.shigureHP !== 0 &&
+    saved.shigureReward?.claimed !== true
+  ) {
+    return null;
+  }
+
+  return {
+    obtained: true,
+    awakened: saved.yuzuyuBlade?.awakened === true,
+    level: Number.isSafeInteger(saved.yuzuyuBlade?.level)
+      ? Math.max(0, saved.yuzuyuBlade.level)
+      : 0
+  };
+}
 
 function loadJournal() {
 const empty = {
@@ -1582,6 +1599,7 @@ kagariHoneyBattleEffect: null,
 dungeon3GateUnlocked: false,
 bloomTalisman: false,
 shigureReward: null,
+  yuzuyuBlade: null,
 shigureIntroSeen: false,
 shigureVictorySeen: false,
 shigureBattleEffect: null,
@@ -1633,6 +1651,7 @@ shigureHP: Number.isSafeInteger(saved.shigureHP)
 bloomTalisman: saved.bloomTalisman === true,
 
 shigureReward: saved.shigureReward || null,
+     yuzuyuBlade: normalizeYuzuyuBlade(saved),
 
 shigureIntroSeen: saved.shigureIntroSeen === true,
 
@@ -3196,6 +3215,7 @@ bossHP: Number.isSafeInteger(journal.bossHP)
 bloomTalisman: journal.bloomTalisman === true,
 
 shigureReward: journal.shigureReward || null,
+      yuzuyuBlade: normalizeYuzuyuBlade(journal),
 
 shigureIntroSeen: journal.shigureIntroSeen === true,
 
