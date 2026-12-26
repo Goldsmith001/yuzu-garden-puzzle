@@ -1307,3 +1307,17 @@ body::after {
     0px,
     calc((100vw - (100dvh - 12px) * 4 / 3) / 2)
   );
+  /* Hide small gallery navigation arrows */
+#galleryBack,
+#galleryForward {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Smaller Preview button */
+@media (min-width: 1025px) {
+  #previewButton {
+    scale: 0.8;
+    transform-origin: center;
+  }
+}
