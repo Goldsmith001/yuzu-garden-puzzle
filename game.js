@@ -89,7 +89,7 @@ function loadLevelProgress() {
     const saved = JSON.parse(
       localStorage.getItem(LEVEL_PROGRESS_KEY)
     ) || {};
-
+migrateShrineChapters(saved);
     return {
       3: Math.max(0, Math.min(pictures.length - 1, Number(saved[3]) || 0)),
       4: Math.max(0, Math.min(pictures.length - 1, Number(saved[4]) || 0)),
@@ -3119,6 +3119,7 @@ $('importSaveFile').addEventListener('change', async event => {
     }
 
     const journal = save.journal;
+    migrateShrineChapters(journal);
 
     if (
       !journal ||
