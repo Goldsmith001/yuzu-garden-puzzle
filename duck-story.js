@@ -1296,7 +1296,7 @@ chapters[4] = {
           "Come on, Haruto. Your story isn't over yet."],
 
         ['Narrator',
-          'To be continued — Chapter V: The Last Quack.']
+       'To be continued — Chapter V: The Great Honey Heist.'
 
       ]
     }
