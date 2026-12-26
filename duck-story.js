@@ -1291,12 +1291,12 @@ chapters[4] = {
 
         ['Narrator',
           'Carefully folding the ancient map, Koharu smiled.'],
-
+      
         ['Koharu',
           "Come on, Haruto. Your story isn't over yet."],
 
         ['Narrator',
-       'To be continued — Chapter V: The Great Honey Heist.'
+          'To be continued — Chapter V: The Great Honey Heist.']
 
       ]
     }
