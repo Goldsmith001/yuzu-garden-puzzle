@@ -1270,6 +1270,7 @@ function updateShrineBgm() {
   const tracks = {
     'garden.html': $('shrineBgm'),
     'rabbit.html': $('rabbitBgm'),
+    'forest.html': $('forestBgm'),
     'dojo.html': $('dojoBgm'),
     'dungeon.html': $('dungeonBgm'),
     'battle.html': $('bossBgm')
