@@ -1499,6 +1499,10 @@ guardianTrial: YuzuDojoTrials.normalize(
       ];
     })
   ),
+  alaricMushroomsFed: Number.isSafeInteger(saved.alaricMushroomsFed)
+  ? Math.max(0, Math.min(650, saved.alaricMushroomsFed)) : 0,
+
+knightChapter2Seen: saved.knightChapter2Seen === true,
 
   dojoTraining: YuzuDojo.normalize(saved.dojoTraining),
   honeyBattleEffect:
@@ -3054,72 +3058,173 @@ function openKnightChapter(number) {
 
   });
 }
+  function borrowedBladeStory(name) {
+  const who = name || 'Traveler';
+  return {
+    title: 'The Shining Knight — The Borrowed Blade',
+    assetPath: 'assets/story/shining-knight/chapter-2/',
+    scenes: [
+      { image: '1.webp', title: 'A Most Curious Discovery', dialogue: [
+        ['Narrator', 'Several days had passed since Sir Alaric settled into his temporary accommodation.'],
+        ['Narrator', 'Despite his promise to complete his sacred mission within a few days, his most impressive achievement so far had been consuming 650 mushrooms.'],
+        ['Alaric', 'Such remarkable ingredients! Truly, this land has been blessed by the Eternal Light!'],
+        ['Narrator', 'While wandering through the shrine residence, Alaric noticed an ornamental sword resting upon a wooden stand.'],
+        ['Narrator', 'Its golden engravings shimmered faintly in the afternoon sunlight.'],
+        ['Alaric', 'What is this? Such exquisite craftsmanship... And this divine presence!'],
+        ['Narrator', 'The moment his fingers touched the scabbard, the golden blossoms began to glow.'],
+        ['Alaric', 'Magnificent! A weapon worthy of a knight of the Radiant Order!']
+      ] },
+      { image: '2.webp', title: 'A Necessary Acquisition', dialogue: [
+        ['Koharu', "Sir Alaric? What are you doing in " + who + "'s room?"],
+        ['Alaric', 'Ah, Lady Koharu! Your timing is impeccable!'],
+        ['Alaric', 'I have discovered precisely what I require to complete my sacred mission!'],
+        ['Koharu', "Wait... Is that Yuzuyu's sword?! Put it back immediately!"],
+        ['Alaric', "I'm afraid I cannot."],
+        ['Alaric', 'During my investigation, I discovered traces of an extraordinarily powerful monster lurking within these lands.'],
+        ['Alaric', 'My ordinary lance may prove insufficient against such a creature.'],
+        ['Alaric', 'However, this blade possesses tremendous divine power!'],
+        ['Koharu', 'That sword belongs to ' + who + '!'],
+        ['Alaric', 'Fear not! I shall return it once the beast has been slain!'],
+        ['Koharu', "YOU HAVEN'T EVEN ASKED FOR PERMISSION!"],
+        ['Alaric', 'The salvation of innocent lives cannot wait for administrative formalities!']
+      ] },
+      { image: '3.webp', title: 'An Uncomfortable Question', dialogue: [
+        ['Koharu', 'And what exactly does this terrifying monster look like?'],
+        ['Alaric', 'According to my investigation, it possesses long, pale hair, crimson eyes and enormous supernatural power.'],
+        ['Alaric', 'It has apparently inhabited these lands for centuries.'],
+        ['Koharu', '...'],
+        ['Alaric', 'The villagers have even built a shrine in its honour!'],
+        ['Koharu', 'Oh no.'],
+        ['Alaric', 'Do not worry, Lady Koharu! By sunset, I shall have vanquished the creature known as...'],
+        ['Alaric', 'YUZUYU!'],
+        ['Narrator', 'Koharu slowly closed her eyes.'],
+        ['Koharu', who + '... Get the horse.']
+      ] }
+    ]
+  };
+}
 
-function renderKnightJournal() {
+function alaricCount(j) {
+  return Number.isSafeInteger(j.alaricMushroomsFed)
+    ? Math.max(0, Math.min(650, j.alaricMushroomsFed)) : 0;
+}
 
-  const container = $('journalKnightChapters');
+function alaricReady(j) {
+  return j.dojoTraining?.knightSeen === true && j.duckStorySeen?.includes(5);
+}
 
-  if (!container) return;
+function bladeChapterAvailable(j) {
+  return j.knightChapter2Seen === true || (alaricReady(j) && alaricCount(j) === 650);
+}
 
-  container.replaceChildren();
+function alaricChange(j, grade, amount) {
+  if (grade === null) {
+    return bladeChapterAvailable(j) ? { knightChapter2Seen: true } : null;
+  }
+  if (!alaricReady(j) || j.knightChapter2Seen || !Object.hasOwn(YuzuItems.mushrooms, grade)) return null;
+  const stock = j.mushrooms?.[grade];
+  const total = alaricCount(j) + amount;
+  if (!Number.isSafeInteger(stock) || !Number.isSafeInteger(amount) ||
+      amount < 1 || amount > stock || total > 650) return null;
+  return { mushrooms: { ...j.mushrooms, [grade]: stock - amount }, alaricMushroomsFed: total };
+}
 
-  const roman = ['I', 'II', 'III', 'IV', 'V'];
-
-  for (let number = 1; number <= 5; number++) {
-
-    const unlocked =
-      number === 1 &&
-      journalData.dojoTraining?.knightUnlocked === true;
-
-    const seen =
-      number === 1 &&
-      journalData.dojoTraining?.knightSeen === true;
-
-    const button = document.createElement('button');
-
-    button.type = 'button';
-    button.className = 'duck-journal-chapter';
-    button.disabled = !unlocked;
-
-    const title = document.createElement('strong');
-
-    title.textContent =
-      `${unlocked ? '✓' : '🔒'} Chapter ${roman[number - 1]} — ${
-        unlocked ? 'An Unexpected Guest' : 'Undiscovered'
-      }`;
-
-    const description = document.createElement('small');
-
-    if (unlocked) {
-
-      description.textContent = seen
-        ? 'Replay chapter'
-        : 'New story available!';
-
-    } else if (number === 1) {
-
-      description.textContent =
-        'Defeat Gakuro, reach Sacred Tree Lv.2 ' +
-        'and defeat the training dummy.';
-
-    } else {
-
-      description.textContent =
-        'Coming in a future update';
-
-    }
-
-    button.append(title, description);
-
-    if (unlocked) {
-      button.addEventListener('click', () => {
-        openKnightChapter(number);
-      });
-    }
-
-    container.appendChild(button);
+function saveAlaric(grade, amount) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(JOURNAL_KEY));
+    if (!saved || alaricCount(saved) !== alaricCount(journalData) ||
+        (grade !== null && saved.mushrooms?.[grade] !== journalData.mushrooms?.[grade])) return false;
+    const change = alaricChange(saved, grade, amount);
+    if (!change) return false;
+    localStorage.setItem(JOURNAL_KEY, JSON.stringify({ ...saved, ...change }));
+    Object.assign(journalData, change);
+    return true;
+  } catch (e) {
+    console.error('Could not save Alaric progress', e);
+    return false;
   }
 }
+
+function openBorrowedBlade() {
+  if (!bladeChapterAvailable(journalData)) return false;
+  return YuzuDuckStoryUI.open(borrowedBladeStory(playerName), () => {
+    if (!journalData.knightChapter2Seen && !saveAlaric(null, 0)) {
+      alert('Could not record Chapter II. Reload and replay it to try again.');
+    }
+    renderKnightJournal();
+  });
+}
+
+function renderKnightJournal(message = '', preferred = '') {
+  const container = $('journalKnightChapters');
+  if (!container) return;
+  container.replaceChildren();
+  const fed = alaricCount(journalData);
+  const first = journalData.dojoTraining;
+  const ready = bladeChapterAvailable(journalData);
+  const requirements = [
+    first?.knightSeen ? '' : 'Complete Knight Chapter I',
+    journalData.duckStorySeen?.includes(5) ? '' : 'Restore the lake in Haunted Duck V',
+    fed < 650 ? 'Feed Alaric mushrooms (' + fed + '/650)' : ''
+  ].filter(Boolean).join(' · ');
+  function add(label, title, enabled, seen, hint, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'duck-journal-chapter';
+    button.disabled = !enabled;
+    const strong = document.createElement('strong');
+    strong.textContent = (enabled ? '✓ ' : '🔒 ') + 'Chapter ' + label + ' — ' + (enabled ? title : 'Undiscovered');
+    const small = document.createElement('small');
+    small.textContent = enabled ? (seen ? 'Replay chapter' : 'New story available!') : hint;
+    button.append(strong, small);
+    if (enabled) button.addEventListener('click', action);
+    container.appendChild(button);
+  }
+  add('I', 'An Unexpected Guest', first?.knightUnlocked === true, first?.knightSeen,
+    'Defeat Gakuro, reach Sacred Tree Lv.2 and defeat the training dummy.', () => openKnightChapter(1));
+  add('II', 'The Borrowed Blade', ready, journalData.knightChapter2Seen, requirements, openBorrowedBlade);
+  if (alaricReady(journalData) && !ready) {
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff1d2;color:#58371e;padding:12px;border:2px solid #c79a5b;border-radius:12px;text-align:center';
+    box.innerHTML = '<strong>Sir Alaric’s Supper</strong><p>Mushrooms eaten · ' + fed +
+      ' / 650</p><progress aria-label="Alaric feeding progress" max="650" value="' + fed +
+      '" style="width:95%;accent-color:#779f3c"></progress><div class="haruto-controls">' +
+      '<select aria-label="Mushroom for Alaric"></select><input aria-label="Quantity for Alaric" type="number" min="1" value="1" style="width:5em">' +
+      '<button type="button">Feed Alaric</button></div><p role="status"></p>';
+    container.appendChild(box);
+    const select = box.querySelector('select'), input = box.querySelector('input');
+    const button = box.querySelector('button'), status = box.querySelector('[role=status]');
+    for (const [grade, item] of Object.entries(YuzuItems.mushrooms)) {
+      const n = journalData.mushrooms?.[grade];
+      if (Number.isSafeInteger(n) && n > 0) select.add(new Option(item.name + ' ×' + n, grade));
+    }
+    if ([...select.options].some(o => o.value === preferred)) select.value = preferred;
+    const limit = () => {
+      input.max = Math.min(650 - fed, journalData.mushrooms?.[select.value] || 0);
+      input.value = 1;
+    };
+    select.onchange = limit;
+    limit();
+    select.disabled = input.disabled = button.disabled = !select.options.length;
+    status.textContent = (typeof message === 'string' ? message : '') +
+      (button.disabled ? ' No mushrooms left.' : '');
+    button.onclick = () => {
+      if (!input.reportValidity() || !input.value) {
+        status.textContent = 'Choose a whole number from 1 to ' + input.max + '.';
+        return;
+      }
+      const grade = select.value;
+      if (!saveAlaric(grade, input.valueAsNumber)) {
+        status.textContent = 'Feeding failed. Reload to check your inventory.';
+        return;
+      }
+      renderJournalInventory();
+      renderKnightJournal('Alaric says, “My compliments to the cook!”', grade);
+    };
+  }
+  for (const n of ['III', 'IV', 'V']) add(n, '', false, false, 'Coming in a future update');
+}
+
   
   // Display story chapters
 
