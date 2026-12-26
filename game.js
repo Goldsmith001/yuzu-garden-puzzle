@@ -3800,6 +3800,27 @@ for (const [grade, count] of
     );
   }
 
+    // Sacred Blade of Yuzuyu — Unique Story Weapon
+
+if (journalData.yuzuyuBlade?.obtained) {
+
+  const blade = journalData.yuzuyuBlade;
+
+  addItem(
+    `<img
+      src="assets/items/yuzuyu-blade.webp"
+      alt="Sacred Blade of Yuzuyu"
+      style="width:44px;height:44px;object-fit:contain;"
+    >`,
+    'Sacred Blade of Yuzuyu',
+    '★',
+    '#FFD700',
+    blade.awakened
+      ? `Awakened — Level ${blade.level}`
+      : 'Dormant — A mysterious blade entrusted to you by Yuzuyu. Its true power remains sealed.'
+  );
+
+}
 // Weapons
 
 // Stacked Weapons
