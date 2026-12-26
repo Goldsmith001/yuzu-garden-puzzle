@@ -2,15 +2,15 @@
 const GakuroStory = [
   {
     scene: 1,
-    chapter: 'Beyond the Final Seal',
+    chapter: 'Beyond the First Seal',
     speaker: 'Koharu',
-    text: `We’ve reached the last seal, {playerName}.
+    text: `We’ve reached the first seal, {playerName}.
 
 Before we open it, there’s something Grandmother told me about the first person who ever promised to watch over this village.`
   },
   {
     scene: 1,
-    chapter: 'Beyond the Final Seal',
+    chapter: 'Beyond the First Seal',
     speaker: 'Koharu',
     text: `Long before our town was founded, a handful of families lived here by the sea.
 
@@ -18,7 +18,7 @@ Four ancient creatures plagued their little village. Our ancestors called them t
   },
   {
     scene: 1,
-    chapter: 'Beyond the Final Seal',
+    chapter: 'Beyond the First Seal',
     speaker: 'Koharu',
     text: `They were clever. One could call out in the voice of someone you loved. By the time you realized you’d been led away, another had slipped past the watch.
 
@@ -76,7 +76,7 @@ Yuzuyu.`
   },
   {
     scene: 1,
-    chapter: 'Beyond the Final Seal',
+    chapter: 'Beyond the First Seal',
     speaker: 'Koharu',
     text: `With Yuzuyu’s help, our ancestors sealed the Four Calamities beneath the tree she’d blessed. Every prayer offered at its roots helped hold the seals in place.
 
