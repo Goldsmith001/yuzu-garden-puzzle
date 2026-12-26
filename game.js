@@ -3212,6 +3212,7 @@ function renderDungeonStats() {
 function updateJournal() {
   renderDungeonStats();
   renderDuckJournal();
+  renderKnightJournal();
   updateInvestigationJournal();
   
   $('journalTitle').textContent =
