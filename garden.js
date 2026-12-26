@@ -2,16 +2,13 @@
 
 function updateGarden() {
   const progress = YuzuTree.getProgress();
-
-  // Change garden artwork according to tree level
+// Change garden artwork according to tree level
 const backgrounds = {
-  1: 'assets/garden/level-1.webp',
-  2: 'assets/garden/level-2.webp',
-  3: 'assets/garden/level-3.webp',
-  4: 'assets/garden/level-4.webp'
+  1: 'assets/garden/level-1-wide.webp',
+  2: 'assets/garden/level-2-wide.webp',
+  3: 'assets/garden/level-3-wide.webp',
+  4: 'assets/garden/level-4-wide.webp'
 };
-document.querySelector('.garden-scene').style.backgroundImage =
-  `url("${backgrounds[progress.level] || backgrounds[1]}")`;
 
 document.getElementById('treeLevel').textContent =
   progress.awaitingTalisman
