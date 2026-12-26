@@ -2140,6 +2140,78 @@ for (const chapterNumber of [1, 2, 3, 4, 5]) {
 // =============================================
 
 // Haruto — Feeding System
+  // Feed Haruto — Quantity selection
+
+$('harutoMushroomGrade').addEventListener('change', () => {
+
+  const grade = $('harutoMushroomGrade').value;
+  const quantity = $('harutoQuantity');
+
+  const available = journalData.mushrooms[grade] || 0;
+  const remaining = 365 -
+    (journalData.harutoMushroomsFed || 0);
+
+  quantity.max = Math.min(available, remaining);
+  quantity.value = '1';
+
+  $('harutoFeedStatus').textContent = '';
+
+});
+
+// Feed Haruto — Consume mushrooms
+
+$('feedHaruto').addEventListener('click', () => {
+
+  const grade = $('harutoMushroomGrade').value;
+  const quantity = $('harutoQuantity');
+  const amount = Number(quantity.value);
+  const status = $('harutoFeedStatus');
+
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < 1 ||
+    amount > Number(quantity.max)
+  ) {
+    status.textContent =
+      'Please select a valid quantity.';
+    return;
+  }
+
+  const result = YuzuCrafting.feed(
+    journalData,
+    grade,
+    amount
+  );
+
+  if (!result.success) {
+    status.textContent = result.message;
+    return;
+  }
+
+  try {
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(result.journal)
+    );
+
+  } catch (error) {
+
+    console.error('Haruto feeding error:', error);
+
+    status.textContent =
+      'Could not save feeding progress.';
+
+    return;
+  }
+
+  journalData = result.journal;
+
+  updateJournal();
+
+  status.textContent = result.message;
+
+});
 
 function renderHarutoFeeding() {
 
