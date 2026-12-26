@@ -2139,7 +2139,121 @@ for (const chapterNumber of [1, 2, 3, 4, 5]) {
 // HAUNTED DUCK — GARDEN JOURNAL
 // =============================================
 
+// Haruto — Feeding System
+
+function renderHarutoFeeding() {
+
+  const section = $('journalHarutoSection');
+  const panel = $('harutoFeedingPanel');
+  const title = $('harutoTitle');
+  const dialogue = $('harutoDialogue');
+  const select = $('harutoMushroomGrade');
+  const quantity = $('harutoQuantity');
+  const button = $('feedHaruto');
+
+  if (!section) return;
+
+  const seen = journalData.duckStorySeen;
+  const fed = journalData.harutoMushroomsFed || 0;
+
+  section.hidden = !seen.includes(4);
+
+  if (section.hidden) return;
+
+  // Chapter V completed
+
+  if (seen.includes(5)) {
+
+    title.textContent = '🌊 The Restored Lake';
+
+    dialogue.textContent =
+      'The sacred waters flow once more. ' +
+      'Haruto’s curse has finally been broken.';
+
+    panel.hidden = true;
+    return;
+  }
+
+  // Haruto has departed
+
+  if (fed >= 365) {
+
+    title.textContent = '🦆 Haruto’s Journey';
+
+    dialogue.textContent =
+      'Haruto has disappeared into the mountains. ' +
+      'Who knows what he will bring back?';
+
+    panel.hidden = true;
+    return;
+  }
+
+  panel.hidden = false;
+
+  title.textContent = '🦆 Haruto — The Hungry Duck';
+
+  dialogue.textContent =
+    fed >= 300
+      ? 'Haruto looks toward the distant mountains...'
+      : fed >= 200
+      ? 'Haruto happily flaps his wings.'
+      : fed >= 100
+      ? 'Quack! Quack!'
+      : 'Haruto looks at you expectantly.';
+
+  $('harutoProgressText').textContent =
+    `Mushrooms eaten: ${fed} / 365`;
+
+  $('harutoProgressFill').style.width =
+    `${fed / 365 * 100}%`;
+
+  const previousGrade = select.value;
+
+  select.replaceChildren();
+
+  for (const [grade, mushroom] of
+    Object.entries(YuzuItems.mushrooms)) {
+
+    const count = journalData.mushrooms[grade] || 0;
+
+    if (count < 1) continue;
+
+    const option = document.createElement('option');
+
+    option.value = grade;
+    option.textContent =
+      `${mushroom.name} ×${count}`;
+
+    select.appendChild(option);
+  }
+
+  if (journalData.mushrooms[previousGrade] > 0) {
+    select.value = previousGrade;
+  }
+
+  const available = select.options.length > 0;
+
+  select.disabled = !available;
+  quantity.disabled = !available;
+  button.disabled = !available;
+
+  if (!available) {
+
+    const option = document.createElement('option');
+    option.textContent = 'No mushrooms available';
+    select.appendChild(option);
+  }
+
+  quantity.value = '1';
+  quantity.max = Math.min(
+    365 - fed,
+    journalData.mushrooms[select.value] || 0
+  );
+}
+  
 function renderDuckJournal() {
+
+  renderHarutoFeeding();
 
   const container = $('journalDuckChapters');
 
