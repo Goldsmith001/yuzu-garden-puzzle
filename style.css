@@ -1289,3 +1289,8 @@ body {
   visibility: hidden;
   pointer-events: none;
 }
+/* Smaller gallery Preview button */
+#previewButton {
+  scale: 0.8;
+  transform-origin: center;
+}
