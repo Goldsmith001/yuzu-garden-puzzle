@@ -13,19 +13,30 @@ const ShigureReward = (() => {
 
     if (journal.shigureHP !== 0) return 0;
 
-    // Already rewarded
-    
-    if (journal.shigureReward?.claimed === true) {
-      if (journal.bloomTalisman !== true) {
-        journal.bloomTalisman = true;
-        localStorage.setItem(
-          JOURNAL_KEY,
-          JSON.stringify(journal)
-        );
-      }
-      return journal.shigureReward.amount;
-    }
+  // Already rewarded — restore missing unique rewards
 
+if (journal.shigureReward?.claimed === true) {
+
+  if (
+    journal.bloomTalisman !== true ||
+    !journal.yuzuyuBlade
+  ) {
+    journal.bloomTalisman = true;
+
+    journal.yuzuyuBlade ??= {
+      obtained: true,
+      awakened: false,
+      level: 0
+    };
+
+    localStorage.setItem(
+      JOURNAL_KEY,
+      JSON.stringify(journal)
+    );
+  }
+
+  return journal.shigureReward.amount;
+}
     // Prepare the reward
 
     if (!journal.shigureReward) {
