@@ -2995,7 +2995,77 @@ item.append(imageButton, title);
   }
 }
 
-// Display story chapters
+// =========================================
+// CHRONICLES OF THE SHINING KNIGHT
+// =========================================
+
+function renderKnightJournal() {
+
+  const container = $('journalKnightChapters');
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const roman = ['I', 'II', 'III', 'IV', 'V'];
+
+  for (let number = 1; number <= 5; number++) {
+
+    const unlocked =
+      number === 1 &&
+      journalData.dojoTraining?.knightUnlocked === true;
+
+    const seen =
+      number === 1 &&
+      journalData.dojoTraining?.knightSeen === true;
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.className = 'duck-journal-chapter';
+    button.disabled = !unlocked;
+
+    const title = document.createElement('strong');
+
+    title.textContent =
+      `${unlocked ? '✓' : '🔒'} Chapter ${roman[number - 1]} — ${
+        unlocked ? 'An Unexpected Guest' : 'Undiscovered'
+      }`;
+
+    const description = document.createElement('small');
+
+    if (unlocked) {
+
+      description.textContent = seen
+        ? 'Replay chapter'
+        : 'New story available!';
+
+    } else if (number === 1) {
+
+      description.textContent =
+        'Defeat Gakuro, reach Sacred Tree Lv.2 ' +
+        'and defeat the training dummy.';
+
+    } else {
+
+      description.textContent =
+        'Coming in a future update';
+
+    }
+
+    button.append(title, description);
+
+    if (unlocked) {
+      button.addEventListener('click', () => {
+        openKnightChapter(number);
+      });
+    }
+
+    container.appendChild(button);
+  }
+}
+  
+  // Display story chapters
 
 function renderJournalChapters() {
   const container = $('journalChapters');
@@ -3030,41 +3100,7 @@ heading.textContent = page.chapter;
     details.appendChild(text);
     container.appendChild(details);
   }
-  
-  if (journalData.dojoTraining?.knightUnlocked) {
-    const details = document.createElement('details');
-    const heading = document.createElement('summary');
-    heading.textContent = 'The Chronicles of the Shining Knight — Chapter I: An Unexpected Guest';
-    details.appendChild(heading);
-
-    let lastImage = '';
-
-    for (const page of YuzuDojo.knightStoryPages()) {
-      if (page.image !== lastImage) {
-        const title = document.createElement('h4');
-        title.textContent = page.title;
-
-        const image = document.createElement('img');
-        image.src = page.image;
-        image.alt = page.title;
-        image.loading = 'lazy';
-
-        details.append(title, image);
-        lastImage = page.image;
-      }
-
-      const text = document.createElement('p');
-      text.style.whiteSpace = 'pre-wrap';
-      text.textContent = (page.speaker === 'Narrator' ? '' : page.speaker + ': ') +
-        page.text.replaceAll('{playerName}', () => playerName || 'Traveler');
-
-      details.appendChild(text);
-    }
-
-    container.appendChild(details);
-  }
-
-
+      
   if (journalData.dojoTraining?.firstVictory) {
     const details = document.createElement('details');
     const heading = document.createElement('summary');
