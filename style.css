@@ -1294,3 +1294,17 @@ body {
   scale: 0.8;
   transform-origin: center;
 }
+/* Widescreen puzzle backgrounds */
+
+body {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto min(75vw, 100dvh);
+}
+
+.scene {
+  width: min(100vw, calc(100dvh * 4 / 3));
+  background: transparent;
+  scale: none;
+}
+
