@@ -1307,6 +1307,109 @@ chapters[4] = {
   let sceneIndex = 0;
   let dialogueIndex = 0;
   let onComplete = null;
+    // Inside YuzuDuckStory, immediately above function getChapter(...)
+  chapters[5] = {
+    title: 'The Great Honey Heist',
+    journalTitle: 'Haunted Duck V — The Great Honey Heist',
+    requiredPuzzles: 0,
+    scenes: [
+      {
+        image: 'chapter-5/01-return.webp',
+        dialogue: [
+          ['Narrator', 'Three days after his 365th mushroom, Haruto came waddling up the shrine steps at sunset.'],
+          ['Koharu', 'Haruto! Where have you been? I’ve been looking everywhere for you!'],
+          ['Narrator', 'He shook the mud off his tail and turned sideways so she could admire the little glass jar tied to his back.'],
+          ['Koharu', 'Honey? You went all that way for honey?'],
+          ['Haruto', 'Quack!'],
+          ['Koharu', 'Wait. I know that seal. It belongs to the old monk at the mountain temple.'],
+          ['Koharu', 'Haruto… did he give you this?'],
+          ['Narrator', 'Haruto closed his eyes and took a deep, satisfied breath.'],
+          ['Koharu', 'That’s what I thought.']
+        ]
+      },
+      {
+        image: 'chapter-5/02-feather.webp',
+        dialogue: [
+          ['Narrator', 'Meanwhile, high in the mountains…'],
+          ['Old Monk', 'Now, where did I put my Divine Honey?'],
+          ['Narrator', 'The old monk rolled up his illustrated scroll and turned to the altar.'],
+          ['Narrator', 'In the dust where the jar had stood for generations lay a single white feather.'],
+          ['Old Monk', '…'],
+          ['Old Monk', 'THAT DAMN DUCK!']
+        ]
+      },
+      {
+        image: 'chapter-5/03-resonance.webp',
+        dialogue: [
+          ['Koharu', 'We’re taking this straight back. And you’re going to apologize. I don’t care how many quacks it takes.'],
+          ['Narrator', 'As Koharu untied the last knot, a thread of golden light curled around her wrist.'],
+          ['Koharu', 'Look at your sword!'],
+          ['Narrator', 'The blossoms on Yuzuyu’s scabbard lit up one by one. Inside the jar, tiny white petals turned slowly in the honey.'],
+          ['Koharu', 'You knew this would happen, didn’t you?'],
+          ['Haruto', 'Quack!'],
+          ['Narrator', 'He hopped down from the veranda and headed for the old forest path. Every few steps, he turned to make sure you were following.']
+        ]
+      },
+      {
+        image: 'chapter-5/04-divine-honey.webp',
+        dialogue: [
+          ['Narrator', 'The last of the water had vanished. Haruto led you past the old shoreline to a crack in the middle of the dry lakebed.'],
+          ['Narrator', 'He tapped the earth with his bill, then pointed at the jar and the sword.'],
+          ['Koharu', 'You want me to pour it on the blade?'],
+          ['Haruto', 'Quack! Quack!'],
+          ['Koharu', 'You’re surprisingly demanding for someone who just committed a crime.'],
+          ['Narrator', 'You drew the sacred blade and held it steady. Koharu tilted the jar. A golden ribbon of honey spilled onto the steel.'],
+          ['Narrator', 'The last drop slipped into the engraving. Light ran from the flower on the guard all the way to the tip.'],
+          ['Koharu', 'There! Where he’s pecking! Strike the ground!']
+        ]
+      },
+      {
+        image: 'chapter-5/05-spring.webp',
+        dialogue: [
+          ['Narrator', 'You took the hilt in both hands and drove the blade into the cracked earth.'],
+          ['Narrator', 'For a moment, nothing happened.'],
+          ['Koharu', 'Perhaps we should have asked Yuzuyu first…'],
+          ['Narrator', 'A deep rumble rolled beneath your feet. Haruto spread his wings.'],
+          ['Haruto', 'QUA—'],
+          ['Narrator', 'A column of water burst from the ground, lifting Haruto clean into the air. The first wave knocked you and Koharu off your feet.'],
+          ['Narrator', 'Water raced through the cracks. The shoreline crept back toward the willow trees.'],
+          ['Koharu', 'We did it! Haruto, look! The lake is filling up!'],
+          ['Koharu', 'Haruto…?']
+        ]
+      },
+      {
+        image: 'chapter-5/06-human.webp',
+        dialogue: [
+          ['Narrator', 'Where the little white duck had landed, a young man sat in the shallows. A familiar red scarf hung loosely around his neck.'],
+          ['Narrator', 'He opened his hands and watched the spring water run between his fingers. Then he closed them and did it again.'],
+          ['Haruto', 'My hands…'],
+          ['Haruto', 'That was my voice.'],
+          ['Koharu', 'H-Haruto?!'],
+          ['Narrator', 'A single white feather touched the water and dissolved into golden light. The waters of the sacred spring had finally broken his curse.'],
+          ['Haruto', 'She remembered… Lady Yuzuyu remembered her promise.'],
+          ['Koharu', 'Grandmother wanted so badly to see you like this. She asked me to help you, right there on the last page of her diary.'],
+          ['Haruto', 'She used to say she’d know me anywhere. Even with feathers.'],
+          ['Koharu', 'You idiot… Now you’ve got me crying too.'],
+          ['Haruto', 'You look so much like her when she was young.'],
+          ['Haruto', 'You even have the same terrible temper.'],
+          ['Koharu', 'EXCUSE ME?!']
+        ]
+      },
+      {
+        image: 'chapter-5/07-quack.webp',
+        dialogue: [
+          ['Haruto', 'Koharu, there’s something I’ve wanted to say to you for a very long time.'],
+          ['Koharu', 'Go on.'],
+          ['Haruto', 'I’m terribly sorry about the towel.'],
+          ['Koharu', '…'],
+          ['Haruto', 'Quack?'],
+          ['Koharu', 'YOU CAN SPEAK NOW! DON’T YOU DARE QUACK AT ME!'],
+          ['Narrator', 'Koharu sent a splash of water straight into his face. This time, the sound that came back across the lake was laughter.']
+        ]
+      }
+    ]
+  };
+
 
   function getChapter(chapterNumber) {
     return chapters[chapterNumber] || null;
