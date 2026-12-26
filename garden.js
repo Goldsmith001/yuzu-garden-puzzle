@@ -9,6 +9,8 @@ const backgrounds = {
   3: 'assets/garden/level-3-wide.webp',
   4: 'assets/garden/level-4-wide.webp'
 };
+  document.body.style.backgroundImage =
+  `url("${backgrounds[progress.level] || backgrounds[1]}")`;
 
 document.getElementById('treeLevel').textContent =
   progress.awaitingTalisman
