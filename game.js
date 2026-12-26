@@ -137,10 +137,10 @@ function unlockNextLevel() {
 }
 
 function updateLevelNavigation() {
-  $('previous').disabled = current <= 0;
-  $('next').disabled =
-    current >= getUnlockedLevelIndex() ||
-    current >= pictures.length - 1;
+  const multiplePages = pictures.length > 9;
+
+  $('previous').disabled = !multiplePages;
+  $('next').disabled = !multiplePages;
 }
 let soundEffectsEnabled = true;
  
@@ -909,14 +909,14 @@ $('galleryForward').addEventListener('click', () => {
   changeGalleryPage(1);
 });
 
-$('previous').addEventListener('click', () => {
+  $('previous').addEventListener('click', () => {
   playGallerySelectSound();
-  selectPicture(current - 1);
+  changeGalleryPage(-1);
 });
 
 $('next').addEventListener('click', () => {
   playGallerySelectSound();
-  selectPicture(current + 1);
+  changeGalleryPage(1);
 });
 function updatePuzzleBackground() {
   const background = {
