@@ -857,6 +857,52 @@ const supabaseClient = window.supabase.createClient(
   </button>
 
 </div>
+  <!-- Haruto Feeding System -->
+
+<div id="journalHarutoSection" hidden>
+
+  <h4 id="harutoTitle">
+    🦆 Haruto — The Hungry Duck
+  </h4>
+
+  <p id="harutoDialogue">
+    Haruto looks at you expectantly.
+  </p>
+
+  <div id="harutoFeedingPanel">
+
+    <p id="harutoProgressText">
+      Mushrooms eaten: 0 / 365
+    </p>
+
+    <div class="pond-progress-track">
+      <div id="harutoProgressFill"></div>
+    </div>
+
+    <div class="haruto-controls">
+
+      <select id="harutoMushroomGrade"
+              aria-label="Select mushroom">
+      </select>
+
+      <input id="harutoQuantity"
+             type="number"
+             min="1"
+             max="365"
+             value="1"
+             aria-label="Mushroom quantity">
+
+      <button id="feedHaruto" type="button">
+        🍄 Feed Haruto
+      </button>
+
+    </div>
+
+    <p id="harutoFeedStatus" role="status"></p>
+
+  </div>
+
+</div>
 
 </section>
 
