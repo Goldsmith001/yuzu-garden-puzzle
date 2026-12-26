@@ -1915,6 +1915,13 @@ function finishDuckChapter(chapterNumber) {
     YuzuDuckStory.getChapter(chapterNumber);
 
   if (!chapter) return false;
+   if (chapterNumber === 5) {
+  return journalData.duckStorySeen.includes(5) || (
+    journalData.duckStorySeen.includes(4) &&
+    journalData.harutoMushroomsFed >= 365 &&
+    journalData.yuzuyuBlade?.obtained === true
+  );
+}
 
   if (getDuckPuzzleCount() < chapter.requiredPuzzles) {
     return false;
