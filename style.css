@@ -1307,4 +1307,103 @@ body {
   background: transparent;
   scale: none;
 }
+/* =========================================
+   HARUTO — THE HUNGRY DUCK
+   ========================================= */
+
+#journalHarutoSection {
+  margin-top: 16px;
+  padding: 14px;
+  border: 2px solid #c79a5b;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    #fff3d8,
+    #f6dfb4
+  );
+  color: #58371e;
+  text-align: center;
+}
+
+#journalHarutoSection h4 {
+  margin: 0 0 10px;
+  color: #75431e;
+  font-size: 18px;
+}
+
+#harutoDialogue {
+  font-style: italic;
+  margin: 8px 0;
+}
+
+#harutoProgressText {
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+#harutoProgressFill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #78a83e,
+    #b7dc62
+  );
+  transition: width 0.4s ease;
+}
+
+.haruto-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#harutoMushroomGrade,
+#harutoQuantity {
+  padding: 8px;
+  border: 1px solid #b78a51;
+  border-radius: 7px;
+  background: #fff9eb;
+  color: #58371e;
+  font: inherit;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#harutoQuantity {
+  width: 70px;
+  text-align: center;
+}
+
+#feedHaruto {
+  padding: 9px 16px;
+  border: 2px solid #a56a31;
+  border-radius: 9px;
+  background: linear-gradient(
+    #ffda92,
+    #e8a653
+  );
+  color: #583017;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#feedHaruto:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+#feedHaruto:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#harutoFeedStatus {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: bold;
+}
 
