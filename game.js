@@ -922,10 +922,6 @@ function updatePuzzleBackground() {
   document.body.style.backgroundImage =
     `url("assets/yuzu-${size}x${size}-wide.webp")`;
 }
-
-  document.querySelector('.scene').style.backgroundImage =
-    `url("${background[size]}")`;
-}
   updatePuzzleBackground();
 
   document.querySelectorAll('[data-size]').forEach(btn =>
