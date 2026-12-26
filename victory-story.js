@@ -1,96 +1,99 @@
 // The Four Calamities — Gakuro victory
-
 const GakuroVictoryStory = [
-
   {
     scene: 1,
     chapter: 'The Fall of Gakuro',
     speaker: 'Gakuro',
-    text: `How… can such fragile faith overcome centuries of darkness…?`
-  },
+    text: `I tasted that promise the day you left, Protector.
 
+Year after year, you forgot a little more. There was hardly a breath of it left.
+
+How did you find your way back?`
+  },
+  {
+    scene: 1,
+    chapter: 'The Fall of Gakuro',
+    speaker: 'Koharu',
+    text: `I wrote a letter.`
+  },
   {
     scene: 1,
     chapter: 'The Fall of Gakuro',
     speaker: 'Yuzuyu',
-    text: `Because faith is not something you can simply destroy.
+    text: `You knew every promise that slipped from someone’s memory, Gakuro.
 
-Even when everything is lost, someone can choose to believe again.`
+Did you ever wonder who might still remember the other half?`
   },
-
   {
     scene: 2,
     chapter: 'A Fading Guardian',
     speaker: 'Koharu',
-    text: `Yuzuyu! What's happening to you?!`
-  },
+    text: `Yuzuyu? Your hands…
 
+I can see the roots right through them!`
+  },
   {
     scene: 2,
     chapter: 'A Fading Guardian',
     speaker: 'Yuzuyu',
-    text: `I'm sorry… It seems I've exhausted the spiritual power you gathered for me.
+    text: `I used the last of the strength you gathered for me. I’ll have to return to the tree soon.
 
-The Sacred Yuzu Tree is still too weak to sustain my physical form.
-
-Until its life is fully restored, I cannot leave these sacred grounds.`
+Oh, I’d hoped I could walk home with you both.`
   },
-
   {
     scene: 2,
     chapter: 'A Fading Guardian',
     speaker: 'Koharu',
-    text: `Then… you're still bound to the tree?`
+    text: `What would you have done first, if you could?`
   },
-
   {
     scene: 2,
     chapter: 'A Fading Guardian',
     speaker: 'Yuzuyu',
-    text: `Yes. For now, I am nothing more than its wandering spirit.`
-  },
+    text: `Followed the road down to the sea. There used to be a little house at the bend.
 
+Even on the coldest nights, you could smell rice cooking all the way up the hill.`
+  },
   {
     scene: 3,
     chapter: 'A Promise of Restoration',
     speaker: 'Koharu',
-    text: `Look, {playerName}! The sacred tree is responding!
+    text: `Look, {playerName}! There’s a golden light moving through the roots.
 
-Your efforts were not in vain. We have taken another step toward bringing our guardian back.`
+And here, caught between them… the Talisman of Awakening!`
   },
-
   {
     scene: 3,
     chapter: 'A Promise of Restoration',
     speaker: 'Yuzuyu',
-    text: `Three Calamities still remain. As long as their corruption poisons the roots, I will never be truly free.
+    text: `Three Calamities still cling to the roots. Until we free the tree and restore its strength, my spirit must stay here.
 
-But every meditation, every blessing and every victory brings me closer to returning.`
+You’ll know I’m near when you catch the scent of yuzu blossoms.`
   },
-
-  {
-    scene: 3,
-    chapter: 'A Promise of Restoration',
-    speaker: 'Yuzuyu',
-    text: `One day, I want to walk through our town again. To see its people smiling… and to protect them, just as I once did.`
-  },
-
   {
     scene: 3,
     chapter: 'A Promise of Restoration',
     speaker: 'Koharu',
-    text: `Then that is our promise.
+    text: `Then we’ll bring supper up the hill. I’ll make the rice.
 
-We will restore the sacred tree, defeat the remaining Calamities and bring you home.`
+{playerName}, will you take the first watch with me?`
   },
+  {
+    scene: 3,
+    chapter: 'A Promise of Restoration',
+    speaker: 'Koharu',
+    text: `You can close your eyes tonight, Yuzuyu.
 
+We’ll keep watch.`
+  },
   {
     scene: 3,
     chapter: 'A Promise of Restoration',
     speaker: 'Yuzuyu',
-    text: `Thank you… I'll be waiting in our garden.`
+    text: `So that’s what it felt like to hear those words.
+
+Thank you… both of you.`
   }
-
 ].map(page => ({
   ...page,
   image: `./assets/dungeon/victory-scene-${page.scene}.webp`
