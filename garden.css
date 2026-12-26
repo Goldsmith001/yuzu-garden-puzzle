@@ -357,3 +357,8 @@ body {
   background: transparent;
   scale: none;
 }
+/* Prevent double garden backgrounds */
+.garden-scene {
+  background: transparent !important;
+  background-image: none !important;
+}
