@@ -1294,3 +1294,7 @@ body {
   scale: 0.8;
   transform-origin: center;
 }
+/* Slightly wider game display */
+.scene:not(:fullscreen) {
+  scale: 1.10 1;
+}
