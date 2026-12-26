@@ -2998,6 +2998,62 @@ item.append(imageButton, title);
 // =========================================
 // CHRONICLES OF THE SHINING KNIGHT
 // =========================================
+  // Open Shining Knight visual novel
+
+function openKnightChapter(number) {
+
+  if (number !== 1) return false;
+
+  if (!journalData.dojoTraining?.knightUnlocked) {
+    return false;
+  }
+
+  const pages = YuzuDojo.knightStoryPages();
+  const scenes = [];
+
+  for (const page of pages) {
+
+    let scene = scenes[scenes.length - 1];
+
+    if (!scene || scene.image !== page.image) {
+
+      scene = {
+        image: page.image,
+        dialogue: []
+      };
+
+      scenes.push(scene);
+    }
+
+    scene.dialogue.push([
+      page.speaker || 'Narrator',
+
+      page.text.replaceAll(
+        '{playerName}',
+        () => playerName || 'Traveler'
+      )
+    ]);
+  }
+
+  const chapter = {
+    title: 'The Shining Knight — An Unexpected Guest',
+    assetPath: '',
+    scenes: scenes
+  };
+
+  return YuzuDuckStoryUI.open(chapter, () => {
+
+    if (!journalData.dojoTraining.knightSeen) {
+
+      if (YuzuDojo.finishKnightStory()) {
+        journalData.dojoTraining.knightSeen = true;
+      }
+    }
+
+    renderKnightJournal();
+
+  });
+}
 
 function renderKnightJournal() {
 
