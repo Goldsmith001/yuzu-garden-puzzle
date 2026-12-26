@@ -342,3 +342,18 @@ body {
 #enterForest:focus-visible {
   outline: 2px solid #F8E3A5;
 }
+/* Widescreen Sacred Garden */
+
+body {
+  background-image: url('./assets/garden/level-1-wide.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto min(75vw, 100dvh);
+}
+
+.garden-scene {
+  width: min(100vw, calc(100dvh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  background: transparent;
+  scale: none;
+}
