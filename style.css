@@ -1283,3 +1283,9 @@ body {
   font-size: 14px;
   font-style: italic;
 }
+/* Hide small gallery navigation arrows */
+#galleryBack,
+#galleryForward {
+  visibility: hidden;
+  pointer-events: none;
+}
