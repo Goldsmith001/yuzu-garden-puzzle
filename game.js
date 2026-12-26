@@ -272,12 +272,28 @@ let storyPage = 0;
 let activeStoryPages = storyPages;
 
 const storyIntroHome = $('storyIntro').parentElement;
+  // Prologue soundtrack
+
+const prologueBgm = new Audio('./sounds/prologue.mp3');
+
+prologueBgm.loop = true;
+prologueBgm.volume = 0.25;
+prologueBgm.preload = 'none';
 
 // Original introduction
 
 function startStoryIntro() {
   activeStoryPages = storyPages;
   storyPage = 0;
+    $('bgm').pause();
+
+  prologueBgm.currentTime = 0;
+
+  if (bgmEnabled) {
+    prologueBgm.play().catch(error => {
+      console.error('Prologue music error:', error);
+    });
+  }
 
   $('storySkip').style.display = '';
   $('storyIntro').hidden = false;
@@ -341,6 +357,8 @@ function showStoryPage() {
 // Finish story
 
 function finishStoryIntro() {
+    prologueBgm.pause();
+  prologueBgm.currentTime = 0;
   $('storyIntro').hidden = true;
 
   if ($('storyIntro').parentElement !== storyIntroHome) {
@@ -1211,6 +1229,21 @@ $('completionClose').addEventListener('click', () => {
 });
 $('bgmToggle').addEventListener('click', () => {
   bgmEnabled = !bgmEnabled;
+  if (
+  !$('storyIntro').hidden &&
+  activeStoryPages === storyPages
+) {
+  if (bgmEnabled) {
+    prologueBgm.play().catch(() => {});
+  } else {
+    prologueBgm.pause();
+  }
+
+  $('bgmToggle').textContent =
+    bgmEnabled ? '♫' : '♪';
+
+  return;
+}
 
   if (bgmEnabled) {
     $('bgm').play().catch(() => {});
