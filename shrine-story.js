@@ -1,95 +1,84 @@
 // First visit to the Sacred Yuzu Shrine
-
 const shrineStoryPages = [
-
   {
     chapter: 'Shrine I — The Forgotten Shrine',
-    speaker: 'Koharu',
-   image: 'assets/intro/Shinre entrence/shrine-1.webp',
+    speaker: 'Narrator',
+    image: 'assets/intro/Shinre entrence/shrine-1.webp',
+    text: `Koharu led you through the quiet streets to the heart of the village. At the foot of the broken tree, she knelt and brushed the leaves from its roots.
 
-    text: `Welcome home, {playerName}.
-    Do you remember this place?
+“Shh… Be still for a moment, {playerName}. Can you feel it? There’s still a little warmth here.”
 
-    We used to come here when we were children.
-    People would travel from distant villages
-    to offer their prayers to our sacred guardian,
-    Yuzuyu.
-
-    Her blessings protected our town, nourished
-    our gardens and brought peace to our homes.
-
-    But as the years passed, people began to
-    forget her. Their prayers faded, and the
-    sacred tree slowly lost its divine strength.`
+She drew a silk bundle from her sleeve. Inside lay a single golden yuzu.`
   },
-
   {
-    chapter: 'Shrine II — The Crumbling Seals',
+    chapter: 'Shrine II — The Ceremony of the Sacred Fruit',
     speaker: 'Koharu',
-    image: 'assets/dungeon/entrance-locked.webp',
+    image: 'assets/intro/Shinre entrence/shrine-promise.webp',
+    text: `I’m glad we didn’t eat them all when we were little.
 
-    text: `Beneath this shrine lie ancient chambers
-    where our ancestors sealed creatures born
-    from darkness.
+Grandmother saved this one for the day our village would need a new Protector. Before she died, she entrusted it to me.
 
-    As Yuzuyu's power weakened, their corruption
-    began to seep through the ancient seals,
-    poisoning the sacred roots.
+Do you remember what we promised each other beneath these branches?
 
-    And then came that terrible storm...
-
-    Now, the creatures beneath us are growing
-    stronger with each passing day.
-
-    The sacred gates are our last protection.
-    We must enter those chambers and slay the
-    creatures before it is too late.`
+If you still wish to keep that promise, kneel beside me and hold the fruit close to your heart.`
   },
-
   {
-    chapter: 'Shrine III — The Blessings of Yuzuyu',
+    chapter: 'Shrine III — The Protector’s Oath',
     speaker: 'Koharu',
-   image: 'assets/intro/Shinre entrence/shrine-battle-v2.webp',
+    image: 'assets/intro/Shinre entrence/shrine-promise.webp',
+    text: `Close your eyes and repeat after me.
 
-    text: `However, not all hope is lost.
+“From the earth, I receive life.
+From the branches, I receive shelter.
+From the fruit, I receive strength.
 
-    A spark of divine light still remains
-    within the sacred roots.
+As you have watched over us for generations,
+so shall I watch over you.
+Until your branches blossom once more,
+I shall be your protector.”
 
-    Through meditation, we can restore the
-    divine power of our guardian, Yuzuyu.
-
-    As her strength returns, she may reward
-    your devotion with sacred weapons,
-    healing fruits and keys to the ancient
-    chambers.
-
-    Collect these blessings and prepare
-    yourself carefully.
-
-    With Yuzuyu's divine protection, we may
-    finally stand against the darkness.`
+Now, {playerName}… take a bite.`
   },
-
   {
-    chapter: 'Shrine IV — Our Childhood Promise',
+    chapter: 'Shrine IV — A Golden Blessing',
+    speaker: 'Narrator',
+    image: 'assets/intro/Shinre entrence/shrine-battle-v2.webp',
+    text: `The first taste was sweet. Then came the gentle bitterness of the peel.
+
+Warmth spread through your chest. The wind fell still. One by one, tiny sparks of golden light rose from beneath the roots.
+
+For a moment, you heard a voice as faint as a whisper.
+
+“After all these years… someone still remembers me.”`
+  },
+  {
+    chapter: 'Shrine V — A New Protector',
     speaker: 'Koharu',
-   image: 'assets/intro/Shinre entrence/shrine-promise.webp',
+    image: 'assets/intro/Shinre entrence/shrine-1.webp',
+    text: `You heard her too, didn’t you? Yuzuyu has accepted your oath!
 
-    text: `I cannot restore this place alone,
-    {playerName}.
+Every puzzle you solve is an act of meditation. Each one returns a little strength to the Sacred Yuzu Tree.
 
-    Do you remember the promise we made
-    beneath this tree when we were children?
+The seals beneath the shrine are weakening. We’ll need Yuzuyu’s blessings to face what waits below.
 
-    That no matter how far our journeys took us,
-    we would always return to protect our home.
+But today, you kept your promise.
 
-    Have faith. Our guardian has not abandoned us.
-
-    Together, let us restore what was lost.
-
-    May the blessings of Yuzuyu guide your blade.`
+Welcome home, {playerName}. Welcome home, Protector of the Sacred Yuzu Tree.`
   }
-
 ];
+
+// Both loadJournal and save import use the same chapter names.
+// Keep unknown entries for the existing import validator to check.
+function migrateShrineChapters(journal) {
+  if (!Array.isArray(journal?.chapters)) return;
+  const titles = new Map([
+    ['Shrine II — The Crumbling Seals', shrineStoryPages[1].chapter],
+    ['Shrine III — The Blessings of Yuzuyu', shrineStoryPages[2].chapter],
+    ['Shrine IV — Our Childhood Promise', shrineStoryPages[3].chapter]
+  ]);
+  const chapters = journal.chapters.map(title => titles.get(title) ?? title);
+  if (journal.shrineIntroSeen === true) {
+    chapters.push(...shrineStoryPages.map(page => page.chapter));
+  }
+  journal.chapters = [...new Set(chapters)];
+}
