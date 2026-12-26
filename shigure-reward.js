@@ -75,10 +75,17 @@ if (journal.shigureReward?.claimed === true) {
       throw new Error('Could not save victory HP.');
     }
 
-    reward.claimed = true;
+   reward.claimed = true;
 
-    journal.bloomTalisman = true;
+journal.bloomTalisman = true;
 
+// Unique story weapon — Sacred Blade of Yuzuyu
+
+journal.yuzuyuBlade ??= {
+  obtained: true,
+  awakened: false,
+  level: 0
+};
     journal.hp =
       (Number(journal.hp) || 0) + reward.amount;
 
