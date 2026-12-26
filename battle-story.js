@@ -1,121 +1,160 @@
 // The Four Calamities — Gakuro introduction
-
 const GakuroStory = [
-
   {
     scene: 1,
     chapter: 'Beyond the Final Seal',
     speaker: 'Koharu',
-    text: `We have finally reached it, {playerName}…
+    text: `We’ve reached the last seal, {playerName}.
 
-Long before our town was founded, four ancient creatures brought suffering upon these lands. Our ancestors called them the Four Calamities.`
+Before we open it, there’s something Grandmother told me about the first person who ever promised to watch over this village.`
   },
-
   {
     scene: 1,
     chapter: 'Beyond the Final Seal',
     speaker: 'Koharu',
-    text: `Unable to destroy them, they sealed each creature beneath the sacred grounds. The Sacred Yuzu Tree became the heart of those seals, sustained by the faith of our people.
+    text: `Long before our town was founded, a handful of families lived here by the sea.
 
-But as generations passed, people forgot their prayers… and the Calamities began to awaken.`
+Four ancient creatures plagued their little village. Our ancestors called them the Four Calamities.`
   },
+  {
+    scene: 1,
+    chapter: 'Beyond the Final Seal',
+    speaker: 'Koharu',
+    text: `They were clever. One could call out in the voice of someone you loved. By the time you realized you’d been led away, another had slipped past the watch.
 
+The villagers prayed for a guardian.`
+  },
+  {
+    image: 'assets/dungeon/yuzuyu-blossom.webp',
+    chapter: 'The Girl Who Loved Yuzu',
+    speaker: 'Koharu',
+    text: `One morning, a little girl wandered into the village. She was hungry and had nowhere to sleep.
+
+A fisherman made room for her by the fire. His wife brought her a bowl of rice and a single golden yuzu.`
+  },
+  {
+    image: 'assets/dungeon/yuzuyu-blossom.webp',
+    chapter: 'The Girl Who Loved Yuzu',
+    speaker: 'Koharu',
+    text: `She loved that fruit so much she ate it peel and all!
+
+When the fisherman asked if she’d like another, she held out her little hands. A white blossom floated between them, glowing like a lantern.`
+  },
+  {
+    image: 'assets/dungeon/yuzuyu-blossom.webp',
+    chapter: 'The Girl Who Loved Yuzu',
+    speaker: 'The Little Girl',
+    text: `Could you show me the tree this came from?
+
+I’d like to thank it, too.`
+  },
+  {
+    image: 'assets/dungeon/yuzuyu-promise.webp',
+    chapter: 'The First Promise',
+    speaker: 'Koharu',
+    text: `At sunset, they took her to the yuzu tree above the bay.
+
+She laid one hand against the bark. Golden light wound through the branches, and every flower opened at once.`
+  },
+  {
+    image: 'assets/dungeon/yuzuyu-promise.webp',
+    chapter: 'The First Promise',
+    speaker: 'The Little Girl',
+    text: `You gave me supper. You gave me a place to sleep.
+
+Tonight, you can all close your eyes. I’ll keep watch.`
+  },
+  {
+    image: 'assets/dungeon/yuzuyu-promise.webp',
+    chapter: 'The First Promise',
+    speaker: 'Koharu',
+    text: `For the first time in years, the whole village slept until morning.
+
+That morning, our ancestors gave her a name, after the fruit she loved so much.
+
+Yuzuyu.`
+  },
+  {
+    scene: 1,
+    chapter: 'Beyond the Final Seal',
+    speaker: 'Koharu',
+    text: `With Yuzuyu’s help, our ancestors sealed the Four Calamities beneath the tree she’d blessed. Every prayer offered at its roots helped hold the seals in place.
+
+Then, little by little, people stopped coming.`
+  },
   {
     scene: 2,
     chapter: 'The Forgotten Hunger',
     speaker: 'Koharu',
-    text: `Gakuro… The Devourer of Faith.
+    text: `Gakuro… the Devourer of Faith. He was the first to awaken.
 
-Of the four Calamities, he was the first to awaken. He feeds upon forgotten promises, abandoned prayers and the despair left within people's hearts.`
+Every forgotten promise fed him. By the night of the storm, he’d poisoned the roots so deeply that Yuzuyu could no longer hold the tree upright.`
   },
-
-  {
-    scene: 2,
-    chapter: 'The Forgotten Hunger',
-    speaker: 'Koharu',
-    text: `For years, his presence has slowly poisoned the sacred roots.
-
-When the great storm finally arrived, our guardian no longer possessed the strength to protect the tree.`
-  },
-
   {
     scene: 2,
     chapter: 'The Forgotten Hunger',
     speaker: 'Gakuro',
-    text: `Faith…? Hope…?
+    text: `I know the scent of that fruit, Protector.
 
-Your ancestors spoke those same foolish words. And where are they now?
-
-Even the tree that imprisoned me lies broken.`
+Tell me, how many years did you leave her waiting before you remembered your promise?`
   },
-
   {
     scene: 3,
     chapter: 'The Guardian Awakens',
     speaker: 'Koharu',
-    text: `Yuzuyu!
+    text: `{playerName}, look! The roots are glowing!
 
-The power we gathered through meditation… it has finally reached her!`
+Yuzuyu… you heard us!`
   },
-
   {
     scene: 3,
     chapter: 'The Guardian Awakens',
     speaker: 'Yuzuyu',
-    text: `You are mistaken, Gakuro.
+    text: `I heard you both.
 
-The sacred tree may have fallen, but its spirit still lives within me.
-
-As long as even one person remembers our promise, this town will never belong to you.`
+{playerName}, when you took that first bite, I could taste the peel again. I’d almost forgotten how bitter it was.`
   },
+  {
+    scene: 3,
+    chapter: 'The Guardian Awakens',
+    speaker: 'Yuzuyu',
+    text: `You asked how long I waited, Gakuro.
 
+I remember the night a family made room for me by their fire. And I remember the day their Protector came home.`
+  },
   {
     scene: 4,
     chapter: 'Our Faith Is Our Strength',
     speaker: 'Gakuro',
-    text: `Then come, little guardian.
+    text: `Then keep watch, little guardian.
 
-Let me extinguish the last of your light.`
+Let’s see how long that light of yours can last.`
   },
-
   {
     scene: 4,
     chapter: 'Our Faith Is Our Strength',
     speaker: 'Koharu',
-    text: `Listen carefully, {playerName}.
+    text: `Listen, {playerName}. Your meditation gives Yuzuyu strength. Choose a sacred weapon to help her strike.
 
-Yuzuyu draws her strength from our meditation. Every sacred weapon we discover, every blessing we receive and every fragment of faith we restore will help her overcome this darkness.`
+If you need to recover, retreat to the garden. Gakuro will still bear every wound when we return.`
   },
-
-  {
-    scene: 4,
-    chapter: 'Our Faith Is Our Strength',
-    speaker: 'Koharu',
-    text: `We may not defeat Gakuro today. There is no shame in returning to the garden to recover our strength.
-
-Every wound we inflict will weaken his presence. Little by little, we will reclaim what was lost.`
-  },
-
   {
     scene: 4,
     chapter: 'Our Faith Is Our Strength',
     speaker: 'Yuzuyu',
-    text: `Don't worry about me. Together, we can do this.
+    text: `For a long time, I thought I had to keep that promise all by myself.
 
-Now… let's restore the light to our home.`
+Stand beside me, {playerName}.
+
+Tonight, we’ll keep watch together.`
   }
-
 ].map(page => ({
   ...page,
-  image: `./assets/dungeon/boss-scene-${page.scene}.webp`
+  image: page.image || `./assets/dungeon/boss-scene-${page.scene}.webp`
 }));
 
-// Boss introduction controller
-
 // Boss introduction and victory story controller
-
 (() => {
-
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
   const intro = document.getElementById('bossIntro');
 
@@ -130,7 +169,6 @@ Now… let's restore the light to our home.`
   }
 
   function showStoryPage() {
-
     const page = activeStory[storyPage];
 
     const playerName =
@@ -152,14 +190,11 @@ Now… let's restore the light to our home.`
     document.getElementById('bossStoryScene')
       .style.backgroundImage = `url("${page.image}")`;
 
-    const lastPage =
-      storyPage === activeStory.length - 1;
+    const lastPage = storyPage === activeStory.length - 1;
 
     document.getElementById('bossStoryNext')
       .textContent = lastPage
-        ? (victoryMode
-          ? 'Return to Garden'
-          : 'Begin Battle ⚔️')
+        ? (victoryMode ? 'Return to Garden' : 'Begin Battle ⚔️')
         : 'Continue ▶';
   }
 
@@ -173,41 +208,28 @@ Now… let's restore the light to our home.`
         journal.bossIntroSeen = true;
       }
 
-      localStorage.setItem(
-        JOURNAL_KEY,
-        JSON.stringify(journal)
-      );
-
+      localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
       intro.close();
 
       if (victoryMode) {
         window.location.href = 'garden.html';
       }
-
     } catch (error) {
       console.error('Could not save story:', error);
-
-      document.getElementById('bossStoryText')
-        .textContent =
-          'Could not save story progress. Please try again.';
+      document.getElementById('bossStoryText').textContent =
+        'Could not save story progress. Please try again.';
     }
   }
 
-  // Continue
-
   document.getElementById('bossStoryNext')
     .addEventListener('click', () => {
-
       if (storyPage < activeStory.length - 1) {
         storyPage++;
         showStoryPage();
       } else {
         finishStory();
       }
-
     });
-
-  // Skip
 
   document.getElementById('bossStorySkip')
     .addEventListener('click', finishStory);
@@ -216,12 +238,8 @@ Now… let's restore the light to our home.`
     event.preventDefault();
   });
 
-  // Begin boss introduction
-
   function startBossIntro() {
-
     const journal = readJournal();
-
     if (journal.bossIntroSeen) return;
     if (journal.bossHP === 0) return;
     if (!journal.dungeonGateUnlocked) return;
@@ -230,39 +248,27 @@ Now… let's restore the light to our home.`
     victoryMode = false;
     activeStory = GakuroStory;
     storyPage = 0;
-
     showStoryPage();
     intro.showModal();
   }
 
-  // Begin victory sequence
-
   function startVictoryStory() {
-
     const journal = readJournal();
-
     if (journal.bossHP !== 0) return;
     if (intro.open) return;
 
     try {
-
       const restoredHP = GakuroReward.claim();
-
       if (journal.bossVictorySeen) return;
 
       victoryMode = true;
       storyPage = 0;
-
       activeStory = [
         ...GakuroVictoryStory,
-
         {
           chapter: 'The First Calamity Defeated',
           speaker: 'Sacred Yuzu Tree',
-
-          image:
-            './assets/dungeon/victory-scene-3.webp',
-
+          image: './assets/dungeon/victory-scene-3.webp',
           text: `Gakuro has been defeated!
 
 Sacred Yuzu Tree: +${restoredHP} HP
@@ -275,29 +281,18 @@ Faith has brought us one step closer to restoring our guardian.`
 
       showStoryPage();
       intro.showModal();
-
     } catch (error) {
       console.error('Victory reward error:', error);
-
-      document.getElementById('battleDialogue')
-        .textContent =
-          'Could not save the victory reward. Please refresh.';
+      document.getElementById('battleDialogue').textContent =
+        'Could not save the victory reward. Please refresh.';
     }
   }
 
-  // Listen for boss defeat
-
-  window.addEventListener(
-    'gakuroVictory',
-    startVictoryStory
-  );
-
-  // Initialize the correct story
+  window.addEventListener('gakuroVictory', startVictoryStory);
 
   if (readJournal().bossHP === 0) {
     startVictoryStory();
   } else {
     startBossIntro();
   }
-
 })();
