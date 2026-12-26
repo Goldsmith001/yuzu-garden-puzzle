@@ -919,11 +919,9 @@ $('next').addEventListener('click', () => {
   changeGalleryPage(1);
 });
 function updatePuzzleBackground() {
-  const background = {
-    3: 'assets/3x3%20bcg.png',
-    4: 'assets/4x4%20bcg.png',
-    5: 'assets/5x5%20bcg.png'
-  };
+  document.body.style.backgroundImage =
+    `url("assets/yuzu-${size}x${size}-wide.webp")`;
+}
 
   document.querySelector('.scene').style.backgroundImage =
     `url("${background[size]}")`;
