@@ -106,12 +106,7 @@ function craftWorkshopRecipe(recipeId) {
       const options = YuzuCrafting.fusionOptions(game.journalData, fusionGrade);
       if (!options) return;
 
-      const grade = YuzuItems.grades[fusionGrade];
-      const types = {
-        mushrooms: YuzuItems.mushrooms[fusionGrade].name,
-        fruits: grade.fruit,
-        weapons: grade.weapon
-      };
+      const types = options.names;
       const selection = ['', '', ''];
       const formula = document.createElement('div');
       formula.className = 'workshop-formula fusion-formula';
@@ -233,7 +228,9 @@ function craftWorkshopRecipe(recipeId) {
 
       button.addEventListener('click', () => {
         if (selection.some(value => !value)) return;
-        const amounts = { mushrooms: 0, fruits: 0, weapons: 0 };
+        const amounts = Object.fromEntries(
+  Object.keys(types).map(type => [type, 0])
+);
         for (const type of selection) amounts[type]++;
         const result = YuzuCrafting.fuse(game.journalData, fusionGrade, amounts);
 
