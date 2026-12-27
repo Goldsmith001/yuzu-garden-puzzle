@@ -76,8 +76,8 @@ function craftWorkshopRecipe(recipeId) {
 
     const instructions = document.createElement('p');
     instructions.className = 'fusion-description';
-    instructions.textContent =
-      'Combine any three raw mushrooms, Yuzu fruits or full-durability, uncoated weapons of the same grade. Receive one random item of a higher grade.';
+   instructions.textContent =
+  'Combine three ingredients of the same grade to receive one random higher-grade item. Use carrots, raw or cooked mushrooms, Yuzu fruits, honey, light sources or full-durability, uncoated weapons. Carrots are common only.';
     section.appendChild(instructions);
 
     const gradeLabel = document.createElement('label');
@@ -436,6 +436,13 @@ function renderWorkshop() {
 
   function getItemVisual(name) {
     for (const item of Object.values(YuzuItems.honey)) {
+        if (name === 'Carrot') {
+    return {
+      icon: '🥕',
+      color: '#BFBFBF',
+      info: 'Common ingredient'
+    };
+  }
 
   if (name === item.name) {
 
