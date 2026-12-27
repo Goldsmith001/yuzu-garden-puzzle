@@ -324,7 +324,6 @@ body {
   text-shadow: 0 1px #80634D;
   pointer-events: none;
 }
-
 /* Puzzle preview popup */
 .preview-container {
   display: none;
@@ -333,8 +332,10 @@ body {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-    width: fit-content;
-  max-height: 90dvh;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 95vw;
+  max-height: 94dvh;
   overflow: auto;
   padding: 12px;
   background: #80634D;
@@ -344,21 +345,23 @@ body {
   text-align: center;
   color: #A9C987;
 }
-
 #previewTitle {
   margin: 0 0 10px;
-  color:  #A9C987;
+  color: #A9C987;
   font-size: 20px;
 }
-
 .preview {
   display: block;
   width: auto;
   height: auto;
-    max-width: 100%;
+  max-width: 100%;
   max-height: 65dvh;
+  margin: 0 auto;
   object-fit: contain;
   border-radius: 4px;
+}
+.preview-container:has(iframe[src]) .preview {
+  max-height: min(60dvh, calc(94dvh - 290px));
 }
 .preview-container.preview-fullscreen {
   display: flex;
@@ -368,8 +371,8 @@ body {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  width: fit-content;
-  height: 100vh;
+  width: 100%;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   transform: none;
@@ -378,24 +381,25 @@ body {
   border-radius: 0;
   background: #fff8e9;
 }
-
 .preview-container.preview-fullscreen .preview {
-  width: auto;
-  height: auto;
   max-width: 98vw;
-  max-height: calc(100vh - 100px);
-  object-fit: contain;
+  max-height: calc(100dvh - 100px);
 }
-  @media (max-width: 600px) {
+.preview-container.preview-fullscreen:has(iframe[src]) .preview {
+  max-height: calc(100dvh - 270px);
+}
+@media (max-width: 600px) {
+  .preview-container {
+    padding: 8px;
+    border-width: 4px;
+  }
   .preview-container.preview-fullscreen {
     padding: 5px;
   }
-
   .preview-container.preview-fullscreen .preview {
     max-width: 96vw;
-    max-height: calc(100dvh - 90px);
   }
-  }
+}
 .preview-backdrop {
   display: none;
   position: fixed;
