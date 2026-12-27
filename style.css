@@ -1431,7 +1431,7 @@ body {
     position: relative;
 
     width: 100% !important;
-    max-width: 650px !important;
+  max-width: 100% !important;
     height: 150px !important;
 
     margin: 10px auto !important;
