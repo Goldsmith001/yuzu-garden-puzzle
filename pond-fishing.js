@@ -27,6 +27,7 @@ const YuzuPondFishing = (() => {
     arowana: species('Jade Arowana', 'epic', 1, '#d9b2ff', 'jade-arowana'),
     celestialKoi: species('Celestial Koi', 'legendary', 0.4, '#ffda82', 'celestial-koi')
   });
+  const BOTTLE_CHANCE = 0.05; // One bonus roll per eligible fishing day.
   const ids = Object.keys(fish);
   const known = id => ids.includes(id);
   const safeCount = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
@@ -45,7 +46,9 @@ const YuzuPondFishing = (() => {
     return {
       lastDate: typeof source.lastDate === 'string' &&
         /^\d{4}-\d{2}-\d{2}$/.test(source.lastDate) ? source.lastDate : '',
-      counts, lastCatch, discovered: ids.filter(id => discovered.has(id)), caughtTotals
+      counts, lastCatch, discovered: ids.filter(id => discovered.has(id)), caughtTotals,
+      bottleFound: source.bottleFound === true || source.knightChapter3Seen === true,
+      knightChapter3Seen: source.knightChapter3Seen === true
     };
   }
   function localDay(date = new Date()) {
@@ -54,6 +57,18 @@ const YuzuPondFishing = (() => {
   }
   function unlocked(journal) {
     return Array.isArray(journal?.duckStorySeen) && journal.duckStorySeen.includes(5);
+  }
+  function chapter3Available(journal) {
+    const state = normalize(journal?.pondFishing);
+    return state.knightChapter3Seen || (
+      unlocked(journal) && journal?.knightChapter2Seen === true && state.bottleFound
+    );
+  }
+  function finishChapter3(journal) {
+    if (!chapter3Available(journal)) return { success: false, message: 'Find the message first.' };
+    const state = normalize(journal.pondFishing);
+    state.knightChapter3Seen = true;
+    return { success: true, journal: { ...journal, pondFishing: state } };
   }
   function available(value, date = new Date()) {
     return normalize(value).lastDate < localDay(date);
@@ -79,9 +94,12 @@ const YuzuPondFishing = (() => {
       state.caughtTotals[id] = Math.min(Number.MAX_SAFE_INTEGER, state.caughtTotals[id] + 1);
       if (!state.discovered.includes(id)) state.discovered.push(id);
     }
+    const bottleFound = journal.knightChapter2Seen === true && !state.bottleFound &&
+      random() < BOTTLE_CHANCE;
+    if (bottleFound) state.bottleFound = true;
     state.lastDate = localDay(date);
     state.lastCatch = caught;
-    return { ok: true, caught, journal: { ...journal, pondFishing: state } };
+    return { ok: true, caught, bottleFound, journal: { ...journal, pondFishing: state } };
   }
   function eat(journal, id) {
     if (!known(id)) return { success: false, message: 'Unknown fish.' };
@@ -94,5 +112,5 @@ const YuzuPondFishing = (() => {
     return { success: true, journal: { ...journal, pondFishing: state, playerHP: hp + restored },
       message: 'Recovered ' + restored + ' HP!' };
   }
-  return { fish, normalize, localDay, unlocked, available, catchFish, eat };
+  return { fish, normalize, localDay, unlocked, available, catchFish, eat, chapter3Available, finishChapter3 };
 })();

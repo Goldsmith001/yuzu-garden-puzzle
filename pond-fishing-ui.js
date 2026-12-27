@@ -56,6 +56,12 @@
         result.appendChild(row);
       }
     }
+    if (state.bottleFound && !state.knightChapter3Seen) {
+      const note = document.createElement('p');
+      note.style.cssText = 'color:#ffe0a0;font-weight:bold;border:1px solid #b69a62;padding:10px;border-radius:8px';
+      note.textContent = '🍾 Message in a Bottle discovered! Bring it to Sir Alaric in Garden Journal → Story.';
+      result.appendChild(note);
+    }
     const inventory = get('pondFishInventory');
     inventory.replaceChildren();
     for (const [grade, fish] of Object.entries(engine.fish)) {
