@@ -4,6 +4,7 @@ const YuzuDojo = (() => {
   const MAX_HP = 100;
   const FIRST_HP = 25;
   const pool = ['weapon', 'fruit', 'mushroom', 'candle'];
+  const dropPool = ['weapon', 'mushroom', 'candle'];
 
   function localDay(date = new Date()) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
