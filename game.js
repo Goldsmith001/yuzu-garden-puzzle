@@ -1010,18 +1010,125 @@ function updatePuzzleBackground() {
 preloadPuzzleBackgrounds();
 updatePuzzleBackground();
 // Preview controls
-function setPreview(show) {
-  hint = show;
+// Preview music system
 
-  if (show && pictures.length) {
-    $('previewTitle').textContent =
-      labels[pictures[current].name] || pictures[current].name;
+const previewPlay = document.createElement('button');
+
+previewPlay.type = 'button';
+
+previewPlay.style.cssText = `
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: auto;
+  background: #ffe1a0;
+  color: #542b13;
+  border: 2px solid #995722;
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+`;
+
+const previewPlayer = document.createElement('iframe');
+
+previewPlayer.title = 'Puzzle music';
+previewPlayer.allow = 'autoplay; fullscreen';
+
+previewPlayer.style.cssText = `
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 360px);
+  height: auto;
+  aspect-ratio: 16/9;
+  border: 0;
+  border-radius: 10px;
+  z-index: 3;
+  pointer-events: auto;
+  display: none;
+`;
+
+$('previewContainer').append(previewPlay, previewPlayer);
+
+let resumePreviewBgm = false;
+
+function stopPreviewMusic() {
+  previewPlayer.removeAttribute('src');
+  previewPlayer.style.display = 'none';
+  previewPlay.textContent = '♫ Play music';
+
+  if (resumePreviewBgm && bgmEnabled) {
+    $('bgm').play().catch(() => {});
   }
 
-  $('previewContainer').style.display = show ? 'block' : 'none';
-  $('previewBackdrop').style.display = show ? 'block' : 'none';
+  resumePreviewBgm = false;
 }
 
+previewPlay.onclick = () => {
+  if (previewPlayer.hasAttribute('src')) {
+    return stopPreviewMusic();
+  }
+
+  const name = pictures[current]?.name;
+
+  if (
+    !hint ||
+    !name ||
+    !puzzleSongs[name] ||
+    !getJournalIllustrations().has(name)
+  ) return;
+
+  resumePreviewBgm = !$('bgm').paused;
+
+  $('bgm').pause();
+
+  previewPlayer.src = puzzleSongs[name];
+  previewPlayer.style.display = 'block';
+
+  previewPlay.textContent = '■ Stop music';
+};
+
+// Preview controls
+
+function setPreview(show) {
+  stopPreviewMusic();
+
+  hint = show;
+
+  const name = pictures[current]?.name;
+
+  previewPlay.style.display = 'none';
+
+  if (show && name) {
+    $('previewTitle').textContent =
+      labels[name] || name;
+
+    if (puzzleSongs[name]) {
+      previewPlay.style.display = 'block';
+
+      previewPlay.disabled =
+        !getJournalIllustrations().has(name);
+
+      previewPlay.textContent = previewPlay.disabled
+        ? '🔒 Solve to unlock music'
+        : '♫ Play music';
+
+      previewPlay.style.cursor =
+        previewPlay.disabled ? 'default' : 'pointer';
+    }
+  }
+
+  $('previewContainer').style.display =
+    show ? 'block' : 'none';
+
+  $('previewBackdrop').style.display =
+    show ? 'block' : 'none';
+}
 document.addEventListener('keydown', e => {
   if ($('gardenOverlay').open) return;
   if (e.target.matches('input, textarea')) return;
