@@ -3528,26 +3528,82 @@ function openKnightChapter3() {
       renderJournalInventory();
       renderKnightJournal('Alaric says, “My compliments to the cook!”', grade);
     };
-  }
-const bottleState = YuzuPondFishing.normalize(journalData.pondFishing);
+ const bottleState =
+  YuzuPondFishing.normalize(journalData.pondFishing);
 
 const thirdReady =
   YuzuPondFishing.chapter3Available(journalData);
 
-const thirdHint = !journalData.knightChapter2Seen
-  ? 'Complete Knight Chapter II'
-  : !YuzuPondFishing.unlocked(journalData)
-    ? 'Restore the lake in Haunted Duck V'
-    : 'Find a message in a bottle while fishing';
+const thirdSeen = bottleState.knightChapter3Seen;
 
 add(
   'III',
   'A Message from the Radiant Order',
-  thirdReady,
-  bottleState.knightChapter3Seen,
-  thirdHint,
+  thirdSeen,
+  thirdSeen,
+  !journalData.knightChapter2Seen
+    ? 'Complete Knight Chapter II'
+    : thirdReady
+      ? 'Deliver the mysterious bottle below'
+      : 'Find a message in a bottle while fishing',
   openKnightChapter3
 );
+
+if (
+  journalData.knightChapter2Seen &&
+  YuzuPondFishing.unlocked(journalData) &&
+  !thirdSeen
+) {
+  const box = document.createElement('div');
+
+  box.style.cssText =
+    'padding:14px;border:2px solid #c79a5b;' +
+    'border-radius:12px;background:#fff1d2;' +
+    'color:#58371e;text-align:center';
+
+  box.innerHTML = `
+    <h4>Deliver the Mysterious Bottle</h4>
+
+    <div style="font-size:44px;margin:12px">
+      ＋
+    </div>
+
+    <div class="haruto-controls">
+      <select aria-label="Select quest item">
+        <option value="">Select item</option>
+      </select>
+
+      <button type="button" disabled>
+        Deliver to Sir Alaric
+      </button>
+    </div>
+  `;
+
+  container.appendChild(box);
+
+  const slot = box.querySelector('div');
+  const select = box.querySelector('select');
+  const button = box.querySelector('button');
+
+  if (thirdReady) {
+    select.add(
+      new Option('Message in a Bottle ×1', 'bottle')
+    );
+  }
+
+  select.addEventListener('change', () => {
+    const selected = select.value === 'bottle';
+
+    slot.textContent = selected ? '🍾' : '＋';
+    button.disabled = !selected;
+  });
+
+  button.addEventListener('click', () => {
+    if (select.value === 'bottle' && thirdReady) {
+      openKnightChapter3();
+    }
+  });
+}
 }
 
   
