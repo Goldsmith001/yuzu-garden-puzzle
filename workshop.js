@@ -433,17 +433,17 @@ function renderWorkshop() {
 
 
   // Find the correct item icon, color and information
-
-  function getItemVisual(name) {
-        for (const fish of Object.values(YuzuPondFishing.fish)) {
+    for (const fish of Object.values(YuzuPondFishing.fish)) {
       if (name === fish.name) {
         return {
           icon: '🐟',
+          image: fish.image,
           color: fish.color,
           info: '+' + fish.healing + ' HP'
         };
       }
     }
+
     for (const item of Object.values(YuzuItems.honey)) {
         if (name === 'Carrot') {
     return {
@@ -550,8 +550,16 @@ function renderWorkshop() {
 
     const icon = document.createElement('span');
     icon.className = 'workshop-slot-icon';
-    icon.textContent = visual.icon;
-
+if (visual.image) {
+  const image = document.createElement('img');
+  image.src = visual.image;
+  image.alt = '';
+  image.style.cssText =
+    'width:100%;height:100%;object-fit:contain;display:block';
+  icon.appendChild(image);
+} else {
+  icon.textContent = visual.icon;
+}
     const quantity = document.createElement('strong');
     quantity.className = 'workshop-slot-quantity';
     quantity.textContent = `×${amount}`;
