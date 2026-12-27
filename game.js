@@ -1017,11 +1017,8 @@ const previewPlay = document.createElement('button');
 previewPlay.type = 'button';
 
 previewPlay.style.cssText = `
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
+  display: block;
+  margin: 10px auto;
   pointer-events: auto;
   background: #ffe1a0;
   color: #542b13;
@@ -1029,7 +1026,6 @@ previewPlay.style.cssText = `
   border-radius: 12px;
   padding: 8px 16px;
   font-weight: bold;
-  white-space: nowrap;
   cursor: pointer;
 `;
 
@@ -1038,21 +1034,16 @@ const previewPlayer = document.createElement('iframe');
 previewPlayer.title = 'Puzzle music';
 previewPlayer.allow = 'autoplay; fullscreen';
 
-previewPlayer.style.cssText = `
-  position: absolute;
-  bottom: 60px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(92%, 360px);
-  height: auto;
-  aspect-ratio: 16/9;
+  previewPlayer.style.cssText = `
+  display: none;
+  width: 100%;
+  max-width: 600px;
+  height: 150px;
+  margin: 10px auto;
   border: 0;
   border-radius: 10px;
-  z-index: 3;
   pointer-events: auto;
-  display: none;
 `;
-
 $('previewContainer').append(previewPlay, previewPlayer);
 
 let resumePreviewBgm = false;
