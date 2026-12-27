@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Restored Pond</title>
+  <link rel="stylesheet" href="pond.css">
+</head>
+<body class="pond-page">
+  <main class="pond-scene">
+    <h1>The Restored Pond</h1>
+    <section class="pond-dialogue">
+      <h2>Koharu</h2>
+      <p>Look how clear the water is now. It's wonderful to see this place alive again.</p>
+      <a class="pond-return" href="forest.html">Return to Forest</a>
+    </section>
+  </main>
+  <script>
+    (() => {
+      try {
+        const journal = JSON.parse(localStorage.getItem('yuzuyuGardenJournal') || '{}');
+        if (Array.isArray(journal?.duckStorySeen) && journal.duckStorySeen.includes(5)) return;
+      } catch (error) {}
+      window.location.replace('forest.html');
+    })();
+  </script>
+</body>
+</html>
