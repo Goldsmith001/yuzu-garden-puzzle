@@ -137,7 +137,8 @@ const YuzuCrafting = (() => {
     };
   }
 
-    if (typeof id !== 'string') return null;
+  function plan(journal, id) {  
+  if (typeof id !== 'string') return null;
     if (id.startsWith('light:')) {
       const recipe = lightRecipes[id.slice(6)];
       if (!recipe || !Object.hasOwn(lightRecipes, id.slice(6))) return null;
