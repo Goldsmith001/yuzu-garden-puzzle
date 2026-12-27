@@ -212,3 +212,74 @@
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   #journalCollection .journal-item img { max-height: 23dvh; }
 }
+/* =========================================
+   ANDROID — VISUAL NOVEL / PROLOGUE
+   ========================================= */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  #storyIntro {
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  #storyScene {
+    width: 100% !important;
+    height: 100% !important;
+    background-size: contain !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+  }
+
+  #storyIntro .story-dialogue {
+    left: 4% !important;
+    right: 4% !important;
+    bottom: 2% !important;
+    padding: 8px 14px !important;
+    max-height: 44dvh !important;
+    overflow-y: auto;
+    border: 2px solid #d6ad70;
+    border-radius: 12px;
+    background: rgba(255,244,224,.95) !important;
+  }
+
+  #storyIntro .story-name {
+    display: inline-block !important;
+    width: auto !important;
+    padding: 3px 16px !important;
+    font-size: 13px !important;
+    margin: 0 8px 0 0 !important;
+    border-radius: 16px;
+  }
+
+  #storyIntro .story-chapter {
+    display: inline-block !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+    font-weight: bold;
+  }
+
+  #storyIntro .story-dialogue p {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    margin: 6px 0 !important;
+  }
+
+  #storyIntro .story-controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px !important;
+  }
+
+  #storyIntro .story-controls button {
+    font-size: 13px !important;
+    padding: 6px 18px !important;
+    min-height: 32px;
+    border-radius: 18px;
+  }
+
+}
