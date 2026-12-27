@@ -24,88 +24,119 @@ const YuzuCrafting = (() => {
       w.uses === YuzuItems.grades[grade].uses &&
       !w.poisonGrade && !w.coating;
   }
+  // Graded stacks use their inventory key. Lights have no epic tier.
+  function fusionStacks(grade) {
+    const caps = YuzuItems.inventoryCaps;
+    const mushroom = YuzuItems.mushrooms[grade].name;
+    const stacks = {
+      mushrooms: { key: grade, name: mushroom, cap: 99 },
+      fruits: { key: grade, name: YuzuItems.grades[grade].fruit, cap: caps.fruits },
+      cookedMushrooms: { key: grade, name: 'Cooked ' + mushroom, cap: 99 },
+      honey: { key: grade, name: YuzuItems.honey[grade].name, cap: caps.honey }
+    };
+    const light = {
+      common: 'candle', uncommon: 'torch', rare: 'lantern', legendary: 'sacredLantern'
+    }[grade];
+    if (light) {
+      stacks.lights = { key: light, name: YuzuItems.lightSources[light].name, cap: caps.lights };
+    }
+    return stacks;
+  }
 
   function fusionOptions(journal, grade) {
     if (!Object.hasOwn(fusionChances, grade)) return null;
-    return {
-      grade,
-      chances: fusionChances[grade].map(c => ({ ...c })),
-      owned: {
-        mushrooms: count(journal.mushrooms?.[grade]),
-        fruits: count(journal.fruits?.[grade]),
-        weapons: (journal.weapons || []).filter(w => fullUncoated(w, grade)).length
-      }
-    };
+    const names = {};
+    const owned = {};
+    for (const [type, item] of Object.entries(fusionStacks(grade))) {
+      names[type] = item.name;
+      owned[type] = count(journal[type]?.[item.key]);
+    }
+    names.weapons = YuzuItems.grades[grade].weapon;
+    owned.weapons = (journal.weapons || []).filter(w => fullUncoated(w, grade)).length;
+    if (grade === 'common') {
+      names.carrots = 'Carrot';
+      owned.carrots = count(journal.carrots);
+    }
+    return { grade, chances: fusionChances[grade].map(c => ({ ...c })), names, owned };
   }
 
   function fuse(journal, grade, selection) {
     const options = fusionOptions(journal, grade);
     if (!options) return fail('Select a non-legendary grade.');
-    const types = ['mushrooms', 'fruits', 'weapons'];
-    if (!selection || Object.keys(selection).some(key => !types.includes(key))) return fail('Invalid ingredients.');
-    const amounts = Object.fromEntries(types.map(type => [type, selection[type] ?? 0]));
-    if (types.some(type => !Number.isSafeInteger(amounts[type]) || amounts[type] < 0 || amounts[type] > 3) ||
-        types.reduce((sum, type) => sum + amounts[type], 0) !== 3) return fail('Select exactly three ingredients of the same grade.');
-    if (types.some(type => amounts[type] > options.owned[type])) return fail('Not enough eligible ingredients.');
+    if (!selection || typeof selection !== 'object' || Array.isArray(selection) ||
+        Object.keys(selection).some(type => !Object.hasOwn(options.owned, type))) {
+      return fail('Invalid ingredients for this grade.');
+    }
 
-    const updated = {
-      ...journal,
-      mushrooms: YuzuItems.normalizeMushrooms(journal.mushrooms),
-      fruits: { ...journal.fruits },
-      weapons: [...(journal.weapons || [])]
-    };
-    updated.mushrooms[grade] -= amounts.mushrooms;
-    updated.fruits[grade] = count(updated.fruits[grade]) - amounts.fruits;
-    let remaining = amounts.weapons;
-    updated.weapons = updated.weapons.filter(w => {
-      if (remaining > 0 && fullUncoated(w, grade)) {
-        remaining--;
-        return false;
+    const entries = Object.entries(selection);
+    if (entries.some(([, n]) => !Number.isSafeInteger(n) || n < 0 || n > 3) ||
+        entries.reduce((sum, [, n]) => sum + n, 0) !== 3) {
+      return fail('Select exactly three ingredients of the same grade.');
+    }
+    if (entries.some(([type, n]) => n > options.owned[type])) {
+      return fail('Not enough eligible ingredients.');
+    }
+
+    const updated = { ...journal };
+    const inputs = fusionStacks(grade);
+    for (const [type, n] of entries) {
+      if (!n) continue;
+      if (type === 'carrots') {
+        updated.carrots = journal.carrots - n;
+      } else if (type === 'weapons') {
+        let remaining = n;
+        updated.weapons = journal.weapons.filter(w => {
+          if (remaining > 0 && fullUncoated(w, grade)) {
+            remaining--;
+            return false;
+          }
+          return true;
+        });
+      } else {
+        updated[type] = { ...journal[type], [inputs[type].key]: options.owned[type] - n };
       }
-      return true;
-    });
+    }
 
-    const availableTypes = resultGrade => types.filter(type => {
-      if (type === 'mushrooms') return count(updated.mushrooms[resultGrade]) < 99;
-      if (type === 'fruits') return count(updated.fruits[resultGrade]) < YuzuItems.inventoryCaps.fruits;
-      return updated.weapons.length < YuzuItems.inventoryCaps.weapons;
-    });
+    function rewardsFor(rank) {
+      const pool = [];
+      for (const [category, item] of Object.entries(fusionStacks(rank))) {
+        const stock = updated[category]?.[item.key] ?? 0;
+        if (Number.isSafeInteger(stock) && stock >= 0 && stock < item.cap) {
+          pool.push({ category, name: item.name, key: item.key, stock });
+        }
+      }
+      if ((updated.weapons || []).length < YuzuItems.inventoryCaps.weapons) {
+        pool.push({ category: 'weapons', name: YuzuItems.grades[rank].weapon });
+      }
+      return pool;
+    }
 
-    // Keep the advertised rarity odds. Never consume inputs if a possible
-    // output rarity has no space in any of its three inventory categories.
-    if (options.chances.some(c => availableTypes(c.grade).length === 0)) {
+    const pools = options.chances.map(c => rewardsFor(c.grade));
+    if (pools.some(pool => !pool.length)) {
       return fail('Make inventory space for all possible fusion rewards.');
     }
-
     let roll = Math.random() * 100;
-    let resultGrade = options.chances[options.chances.length - 1].grade;
-    for (const chance of options.chances) {
-      roll -= chance.chance;
-      if (roll < 0) {
-        resultGrade = chance.grade;
-        break;
-      }
+    let index = 0;
+    while (index < pools.length - 1 && roll >= options.chances[index].chance) {
+      roll -= options.chances[index].chance;
+      index++;
     }
-    const available = availableTypes(resultGrade);
-    const category = available[Math.floor(Math.random() * available.length)];
-    let name;
-    if (category === 'mushrooms') {
-      updated.mushrooms[resultGrade]++;
-      name = YuzuItems.mushrooms[resultGrade].name;
-    } else if (category === 'fruits') {
-      updated.fruits[resultGrade] = count(updated.fruits[resultGrade]) + 1;
-      name = YuzuItems.grades[resultGrade].fruit;
+    const resultGrade = options.chances[index].grade;
+    const pool = pools[index];
+    const { category, name, key, stock } = pool[Math.floor(Math.random() * pool.length)];
+    if (category === 'weapons') {
+      updated.weapons = [...(updated.weapons || []), {
+        grade: resultGrade, uses: YuzuItems.grades[resultGrade].uses
+      }];
     } else {
-      updated.weapons.push({ grade: resultGrade, uses: YuzuItems.grades[resultGrade].uses });
-      name = YuzuItems.grades[resultGrade].weapon;
+      updated[category] = { ...updated[category], [key]: stock + 1 };
     }
     return {
-      ...done(updated, `Fusion successful! Obtained ${name}.`),
+      ...done(updated, 'Fusion successful! Obtained ' + name + '.'),
       reward: { category, grade: resultGrade, name }
     };
   }
 
-  function plan(journal, id) {
     if (typeof id !== 'string') return null;
     if (id.startsWith('light:')) {
       const recipe = lightRecipes[id.slice(6)];
