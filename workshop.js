@@ -435,6 +435,15 @@ function renderWorkshop() {
   // Find the correct item icon, color and information
 
   function getItemVisual(name) {
+        for (const fish of Object.values(YuzuPondFishing.fish)) {
+      if (name === fish.name) {
+        return {
+          icon: '🐟',
+          color: fish.color,
+          info: '+' + fish.healing + ' HP'
+        };
+      }
+    }
     for (const item of Object.values(YuzuItems.honey)) {
         if (name === 'Carrot') {
     return {
