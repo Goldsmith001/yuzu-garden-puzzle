@@ -14,6 +14,14 @@ const YuzuExploration = (() => {
 
   const CHECKPOINT_TIME = 5 * 60 * 1000;
   const RABBIT_CHANCE = 0.05;
+  // One Fallen Adventurer bonus roll per completed search.
+  const fallenAdventurerChances = { 1: 0.01, 2: 0.02, 3: 0.03 };
+
+  function normalizeFallenWeapon(grade) {
+    return typeof grade === 'string' && Object.hasOwn(YuzuItems.grades, grade)
+      ? grade
+      : null;
+  }
   const crystalRewards = {
   1: 50,
   2: 100,
@@ -67,6 +75,7 @@ function normalizeSearchReward(saved) {
     YuzuItems.normalizeMushrooms(saved.mushrooms);
 
   const mirrorFound = saved.mirrorFound === true;
+  const fallenWeapon = normalizeFallenWeapon(saved.fallenWeapon);
   const seals = YuzuGuardianSeals.normalize(saved.seals);
 
 const sealTotal = Object.values(seals)
@@ -78,7 +87,8 @@ if (
   crystals === 0 &&
   mushroomTotal === 0 &&
   sealTotal === 0 &&
-  !mirrorFound
+  !mirrorFound &&
+  !fallenWeapon
 ) {
   return null;
 }
@@ -86,7 +96,8 @@ return {
   crystals,
   mushrooms,
   seals,
-  mirrorFound
+  mirrorFound,
+  fallenWeapon
 };
 }
   function normalizeSearch(saved) {
@@ -114,6 +125,7 @@ return {
   YuzuGuardianSeals.normalize(saved.sealsEarned),
 
 mirrorFound: saved.mirrorFound === true,
+    fallenWeapon: normalizeFallenWeapon(saved.fallenWeapon),
     crystalsEarned:
   Number.isSafeInteger(saved.crystalsEarned)
     ? Math.max(0, saved.crystalsEarned)
@@ -208,7 +220,8 @@ crystalIntroSeen: saved.crystalIntroSeen === true
   crystals: search.crystalsEarned,
   mushrooms: search.mushroomsEarned,
   seals: search.sealsEarned,
-  mirrorFound: search.mirrorFound
+  mirrorFound: search.mirrorFound,
+  fallenWeapon: search.fallenWeapon
 });
 
   if (reward) {
@@ -289,6 +302,25 @@ if (journal.mushrooms[grade] < 99) {
 
 }
 }
+    // A fallen adventurer may leave a weapon. Roll only once per search,
+    // at its first completed checkpoint, independently of normal rewards.
+    if (
+      search.checkedCheckpoints === 1 &&
+      !search.fallenWeapon &&
+      Math.random() < (fallenAdventurerChances[dungeon] || 0)
+    ) {
+      if (!Array.isArray(journal.weapons)) journal.weapons = [];
+
+      if (journal.weapons.length < YuzuItems.inventoryCaps.weapons) {
+        const grade = YuzuItems.rollGrade(dungeon + 2);
+        journal.weapons.push({
+          grade,
+          uses: YuzuItems.grades[grade].uses
+        });
+        search.fallenWeapon = grade;
+      }
+    }
+
     // Collect crystals with the rabbit's help
 
     if (journal.rabbitRescued) {
@@ -596,7 +628,8 @@ checkedCheckpoints: 0,
 crystalsEarned: 0,
 mushroomsEarned: YuzuItems.normalizeMushrooms(),
   sealsEarned: YuzuGuardianSeals.normalize(),
-mirrorFound: false
+mirrorFound: false,
+fallenWeapon: null
 };
 
   journal[getStateKey(dungeon)] = state;

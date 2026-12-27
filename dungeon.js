@@ -596,6 +596,30 @@ for (const [dungeon, count] of Object.entries(seals)) {
   row.append(name, quantity);
   loot.appendChild(row);
 }
+    // Fallen Adventurer bonus (weapon already placed in inventory).
+    if (reward.fallenWeapon && Object.hasOwn(YuzuItems.grades, reward.fallenWeapon)) {
+      const weapon = YuzuItems.grades[reward.fallenWeapon];
+
+      const discovery = document.createElement('p');
+      discovery.textContent =
+        'You discover a fallen adventurer. A forgotten weapon lies beside them.';
+      loot.appendChild(discovery);
+
+      const row = document.createElement('div');
+      row.className = 'search-loot-row';
+
+      const name = document.createElement('span');
+      name.textContent = `🗡️ ${weapon.weapon}`;
+      name.style.color = weapon.color;
+
+      const quantity = document.createElement('strong');
+      quantity.textContent = '+1';
+      quantity.style.color = weapon.color;
+
+      row.append(name, quantity);
+      loot.appendChild(row);
+    }
+
     loot.hidden = loot.children.length === 0;
   }
 
