@@ -150,7 +150,10 @@ const YuzuDojo = (() => {
         d.knightUnlocked = true;
       }
       d.active = null;
-      d.lastRewards = Array.from({ length: 3 }, () => pool[Math.floor(Math.random() * pool.length)]);
+      d.lastRewards = Array.from(
+  { length: 3 },
+  () => dropPool[Math.floor(Math.random() * dropPool.length)]
+);
       for (const type of d.lastRewards) d.pending[type] = Math.min(Number.MAX_SAFE_INTEGER, d.pending[type] + 1);
       const granted = grantPending(journal);
       messages.push(`Training complete! ${granted.length ? 'Received: ' + granted.join(', ') : ''}`.trim());
