@@ -335,17 +335,21 @@
     min-height: 32px;
   }
 
-  /* Compact MEGA players */
-
   #previewContainer iframe:not([hidden]),
   #journalPlayer:not([hidden]) {
     display: block;
+    position: relative;
+
     width: 133.333% !important;
     max-width: none !important;
     height: 144px !important;
-    transform: scale(0.75);
-    transform-origin: top left;
-    margin: 6px 0 -36px;
+
+    left: 50%;
+    transform: translateX(-50%) scale(0.75);
+    transform-origin: center top;
+
+    margin: 6px 0 -36px !important;
+
     border: none;
     border-radius: 12px;
   }
