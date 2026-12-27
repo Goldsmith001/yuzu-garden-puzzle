@@ -8,15 +8,24 @@ const YuzuPondFishing = (() => {
     });
   }
   const fish = Object.freeze({
-    common: species('Silver Carp', 'common', 30, '#ded8cb', 'silver-carp'),
-    goldfish: species('Goldfish', 'common', 15, '#ded8cb', 'goldfish'),
-    loach: species('Striped River Loach', 'common', 10, '#ded8cb', 'striped-river-loach'),
-    uncommon: species('River Ayu', 'uncommon', 15, '#b7df8d', 'river-ayu'),
-    trout: species('Rainbow Trout', 'uncommon', 10, '#b7df8d', 'rainbow-trout'),
-    rare: species('Crimson Koi', 'rare', 9, '#a9d8ff', 'crimson-koi'),
-    catfish: species('Moonlight Catfish', 'rare', 4, '#a9d8ff', 'moonlight-catfish'),
-    epic: species('Golden Koi', 'epic', 6, '#d9b2ff', 'golden-koi'),
-    legendary: species('Sacred Yuzu Koi', 'legendary', 1, '#ffda82', 'sacred-yuzu-koi')
+    common: species('Silver Carp', 'common', 17, '#ded8cb', 'silver-carp'),
+    goldfish: species('Goldfish', 'common', 12, '#ded8cb', 'goldfish'),
+    loach: species('Striped River Loach', 'common', 8, '#ded8cb', 'striped-river-loach'),
+    uncommon: species('River Ayu', 'uncommon', 8, '#b7df8d', 'river-ayu'),
+    trout: species('Rainbow Trout', 'uncommon', 6, '#b7df8d', 'rainbow-trout'),
+    rare: species('Crimson Koi', 'rare', 5, '#a9d8ff', 'crimson-koi'),
+    catfish: species('Moonlight Catfish', 'rare', 3, '#a9d8ff', 'moonlight-catfish'),
+    epic: species('Golden Koi', 'epic', 3, '#d9b2ff', 'golden-koi'),
+    legendary: species('Sacred Yuzu Koi', 'legendary', 0.6, '#ffda82', 'sacred-yuzu-koi'),
+    bitterling: species('Japanese Bitterling', 'common', 10, '#ded8cb', 'japanese-bitterling'),
+    goby: species('Freshwater Goby', 'common', 8, '#ded8cb', 'freshwater-goby'),
+    bluegill: species('Bluegill', 'uncommon', 6, '#b7df8d', 'bluegill'),
+    eel: species('Japanese Eel', 'uncommon', 5, '#b7df8d', 'japanese-eel'),
+    salmon: species('Cherry Salmon', 'rare', 3, '#a9d8ff', 'cherry-salmon'),
+    blackKoi: species('Black Koi', 'rare', 2, '#a9d8ff', 'black-koi'),
+    gourami: species('Sapphire Gourami', 'epic', 2, '#d9b2ff', 'sapphire-gourami'),
+    arowana: species('Jade Arowana', 'epic', 1, '#d9b2ff', 'jade-arowana'),
+    celestialKoi: species('Celestial Koi', 'legendary', 0.4, '#ffda82', 'celestial-koi')
   });
   const ids = Object.keys(fish);
   const known = id => ids.includes(id);
@@ -50,12 +59,12 @@ const YuzuPondFishing = (() => {
     return normalize(value).lastDate < localDay(date);
   }
   function roll(random) {
-    let n = random() * 100;
+    let n = Math.floor(random() * 1000);
     for (const id of ids) {
-      n -= fish[id].chance;
+      n -= Math.round(fish[id].chance * 10);
       if (n < 0) return id;
     }
-    return 'legendary';
+    return ids[ids.length - 1];
   }
   function catchFish(journal, date = new Date(), random = Math.random) {
     if (!unlocked(journal)) return { ok: false, message: 'Restore the pond first.' };
