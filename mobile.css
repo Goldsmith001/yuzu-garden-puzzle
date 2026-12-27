@@ -1,3 +1,214 @@
-@media (orientation: landscape) and (max-height: 500px) {
-  /* Mobile adjustments */
+@media (max-width: 600px) {
+  .audio-controls {
+    gap: 4px;
+    left: 1%;
+    bottom: 1%;
+  }
+
+  .audio-controls button {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+    border-width: 1px;
+    border-radius: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .fullscreen-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .fullscreen-btn {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1024px) {
+.gallery-inner-controls {
+  height: 2.25%;
+  gap: 1%;
+}
+
+#previewButton {
+  font-size: 6px;
+  padding: 1px;
+}
+
+.gallery-page-nav button {
+  height: 12px;
+  font-size: 6px;
+  padding: 1px;
+  min-height: 0;
+}
+.about-popup {
+  width: 85%;
+  max-height: 80%;
+  overflow-y: auto;
+  padding: 15px;
+  border-width: 2px;
+  border-radius: 10px;
+}
+
+#aboutClose {
+  top: 3px;
+  right: 7px;
+  font-size: 20px;
+}
+
+.about-popup h2 {
+  font-size: 18px;
+}
+}
+
+@media (max-width: 600px) {
+  .journal-tab {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+}
+
+/* Yuzu Garden Puzzle | load last in index.html, after the base styles */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px),
+       (pointer: coarse) and (max-width: 600px) {
+  .scene .audio-controls {
+    gap: 5px;
+    left: 1.5%;
+    bottom: 1.5%;
+  }
+
+  .audio-controls button {
+    box-sizing: border-box;
+    width: clamp(32px, 9dvh, 40px);
+    height: clamp(32px, 9dvh, 40px);
+    display: grid;
+    place-items: center;
+    font-size: clamp(17px, 5dvh, 22px);
+    line-height: 1;
+    padding: 0;
+    border-radius: 7px;
+  }
+
+  /* Keep the middle button inside the painted strip below the thumbnails. */
+  .scene .gallery-inner-controls {
+    grid-template-columns: 1fr 2.8fr 1fr;
+    grid-template-rows: 100%;
+    gap: 1%;
+  }
+
+  .gallery-inner-controls #previewButton {
+    scale: 1;
+    place-self: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(16px, min(5.7dvh, 4.2vw), 28px);
+    padding: 0 2px;
+    border-width: 1px;
+    font: bold clamp(10px, 3dvh, 14px)/1 Georgia, serif;
+    color: #512e17;
+    background: #ffe2a5;
+  }
+
+  .about-backdrop.show {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+  }
+
+  body:has(.about-backdrop.show) :is(.leaderboard-panel, .audio-controls) {
+    visibility: hidden;
+  }
+
+  .about-backdrop.show .about-popup {
+    box-sizing: border-box;
+    width: min(92vw, 580px, 96%);
+    max-height: min(88dvh, 94%);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 12px 18px;
+    background: #fff6df;
+    color: #4a2d1f;
+    font: 15px/1.45 Georgia, serif;
+  }
+
+  .about-popup h2 { margin: 0 36px 8px; }
+  .about-popup p { margin: 8px 0; }
+  .about-popup a, .about-popup a:hover { color: #843445; }
+  .about-popup #aboutClose {
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: #4a2d1f;
+  }
+
+  #gardenJournal {
+    box-sizing: border-box;
+    max-width: 96vw;
+    max-height: 94dvh;
+    padding: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #gardenJournal .journal-tabs {
+    flex-wrap: wrap;
+    margin: 8px 0;
+    gap: 3px;
+  }
+
+  #gardenJournal .journal-tab {
+    padding: 7px 4px;
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  #gardenJournal .journal-page h3 { margin: 8px 0; font-size: 18px; }
+  #journal-collection > p { margin: 5px 0; font-size: 14px; }
+  #journal-collection > p:has(#journalImages, #journalSongs) {
+    display: inline-block;
+    margin-right: 12px;
+  }
+
+  #gardenJournal #journalCollection {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  #journalCollection .journal-item {
+    min-width: 0;
+    padding: 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  #journalCollection .journal-image-button { width: 100%; padding: 0; }
+  #journalCollection .journal-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  #journalCollectionNav:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+  }
+  #journalCollectionNav button { min-width: 40px; min-height: 36px; }
+  #workshopStatus:empty { display: none; }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  #journalCollection .journal-item img { max-height: 23dvh; }
 }

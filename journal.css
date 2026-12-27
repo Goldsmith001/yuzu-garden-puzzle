@@ -308,12 +308,7 @@
   font-size: 13px;
 }
 
-@media (max-width: 600px) {
-  .journal-tab {
-    font-size: 12px;
-    padding: 8px 4px;
-  }
-}
+
 /* Journal illustration preview */
 
 #journalImagePreview {
