@@ -459,3 +459,172 @@
   }
 
 }
+/* =========================================
+   ANDROID — THE HIDDEN FOREST
+   ========================================= */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  /* Main forest scene */
+
+  .forest-scene {
+    min-height: 100dvh;
+    padding: 8px 4%;
+  }
+
+  .forest-scene > h1 {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  /* Expedition panel */
+
+  .forest-panel {
+    width: 92%;
+    margin: auto auto 0;
+    padding: 10px 14px;
+    max-height: 46dvh;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: rgba(18, 24, 19, .87);
+  }
+
+  .forest-panel h3 {
+    font-size: 15px;
+    margin: 0 0 4px;
+  }
+
+  #forestDialogue {
+    font-size: 13px;
+    line-height: 1.3;
+    margin: 4px 0 8px;
+  }
+
+  /* Expedition progress */
+
+  .forest-track {
+    height: 12px;
+    border-radius: 8px;
+  }
+
+  #forestTimer {
+    font-size: 16px;
+    margin: 5px 0;
+  }
+
+  .forest-controls {
+    gap: 6px;
+    align-items: center;
+  }
+
+  .forest-controls button {
+    font-size: 13px;
+    padding: 7px 14px;
+    min-height: 34px;
+    border-radius: 7px;
+  }
+
+  /* Expedition rewards */
+
+  #forestRewards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 10px 0;
+  }
+
+  .forest-reward-slot {
+    min-height: 85px;
+    padding: 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .forest-reward-icon {
+    font-size: 24px;
+  }
+
+  .forest-reward-slot small {
+    font-size: 11px;
+  }
+
+  /* Forest encounters */
+
+  #forestEncounterDialog {
+    width: 94vw;
+    max-height: 94dvh;
+    padding: 10px 14px;
+    overflow-y: auto;
+    font-size: 13px;
+  }
+
+  #forestEncounterDialog h2 {
+    font-size: 17px;
+    margin: 4px 0 8px;
+  }
+
+  #forestEncounterDialog p {
+    font-size: 13px;
+    line-height: 1.3;
+    margin: 5px 0;
+  }
+
+  #forestEncounterArtwork {
+    max-height: 35dvh;
+    margin-bottom: 8px;
+    font-size: 36px;
+    background-size: contain;
+  }
+
+  /* Combat information */
+
+  .forest-combat-summary {
+    margin: 7px 0;
+    padding: 6px 8px;
+  }
+
+  .forest-combat-summary p {
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Weapons and healing items */
+
+  .forest-battle-items {
+    grid-template-columns:
+      repeat(auto-fill, minmax(90px, 1fr));
+    gap: 5px;
+  }
+
+  .forest-battle-items button {
+    padding: 5px;
+    gap: 3px;
+  }
+
+  .forest-battle-items button span {
+    font-size: 20px;
+  }
+
+  .forest-battle-items button strong {
+    font-size: 12px;
+  }
+
+  .forest-battle-items button small {
+    font-size: 10px;
+  }
+
+  .forest-encounter-controls {
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .forest-encounter-controls button {
+    font-size: 13px;
+    padding: 7px 14px;
+    min-height: 34px;
+  }
+
+}
