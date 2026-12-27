@@ -3527,8 +3527,10 @@ function openKnightChapter3() {
       }
       renderJournalInventory();
       renderKnightJournal('Alaric says, “My compliments to the cook!”', grade);
-    };
- const bottleState =
+       };
+  }
+
+const bottleState =
   YuzuPondFishing.normalize(journalData.pondFishing);
 
 const thirdReady =
