@@ -281,7 +281,7 @@ canStart:
   journal,
   rewards,
   amount,
-  types = ['mushroom', 'fruit', 'carrot', 'light', 'honey']
+  types = ['mushroom', 'carrot', 'carrot', 'light', 'honey']
 ) {
 
   const caps = YuzuItems.inventoryCaps;
