@@ -9,20 +9,25 @@
 <body class="pond-page">
   <main class="pond-scene">
     <h1>The Restored Pond</h1>
+    <button id="pondRod" type="button" aria-label="Fish with the bamboo rod" title="Catch three fish" hidden></button>
     <section class="pond-dialogue">
       <h2>Koharu</h2>
-      <p>Look how clear the water is now. It's wonderful to see this place alive again.</p>
-      <a class="pond-return" href="forest.html">Return to Forest</a>
+      <p id="pondFishingStatus" role="status">Let's see what the sacred waters have to offer.</p>
+      <div class="pond-actions">
+        <a class="pond-return" href="forest.html">Return to Forest</a>
+        <button id="pondFishButton" type="button" class="pond-return" disabled>🎣 Fish</button>
+        <button id="pondBasketButton" type="button" class="pond-return">🧺 Fish Basket</button>
+      </div>
     </section>
   </main>
-  <script>
-    (() => {
-      try {
-        const journal = JSON.parse(localStorage.getItem('yuzuyuGardenJournal') || '{}');
-        if (Array.isArray(journal?.duckStorySeen) && journal.duckStorySeen.includes(5)) return;
-      } catch (error) {}
-      window.location.replace('forest.html');
-    })();
-  </script>
+
+  <dialog id="pondFishDialog" aria-labelledby="pondFishHeading">
+    <h2 id="pondFishHeading">Your Fish Basket</h2>
+    <div id="pondCatchResult" aria-live="polite"></div>
+    <div id="pondFishInventory"></div>
+    <form method="dialog"><button class="pond-return">Close</button></form>
+  </dialog>
+  <script src="pond-fishing.js"></script>
+  <script src="pond-fishing-ui.js"></script>
 </body>
 </html>

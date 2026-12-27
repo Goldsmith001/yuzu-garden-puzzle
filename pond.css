@@ -80,3 +80,56 @@ body.pond-page {
 @media (orientation: portrait) {
   .pond-scene { width: 100%; background-position: center; }
 }
+
+/* Bamboo fishing rod hotspot and daily catch UI */
+#pondRod {
+  position: absolute;
+  left: 59%;
+  top: 31%;
+  width: 38%;
+  height: 46%;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 1;
+}
+#pondRod[hidden] { display: none; }
+#pondRod:disabled { cursor: default; }
+#pondRod:focus-visible { outline: 2px solid #fff0cf; }
+.pond-dialogue { position: relative; z-index: 2; }
+.pond-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.pond-actions button {
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+.pond-actions button:disabled { opacity: .55; cursor: default; }
+#pondFishDialog {
+  box-sizing: border-box;
+  width: min(460px, 94vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 14px;
+  background: #282029;
+  color: #fff0cf;
+  border: 2px solid #c9a66b;
+  border-radius: 12px;
+}
+#pondFishDialog::backdrop { background: #000a; }
+#pondFishDialog h2 { margin: 0 0 8px; color: #f0d39a; font-size: 20px; }
+#pondFishDialog h3 { margin: 3px 0; font-size: 15px; }
+#pondCatchResult p { margin: 3px 0; font-size: 13px; }
+#pondCatchResult:not(:empty) { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #846d4b; }
+.pond-fish-row { display: flex; justify-content: space-between; gap: 6px; padding: 5px 0; font-size: 14px; }
+#pondFishDialog form { margin-top: 8px; text-align: center; }
+#pondFishDialog button { cursor: pointer; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .pond-actions button { font-size: 13px; }
+  #pondFishDialog { padding: 8px 12px; }
+  .pond-fish-row { padding: 3px 0; font-size: 12px; }
+}
+@media (orientation: portrait) {
+  #pondRod { display: none; }
+}
