@@ -2989,9 +2989,10 @@ if (milestonesChanged) {
 }
 
 // Display unlocked illustrations and songs
-
 let journalResumeBgm = false;
 let journalSongActive = false;
+let journalCollectionPage = 0;
+const JOURNAL_PAGE_SIZE = 9;
 
 function renderJournalCollection() {
   const unlocked = getJournalIllustrations();
@@ -3029,7 +3030,11 @@ $('journalProgressFill').style.width =
 $('journalProgressText').textContent =
   `${collectionPercentage}% collected`;
 
-  for (const picture of collected) {
+  const pages = Math.max(1, Math.ceil(collected.length / JOURNAL_PAGE_SIZE));
+  journalCollectionPage = Math.min(journalCollectionPage, pages - 1);
+  const start = journalCollectionPage * JOURNAL_PAGE_SIZE;
+  const visible = collected.slice(start, start + JOURNAL_PAGE_SIZE);
+  for (const picture of visible) {
     const item = document.createElement('div');
     item.className = 'journal-item';
 
@@ -3092,9 +3097,34 @@ item.append(imageButton, title);
 
       item.appendChild(button);
     }
-
     container.appendChild(item);
   }
+  let nav = $('journalCollectionNav');
+  if (!nav) {
+    nav = document.createElement('div');
+    nav.id = 'journalCollectionNav';
+    container.after(nav);
+  }
+  nav.replaceChildren();
+  nav.hidden = pages < 2;
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.textContent = '◀';
+  back.setAttribute('aria-label', 'Previous collection page');
+  const forward = document.createElement('button');
+  forward.type = 'button';
+  forward.textContent = '▶';
+  forward.setAttribute('aria-label', 'Next collection page');
+  const indicator = document.createElement('span');
+  indicator.textContent = `${start + 1}–${Math.min(start + JOURNAL_PAGE_SIZE, collected.length)} / ${collected.length}`;
+  function changePage(direction) {
+    if (soundEffectsEnabled) playGallerySelectSound();
+    journalCollectionPage = (journalCollectionPage + direction + pages) % pages;
+    renderJournalCollection();
+  }
+  back.onclick = () => changePage(-1);
+  forward.onclick = () => changePage(1);
+  nav.append(back, indicator, forward);
 }
 
 // =========================================
