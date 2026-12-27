@@ -667,3 +667,259 @@
     border-radius: 10px;
   }
 }
+/* =========================================
+   ANDROID — COMPACT GARDEN JOURNAL
+   ========================================= */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  /* Journal window */
+
+  #gardenJournal {
+    width: 94vw;
+    max-width: 900px;
+    max-height: 94dvh;
+    padding: 10px 14px;
+  }
+
+  #gardenJournal .journal-page h3 {
+    font-size: 16px;
+    margin: 6px 0;
+    padding-bottom: 5px;
+  }
+
+  /* Statistics */
+
+  .journal-stats {
+    gap: 8px;
+  }
+
+  .journal-stats div {
+    padding: 7px;
+    font-size: 13px;
+  }
+
+  .journal-stats strong {
+    font-size: 21px;
+    margin-bottom: 2px;
+  }
+
+  .journal-note {
+    font-size: 11px;
+    margin: 6px 0;
+  }
+
+  #journalMilestones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .journal-milestone {
+    padding: 7px;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .journal-milestone.locked {
+    opacity: 1;
+    background: #f3e4bb;
+    color: #80634d;
+  }
+
+  /* Inventory health */
+
+  #journalPlayerHealth {
+    color: #58371e !important;
+    font-size: 16px;
+    margin: 4px 0;
+    font-weight: bold;
+  }
+
+  .journal-health-track {
+    height: 15px;
+    margin-bottom: 6px;
+    border-color: #b78a51;
+  }
+
+  .inventory-capacity {
+    padding: 3px;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  /* Inventory slots */
+
+  #gardenJournal #journalInventory {
+    grid-template-columns:
+      repeat(auto-fill, minmax(65px, 1fr));
+    gap: 6px;
+    padding: 5px 0;
+  }
+
+  #journalInventory .inventory-symbol {
+    font-size: 28px;
+  }
+
+  #journalInventory .inventory-name {
+    font-size: 11px;
+    margin: 3px 0;
+    overflow-wrap: anywhere;
+  }
+
+  #journalInventory .inventory-count {
+    font-size: 12px;
+    right: 3px;
+    bottom: 3px;
+  }
+
+  /* Quest items */
+
+  #journalQuestItems {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 8px 0;
+  }
+
+  #journalQuestItems .quest-item {
+    min-width: 0;
+    padding: 8px;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  #journalQuestItems .quest-item-icon {
+    font-size: 23px;
+  }
+
+  #journalQuestItems .quest-item strong {
+    font-size: 13px;
+  }
+
+  #journalQuestItems .quest-item p {
+    font-size: 11px;
+    line-height: 1.3;
+    margin: 3px 0;
+  }
+
+  #journalQuestItems .quest-item.locked {
+    opacity: 1;
+    background: #39343e;
+    color: #dfd4c3;
+  }
+
+  /* Sacred Workshop */
+
+  #gardenJournal #journal-workshop {
+    padding: 8px;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-switcher {
+    position: static;
+    padding: 4px 0 7px;
+    gap: 5px;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-switcher button {
+    font-size: 12px;
+    padding: 7px 4px;
+    min-height: 34px;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-group h4 {
+    font-size: 15px;
+    padding: 6px 10px;
+    margin: 7px 0;
+  }
+
+  /* Recipe cards */
+
+  #gardenJournal #workshopRecipes
+  .workshop-recipe {
+    padding: 6px;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-slot {
+    min-height: 70px !important;
+    padding: 5px 3px !important;
+    gap: 3px;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-slot-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 22px;
+    margin: 0 auto;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-slot-quantity {
+    font-size: 13px;
+    margin: 2px 0;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-slot-name {
+    font-size: 11px;
+    line-height: 1.2;
+    margin: 2px 0;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-slot-info {
+    font-size: 11px;
+    margin: 2px 0;
+  }
+
+  #gardenJournal #workshopRecipes
+  .workshop-craft {
+    padding: 7px;
+    font-size: 13px;
+    min-height: 34px;
+  }
+
+  /* Fusion Cauldron and Enchantments */
+
+  #gardenJournal #workshopRecipes
+  .fusion-cauldron {
+    padding: 8px;
+  }
+
+  #gardenJournal #workshopRecipes
+  .fusion-select {
+    font-size: 12px;
+    padding: 6px;
+    min-height: 34px;
+  }
+
+  #gardenJournal #workshopRecipes
+  .fusion-result-arrow {
+    font-size: 16px;
+    margin: 2px 0;
+  }
+
+  #gardenJournal #workshopRecipes
+  .fusion-description,
+  #gardenJournal #workshopRecipes
+  .fusion-status {
+    font-size: 12px;
+    line-height: 1.3;
+    margin: 5px 0;
+  }
+
+  #gardenJournal #workshopRecipes
+  .enchantment-formula {
+    margin: 7px 0;
+  }
+
+}
