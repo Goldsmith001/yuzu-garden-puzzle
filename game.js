@@ -1037,7 +1037,7 @@ previewPlayer.allow = 'autoplay; fullscreen';
   previewPlayer.style.cssText = `
   display: none;
   width: 100%;
-  max-width: 600px;
+  max-width: 900px;
   height: 150px;
   margin: 10px auto;
   border: 0;
