@@ -600,9 +600,26 @@ for (const [dungeon, count] of Object.entries(seals)) {
     if (reward.fallenWeapon && Object.hasOwn(YuzuItems.grades, reward.fallenWeapon)) {
       const weapon = YuzuItems.grades[reward.fallenWeapon];
 
+      const pilgrim = reward.fallenScene === 2;
+      const title = document.createElement('h3');
+      title.textContent = pilgrim ? 'The Forgotten Pilgrim' : 'The Fallen Knight';
+      loot.appendChild(title);
+
+      const cg = document.createElement('img');
+      cg.src = pilgrim
+        ? 'assets/dungeon/fallen-adventurer/pilgrim.webp'
+        : 'assets/dungeon/fallen-adventurer/knight.webp';
+      cg.alt = pilgrim
+        ? 'Koharu pays her respects to a forgotten traveler wearing a sunburst clasp beside a sacred pool.'
+        : 'Koharu discovers a fallen foreign knight wearing a golden sun emblem.';
+      cg.style.cssText = 'display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:10px;margin:8px 0;';
+      cg.addEventListener('error', () => { cg.style.display = 'none'; });
+      loot.appendChild(cg);
+
       const discovery = document.createElement('p');
-      discovery.textContent =
-        'You discover a fallen adventurer. A forgotten weapon lies beside them.';
+      discovery.textContent = pilgrim
+        ? 'A distant traveler rests beside the sacred waters. A faded golden sun adorns their cloak. You find a forgotten weapon among their belongings.'
+        : 'A fallen knight rests against the ancient stone. Beneath the dust, a golden sun still shines upon the armor. A forgotten weapon lies nearby.';
       loot.appendChild(discovery);
 
       const row = document.createElement('div');

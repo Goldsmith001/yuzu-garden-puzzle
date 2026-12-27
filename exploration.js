@@ -97,7 +97,8 @@ return {
   mushrooms,
   seals,
   mirrorFound,
-  fallenWeapon
+  fallenWeapon,
+  fallenScene: fallenWeapon ? (saved.fallenScene === 2 ? 2 : 1) : null
 };
 }
   function normalizeSearch(saved) {
@@ -126,6 +127,7 @@ return {
 
 mirrorFound: saved.mirrorFound === true,
     fallenWeapon: normalizeFallenWeapon(saved.fallenWeapon),
+    fallenScene: normalizeFallenWeapon(saved.fallenWeapon) ? (saved.fallenScene === 2 ? 2 : 1) : null,
     crystalsEarned:
   Number.isSafeInteger(saved.crystalsEarned)
     ? Math.max(0, saved.crystalsEarned)
@@ -221,7 +223,8 @@ crystalIntroSeen: saved.crystalIntroSeen === true
   mushrooms: search.mushroomsEarned,
   seals: search.sealsEarned,
   mirrorFound: search.mirrorFound,
-  fallenWeapon: search.fallenWeapon
+  fallenWeapon: search.fallenWeapon,
+  fallenScene: search.fallenScene
 });
 
   if (reward) {
@@ -318,6 +321,7 @@ if (journal.mushrooms[grade] < 99) {
           uses: YuzuItems.grades[grade].uses
         });
         search.fallenWeapon = grade;
+        search.fallenScene = Math.random() < 0.5 ? 1 : 2;
       }
     }
 
@@ -629,7 +633,8 @@ crystalsEarned: 0,
 mushroomsEarned: YuzuItems.normalizeMushrooms(),
   sealsEarned: YuzuGuardianSeals.normalize(),
 mirrorFound: false,
-fallenWeapon: null
+fallenWeapon: null,
+fallenScene: null
 };
 
   journal[getStateKey(dungeon)] = state;
