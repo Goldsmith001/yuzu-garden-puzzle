@@ -628,3 +628,28 @@
   }
 
 }
+/* Android — future dungeon placeholders */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  .dungeon-selection-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .dungeon-selection-card {
+    grid-column: span 2;
+  }
+
+  .dungeon-selection-locked {
+    grid-column: span 3;
+    padding: 7px;
+    font-size: 12px;
+    text-align: center;
+    border-radius: 7px;
+    color: #bcb3a4;
+  }
+
+}
