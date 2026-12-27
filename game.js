@@ -4330,53 +4330,41 @@ for (const [grade, count] of
   );
 
 }
-// Pond fish — small healing items
+  // Pond fish — small healing items
+  for (const [grade, count] of Object.entries(
+    YuzuPondFishing.normalize(journalData.pondFishing).counts
+  )) {
+    if (count < 1) continue;
 
-for (const [grade, count] of Object.entries(
-  YuzuPondFishing.normalize(journalData.pondFishing).counts
-)) {
-  if (count < 1) continue;
+    const fish = YuzuPondFishing.fish[grade];
 
-  const fish = YuzuPondFishing.fish[grade];
-
-  addItem(
-    '🐟',
-    fish.name,
-    '×' + count,
-    fish.color,
-    'Restores ' + fish.healing + ' HP — Click to consume',
-    () => {
-      const status = $('journalInventoryStatus');
-
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem(JOURNAL_KEY) || '{}'
-        );
-
-        const result = YuzuPondFishing.eat(saved, grade);
-
-        if (!result.success) {
+    addItem(
+       `<img src="${fish.image}" alt="" style="width:44px;height:44px;object-fit:contain;">`,
+      fish.name,
+      '×' + count,
+      fish.color,
+      'Restores ' + fish.healing + ' HP — Click to consume',
+      () => {
+        const status = $('journalInventoryStatus');
+        try {
+          const saved = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '{}');
+          const result = YuzuPondFishing.eat(saved, grade);
+          if (!result.success) {
+            status.textContent = result.message;
+            return;
+          }
+          localStorage.setItem(JOURNAL_KEY, JSON.stringify(result.journal));
+          journalData = loadJournal();
+          renderJournalInventory();
           status.textContent = result.message;
-          return;
+        } catch (error) {
+          status.textContent = 'Could not save healing progress.';
+          console.error('Fish healing error:', error);
         }
-
-        localStorage.setItem(
-          JOURNAL_KEY,
-          JSON.stringify(result.journal)
-        );
-
-        journalData = loadJournal();
-        renderJournalInventory();
-
-        status.textContent = result.message;
-
-      } catch (error) {
-        status.textContent = 'Could not save healing progress.';
-        console.error('Fish healing error:', error);
       }
-    }
-  );
-}
+    );
+  }
+
 
 // Cooked Mushrooms
 
