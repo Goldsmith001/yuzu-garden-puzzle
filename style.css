@@ -1386,4 +1386,38 @@ body {
 #aboutClose {
   color: #4a2d1f;
 }
+/* Permanent fullscreen button */
 
+#fullscreenButton {
+  position: fixed !important;
+  top: max(8px, env(safe-area-inset-top)) !important;
+  right: max(8px, env(safe-area-inset-right)) !important;
+  left: auto !important;
+  bottom: auto !important;
+
+  width: 40px !important;
+  height: 40px !important;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+
+  background: linear-gradient(#f7d49a, #c8894d);
+  border: 2px solid #ffe9bf;
+  border-radius: 12px;
+  color: #633b25;
+
+  box-shadow: 0 3px 5px #0006;
+  cursor: pointer;
+  z-index: 2147483647;
+  opacity: 0.85;
+}
+
+#fullscreenButton:hover {
+  opacity: 1;
+  filter: brightness(1.15);
+}
