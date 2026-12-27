@@ -283,3 +283,71 @@
   }
 
 }
+/* =========================================
+   ANDROID — MUSIC PLAYER
+   ========================================= */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  /* Preview window */
+
+  #previewContainer:not(.preview-fullscreen) {
+    box-sizing: border-box;
+    width: min(94vw, 600px);
+    max-width: 94vw;
+    max-height: 96dvh;
+    padding: 8px;
+    border-width: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  #previewTitle {
+    font-size: 16px;
+    margin: 0 0 6px;
+  }
+
+  #previewContainer:not(.preview-fullscreen) .preview {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 65dvh;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  /* Illustration while music is open */
+
+  #previewContainer:not(.preview-fullscreen):has(
+    iframe[src]:not([hidden])
+  ) .preview {
+    max-height: 40dvh;
+  }
+
+  /* Play and Stop buttons */
+
+  #previewContainer button {
+    font-size: 13px;
+    padding: 6px 16px;
+    margin: 5px auto;
+    min-height: 32px;
+  }
+
+  /* Compact MEGA players */
+
+  #previewContainer iframe:not([hidden]),
+  #journalPlayer:not([hidden]) {
+    display: block;
+    width: 133.333% !important;
+    max-width: none !important;
+    height: 144px !important;
+    transform: scale(0.75);
+    transform-origin: top left;
+    margin: 6px 0 -36px;
+    border: none;
+    border-radius: 12px;
+  }
+
+}
