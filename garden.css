@@ -362,3 +362,109 @@ body {
   background: transparent !important;
   background-image: none !important;
 }
+/* =========================================
+   ANDROID — SACRED DEPTHS
+   ========================================= */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  /* Dungeon selection window */
+
+  #dungeonSelectDialog {
+    width: 95vw;
+    max-width: 1000px;
+    max-height: 95dvh;
+    padding: 10px 14px;
+    overflow-y: auto;
+    border-radius: 12px;
+  }
+
+  #dungeonSelectDialog h2 {
+    font-size: 19px;
+    margin: 0 0 8px;
+  }
+
+  /* Three dungeons side by side */
+
+  .dungeon-selection-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Individual dungeon cards */
+
+  .dungeon-selection-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    min-width: 0;
+    padding: 7px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.25;
+    border-radius: 10px;
+  }
+
+  /* Dungeon artwork */
+
+  .dungeon-selection-card img {
+    display: block;
+    width: 100%;
+    height: clamp(55px, 24dvh, 120px);
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  /* Dungeon title */
+
+  .dungeon-selection-card strong {
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+
+  .dungeon-selection-card span {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  /* Expedition time and crystals */
+
+  .dungeon-selection-card small {
+    font-size: 11px;
+    margin-top: 5px;
+    color: #d3c7b1;
+  }
+
+  /* Unlock requirements */
+
+  #dungeon1Status,
+  #dungeon2Status,
+  #dungeon3Status {
+    margin-top: auto;
+    padding-top: 5px;
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* Locked dungeons */
+
+  .dungeon-selection-card:disabled {
+    opacity: 0.65;
+  }
+
+  /* Close button */
+
+  #closeDungeonSelect {
+    margin: 8px auto 0;
+    padding: 7px 28px;
+    min-height: 34px;
+    font-size: 14px;
+  }
+
+}
