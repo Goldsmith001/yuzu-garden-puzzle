@@ -1208,6 +1208,32 @@ document.addEventListener('fullscreenchange', () => {
     ? 'Exit fullscreen'
     : 'Enter fullscreen';
 });
+  // Keep fullscreen button available across game screens
+
+function updateFullscreenPosition() {
+  const dialogs = [...document.querySelectorAll('dialog:modal')];
+
+  const target = dialogs.length
+    ? dialogs[dialogs.length - 1]
+    : document.body;
+
+  if (fullscreenButton.parentElement !== target) {
+    target.appendChild(fullscreenButton);
+  }
+}
+
+const fullscreenObserver = new MutationObserver(
+  updateFullscreenPosition
+);
+
+fullscreenObserver.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['open'],
+  childList: true,
+  subtree: true
+});
+
+updateFullscreenPosition();
 function showCompletionPopup(restoredHP, rewards = {}) {
   const fullNotice = $('completionInventoryFull');
 
