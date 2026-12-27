@@ -24,8 +24,8 @@ const YuzuCrafting = (() => {
       w.uses === YuzuItems.grades[grade].uses &&
       !w.poisonGrade && !w.coating;
   }
-  // Graded stacks use their inventory key. Lights have no epic tier.
-  function fusionStacks(grade) {
+    // Graded stacks use their inventory key. Lights have no epic tier.
+  function fusionStacks(grade, journal) {
     const caps = YuzuItems.inventoryCaps;
     const mushroom = YuzuItems.mushrooms[grade].name;
     const stacks = {
@@ -34,6 +34,9 @@ const YuzuCrafting = (() => {
       cookedMushrooms: { key: grade, name: 'Cooked ' + mushroom, cap: 99 },
       honey: { key: grade, name: YuzuItems.honey[grade].name, cap: caps.honey }
     };
+    if (YuzuPondFishing.unlocked(journal)) {
+      stacks.fish = { key: grade, name: YuzuPondFishing.fish[grade].name, cap: Number.MAX_SAFE_INTEGER };
+    }
     const light = {
       common: 'candle', uncommon: 'torch', rare: 'lantern', legendary: 'sacredLantern'
     }[grade];
@@ -47,9 +50,9 @@ const YuzuCrafting = (() => {
     if (!Object.hasOwn(fusionChances, grade)) return null;
     const names = {};
     const owned = {};
-    for (const [type, item] of Object.entries(fusionStacks(grade))) {
+    for (const [type, item] of Object.entries(fusionStacks(grade, journal))) {
       names[type] = item.name;
-      owned[type] = count(journal[type]?.[item.key]);
+      owned[type] = type === 'fish' ? YuzuPondFishing.normalize(journal.pondFishing).counts[grade] : count(journal[type]?.[item.key]);
     }
     names.weapons = YuzuItems.grades[grade].weapon;
     owned.weapons = (journal.weapons || []).filter(w => fullUncoated(w, grade)).length;
@@ -78,11 +81,14 @@ const YuzuCrafting = (() => {
     }
 
     const updated = { ...journal };
-    const inputs = fusionStacks(grade);
+    const inputs = fusionStacks(grade, journal);
     for (const [type, n] of entries) {
       if (!n) continue;
       if (type === 'carrots') {
         updated.carrots = journal.carrots - n;
+      } else if (type === 'fish') {
+        updated.pondFishing = YuzuPondFishing.normalize(updated.pondFishing);
+        updated.pondFishing.counts[grade] -= n;
       } else if (type === 'weapons') {
         let remaining = n;
         updated.weapons = journal.weapons.filter(w => {
@@ -99,8 +105,8 @@ const YuzuCrafting = (() => {
 
     function rewardsFor(rank) {
       const pool = [];
-      for (const [category, item] of Object.entries(fusionStacks(rank))) {
-        const stock = updated[category]?.[item.key] ?? 0;
+      for (const [category, item] of Object.entries(fusionStacks(rank, updated))) {
+        const stock = category === 'fish' ? YuzuPondFishing.normalize(updated.pondFishing).counts[rank] : updated[category]?.[item.key] ?? 0;
         if (Number.isSafeInteger(stock) && stock >= 0 && stock < item.cap) {
           pool.push({ category, name: item.name, key: item.key, stock });
         }
@@ -128,6 +134,9 @@ const YuzuCrafting = (() => {
       updated.weapons = [...(updated.weapons || []), {
         grade: resultGrade, uses: YuzuItems.grades[resultGrade].uses
       }];
+    } else if (category === 'fish') {
+      updated.pondFishing = YuzuPondFishing.normalize(updated.pondFishing);
+      updated.pondFishing.counts[resultGrade] = stock + 1;
     } else {
       updated[category] = { ...updated[category], [key]: stock + 1 };
     }
