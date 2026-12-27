@@ -1349,4 +1349,41 @@ body {
   font-size: 14px;
   font-weight: bold;
 }
+/* About popup — matching Android appearance */
+
+.about-backdrop.show {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+}
+
+.about-backdrop.show .about-popup {
+  background: #fff6df;
+  color: #4a2d1f;
+  border: 3px solid #c8894d;
+  border-radius: 14px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  line-height: 1.5;
+  box-shadow: 0 10px 35px #0006;
+}
+
+.about-popup h2,
+.about-popup h3 {
+  color: #4a2d1f;
+}
+
+.about-popup a {
+  color: #843445;
+  text-decoration: underline;
+}
+
+.about-popup a:hover {
+  color: #b34c61;
+}
+
+#aboutClose {
+  color: #4a2d1f;
+}
 
