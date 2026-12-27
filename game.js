@@ -1703,13 +1703,12 @@ harutoMushroomsFed: 0,
   dungeon2GateUnlocked: false,
   shrineIntroSeen: false,
     illustrations: [],
-  chapters: [],
- duckStorySeen: [],
-  duckStorySeen: [],
+chapters: [],
+duckStorySeen: [],
 pondFishing: YuzuPondFishing.normalize(),
-  pondFishing: YuzuPondFishing.normalize(saved.pondFishing),
 pondEvent: YuzuPondEvent.normalize(),
-    carrots: 0,
+pondInvestigation: YuzuPondInvestigation.normalize(),
+carrots: 0,
   rabbitAffection: 0,
   rabbitName: '',
 rabbitRescued: false,
@@ -1839,8 +1838,9 @@ gakuroReward: saved.gakuroReward || null,
           )]
         : [],
 
-      pondEvent:
-        YuzuPondEvent.normalize(saved.pondEvent),
+     pondFishing: YuzuPondFishing.normalize(saved.pondFishing),
+pondEvent:
+  YuzuPondEvent.normalize(saved.pondEvent),
            pondInvestigation:
         YuzuPondInvestigation.normalize(
           saved.pondInvestigation
@@ -3936,8 +3936,9 @@ gakuroReward: journal.gakuroReward || null,
       )]
     : [],
 
-     pondEvent:
-    YuzuPondEvent.normalize(journal.pondEvent),
+    pondFishing: YuzuPondFishing.normalize(journal.pondFishing),
+pondEvent:
+  YuzuPondEvent.normalize(journal.pondEvent),
 
   pondInvestigation:
     YuzuPondInvestigation.normalize(
