@@ -432,7 +432,8 @@ function renderWorkshop() {
   enchantButton.addEventListener('click', () => switchWorkshopView('enchant', true));
 
 
-  // Find the correct item icon, color and information
+// Find the correct item icon, color and information
+function getItemVisual(name) {
     for (const fish of Object.values(YuzuPondFishing.fish)) {
       if (name === fish.name) {
         return {
