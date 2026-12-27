@@ -3400,7 +3400,69 @@ function openBorrowedBlade() {
   });
 }
 
-function renderKnightJournal(message = '', preferred = '') {
+function messageInBottleStory(name) {
+  const who = name || 'Traveler';
+  return {
+    title: 'The Shining Knight — A Message from the Radiant Order',
+    assetPath: 'assets/story/shining-knight/chapter-3/',
+    scenes: [
+      { image: '1.webp', title: 'An Unusual Catch', dialogue: [
+        ['Narrator', 'It was a peaceful afternoon at the restored lake. Koharu and ' + who + ' had decided to spend some time fishing.'],
+        ['Koharu', 'Oh! Something is pulling on the line!'],
+        ['Koharu', "Wait... that's not a fish."],
+        ['Narrator', 'A small glass bottle emerged from the water. Inside was a carefully sealed letter.'],
+        ['Koharu', "Look at this emblem... Isn't that the symbol on Sir Alaric's armour?"],
+        ['Koharu', 'We should bring this to him!']
+      ] },
+      { image: '2.webp', title: 'News from Home', dialogue: [
+        ['Koharu', 'Sir Alaric, we found something that might belong to you.'],
+        ['Alaric', 'Hmm? A letter?'],
+        ['Alaric', 'By the Eternal Light! The seal of the Radiant Order!'],
+        ['Narrator', 'Alaric carefully unfolded the letter and began reading it in silence. His expression grew increasingly serious.'],
+        ['Alaric', 'FINALLY!'],
+        ['Alaric', 'Lady Koharu! ' + who + '! Take a look at this!']
+      ] },
+      { image: '3.webp', title: 'The Wanted Poster', dialogue: [
+        ['Alaric', 'Speaking of the devil! This is the creature I have been searching for!'],
+        ['Alaric', 'She was here in this very village!'],
+        ['Alaric', 'Our witnesses now report that she has been seen in the mountains.'],
+        ['Koharu', "Wait... isn't that a basket of our yuzu fruits?"],
+        ['Alaric', 'Irrefutable evidence!'],
+        ['Koharu', 'Evidence of what? Being hungry?!']
+      ] },
+      { image: '4.webp', title: "The Knight's Departure", dialogue: [
+        ['Alaric', 'There is not a moment to lose! My sacred mission awaits!'],
+        ['Narrator', 'Before Koharu could ask another question, Alaric grabbed the borrowed Sacred Blade of Yuzuyu, mounted his horse and disappeared toward the mountains.'],
+        ['Koharu', 'SIR ALARIC! THE SWORD!'],
+        ['Koharu', '...'],
+        ['Koharu', who + ', I have a terrible feeling about this.'],
+        ['Narrator', 'And so, the shining knight rode toward his destiny.'],
+        ['Narrator', 'Whether destiny was expecting him was another matter entirely.']
+      ] }
+    ]
+  };
+}
+
+function openKnightChapter3() {
+  if (!YuzuPondFishing.chapter3Available(journalData)) return false;
+  return YuzuDuckStoryUI.open(messageInBottleStory(playerName), () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '{}');
+      const result = YuzuPondFishing.finishChapter3(saved);
+      if (!result.success) throw new Error(result.message);
+      localStorage.setItem(JOURNAL_KEY, JSON.stringify(result.journal));
+      journalData = loadJournal();
+      if ($('gardenJournal').open) updateJournal();
+      else renderKnightJournal();
+    } catch (error) {
+      console.error('Could not save Knight Chapter III:', error);
+      alert('Could not record Chapter III. Reload and replay it to try again.');
+    }
+  });
+}
+
+  
+  function renderKnightJournal(message = '', preferred = '') {
   const container = $('journalKnightChapters');
   if (!container) return;
   container.replaceChildren();
@@ -3467,7 +3529,25 @@ function renderKnightJournal(message = '', preferred = '') {
       renderKnightJournal('Alaric says, “My compliments to the cook!”', grade);
     };
   }
-  for (const n of ['III', 'IV', 'V']) add(n, '', false, false, 'Coming in a future update');
+const bottleState = YuzuPondFishing.normalize(journalData.pondFishing);
+
+const thirdReady =
+  YuzuPondFishing.chapter3Available(journalData);
+
+const thirdHint = !journalData.knightChapter2Seen
+  ? 'Complete Knight Chapter II'
+  : !YuzuPondFishing.unlocked(journalData)
+    ? 'Restore the lake in Haunted Duck V'
+    : 'Find a message in a bottle while fishing';
+
+add(
+  'III',
+  'A Message from the Radiant Order',
+  thirdReady,
+  bottleState.knightChapter3Seen,
+  thirdHint,
+  openKnightChapter3
+);
 }
 
   
