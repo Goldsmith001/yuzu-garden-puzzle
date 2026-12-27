@@ -923,3 +923,14 @@
   }
 
 }
+/* Android — compact Journal interface */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  #gardenJournal {
+    zoom: 0.80;
+  }
+
+}
