@@ -32,6 +32,14 @@
     }
   }
 
+  function fishIcon(fish) {
+    const image = document.createElement('img');
+    image.src = fish.image;
+    image.alt = '';
+    image.style.cssText = 'width:48px;height:48px;object-fit:contain;vertical-align:middle';
+    return image;
+  }
+
   function renderBasket(journal, caught = []) {
     const state = engine.normalize(journal.pondFishing);
     const result = get('pondCatchResult');
@@ -43,17 +51,19 @@
       for (const grade of caught) {
         const row = document.createElement('p');
         row.style.color = engine.fish[grade].color;
-        row.textContent = '🐟 ' + engine.fish[grade].name + ' · ' + grade;
+        const fish = engine.fish[grade];
+        row.append(fishIcon(fish), document.createTextNode(' ' + fish.name + ' · ' + fish.grade));
         result.appendChild(row);
       }
     }
     const inventory = get('pondFishInventory');
     inventory.replaceChildren();
     for (const [grade, fish] of Object.entries(engine.fish)) {
+      if (!state.counts[grade]) continue;
       const row = document.createElement('div');
       row.className = 'pond-fish-row';
       const name = document.createElement('span');
-      name.textContent = fish.name + ' · ' + grade + ' · +' + fish.healing + ' HP';
+      name.append(fishIcon(fish), document.createTextNode(fish.name + ' · ' + fish.grade + ' · +' + fish.healing + ' HP'));
       name.style.color = fish.color;
       const count = document.createElement('strong');
       count.textContent = '×' + state.counts[grade];
