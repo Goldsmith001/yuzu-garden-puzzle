@@ -351,3 +351,111 @@
   }
 
 }
+/* =========================================
+   ANDROID — SACRED TRAINING HALL
+   ========================================= */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 500px) {
+
+  .dojo {
+    display: grid;
+    grid-template-columns: 58% 42%;
+    align-items: center;
+    width: 100%;
+    height: 100dvh;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .dojo-stage {
+    width: 100%;
+    aspect-ratio: 1672 / 941;
+    background-size: contain;
+    background-position: center;
+  }
+
+  .dojo-hud {
+    padding: 4px 8px 10px;
+  }
+
+  .dojo-hud h1 {
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+
+  .dojo-hud p {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .dojo-health {
+    width: 65%;
+    height: 16px;
+  }
+
+  #dojoHealthText {
+    font-size: 11px;
+  }
+
+  .dojo-controls {
+    height: 96dvh;
+    margin: 0 5px;
+    padding: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  .dojo-controls p {
+    margin: 5px 0;
+    line-height: 1.3;
+  }
+
+  .dojo-controls h2,
+  .dojo-controls h3 {
+    font-size: 15px;
+    margin: 8px 0;
+  }
+
+  .dojo-topline {
+    gap: 5px;
+  }
+
+  #dojoDailyStatus {
+    font-size: 12px;
+  }
+
+  .dojo-button,
+  #dojoWeapon {
+    font-size: 13px;
+    padding: 7px 10px;
+    min-height: 34px;
+    max-width: 100%;
+  }
+
+  .dojo-weapon-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  #dojoWeapon {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dojo-reward {
+    font-size: 12px;
+    padding: 5px;
+  }
+
+  #dojoKnightReplay,
+  #dojoReplay {
+    width: 100%;
+    margin-top: 6px;
+  }
+
+}
