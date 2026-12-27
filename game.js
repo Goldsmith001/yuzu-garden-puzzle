@@ -3018,9 +3018,10 @@ if (milestonesChanged) {
 let journalResumeBgm = false;
 let journalSongActive = false;
 let journalCollectionPage = 0;
-const JOURNAL_PAGE_SIZE = 9;
-  // Display the fish encyclopedia below the collection gallery.
-function renderFishEncyclopedia() {
+const JOURNAL_PAGE_SIZE = 9;// Display the fish encyclopedia below the collection gallery.
+let fishEncyclopediaPage = 0;
+
+function renderFishEncyclopedia(focusArrow = null) {
   const page = $('journal-collection');
   if (!page) return;
 
@@ -3036,6 +3037,11 @@ function renderFishEncyclopedia() {
 
   const state = YuzuPondFishing.normalize(journalData.pondFishing);
   const species = Object.entries(YuzuPondFishing.fish);
+  const pageSize = 9;
+  const pages = Math.max(1, Math.ceil(species.length / pageSize));
+  fishEncyclopediaPage = Math.max(0, Math.min(fishEncyclopediaPage, pages - 1));
+  const start = fishEncyclopediaPage * pageSize;
+  const visible = species.slice(start, start + pageSize);
   const heading = document.createElement('h3');
   heading.textContent = '🐟 Fish Encyclopedia';
   const progress = document.createElement('p');
@@ -3043,7 +3049,7 @@ function renderFishEncyclopedia() {
 
   const grid = document.createElement('div');
   grid.className = 'fish-encyclopedia-grid';
-  for (const [id, fish] of species) {
+  for (const [id, fish] of visible) {
     const found = state.discovered.includes(id);
     const card = document.createElement('div');
     card.className = 'fish-encyclopedia-card';
@@ -3071,8 +3077,35 @@ function renderFishEncyclopedia() {
     }
     grid.appendChild(card);
   }
-  section.append(heading, progress, grid);
+  const nav = document.createElement('div');
+  nav.className = 'fish-encyclopedia-nav';
+  nav.hidden = pages < 2;
+  const previous = document.createElement('button');
+  previous.type = 'button';
+  previous.textContent = '◀ Previous';
+  previous.setAttribute('aria-label', 'Previous fish encyclopedia page');
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.textContent = 'Next ▶';
+  next.setAttribute('aria-label', 'Next fish encyclopedia page');
+  const indicator = document.createElement('span');
+  indicator.textContent = (start + 1) + '–' + Math.min(start + pageSize, species.length) + ' / ' + species.length;
+  indicator.setAttribute('aria-live', 'polite');
+
+  function changePage(direction) {
+    fishEncyclopediaPage = (fishEncyclopediaPage + direction + pages) % pages;
+    renderFishEncyclopedia(direction);
+  }
+  previous.addEventListener('click', () => changePage(-1));
+  next.addEventListener('click', () => changePage(1));
+  nav.append(previous, indicator, next);
+
+  section.append(heading, progress, grid, nav);
+  if (focusArrow !== null) {
+    (focusArrow < 0 ? previous : next).focus({ preventScroll: true });
+  }
 }
+
 
 
 function renderJournalCollection() {
