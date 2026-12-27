@@ -1421,3 +1421,27 @@ body {
   opacity: 1;
   filter: brightness(1.15);
 }
+/* PC — Centered MEGA audio players */
+
+@media (pointer: fine) {
+
+  #previewContainer iframe:not([hidden]),
+  #journalPlayer:not([hidden]) {
+    display: block;
+    position: relative;
+
+    width: 100% !important;
+    max-width: 650px !important;
+    height: 150px !important;
+
+    margin: 10px auto !important;
+
+    left: auto;
+    transform: none;
+
+    border: none;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+}
