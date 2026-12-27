@@ -53,7 +53,7 @@
       const row = document.createElement('div');
       row.className = 'pond-fish-row';
       const name = document.createElement('span');
-      name.textContent = fish.name + ' · ' + grade;
+      name.textContent = fish.name + ' · ' + grade + ' · +' + fish.healing + ' HP';
       name.style.color = fish.color;
       const count = document.createElement('strong');
       count.textContent = '×' + state.counts[grade];

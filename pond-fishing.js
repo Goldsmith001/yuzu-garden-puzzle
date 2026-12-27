@@ -2,11 +2,11 @@
 const YuzuPondFishing = (() => {
   'use strict';
   const fish = Object.freeze({
-    common: Object.freeze({ name: 'Silver Carp', chance: 55, color: '#ded8cb' }),
-    uncommon: Object.freeze({ name: 'River Ayu', chance: 25, color: '#b7df8d' }),
-    rare: Object.freeze({ name: 'Crimson Koi', chance: 13, color: '#a9d8ff' }),
-    epic: Object.freeze({ name: 'Golden Koi', chance: 6, color: '#d9b2ff' }),
-    legendary: Object.freeze({ name: 'Sacred Yuzu Koi', chance: 1, color: '#ffda82' })
+    common: Object.freeze({ name: 'Silver Carp', healing: 2, chance: 55, color: '#ded8cb' }),
+    uncommon: Object.freeze({ name: 'River Ayu', healing: 4, chance: 25, color: '#b7df8d' }),
+    rare: Object.freeze({ name: 'Crimson Koi', healing: 6, chance: 13, color: '#a9d8ff' }),
+    epic: Object.freeze({ name: 'Golden Koi', healing: 10, chance: 6, color: '#d9b2ff' }),
+    legendary: Object.freeze({ name: 'Sacred Yuzu Koi', healing: 15, chance: 1, color: '#ffda82' })
   });
   const grades = Object.keys(fish);
   const known = grade => grades.includes(grade);
@@ -54,5 +54,16 @@ const YuzuPondFishing = (() => {
     state.lastCatch = caught;
     return { ok: true, caught, journal: { ...journal, pondFishing: state } };
   }
-  return { fish, normalize, localDay, unlocked, available, catchFish };
+  function eat(journal, grade) {
+    if (!known(grade)) return { success: false, message: 'Unknown fish.' };
+    const state = normalize(journal.pondFishing);
+    if (!state.counts[grade]) return { success: false, message: 'No fish of this type available.' };
+    const hp = Number.isFinite(journal.playerHP) ? Math.max(0, Math.min(100, journal.playerHP)) : 100;
+    if (hp >= 100) return { success: false, message: 'Already at full health.' };
+    const restored = Math.min(100 - hp, fish[grade].healing);
+    state.counts[grade]--;
+    return { success: true, journal: { ...journal, pondFishing: state, playerHP: hp + restored },
+      message: 'Recovered ' + restored + ' HP!' };
+  }
+  return { fish, normalize, localDay, unlocked, available, catchFish, eat };
 })();
