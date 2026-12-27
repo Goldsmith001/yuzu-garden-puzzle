@@ -4502,7 +4502,22 @@ for (const [grade, count] of
   );
 
 }
-  // Pond fish — small healing items
+
+      // Message in a Bottle — one-time Knight quest item
+  const bottleState = YuzuPondFishing.normalize(journalData.pondFishing);
+  if (bottleState.bottleFound && !bottleState.knightChapter3Seen) {
+    addItem(
+      '🍾',
+      'Message in a Bottle',
+      '★',
+      '#FFD700',
+      'A letter sealed by the Radiant Order. Bring it to Sir Alaric in the Story journal.'
+    );
+  }
+
+
+  
+    // Pond fish — small healing items
   for (const [grade, count] of Object.entries(
     YuzuPondFishing.normalize(journalData.pondFishing).counts
   )) {
