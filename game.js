@@ -3019,6 +3019,61 @@ let journalResumeBgm = false;
 let journalSongActive = false;
 let journalCollectionPage = 0;
 const JOURNAL_PAGE_SIZE = 9;
+  // Display the fish encyclopedia below the collection gallery.
+function renderFishEncyclopedia() {
+  const page = $('journal-collection');
+  if (!page) return;
+
+  let section = $('journalFishEncyclopedia');
+  if (!section) {
+    section = document.createElement('section');
+    section.id = 'journalFishEncyclopedia';
+    page.appendChild(section);
+  }
+  section.replaceChildren();
+  section.hidden = !YuzuPondFishing.unlocked(journalData);
+  if (section.hidden) return;
+
+  const state = YuzuPondFishing.normalize(journalData.pondFishing);
+  const species = Object.entries(YuzuPondFishing.fish);
+  const heading = document.createElement('h3');
+  heading.textContent = '🐟 Fish Encyclopedia';
+  const progress = document.createElement('p');
+  progress.textContent = state.discovered.length + ' / ' + species.length + ' species discovered';
+
+  const grid = document.createElement('div');
+  grid.className = 'fish-encyclopedia-grid';
+  for (const [id, fish] of species) {
+    const found = state.discovered.includes(id);
+    const card = document.createElement('div');
+    card.className = 'fish-encyclopedia-card';
+    if (found) {
+      const image = document.createElement('img');
+      image.src = fish.image;
+      image.alt = fish.name;
+      image.loading = 'lazy';
+      card.appendChild(image);
+    } else {
+      const lock = document.createElement('div');
+      lock.className = 'fish-encyclopedia-lock';
+      lock.textContent = '🔒';
+      card.appendChild(lock);
+    }
+    const title = document.createElement('strong');
+    title.textContent = found ? fish.name : 'Undiscovered';
+    card.appendChild(title);
+    if (found) {
+      const details = document.createElement('small');
+      details.textContent = fish.chance + '% catch chance · +2 HP';
+      const count = document.createElement('small');
+      count.textContent = 'Recorded catches: ' + state.caughtTotals[id];
+      card.append(details, count);
+    }
+    grid.appendChild(card);
+  }
+  section.append(heading, progress, grid);
+}
+
 
 function renderJournalCollection() {
   const unlocked = getJournalIllustrations();
@@ -3151,6 +3206,7 @@ item.append(imageButton, title);
   back.onclick = () => changePage(-1);
   forward.onclick = () => changePage(1);
   nav.append(back, indicator, forward);
+  renderFishEncyclopedia();
 }
 
 // =========================================
