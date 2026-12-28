@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Altar of the Fish King</title>
+  <link rel="stylesheet" href="fish-king.css">
+</head>
+<body>
+  <main class="king-scene">
+    <h1>Altar of the Fish King</h1>
+    <section class="king-panel" aria-label="Fish offering">
+      <h2>Koharu</h2>
+      <p id="altarDialogue">A hidden altar! It seems the Fish King requires an offering.</p>
+      <div id="offeringArea" hidden>
+        <div class="progress-label"><strong>Fish offered</strong><strong id="offeringCount">0 / 30</strong></div>
+        <progress id="offeringProgress" max="30" value="0" aria-label="Fish offered"></progress>
+        <form id="offerForm">
+          <label for="fishSpecies">Fish from your basket</label>
+          <div class="offer-row">
+            <select id="fishSpecies" required aria-label="Fish species"></select>
+            <input id="fishQuantity" type="number" min="1" max="30" value="1" required aria-label="Quantity">
+            <button type="submit" id="offerFish">Offer fish</button>
+          </div>
+        </form>
+        <p id="offeringStatus" role="status"></p>
+        <button id="meetFishKing" type="button" hidden>Meet the Fish King</button>
+      </div>
+      <a class="king-button" href="forest.html">Return to Forest</a>
+    </section>
+  </main>
+
+  <dialog id="kingStory" aria-labelledby="kingChapter">
+    <img id="kingStoryImage" src="assets/story/fish-king/audience.webp" alt="The crowned golden Fish King rises from the pond beside Koharu.">
+    <div class="king-story">
+      <h2 id="kingChapter"></h2>
+      <h3 id="kingSpeaker"></h3>
+      <p id="kingText"></p>
+      <p id="kingError" role="alert" hidden></p>
+      <div class="story-controls">
+        <button id="kingSkip" type="button">Skip</button>
+        <button id="kingNext" type="button">Continue</button>
+      </div>
+    </div>
+  </dialog>
+  <script src="pond-fishing.js"></script>
+  <script src="fish-king.js"></script>
+</body>
+</html>
