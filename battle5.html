@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yuzuyu — The Fallen Divinity</title>
+  <link rel="stylesheet" href="battle.css">
+  <link rel="stylesheet" href="mobile.css">
+  <style>
+    body[data-dungeon="5"] .battle-scene { background-image:url('assets/dungeon5/evil-yuzuyu.webp'); }
+    #divinityWarning { color:#ffe0a0; text-align:center; font-weight:bold; margin:4px 0; text-shadow:0 2px 6px #000; position:absolute; top:18%; width:90%; left:5%; }
+    .battle5-protection { color:#91ddf5; font-size:.9em; margin:3px 0; }
+    #battle5Summary { position:absolute; right:3%; bottom:41%; width:56%; padding:8px 12px; background:#140d17e8; border:1px solid #c9a66b; border-radius:8px; max-height:18%; overflow-y:auto; }
+    #battle5Summary p { margin:2px 0; line-height:1.35; }
+    #battle5Summary p:empty { display:none; }
+    .battle-inventory button { min-width:0; overflow-wrap:anywhere; }
+    .battle-inventory button span { display:block; font-size:.9em; margin-top:3px; }
+    [hidden] { display:none!important; }
+    @media (orientation:landscape) and (max-height:500px) { #battle5Summary{font-size:10px;padding:4px 6px;max-height:16%;bottom:42%;} #divinityWarning{font-size:10px;} }
+    @media (orientation:portrait) { body{display:block;overflow:auto;} body[data-dungeon="5"] .battle-scene{width:100%;height:auto;min-height:100dvh;background-position:top center;background-size:100% auto;display:flex;flex-direction:column;gap:8px;padding:12px;} .battle-scene .boss-title,.battle-scene .boss-health,#divinityWarning,.battle-scene .player-panel,.battle-scene .battle-dialogue,.battle-scene .battle-inventory,#battle5Summary,.battle-scene #retreatBattle{position:relative;inset:auto;width:100%;height:auto;max-height:none;} .battle-scene .boss-health{height:26px;} .battle-scene .player-panel{margin-top:42vw;} .battle-scene .battle-inventory{min-height:160px;} #retreatBattle{margin-bottom:8px;} }
+  </style>
+</head>
+<body data-dungeon="5">
+  <main class="battle-scene">
+    <div class="boss-title"><h1>Corrupted Yuzuyu</h1><p>The Fallen Divinity</p></div>
+    <div class="boss-health" role="progressbar" aria-label="Fallen Divinity health" aria-valuemin="0" aria-valuemax="5000"><div id="bossHealthFill"></div><div id="bossHealthText">5000 / 5000 HP</div></div>
+    <p id="divinityWarning" role="status"></p>
+    <div class="player-panel">
+      <h2>Yuzuyu — Divine Flame Form</h2>
+      <div class="player-health" role="progressbar" aria-label="Player health" aria-valuemin="0" aria-valuemax="100"><div id="playerHealthFill"></div><div id="playerHealthText">100 / 100 HP</div></div>
+      <p class="battle5-protection">✧ Blade of the Eternal Dawn</p>
+    </div>
+    <div class="battle-dialogue"><h3>Yuzuyu</h3><p id="battleDialogue">Stand with me. Her shadowflame is dangerous, but the Blade of the Eternal Dawn will guide us.</p></div>
+    <section id="battle5Summary" aria-live="polite">
+      <p id="battlePlayerAction">Choose a weapon.</p><p id="battleEnemyAction"></p><p id="battleEffects"></p>
+    </section>
+    <div class="battle-inventory">
+      <h3>Weapons</h3><div id="battleWeapons"></div>
+      <h3>Honey</h3><div id="battleHoney"></div>
+      <h3>Yuzu Fruits</h3><div id="battleFruits"></div>
+    </div>
+    <button id="retreatBattle" type="button">Retreat to Dungeon V</button>
+  </main>
+  <script src="tree.js"></script>
+  <script src="items.js"></script>
+  <script src="enchantments.js"></script>
+  <script src="guardian-seals.js"></script>
+  <script src="exploration.js"></script>
+  <script src="evil-yuzuyu-battle.js"></script>
+  <script src="battle5-ui.js"></script>
+</body>
+</html>

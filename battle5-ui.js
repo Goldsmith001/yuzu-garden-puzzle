@@ -1,0 +1,72 @@
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const engine=YuzuEvilYuzuyuBattle;
+  let busy=false, leaving=false;
+  function action(fn) {
+    if (busy||leaving) return;
+    busy=true;
+    try {
+      const result=fn();
+      $('battlePlayerAction').textContent=result.message;
+      $('battleEnemyAction').textContent=result.ok ? result.enemy : '';
+    } catch(error) {
+      console.error('Fallen Divinity action:',error);
+      $('battlePlayerAction').textContent='Could not save your action. Please try again.';
+    } finally { busy=false; refresh(); }
+  }
+  function button(container,color,title,detail,disabled,onClick,extra='') {
+    const b=document.createElement('button');
+    b.type='button'; b.style.color=color; b.style.borderColor=color;
+    const strong=document.createElement('strong'); strong.textContent=title;
+    const info=document.createElement('span'); info.textContent=detail;
+    b.append(strong,info);
+    if(extra){const span=document.createElement('span');span.textContent=extra;b.append(span);}
+    b.disabled=disabled;
+    b.addEventListener('click',()=>action(onClick));
+    container.append(b);
+  }
+  function refresh() {
+    if(leaving)return;
+    try {
+      const s=engine.getStatus();
+      if(!s.allowed){leaving=true;window.location.replace('dungeon5.html');return;}
+      if(s.victory){leaving=true;window.location.replace('evil-yuzuyu-victory.html');return;}
+      $('bossHealthFill').style.width=(s.bossHP/s.bossMaxHP*100)+'%';
+      $('bossHealthFill').parentElement.setAttribute('aria-valuenow',String(s.bossHP));
+      $('bossHealthText').textContent=s.bossHP+' / '+s.bossMaxHP+' HP';
+      $('playerHealthFill').style.width=(s.playerHP/s.playerMaxHP*100)+'%';
+      $('playerHealthFill').parentElement.setAttribute('aria-valuenow',String(s.playerHP));
+      $('playerHealthText').textContent=s.playerHP+' / '+s.playerMaxHP+' HP';
+      $('divinityWarning').textContent=s.defeated?'Recover your health to continue.':s.warning;
+      $('battleDialogue').textContent=s.defeated?'Please recover your strength. My reflection is still waiting.':'Stand with me. Her shadowflame is dangerous, but the Blade of the Eternal Dawn will guide us.';
+      const effects=[];
+      if(s.battleEffect){const e=YuzuEnchantments.describe(s.battleEffect);if(e)effects.push(e.icon+' '+e.label+' · '+s.battleEffect.remaining+' turns');}
+      if(s.honeyEffect)effects.push('🍯 Protection · '+s.honeyEffect.remaining+' turns');
+      $('battleEffects').textContent=effects.join(' · ');
+      const weapons=$('battleWeapons');weapons.replaceChildren();
+      s.weapons.forEach((w,i)=>{
+        const g=YuzuItems.grades[w.grade];if(!g||!Number.isSafeInteger(w.uses)||w.uses<1)return;
+        const e=YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(w));
+        button(weapons,g.color,'⚔️ '+g.weapon,g.damage+' DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
+      });
+      if(!weapons.children.length)weapons.textContent='No weapons available.';
+      const honey=$('battleHoney');honey.replaceChildren();
+      for(const [id,item] of Object.entries(YuzuItems.honey)){
+        if(!(s.honey[id]>0))continue;
+        button(honey,item.color,'🍯 '+item.name,'-'+Math.round(item.reduction*100)+'% DMG · '+item.turns+' turns · ×'+s.honey[id],s.defeated||!!s.honeyEffect,()=>engine.useHoney(id));
+      }
+      if(!honey.children.length)honey.textContent='No honey available.';
+      const fruit=$('battleFruits');fruit.replaceChildren();
+      for(const [id,item] of Object.entries(YuzuItems.grades)){
+        if(!(s.fruits[id]>0))continue;
+        button(fruit,item.color,'🍋 '+item.fruit,'+'+item.healing+' HP · ×'+s.fruits[id],s.playerHP>=s.playerMaxHP,()=>engine.heal(id));
+      }
+      if(!fruit.children.length)fruit.textContent='No healing fruits available.';
+    } catch(error){console.error('Fallen Divinity battle:',error);$('battlePlayerAction').textContent='Could not load combat. Please reload.';}
+  }
+  $('retreatBattle').addEventListener('click',()=>{window.location.href='dungeon5.html';});
+  window.addEventListener('storage',e=>{if(e.key==='yuzuyuGardenJournal'&&!busy)refresh();});
+  window.addEventListener('pageshow',refresh);
+  refresh();
+})();

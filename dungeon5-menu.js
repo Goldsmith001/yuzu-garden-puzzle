@@ -25,7 +25,7 @@
       const j=JSON.parse(localStorage.getItem('yuzuyuGardenJournal')||'{}')||{};
       const allowed=YuzuTree.getProgress().level>=4 && j.barrierRestored===true && j.rottenOneHP===0 && j.rottenOneVictorySeen===true;
       card.disabled=!allowed;
-      status.textContent=!allowed?'🔒 Requires Sacred Barrier':j.evilYuzuyuIntroSeen===true?'✓ Confrontation complete — Battle coming next':'Available';
+      status.textContent=!allowed?'🔒 Requires Sacred Barrier':j.evilYuzuyuHP===0 && j.evilYuzuyuVictorySeen===true?'✓ Divinity restored':j.evilYuzuyuIntroSeen===true?'Battle available':'Available';
     } catch(e) { card.disabled=true; status.textContent='Could not load progress'; }
   }
   card.addEventListener('click',()=>{refresh();if(!card.disabled)window.location.href='dungeon5.html';});

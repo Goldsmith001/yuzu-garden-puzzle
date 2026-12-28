@@ -106,9 +106,15 @@
       const s = YuzuExploration.getStatus(DUNGEON);
       j = read();
       const seen = j.evilYuzuyuIntroSeen === true;
-      const stage = s.complete ? (seen ? 'ready' : 'final') : s.active ? 'active' : 'explore';
+      if (s.complete && seen && j.evilYuzuyuHP === 0 && j.evilYuzuyuVictorySeen !== true) {
+        window.location.replace('evil-yuzuyu-victory.html');
+        return;
+      }
+      const won = s.complete && seen && j.evilYuzuyuHP === 0 && j.evilYuzuyuVictorySeen === true;
+      const stage = s.complete ? (won ? 'victory' : seen ? 'ready' : 'final') : s.active ? 'active' : 'explore';
       if (stage !== lastStage) {
-        if (stage === 'ready') say('Yuzuyu', 'We have reached my corrupted reflection. The confrontation is ready; combat will follow in the next update.');
+        if (stage === 'ready') say('Yuzuyu', 'The time has come. Let us destroy the corruption together.');
+        if (stage === 'victory') say('Yuzuyu', 'My divine power has returned. The path to the graveyard awaits.');
         if (stage === 'final') say('Koharu', 'There is someone waiting for us beyond the mirrors...');
         if (stage === 'active') say('Yuzuyu', 'Stay close. These mirrors are not what they seem.');
         if (stage === 'explore') say('Yuzuyu', 'The corruption is near. Let us continue.');
@@ -117,11 +123,12 @@
       $('explorationFill').style.width = s.percentage+'%';
       $('explorationFill').parentElement.setAttribute('aria-valuenow', String(Math.floor(s.percentage)));
       $('explorationRemaining').textContent = s.complete ? 'Exploration Complete!' : 'Exploration remaining: '+format(s.remainingMs);
-      $('lightRemaining').textContent = s.complete ? (seen ? 'Confrontation complete — battle coming next.' : 'The final sanctuary has been discovered.') :
+      $('lightRemaining').textContent = s.complete ? (won ? 'Divinity restored — The next dungeon awaits.' : seen ? 'The Fallen Divinity awaits.' : 'The final sanctuary has been discovered.') :
         s.active ? YuzuItems.lightSources[s.activeLight].name+': '+format(s.lightRemainingMs)+' remaining' :
         'No active light source. Select one to continue.';
       lights.hidden = s.complete;
-      enter.hidden = !s.complete || seen;
+      enter.hidden = !s.complete || won;
+      enter.textContent = seen ? 'Enter the Battle' : 'View the Confrontation';
       replay.hidden = !s.complete || !seen;
       for (const [type,b] of buttons) {
         const l = YuzuItems.lightSources[type], count = Number.isSafeInteger(j.lights?.[type]) ? Math.max(0,j.lights[type]) : 0;
@@ -167,7 +174,14 @@
     } catch(e) { console.error('Dungeon V story:',e); say('Yuzuyu','Could not open the story.'); }
   }
   $('dungeonGate').addEventListener('click',examine);
-  enter.addEventListener('click',examine);
+  enter.addEventListener('click',() => {
+    try {
+      const j=read();
+      if (!canAccess(j) || j.dungeon5GateUnlocked !== true || !YuzuExploration.getStatus(DUNGEON).complete) return;
+      if (j.evilYuzuyuIntroSeen !== true) openStory();
+      else if (j.evilYuzuyuHP !== 0) window.location.href = 'battle5.html';
+    } catch (e) { console.error('Dungeon V battle:',e); say('Yuzuyu','Could not enter the battle.'); }
+  });
   replay.addEventListener('click',examine);
   $('fallenDivinityNext').addEventListener('click', () => { if (page === pages.length-1) finishStory(); else {page++;renderStory();} });
   $('fallenDivinitySkip').addEventListener('click',finishStory);
