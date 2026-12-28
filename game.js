@@ -1414,7 +1414,9 @@ const musicPages = {
   'fish-king.html': 'forest.html',
   'battle2.html': 'battle.html',
   'battle3.html': 'battle.html',
-  'battle4.html': 'battle.html'
+  'battle4.html': 'battle.html',
+  'battle5.html': 'battle.html',
+'evil-yuzuyu-victory.html': 'dungeon.html'
 };
 
 const currentPage =
