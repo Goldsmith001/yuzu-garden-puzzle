@@ -1,0 +1,75 @@
+// Final journey's original visual novel encounters and endings.
+const YuzuFinaleStories = (() => {
+  const page=(speaker,text,image)=>({speaker,text,image});
+  const intro={
+    6:[
+      page('Koharu','Did you hear that? It sounds like thousands of bones rattling at once!'),
+      page('Yuzuyu','The dead have been dragged from their graves by the Lich King. They are soldiers of a war long since forgotten.'),
+      page('Koharu','Thousands? Please tell me you are exaggerating!'),
+      page('Yuzuyu','My power has returned. Stand with me, {playerName}. We shall release them from their chains.'),
+      page('Narrator','The graveyard erupts as the Skeleton Army rises in formation, barring the path to its master.')
+    ],
+    7:[
+      page('The Lich King','You have scattered my army, goddess. But death itself obeys my command.'),
+      page('Yuzuyu','Those souls deserve peace. You have bound them in service to your master for far too long.'),
+      page('The Lich King','Peace? Their lives were forgotten. I have given them a purpose that will outlast your foolish sacred tree.'),
+      page('Koharu','They are not your puppets! Let them rest!'),
+      page('Yuzuyu','Your reign over the dead ends here. {playerName}, let the dawn reach even this place.'),
+      page('Narrator','The Lich King raises his staff. Thousands of restless souls swirl around his throne.')
+    ],
+    8:[
+      page('The Crimson Sovereign','Magnificent. A goddess reborn has entered my kingdom. I wonder how beautiful you would be beneath my spell.'),
+      page('Yuzuyu','You twist the hearts of the living and call it devotion. Your throne is built on stolen wills.'),
+      page('The Crimson Sovereign','Freedom is an illusion. Every heart longs to belong to someone. And yours shall belong to the Overlord.'),
+      page('Koharu','Yuzuyu, do not listen to him!'),
+      page('Yuzuyu','He cannot command a heart that chooses its own path. The power of our bonds is beyond his reach.'),
+      page('Narrator','Crimson threads spread from the Sovereign’s hands. Countless shadowed figures kneel beneath the red moon.'),
+      page('Yuzuyu','{playerName}, together we shall cut every last thread.')
+    ],
+    9:[
+      page('Narrator','The last gate opens onto an endless void. The darkness that once poisoned the Sacred Yuzu Tree gathers into a single immense figure.'),
+      page('The Overlord','So the little goddess has recovered what I took from her. You have destroyed my guardians, my servants, and my armies.'),
+      page('Yuzuyu','They were never yours. You corrupted the Calamities, stole my divinity, and robbed the living and the dead of their peace.'),
+      page('The Overlord','And yet, darkness remains. Every fear, every sorrow, every lonely heart will always belong to me.'),
+      page('Koharu','No! We may be afraid sometimes, but we have each other. You will never take that away from us.'),
+      page('Yuzuyu','You mistook kindness for weakness. The person standing beside me has restored an entire sacred tree, one small act of devotion at a time.'),
+      page('Yuzuyu','{playerName}, this is our final battle. Let us bring the light of dawn to this darkness.'),
+      page('The Overlord','Then witness the true face of the abyss. I shall extinguish your precious light forever!'),
+      page('Yuzuyu','Divine Flame — Blade of the Eternal Dawn! No more running. No more sorrow. Your reign ends today.')
+    ]
+  };
+  const victory={
+    6:[
+      page('Narrator','The last skeleton collapses into scattered bones. Pale lights rise from the graveyard, finally released.'),
+      page('Koharu','Whew... I never want to hear another rattling bone again!'),
+      page('Yuzuyu','Rest now, all of you. Your watch is over.'),
+      page('Yuzuyu','The path to the Lich King is open. We will not leave the remaining souls in his grasp.')
+    ],
+    7:[
+      page('Narrator','The Lich King’s staff breaks. Its imprisoned souls rise together, disappearing into the light above.'),
+      page('The Lich King','The darkness... can no longer bind them...'),
+      page('Yuzuyu','You will never command another soul. Let them find the peace they earned.'),
+      page('Koharu','One servant defeated! But I have a feeling the next one will be worse.'),
+      page('Yuzuyu','The Crimson Sovereign controls the living as this king controlled the dead. We must free them too.')
+    ],
+    8:[
+      page('Narrator','The crimson threads snap, one after another. The Sovereign’s power fades and the red moon grows dim.'),
+      page('The Crimson Sovereign','How... could they reject my command...?'),
+      page('Yuzuyu','Their hearts were never yours to possess.'),
+      page('Koharu','Look! They are free!'),
+      page('Yuzuyu','Both servants have fallen. Only the Overlord remains. {playerName}, let us finish what we began.')
+    ],
+    9:[
+      page('Narrator','The Overlord’s sword shatters. The void collapses inward as Yuzuyu’s golden flame tears through the last of the darkness.'),
+      page('The Overlord','Impossible... The light... will not die...'),
+      page('Yuzuyu','It never belonged to you. Even the smallest spark can guide us home.'),
+      page('Narrator','The Sacred Barrier holds. The last of the darkness dissolves, and the roots of the Sacred Yuzu Tree shine with pure golden light.','assets/dungeon9/epilogue.webp'),
+      page('Koharu','We did it! We really did it! And now... can we finally go home?','assets/dungeon9/epilogue.webp'),
+      page('Yuzuyu','We can, Koharu. The tree is safe, and the people we cherish are free.','assets/dungeon9/epilogue.webp'),
+      page('Yuzuyu','{playerName}, thank you. From the first little puzzle to this final battle, you never gave up. Our garden lives because of you.','assets/dungeon9/epilogue.webp'),
+      page('Koharu','Come back to visit us often, okay? There will always be a place for you in the Sacred Yuzu Garden.','assets/dungeon9/epilogue.webp'),
+      page('Narrator','The End — and a new beginning.','assets/dungeon9/epilogue.webp')
+    ]
+  };
+  return {intro,victory};
+})();

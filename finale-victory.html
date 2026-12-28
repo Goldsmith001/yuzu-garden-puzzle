@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Final Journey</title>
+  <link rel="stylesheet" href="battle.css">
+  <link rel="stylesheet" href="mobile.css">
+  <style>
+    body[data-dungeon="finale"] { background:#100d14; color:#fff6df; font-family:Georgia,serif; }
+    #victoryFallback { position:relative; margin:auto; width:min(90vw,540px); padding:22px; background:#221f1b; border:1px solid #c9a66b; border-radius:12px; text-align:center; }
+    #victoryFallback a { display:inline-block; padding:9px 16px; background:#80634d; color:#fff6df; border:1px solid #c9a66b; border-radius:7px; text-decoration:none; }
+    #bossIntro { width:min(100vw,177.7778dvh); height:min(100dvh,56.25vw); }
+    #bossStoryScene { background-size:contain; }
+    #bossStoryText { margin:8px 0 12px; }
+    #victoryError { color:#ffc0b0; }
+    @media (orientation:portrait) {
+      #bossIntro { width:100vw; height:100dvh; }
+      #bossStoryScene { background-position:top center; background-size:100% auto; }
+      .boss-story-heading { top:3%; }
+      .boss-story-dialogue { max-height:65%; bottom:3%; }
+    }
+    @media (orientation:landscape) and (max-height:500px) {
+      .boss-story-dialogue { max-height:54%; padding:8px 12px; }
+      #bossStoryText { line-height:1.35; font-size:12px; margin:4px 0 7px; }
+      #bossStorySpeaker { font-size:15px; }
+      .boss-story-controls button { padding:5px 12px; font-size:12px; }
+    }
+  </style>
+</head>
+<body data-dungeon="finale">
+  <main id="victoryFallback">
+    <h1 id="finaleVictoryName">Victory</h1>
+    <p id="victoryStatus" role="status">Checking victory progress…</p>
+    <a id="finaleVictoryBack" href="garden.html">Return to Garden</a>
+  </main>
+
+  <dialog id="bossIntro" aria-label="The Final Journey">
+    <div id="bossStoryScene">
+      <div id="finaleVictoryHeading" class="boss-story-heading">The Final Journey</div>
+      <div class="boss-story-dialogue">
+        <div id="bossStorySpeaker"></div>
+        <div id="bossStoryChapter"></div>
+        <p id="bossStoryText"></p>
+        <p id="victoryError" role="alert" hidden></p>
+        <div class="boss-story-controls">
+          <button id="finaleVictorySkip" type="button">Skip</button>
+          <button id="finaleVictoryNext" type="button">Continue</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script src="tree.js"></script>
+  <script src="items.js"></script>
+  <script src="guardian-seals.js"></script>
+  <script src="exploration.js"></script>
+  <script src="enchantments.js"></script>
+  <script src="finale-config.js"></script>
+  <script src="finale-stories.js"></script>
+  <script src="finale-victory.js"></script>
+</body>
+</html>
