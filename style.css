@@ -1051,6 +1051,9 @@ body {
   font-size: 12px;
   line-height: 1.2;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #treeHealth {
