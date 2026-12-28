@@ -9,8 +9,20 @@ const backgrounds = {
   3: 'assets/garden/level-3-wide.webp',
   4: 'assets/garden/level-4-wide.webp'
 };
-  document.body.style.backgroundImage =
-  `url("${backgrounds[progress.level] || backgrounds[1]}")`;
+  let journal = {};
+  try {
+    journal = JSON.parse(localStorage.getItem('yuzuyuGardenJournal') || '{}') || {};
+  } catch (error) {
+    console.error('Garden journal loading error:', error);
+  }
+  const barrierRestored =
+    progress.level === 4 && journal.barrierRestored === true;
+
+  const background = barrierRestored
+    ? 'assets/garden/level-4-barrier-wide.webp'
+    : backgrounds[progress.level] || backgrounds[1];
+
+  document.body.style.backgroundImage = `url("${background}")`;
 
 document.getElementById('treeLevel').textContent =
   progress.awaitingTalisman
@@ -102,9 +114,19 @@ case 3:
 
   case 4:
 
-  dialogue =
-    'We did it! The Sacred Yuzu Tree stands once more. ' +
-    'Our town is finally under its protection.';
+  if (barrierRestored) {
+    dialogue =
+      'Look! The sacred barrier is holding. The darkness is sealed beneath the tree. ' +
+      'We are ready for our next adventure!';
+  } else if (journal.rottenOneHP === 0 && journal.rottenOneVictorySeen === true) {
+    dialogue =
+      'The four Calamities have fallen, but we must restore the sacred barrier. ' +
+      'Open the Sacred Depths to offer 40,000 Sacred Crystals.';
+  } else {
+    dialogue =
+      'We did it! The Sacred Yuzu Tree stands once more. ' +
+      'Our town is finally under its protection.';
+  }
 
   break;
 }

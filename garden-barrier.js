@@ -122,6 +122,12 @@
       j.sacredCrystals = balance(j) - COST;
       j.barrierRestored = true;
       localStorage.setItem(KEY, JSON.stringify(j));
+      // A visual refresh is separate from the successful one-time payment.
+      try {
+        if (typeof updateGarden === 'function') updateGarden();
+      } catch (visualError) {
+        console.error('Garden background refresh:', visualError);
+      }
       page = 0;
       renderStory();
     } catch (e) {
