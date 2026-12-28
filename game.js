@@ -1668,6 +1668,9 @@ evilYuzuyuIntroSeen: saved.evilYuzuyuIntroSeen === true,
   : null,
 
 evilYuzuyuVictorySeen: saved.evilYuzuyuVictorySeen === true,
+  dungeon6Exploration: YuzuExploration.normalize(saved.dungeon6Exploration, 6),
+dungeon6GateUnlocked: saved.dungeon6GateUnlocked === true,
+finaleBosses: YuzuFinale.normalize(saved.finaleBosses),
 
 evilYuzuyuTurns: Number.isSafeInteger(saved.evilYuzuyuTurns) && saved.evilYuzuyuTurns >= 0
   ? saved.evilYuzuyuTurns
