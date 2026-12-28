@@ -132,6 +132,34 @@
         }
         return;
       }
+      if (
+  status.complete &&
+  journal.rottenOneHP === 0 &&
+  journal.sacredBubble === true &&
+  journal.rottenOneIntroSeen === true &&
+  journal.fishKingQuestUnlocked === true
+) {
+  if (journal.rottenOneVictorySeen !== true) {
+    window.location.replace('rotten-one-victory.html');
+    return;
+  }
+
+  say(
+    'Yuzuyu',
+    'The four Calamities have fallen. Our next task is to protect the Sacred Yuzu Tree with a sacred barrier.'
+  );
+
+  $('explorationFill').style.width = '100%';
+  $('explorationFill').parentElement.setAttribute('aria-valuenow', '100');
+  $('explorationRemaining').textContent = 'Exploration Complete!';
+  $('lightRemaining').textContent = 'The Rotten One has been defeated.';
+
+  lights.hidden = true;
+  finalButton.hidden = true;
+  replay.hidden = false;
+  lastStage = 'victory';
+  return;
+}
 
       const status = YuzuExploration.getStatus(DUNGEON);
       journal = readJournal();
