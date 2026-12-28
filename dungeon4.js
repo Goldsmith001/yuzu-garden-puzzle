@@ -33,7 +33,7 @@
     { image: 'gate.webp', title: 'A Deafening Roar', speaker: 'Narrator',
       text: 'The creature releases a deafening roar, and more poisonous mist pours through the gate.' },
     { image: 'gate-warning.webp', title: 'An Unlikely Ally', speaker: 'Yuzuyu',
-      text: 'We cannot enter like this.\n\n{playerName}, I must ask you for a favor.\n\nSeek the Fish King. He lives beneath the waters of the pond. He may be able to give us the protection we need.\n\nReturn here once you have received his blessing.' }
+     text: 'We cannot enter like this.\n\n{playerName}, I must ask you for a favor.\n\nSeek the Fish King. He lives beneath the waters of the pond. He may be able to give us the protection we need.\n\nGo to the Hidden Forest. Seek the lantern that illuminates the ancient path.\n\nTouch its light, and the way shall reveal itself.\n\nReturn here once you have received his blessing.' }
   ];
 
   function readJournal() {
