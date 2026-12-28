@@ -1,58 +1,20 @@
 const YuzuDevilShop = (() => {
   const offers = {
-    rareWeapon: {
-      type: 'weapons',
-      grade: 'rare',
-      quantity: 1,
-      basePrice: 5
-    },
-    epicWeapon: {
-      type: 'weapons',
-      grade: 'epic',
-      quantity: 1,
-      basePrice: 10
-    },
-    legendaryWeapon: {
-      type: 'weapons',
-      grade: 'legendary',
-      quantity: 1,
-      basePrice: 20
-    },
-    legendaryFruit: {
-      type: 'fruits',
-      grade: 'legendary',
-      quantity: 3,
-      basePrice: 10
-    },
-    legendaryHoney: {
-      type: 'honey',
-      grade: 'legendary',
-      quantity: 3,
-      basePrice: 15
-    },
-    sacredLantern: {
-      type: 'lights',
-      grade: 'sacredLantern',
-      quantity: 3,
-      basePrice: 10
-    },
-    legendaryMushroom: {
-      type: 'mushrooms',
-      grade: 'legendary',
-      quantity: 3,
-      basePrice: 10
-    },
-    legendaryBundle: {
-      type: 'bundle',
-      grade: 'legendary',
-      quantity: 5,
-      basePrice: 40
-    }
+    rareWeapon: { type: 'weapons', grade: 'rare', quantity: 1, basePrice: 5 },
+    epicWeapon: { type: 'weapons', grade: 'epic', quantity: 1, basePrice: 10 },
+    legendaryWeapon: { type: 'weapons', grade: 'legendary', quantity: 1, basePrice: 20 },
+    legendaryFruit: { type: 'fruits', grade: 'legendary', quantity: 3, basePrice: 10 },
+    legendaryHoney: { type: 'honey', grade: 'legendary', quantity: 3, basePrice: 15 },
+    sacredLantern: { type: 'lights', grade: 'sacredLantern', quantity: 3, basePrice: 10 },
+    legendaryMushroom: { type: 'mushrooms', grade: 'legendary', quantity: 3, basePrice: 10 },
+    legendaryBundle: { type: 'bundle', grade: 'legendary', quantity: 5, basePrice: 40 }
   };
-    const DAY_MS = 24 * 60 * 60 * 1000;
-    const JOURNAL_KEY = 'yuzuyuGardenJournal';
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const JOURNAL_KEY = 'yuzuyuGardenJournal';
   const HP_KEY = 'yuzuyuTreeHP';
-    const TRANSACTION_KEY = 'yuzuyuDevilTransaction';
+  const TRANSACTION_KEY = 'yuzuyuDevilTransaction';
+  const HEALING_PRICE = 100;
+  const HEALING_OPTIONS = Object.freeze([10, 25, 50, 100]);
   function getDay(now = Date.now()) {
     return Math.floor(now / DAY_MS);
   }
@@ -77,9 +39,7 @@ const YuzuDevilShop = (() => {
         : 0;
     }
     return {
-      day,
-      prices,
-      purchases,
+      day, prices, purchases,
       sacrificedHP: Number.isSafeInteger(saved?.sacrificedHP)
         ? Math.max(0, saved.sacrificedHP)
         : 0
@@ -90,16 +50,12 @@ const YuzuDevilShop = (() => {
     const greed = Math.min(1, state.purchases[id] * 0.1);
     return Math.round(state.prices[id] * (1 + greed));
   }
-
-    function canReceive(journal, type, grade, quantity) {
-    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
-      return false;
-    }
+  function canReceive(journal, type, grade, quantity) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) return false;
     if (type === 'weapons') {
       return Array.isArray(journal.weapons) &&
         Object.hasOwn(YuzuItems.grades, grade) &&
-        journal.weapons.length + quantity <=
-          YuzuItems.inventoryCaps.weapons;
+        journal.weapons.length + quantity <= YuzuItems.inventoryCaps.weapons;
     }
     const definitions = {
       fruits: YuzuItems.grades,
@@ -107,149 +63,135 @@ const YuzuDevilShop = (() => {
       mushrooms: YuzuItems.mushrooms,
       lights: YuzuItems.lightSources
     };
-    const cap = type === 'mushrooms'
-      ? 99
-      : YuzuItems.inventoryCaps[type];
-    if (
-      !Object.hasOwn(definitions, type) ||
-      !Object.hasOwn(definitions[type], grade)
-    ) return false;
+    const cap = type === 'mushrooms' ? 99 : YuzuItems.inventoryCaps[type];
+    if (!Object.hasOwn(definitions, type) ||
+        !Object.hasOwn(definitions[type], grade)) return false;
     const count = journal[type]?.[grade] ?? 0;
-    return Number.isSafeInteger(count) &&
-      count >= 0 &&
-      count + quantity <= cap;
+    return Number.isSafeInteger(count) && count >= 0 && count + quantity <= cap;
   }
-  
-    function createRewards(id) {
+  function createRewards(id) {
     const offer = offers[id];
     if (!Object.hasOwn(offers, id)) return [];
     if (offer.type !== 'bundle') {
-      return [{
-        type: offer.type,
-        grade: offer.grade,
-        quantity: offer.quantity
-      }];
+      return [{ type: offer.type, grade: offer.grade, quantity: offer.quantity }];
     }
-    const types = [
-      'weapons',
-      'fruits',
-      'honey',
-      'mushrooms',
-      'lights'
-    ];
+    const types = ['weapons', 'fruits', 'honey', 'mushrooms', 'lights'];
     const rewards = [];
     for (let i = 0; i < offer.quantity; i++) {
       const type = types[Math.floor(Math.random() * types.length)];
-      rewards.push({
-        type,
-        grade: type === 'lights' ? 'sacredLantern' : 'legendary',
-        quantity: 1
-      });
+      rewards.push({ type, grade: type === 'lights' ? 'sacredLantern' : 'legendary', quantity: 1 });
     }
     return rewards;
   }
   function applyRewards(journal, rewards) {
     const updated = JSON.parse(JSON.stringify(journal));
     for (const { type, grade, quantity } of rewards) {
-      if (!canReceive(updated, type, grade, quantity)) {
-        return null;
-      }
+      if (!canReceive(updated, type, grade, quantity)) return null;
       if (type === 'weapons') {
         for (let i = 0; i < quantity; i++) {
-          updated.weapons.push({
-            grade,
-            uses: YuzuItems.grades[grade].uses
-          });
+          updated.weapons.push({ grade, uses: YuzuItems.grades[grade].uses });
         }
       } else {
         updated[type] = updated[type] || {};
-        updated[type][grade] =
-          (updated[type][grade] || 0) + quantity;
+        updated[type][grade] = (updated[type][grade] || 0) + quantity;
       }
     }
     return updated;
   }
-     function loadShop() {
+  // Greed uses the same default values as the main journal normalizer.
+  function healingBalances(journal) {
+    return {
+      playerHP: Number.isSafeInteger(journal.playerHP)
+        ? Math.max(0, Math.min(100, journal.playerHP)) : 100,
+      sacredCrystals: Number.isSafeInteger(journal.sacredCrystals)
+        ? Math.max(0, journal.sacredCrystals) : 0
+    };
+  }
+  function healingQuote(journal, amount) {
+    if (!HEALING_OPTIONS.includes(amount)) return null;
+    const { playerHP, sacredCrystals } = healingBalances(journal);
+    const restoredHP = Math.min(amount, 100 - playerHP);
+    const cost = restoredHP * HEALING_PRICE;
+    return { playerHP, sacredCrystals, restoredHP, cost,
+      affordable: restoredHP > 0 && sacredCrystals >= cost };
+  }
+  function purchaseHealing(amount, expectedCost) {
     if (!recoverTransaction()) {
-      return {
-        success: false,
-        message: 'Unresolved transaction. Shop temporarily unavailable.'
+      return { success: false, message: 'Unresolved transaction. Shop temporarily unavailable.' };
+    }
+    try {
+      const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY));
+      if (!journal || typeof journal !== 'object' || Array.isArray(journal)) {
+        return { success: false, message: 'Garden Journal is unavailable.' };
+      }
+      const quote = healingQuote(journal, amount);
+      if (!quote) return { success: false, message: 'Unknown healing offer.' };
+      if (!quote.restoredHP) return { success: false, message: 'You are already at full health.' };
+      if (quote.cost !== expectedCost) {
+        return { success: false, message: 'The healing price has changed. Please confirm again.' };
+      }
+      if (!quote.affordable) return { success: false, message: 'Not enough Sacred Crystals.' };
+      const updated = {
+        ...journal,
+        playerHP: quote.playerHP + quote.restoredHP,
+        sacredCrystals: quote.sacredCrystals - quote.cost
       };
+      // Both values are in the same journal: one atomic localStorage write.
+      localStorage.setItem(JOURNAL_KEY, JSON.stringify(updated));
+      return { success: true, restoredHP: quote.restoredHP, cost: quote.cost,
+        playerHP: updated.playerHP, sacredCrystals: updated.sacredCrystals };
+    } catch (error) {
+      console.error('Greed purchase failed:', error);
+      return { success: false, message: 'Could not save healing. Please try again.' };
+    }
+  }
+  function loadShop() {
+    if (!recoverTransaction()) {
+      return { success: false, message: 'Unresolved transaction. Shop temporarily unavailable.' };
     }
     try {
       const raw = localStorage.getItem(JOURNAL_KEY);
       const journal = JSON.parse(raw);
-      if (!journal || typeof journal !== 'object' ||
-        Array.isArray(journal)) {
-        return {
-          success: false,
-          message: 'Garden Journal is unavailable.'
-        };
+      if (!journal || typeof journal !== 'object' || Array.isArray(journal)) {
+        return { success: false, message: 'Garden Journal is unavailable.' };
       }
       const state = normalize(journal.devilShop);
       if (JSON.stringify(journal.devilShop) !== JSON.stringify(state)) {
         journal.devilShop = state;
         localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
       }
-      return {
-        success: true,
-        state,
-        treeHP: YuzuTree.readHP()
-      };
+      return { success: true, state, treeHP: YuzuTree.readHP(), ...healingBalances(journal) };
     } catch (error) {
       console.error('Could not load Devil Shop:', error);
-      return {
-        success: false,
-        message: 'Could not load the shop. Please try again.'
-      };
+      return { success: false, message: 'Could not load the shop. Please try again.' };
     }
   }
-    function preparePurchase(journal, id, expectedPrice, treeHP) {
+  function preparePurchase(journal, id, expectedPrice, treeHP) {
     if (!Object.hasOwn(offers, id)) {
       return { success: false, message: 'Unknown offer.' };
     }
     const state = normalize(journal.devilShop);
     const price = getPrice(id, state);
     if (price !== expectedPrice) {
-      return {
-        success: false,
-        message: 'The price has changed. Please confirm again.'
-      };
+      return { success: false, message: 'The price has changed. Please confirm again.' };
     }
     if (!Number.isSafeInteger(treeHP) || treeHP < price) {
-      return {
-        success: false,
-        message: 'Not enough Sacred Tree HP.'
-      };
+      return { success: false, message: 'Not enough Sacred Tree HP.' };
     }
     const rewards = createRewards(id);
     const updated = applyRewards(journal, rewards);
-    if (!updated) {
-      return {
-        success: false,
-        message: 'Not enough inventory space.'
-      };
-    }
+    if (!updated) return { success: false, message: 'Not enough inventory space.' };
     state.purchases[id] = Math.min(10, state.purchases[id] + 1);
-    state.sacrificedHP = Math.min(
-      Number.MAX_SAFE_INTEGER,
-      state.sacrificedHP + price
-    );
+    state.sacrificedHP = Math.min(Number.MAX_SAFE_INTEGER, state.sacrificedHP + price);
     updated.devilShop = state;
-    return {
-      success: true,
-      journal: updated,
-      treeHP: treeHP - price,
-      price,
-      rewards
-    };
+    return { success: true, journal: updated, treeHP: treeHP - price, price, rewards };
   }
-    function recoverTransaction() {
+  function recoverTransaction() {
     try {
       const raw = localStorage.getItem(TRANSACTION_KEY);
       if (raw === null) return true;
       const transaction = JSON.parse(raw);
-            if (!transaction ||
+      if (!transaction ||
         typeof transaction.oldJournal !== 'string' ||
         typeof transaction.newJournal !== 'string' ||
         typeof transaction.oldHP !== 'string' ||
@@ -259,28 +201,18 @@ const YuzuDevilShop = (() => {
       }
       const journal = localStorage.getItem(JOURNAL_KEY);
       const hp = localStorage.getItem(HP_KEY);
-      if (
-        journal === transaction.newJournal &&
-        hp === transaction.newHP
-      ) {
+      if (journal === transaction.newJournal && hp === transaction.newHP) {
         localStorage.removeItem(TRANSACTION_KEY);
         return true;
       }
-      if (
-        (journal !== transaction.oldJournal &&
-          journal !== transaction.newJournal) ||
-        (hp !== transaction.oldHP &&
-          hp !== transaction.newHP)
-      ) {
+      if ((journal !== transaction.oldJournal && journal !== transaction.newJournal) ||
+        (hp !== transaction.oldHP && hp !== transaction.newHP)) {
         console.error('Devil Shop transaction conflict.');
         return false;
       }
       localStorage.setItem(JOURNAL_KEY, transaction.oldJournal);
-      if (transaction.oldHP === null) {
-        localStorage.removeItem(HP_KEY);
-      } else {
-        localStorage.setItem(HP_KEY, transaction.oldHP);
-      }
+      if (transaction.oldHP === null) localStorage.removeItem(HP_KEY);
+      else localStorage.setItem(HP_KEY, transaction.oldHP);
       localStorage.removeItem(TRANSACTION_KEY);
       return true;
     } catch (error) {
@@ -288,7 +220,7 @@ const YuzuDevilShop = (() => {
       return false;
     }
   }
-    function purchase(id, expectedPrice) {
+  function purchase(id, expectedPrice) {
     const loaded = loadShop();
     if (!loaded.success) return loaded;
     try {
@@ -296,20 +228,13 @@ const YuzuDevilShop = (() => {
       const oldHP = localStorage.getItem(HP_KEY);
       const journal = JSON.parse(oldJournal);
       const treeHP = oldHP === null ? 0 : Number(oldHP);
-      if (!Number.isSafeInteger(treeHP) ||
-        treeHP < 0 || treeHP > YuzuTree.MAX_TOTAL_HP) {
-        return {
-          success: false,
-          message: 'Invalid Sacred Tree HP.'
-        };
+      if (!Number.isSafeInteger(treeHP) || treeHP < 0 || treeHP > YuzuTree.MAX_TOTAL_HP) {
+        return { success: false, message: 'Invalid Sacred Tree HP.' };
       }
       const result = preparePurchase(journal, id, expectedPrice, treeHP);
       if (!result.success) return result;
       const transaction = {
-        oldJournal,
-        oldHP,
-        newJournal: JSON.stringify(result.journal),
-        newHP: String(result.treeHP)
+        oldJournal, oldHP, newJournal: JSON.stringify(result.journal), newHP: String(result.treeHP)
       };
       localStorage.setItem(TRANSACTION_KEY, JSON.stringify(transaction));
       localStorage.setItem(HP_KEY, transaction.newHP);
@@ -323,28 +248,17 @@ const YuzuDevilShop = (() => {
     } catch (error) {
       console.error('Devil Shop purchase failed:', error);
       const recovered = recoverTransaction();
-      return {
-        success: false,
-        message: recovered
-          ? 'Purchase failed. Please try again.'
-          : 'Transaction recovery required. Shop unavailable.'
-      };
+      return { success: false, message: recovered
+        ? 'Purchase failed. Please try again.'
+        : 'Transaction recovery required. Shop unavailable.' };
     }
   }
   function getRefreshTime(now = Date.now()) {
     return (getDay(now) + 1) * DAY_MS;
   }
-     return {
-    offers,
-    normalize,
-    getPrice,
-    canReceive,
-    createRewards,
-    applyRewards,
-    loadShop,
-       preparePurchase,
-      recoverTransaction,
-    purchase,
-    getRefreshTime
+  return {
+    offers, normalize, getPrice, canReceive, createRewards, applyRewards,
+    loadShop, preparePurchase, recoverTransaction, purchase, getRefreshTime,
+    HEALING_PRICE, HEALING_OPTIONS, healingQuote, purchaseHealing
   };
 })();
