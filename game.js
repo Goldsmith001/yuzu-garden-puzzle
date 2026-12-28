@@ -619,9 +619,8 @@ const rewards = recordJournalCompletion(restoredHP);
 showCompletionPopup(restoredHP, rewards);
     clearInterval(timer);
   timer = null;
-
 $('status').textContent =
-  `Puzzle Completed! 🌸 +${restoredHP} HP`;
+  `🌸 Complete! +${restoredHP} HP`;
 
 $('bgm').pause();
 submitScore();
