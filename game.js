@@ -4487,12 +4487,13 @@ const crystalGoal = 40000;
 
 $('journalCrystalSection').hidden =
   !journalData.rabbitRescued;
+$('journalCrystalText').textContent = journalData.barrierRestored === true
+  ? `Sacred Crystals — ${crystals.toLocaleString('en-US')} · Barrier restored`
+  : `Sacred Crystals — ${crystals.toLocaleString('en-US')} / 40,000`;
 
-$('journalCrystalText').textContent =
-  `Sacred Crystals — ${crystals.toLocaleString('en-US')} / 40,000`;
-
-$('journalCrystalFill').style.width =
-  `${Math.min(100, crystals / crystalGoal * 100)}%`;
+$('journalCrystalFill').style.width = journalData.barrierRestored === true
+  ? '100%'
+  : `${Math.min(100, crystals / crystalGoal * 100)}%`;
 
   container.replaceChildren();
 function addItem(icon, name, count, color, description, action = null) {
