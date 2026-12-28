@@ -1663,6 +1663,11 @@ rottenOneIntroSeen: saved.rottenOneIntroSeen === true,
 fishKingQuestUnlocked: saved.fishKingQuestUnlocked === true,
 
 sacredBubble: saved.sacredBubble === true,
+  rottenOneHP: Number.isSafeInteger(saved.rottenOneHP) && saved.rottenOneHP >= 0
+  ? saved.rottenOneHP
+  : null,
+
+rottenOneVictorySeen: saved.rottenOneVictorySeen === true,
   fishKingOffered: Number.isSafeInteger(saved.fishKingOffered)
   ? Math.max(0, Math.min(30, saved.fishKingOffered))
   : 0,
