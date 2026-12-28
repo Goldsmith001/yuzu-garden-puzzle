@@ -105,37 +105,56 @@ const pages = [
 
   {
     image: 'victory-scene-1.webp',
-    title: 'The Last Flame',
+    title: 'The Final Strike',
     speaker: 'Yuzuyu',
-    text: `Enough, Kagari.
+    text: `Your fury ends here, Kagari!
 
-Open your eyes.
-
-The life you were sworn to protect
-is not your enemy.`
+You've brought enough suffering to this land.`
   },
 
   {
-    image: 'victory-scene-2.webp',
-    title: 'A Forgotten Duty',
+    image: 'victory-scene-1.webp',
+    title: 'The Final Strike',
     speaker: 'Kagari',
-    text: `My lady...?
+    text: `Impossible...!
 
-I kept the sacred flame burning.
+My flames have consumed everything in their path!
 
-But somewhere along the way,
-I forgot why.`
+How could your light withstand them?!`
+  },
+
+  {
+    image: 'victory-scene-1.webp',
+    title: 'The Final Strike',
+    speaker: 'Yuzuyu',
+    text: `Because destruction is not the greatest power in this world.`
   },
 
   {
     image: 'victory-scene-2.webp',
-    title: 'A Forgotten Duty',
+    title: 'The Dying Flame',
+    speaker: 'Kagari',
+    text: `You could destroy me now...
+
+Why do you hesitate?`
+  },
+
+  {
+    image: 'victory-scene-2.webp',
+    title: 'The Dying Flame',
     speaker: 'Yuzuyu',
-    text: `Fire was never meant to consume everything.
+    text: `I have no desire to destroy you.
 
-It was meant to make room for new life.
+But your flames must never threaten these lands again.`
+  },
 
-Your duty is fulfilled, old friend.`
+  {
+    image: 'victory-scene-2.webp',
+    title: 'The Dying Flame',
+    speaker: 'Kagari',
+    text: `Then take what remains of my power.
+
+The flames are yours to command.`
   },
 
   {
@@ -144,29 +163,80 @@ Your duty is fulfilled, old friend.`
     speaker: 'Koharu',
     text: `Yuzuyu! Look!
 
-Something is growing beneath the ashes.
+A little plant is growing from the ashes!`
+  },
 
-And there is something shining beside it!`
+  {
+    image: 'victory-scene-3.webp',
+    title: 'Life Among the Ashes',
+    speaker: 'Yuzuyu',
+    text: `Even after the fiercest fire, life finds a way to return.`
+  },
+
+  {
+    image: 'victory-scene-3.webp',
+    title: 'Life Among the Ashes',
+    speaker: 'Koharu',
+    text: `And what's that shining beside it?`
   },
 
   {
     image: 'victory-scene-3.webp',
     title: 'The Blessing of Rebirth',
-    speaker: 'Kagari',
-    text: `The Talisman of Rebirth...
+    speaker: 'Yuzuyu',
+    text: `The Talisman of Rebirth.
 
-May its warmth guide the sacred roots
-towards a new beginning.`
+With its power, we can restore the Sacred Yuzu Tree to its former glory.`
+  },
+
+  {
+    image: 'victory-scene-3.webp',
+    title: 'The Blessing of Rebirth',
+    speaker: 'Koharu',
+    text: `We did it, {playerName}!
+
+Our tree is waiting for us!`
+  },
+
+  {
+    image: 'victory-scene-3.webp',
+    title: 'A Well-Earned Rest',
+    speaker: 'Koharu',
+    text: `Wait, {playerName}!
+
+You're sweating like crazy! Are you alright?!`
+  },
+
+  {
+    image: 'victory-scene-3.webp',
+    title: 'A Well-Earned Rest',
+    speaker: 'Yuzuyu',
+    text: `My barrier protected you from the flames, Koharu. I never promised it would keep you cool.`
+  },
+
+  {
+    image: 'victory-scene-3.webp',
+    title: 'A Well-Earned Rest',
+    speaker: 'Koharu',
+    text: `You could have mentioned that earlier!`
+  },
+
+  {
+    image: 'victory-scene-3.webp',
+    title: 'A Well-Earned Rest',
+    speaker: 'Yuzuyu',
+    text: `Hehe...
+
+Perhaps a nice cold glass of yuzu juice would help.`
   },
 
   {
     image: 'victory-scene-3.webp',
     title: 'Victory Rewards',
     speaker: 'Koharu',
-    text: `Let's return home.
+    text: `Make that three!
 
-I think our beautiful tree
-is ready for another miracle.`
+Come on, {playerName}. Let's go home!`
   }
 
 ];
@@ -191,6 +261,10 @@ is ready for another miracle.`
         `\n\n🌳 +${rewardHP} Sacred Tree HP` +
         '\n🌸 Talisman of Rebirth obtained!' +
         '\n🔓 Dungeon III searches unlocked!';
+      const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY)) || {};
+      if (journal.bossHP === 0 && journal.shigureHP === 0 && journal.kagariHP === 0) {
+        text.textContent += '\n⚔️ Calamities defeated — 3 / 4';
+      }
 
     }
 
