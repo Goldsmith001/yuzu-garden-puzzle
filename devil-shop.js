@@ -41,6 +41,7 @@ const YuzuDevilShop = (() => {
     }
     return {
       day, prices, purchases,
+      wager: saved?.wager ?? null,
       sacrificedHP: Number.isSafeInteger(saved?.sacrificedHP)
         ? Math.max(0, saved.sacrificedHP)
         : 0
@@ -307,6 +308,58 @@ const YuzuDevilShop = (() => {
         : 'Transaction recovery required. Shop unavailable.' };
     }
   }
+  // Wager state is independent of the shop's UTC price refresh.
+  const WAGER_HP_COST = 25;
+  function wagerDay(now = new Date()) {
+    return `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
+  }
+  function wagerStatus(journal) {
+    const day = wagerDay();
+    const saved = journal.devilShop?.wager ?? journal.devilWager;
+    const rounds = saved?.day === day && Number.isSafeInteger(saved.rounds)
+      ? Math.max(0, Math.min(2, saved.rounds)) : 0;
+    return { day, rounds, ...healingBalances(journal),
+      hpCost: rounds === 1 ? WAGER_HP_COST : 0,
+      lastResult: saved?.day === day ? saved.lastResult ?? null : null };
+  }
+  function loadWager() {
+    if (!recoverTransaction()) return { success: false, message: 'Unresolved transaction.' };
+    try {
+      const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY));
+      if (!journal || typeof journal !== 'object' || Array.isArray(journal)) throw new Error('Invalid journal');
+      return { success: true, ...wagerStatus(journal) };
+    } catch (error) {
+      return { success: false, message: 'Garden Journal is unavailable.' };
+    }
+  }
+  function playWager(amount, expectedRound, expectedDay) {
+    if (!recoverTransaction()) return { success: false, message: 'Unresolved transaction.' };
+    try {
+      const journal = JSON.parse(localStorage.getItem(JOURNAL_KEY));
+      if (!journal || typeof journal !== 'object' || Array.isArray(journal)) throw new Error('Invalid journal');
+      const state = wagerStatus(journal);
+      const fail = message => ({ success: false, message });
+      if (state.rounds !== expectedRound || state.day !== expectedDay) return fail('Wager status changed. Please confirm again.');
+      if (state.rounds >= 2) return fail('Return tomorrow.');
+      if (!Number.isSafeInteger(amount) || amount < 1 || amount > state.sacredCrystals) return fail('Invalid wager or insufficient crystals.');
+      if (state.playerHP <= state.hpCost && state.hpCost > 0) return fail('You need at least 26 HP.');
+      if (!Number.isSafeInteger(state.sacredCrystals + amount)) return fail('Wager exceeds the safe balance range.');
+      // Rejection sampling gives each outcome exactly the same probability.
+      const random = new Uint32Array(1);
+      do { crypto.getRandomValues(random); } while (random[0] === 4294967295);
+      const outcome = ['win', 'draw', 'lose'][random[0] % 3];
+      const delta = outcome === 'win' ? amount : outcome === 'lose' ? -amount : 0;
+      const lastResult = { outcome, amount, delta, hpCost: state.hpCost };
+      const updated = { ...journal, sacredCrystals: state.sacredCrystals + delta,
+        playerHP: state.playerHP - state.hpCost,
+        devilShop: { ...normalize(journal.devilShop), wager: { day: state.day, rounds: state.rounds + 1, lastResult } } };
+      localStorage.setItem(JOURNAL_KEY, JSON.stringify(updated));
+      return { success: true, ...wagerStatus(updated), lastResult };
+    } catch (error) {
+      console.error('Devil wager failed:', error);
+      return { success: false, message: 'Could not save wager.' };
+    }
+  }
   function getRefreshTime(now = Date.now()) {
     return (getDay(now) + 1) * DAY_MS;
   }
@@ -314,6 +367,42 @@ const YuzuDevilShop = (() => {
     offers, normalize, getPrice, canReceive, createRewards, applyRewards,
     loadShop, preparePurchase, recoverTransaction, purchase, getRefreshTime,
     HEALING_PRICE, HEALING_OPTIONS, healingQuote, purchaseHealing,
-    TREE_HEALING_OPTIONS, treeHealingQuote, purchaseTreeHealing
+    TREE_HEALING_OPTIONS, treeHealingQuote, purchaseTreeHealing,
+    WAGER_HP_COST, loadWager, playWager
   };
 })();
+// Mount only on the standalone Devil Shop page, without replacing existing UI.
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const anchor = document.getElementById('shopOffers');
+  if (!anchor || document.getElementById('devilWagerPanel')) return;
+  const panel = document.createElement('section');
+  panel.id = 'devilWagerPanel';
+  panel.innerHTML = `<style>
+  #devilWagerPanel{margin:16px 0;padding:16px;border:2px solid #a87b45;border-radius:12px;background:linear-gradient(#35212d,#180f1b);color:#f0dfc5;text-align:center;box-sizing:border-box}
+  #devilWagerPanel h2{color:#e9bd73;margin:0 0 10px} #devilWagerPanel p{line-height:1.45}
+  .dw-reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+  .dw-reel{height:84px;overflow:hidden;border:2px solid #a87b45;border-radius:8px;background:#100b12;display:grid;place-items:center;font-size:44px}
+  .dw-reel span{display:block} .dw-reel.spinning span{animation:dwSpin .12s linear infinite}
+  @keyframes dwSpin{from{transform:translateY(-55px);opacity:.5}to{transform:translateY(55px);opacity:.5}}
+  .dw-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.dw-controls input{min-width:0;width:150px;padding:8px;color:#fff;background:#211522;border:1px solid #a87b45;border-radius:5px;font:inherit}
+  #dwResult{min-height:2em;font-weight:bold} #devilWagerPanel[data-outcome=win] .dw-reel{box-shadow:0 0 14px #e9bd73} #devilWagerPanel[data-outcome=lose] .dw-reel{box-shadow:0 0 12px #a32636} #devilWagerPanel[data-outcome=draw] .dw-reel{box-shadow:0 0 12px #ed813a}
+  @media(prefers-reduced-motion:reduce){.dw-reel.spinning span{animation:none}}
+  </style><h2>Devil's Wager</h2><p>“I'm generous, don't you think? Win, lose or draw. Only one outcome leaves you poorer. And for a little of your life force, I'll grant you another chance…”</p>
+  <p id="dwBalance"></p><div class="dw-reels" aria-hidden="true"><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div></div>
+  <p>🍋🍋🍋 Win ×2 · 🔥🔥🔥 Draw ×1 · 💀💀💀 Lose ×0<br>Equal odds: 1 in 3 each</p>
+  <div class="dw-controls"><label>Wager <input id="dwAmount" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button id="dwAll" type="button">ALL IN</button></div><button id="dwPlay" type="button">SPIN</button><p id="dwResult" role="status" aria-live="polite"></p>`;
+  anchor.before(panel);
+  const $ = id => panel.querySelector('#'+id), reels = [...panel.querySelectorAll('.dw-reel')];
+  const icons = {win:'🍋',draw:'🔥',lose:'💀'}, choices = Object.values(icons);
+  let busy = false, state;
+  function showResult(r){ if(!r)return; panel.dataset.outcome=r.outcome; reels.forEach(x=>x.firstElementChild.textContent=icons[r.outcome]); $('dwResult').textContent=({win:'You win!',draw:'Draw.',lose:'You lose.'}[r.outcome])+` ${r.delta>0?'+':''}${r.delta.toLocaleString()} crystals${r.hpCost?' · −'+r.hpCost+' HP':''}`; }
+  function refresh(){ if(busy)return; state=YuzuDevilShop.loadWager(); const ok=state.success; $('dwBalance').textContent=ok?`Sacred Crystals: ${state.sacredCrystals.toLocaleString()} · Life force: ${state.playerHP} HP` : state.message; const allowed=ok&&state.rounds<2&&state.sacredCrystals>0&&(state.rounds===0||state.playerHP>25); $('dwAmount').disabled=$('dwAll').disabled=$('dwPlay').disabled=!allowed; $('dwPlay').textContent=!ok?'Unavailable':state.rounds===2?'Return tomorrow':state.rounds===1?'Sacrifice 25 HP & SPIN':'SPIN'; if(ok){$('dwAmount').max=state.sacredCrystals; if(state.lastResult)showResult(state.lastResult); else {delete panel.dataset.outcome; reels.forEach(x=>x.firstElementChild.textContent='❔'); $('dwResult').textContent='';}} }
+  $('dwAll').onclick=()=>{if(state?.success&&!busy)$('dwAmount').value=state.sacredCrystals;};
+  $('dwPlay').onclick=()=>{if(busy)return; const amount=Number($('dwAmount').value); if(!Number.isSafeInteger(amount)||amount<1||amount>state.sacredCrystals){$('dwResult').textContent='Enter a valid wager.';return;} if(!confirm(`Wager ${amount.toLocaleString()} Sacred Crystals?${state.rounds===1?' This also costs 25 HP.':''}\nYou may lose the entire wager.`))return;
+    const result=YuzuDevilShop.playWager(amount,state.rounds,state.day); if(!result.success){refresh();$('dwResult').textContent=result.message;return;}
+    busy=true; $('dwAmount').disabled=$('dwAll').disabled=$('dwPlay').disabled=true; delete panel.dataset.outcome; $('dwResult').textContent='Fate is deciding…';
+    reels.forEach((reel,i)=>{reel.classList.add('spinning');let n=i;const timer=setInterval(()=>{reel.firstElementChild.textContent=choices[n++%3];},90);setTimeout(()=>{clearInterval(timer);reel.classList.remove('spinning');reel.firstElementChild.textContent=icons[result.lastResult.outcome];if(i===2){busy=false;refresh();}},1200+i*600);});
+  };
+  window.addEventListener('storage',e=>{if(e.key==='yuzuyuGardenJournal')refresh();});
+  window.addEventListener('focus',refresh); setInterval(()=>{if(!busy&&state?.success&&state.day!==YuzuDevilShop.loadWager().day)refresh();},1000); refresh();
+});
