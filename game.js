@@ -1416,7 +1416,10 @@ const musicPages = {
   'battle3.html': 'battle.html',
   'battle4.html': 'battle.html',
   'battle5.html': 'battle.html',
-'evil-yuzuyu-victory.html': 'dungeon.html'
+'evil-yuzuyu-victory.html': 'dungeon.html',
+  'finale-dungeon.html': 'dungeon.html',
+'finale-battle.html': 'battle.html',
+'finale-victory.html': 'dungeon.html'
 };
 
 const currentPage =
