@@ -1672,6 +1672,9 @@ evilYuzuyuIntroSeen: saved.evilYuzuyuIntroSeen === true,
 
 evilYuzuyuVictorySeen: saved.evilYuzuyuVictorySeen === true,
   dungeon6Exploration: YuzuExploration.normalize(saved.dungeon6Exploration, 6),
+  dungeon7Exploration: YuzuExploration.normalize(saved.dungeon7Exploration, 7),
+dungeon8Exploration: YuzuExploration.normalize(saved.dungeon8Exploration, 8),
+dungeon9Exploration: YuzuExploration.normalize(saved.dungeon9Exploration, 9),
 dungeon6GateUnlocked: saved.dungeon6GateUnlocked === true,
 finaleBosses: YuzuFinale.normalize(saved.finaleBosses),
 
