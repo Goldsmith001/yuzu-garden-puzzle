@@ -1412,7 +1412,8 @@ const musicPages = {
   'rotten-one-victory.html': 'dungeon.html',
   'fish-king.html': 'forest.html',
   'battle2.html': 'battle.html',
-  'battle3.html': 'battle.html'
+  'battle3.html': 'battle.html',
+  'battle4.html': 'battle.html'
 };
 
 const currentPage =
@@ -1665,10 +1666,22 @@ fishKingQuestUnlocked: saved.fishKingQuestUnlocked === true,
 
 sacredBubble: saved.sacredBubble === true,
   rottenOneHP: Number.isSafeInteger(saved.rottenOneHP) && saved.rottenOneHP >= 0
-  ? saved.rottenOneHP
-  : null,
+    ? Math.min(4000, saved.rottenOneHP)
+    : null,
 
-rottenOneVictorySeen: saved.rottenOneVictorySeen === true,
+  rottenOneVictorySeen: saved.rottenOneVictorySeen === true,
+
+  rottenOneTurns: Number.isSafeInteger(saved.rottenOneTurns) && saved.rottenOneTurns >= 0
+    ? saved.rottenOneTurns
+    : 0,
+
+  rottenOneBattleEffect: saved.rottenOneHP === 0 || saved.playerHP === 0
+    ? null
+    : YuzuEnchantments.normalizeActive(saved.rottenOneBattleEffect),
+
+  rottenOneHoneyBattleEffect: saved.rottenOneHP === 0 || saved.playerHP === 0
+    ? null
+    : YuzuItems.normalizeHoneyEffect(saved.rottenOneHoneyBattleEffect),
   fishKingOffered: Number.isSafeInteger(saved.fishKingOffered)
   ? Math.max(0, Math.min(30, saved.fishKingOffered))
   : 0,
