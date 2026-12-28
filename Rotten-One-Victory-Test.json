@@ -1,0 +1,131 @@
+{
+  "game": "YuzuyuGardenPuzzle",
+  "version": 1,
+  "exportedAt": "2026-12-28T04:30:07.154302+00:00",
+  "playerName": "Traveler",
+  "treeHP": 600,
+  "levelProgress": {
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "journal": {
+    "puzzles": 0,
+    "hp": 600,
+    "illustrations": [],
+    "chapters": [],
+    "sacredKeys": 0,
+    "sacredCrystals": 0,
+    "playerHP": 100,
+    "bossHP": 0,
+    "shigureHP": 0,
+    "kagariHP": 0,
+    "awakeningTalisman": true,
+    "bloomTalisman": true,
+    "rebirthTalisman": true,
+    "bossIntroSeen": true,
+    "bossVictorySeen": true,
+    "shigureIntroSeen": true,
+    "shigureVictorySeen": true,
+    "kagariIntroSeen": true,
+    "kagariVictorySeen": true,
+    "gakuroReward": {
+      "claimed": true
+    },
+    "shigureReward": {
+      "claimed": true
+    },
+    "kagariReward": {
+      "claimed": true
+    },
+    "dungeonGateUnlocked": true,
+    "dungeon2GateUnlocked": true,
+    "dungeon3GateUnlocked": true,
+    "dungeon4GateUnlocked": true,
+    "exploration": {
+      "remainingMs": 0,
+      "startedAt": 0,
+      "endsAt": 0,
+      "activeLight": "",
+      "checkedCheckpoints": 6,
+      "rabbitPending": false,
+      "search": null,
+      "searchReward": null,
+      "searchIntroSeen": false,
+      "crystalIntroSeen": false
+    },
+    "dungeon2Exploration": {
+      "remainingMs": 0,
+      "startedAt": 0,
+      "endsAt": 0,
+      "activeLight": "",
+      "checkedCheckpoints": 12,
+      "rabbitPending": false,
+      "search": null,
+      "searchReward": null,
+      "searchIntroSeen": false,
+      "crystalIntroSeen": false
+    },
+    "dungeon3Exploration": {
+      "remainingMs": 0,
+      "startedAt": 0,
+      "endsAt": 0,
+      "activeLight": "",
+      "checkedCheckpoints": 18,
+      "rabbitPending": false,
+      "search": null,
+      "searchReward": null,
+      "searchIntroSeen": false,
+      "crystalIntroSeen": false
+    },
+    "dungeon4Exploration": {
+      "remainingMs": 0,
+      "startedAt": 0,
+      "endsAt": 0,
+      "activeLight": "",
+      "checkedCheckpoints": 24,
+      "rabbitPending": false,
+      "search": null,
+      "searchReward": null,
+      "searchIntroSeen": false,
+      "crystalIntroSeen": false
+    },
+    "rottenOneIntroSeen": true,
+    "fishKingQuestUnlocked": true,
+    "sacredBubble": true,
+    "duckStorySeen": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "pondFishing": {
+      "counts": {
+        "common": 0,
+        "goldfish": 0
+      },
+      "discovered": [
+        "common",
+        "goldfish"
+      ],
+      "caughtTotals": {
+        "common": 20,
+        "goldfish": 10
+      }
+    },
+    "lights": {
+      "candle": 5,
+      "torch": 5,
+      "lantern": 5,
+      "sacredLantern": 6
+    },
+    "weapons": [],
+    "fruits": {},
+    "shrineIntroSeen": true,
+    "fishKingOffered": 30,
+    "rottenOneHP": 0,
+    "rottenOneVictorySeen": false,
+    "barrierRestored": false
+  }
+}
