@@ -4586,7 +4586,15 @@ for (const [grade, count] of
     );
   }
 
-
+if (journalData.sacredBubble === true) {
+  addItem(
+    '🫧',
+    'Sacred Bubble',
+    '★',
+    '#91DDF5',
+    'Blessing of the Fish King. Protects against the poisonous air in Dungeon IV. Permanent quest item.'
+  );
+}
   
     // Pond fish — small healing items
   for (const [grade, count] of Object.entries(
