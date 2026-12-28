@@ -85,3 +85,22 @@ body { display: flex; justify-content: center; padding: 0; }
 .dojo-stage[data-guardian="4"] {
   background-image: url('./assets/dungeon4/rotten-one.webp');
 }
+.dojo-stage[data-guardian="5"] {
+  background-image: url('./assets/dungeon5/evil-yuzuyu.webp');
+}
+
+.dojo-stage[data-guardian="6"] {
+  background-image: url('./assets/dungeon6/skeleton-army.webp');
+}
+
+.dojo-stage[data-guardian="7"] {
+  background-image: url('./assets/dungeon7/lich-king.webp');
+}
+
+.dojo-stage[data-guardian="8"] {
+  background-image: url('./assets/dungeon8/crimson-sovereign.webp');
+}
+
+.dojo-stage[data-guardian="9"] {
+  background-image: url('./assets/dungeon9/overlord.webp');
+}
