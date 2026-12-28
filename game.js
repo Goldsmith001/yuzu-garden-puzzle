@@ -4512,16 +4512,6 @@ function useCookedMushroom(grade) {
   `${playerName} — ${journalData.playerHP}/100 HP`;
     $('journalPlayerHealthFill').style.width =
   `${journalData.playerHP}%`;
-function renderJournalInventory() {
-  const container = $('journalInventory');
-  const caps = YuzuItems.inventoryCaps;
-
-  $('journalPlayerHealth').textContent =
-    `${playerName} — ${journalData.playerHP}/100 HP`;
-
-  $('journalPlayerHealthFill').style.width =
-    `${journalData.playerHP}%`;
-
   // Sacred Crystals and campaign progress
   YuzuEndgameJournal.render(journalData);
 
