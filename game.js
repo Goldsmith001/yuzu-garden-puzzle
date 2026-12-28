@@ -1685,6 +1685,16 @@ sacredBubble: saved.sacredBubble === true,
   fishKingOffered: Number.isSafeInteger(saved.fishKingOffered)
   ? Math.max(0, Math.min(30, saved.fishKingOffered))
   : 0,
+  fishKingTributeDate: typeof saved.fishKingTributeDate === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(saved.fishKingTributeDate)
+    ? saved.fishKingTributeDate : '',
+
+fishKingTributeRewards: Array.isArray(saved.fishKingTributeRewards)
+  ? saved.fishKingTributeRewards
+      .filter(item => typeof item === 'string')
+      .slice(0, 3)
+      .map(item => item.slice(0, 100))
+  : [],
   rabbitName: typeof saved.rabbitName === 'string'
     ? saved.rabbitName.trim().slice(0, 20)
     : '',
