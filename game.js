@@ -1661,6 +1661,23 @@ dungeon3Exploration:
   dungeon5Exploration: YuzuExploration.normalize(saved.dungeon5Exploration, 5),
 dungeon5GateUnlocked: saved.dungeon5GateUnlocked === true,
 evilYuzuyuIntroSeen: saved.evilYuzuyuIntroSeen === true,
+  evilYuzuyuHP: Number.isSafeInteger(saved.evilYuzuyuHP) && saved.evilYuzuyuHP >= 0
+  ? Math.min(5000, saved.evilYuzuyuHP)
+  : null,
+
+evilYuzuyuVictorySeen: saved.evilYuzuyuVictorySeen === true,
+
+evilYuzuyuTurns: Number.isSafeInteger(saved.evilYuzuyuTurns) && saved.evilYuzuyuTurns >= 0
+  ? saved.evilYuzuyuTurns
+  : 0,
+
+evilYuzuyuBattleEffect: saved.evilYuzuyuHP === 0 || saved.playerHP === 0
+  ? null
+  : YuzuEnchantments.normalizeActive(saved.evilYuzuyuBattleEffect),
+
+evilYuzuyuHoneyBattleEffect: saved.evilYuzuyuHP === 0 || saved.playerHP === 0
+  ? null
+  : YuzuItems.normalizeHoneyEffect(saved.evilYuzuyuHoneyBattleEffect),
 
 dungeon4GateUnlocked: saved.dungeon4GateUnlocked === true,
 
