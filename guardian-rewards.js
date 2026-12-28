@@ -43,7 +43,12 @@ const YuzuGuardianRewards = (() => {
       honey: 10,
       crystals: 3000,
       weights: [5, 15, 30, 30, 20]
-    }
+    },
+    5: { weapons:20, fruits:14, mushrooms:12, honey:12, crystals:4000, weights:[5,10,25,35,25] },
+    6: { weapons:8, fruits:5, mushrooms:3, honey:3, crystals:500, weights:[25,25,25,15,10] },
+    7: { weapons:24, fruits:16, mushrooms:14, honey:14, crystals:5000, weights:[3,7,25,35,30] },
+    8: { weapons:28, fruits:18, mushrooms:16, honey:16, crystals:6000, weights:[2,5,23,35,35] },
+    9: { weapons:30, fruits:20, mushrooms:20, honey:20, crystals:8000, weights:[1,4,20,35,40] }
   };
 
   function rollGrade(dungeon) {

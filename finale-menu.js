@@ -25,7 +25,7 @@
       for(const [n,{card,status}] of cards){
         const enabled=F.available(j,n);card.disabled=!enabled;
         status.textContent=!enabled?(n===6?'🔒 Defeat the Fallen Divinity':'🔒 Defeat '+F.bosses[n-1].name):
-          F.completed(j,n)?(n===9?'✓ Overlord defeated — Story complete':'✓ Enemy defeated'):j.finaleBosses?.[n]?.introSeen?'Battle available':'Available';
+          F.completed(j,n)?(n===9?'✓ Story complete — Search available':'✓ Enemy defeated — Search available'):j.finaleBosses?.[n]?.introSeen?'Battle available':'Available';
       }
       if(F.completed(j,9)&&F.available(j,9)){
         const dialogue=document.getElementById('koharuDialogue');

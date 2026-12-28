@@ -30,7 +30,12 @@ const YuzuDojoTrials = (() => {
       hp: 2000,
       damage: 15,
       bossKey: 'rottenOneHP'
-    }
+    },
+    5: { name:'Fallen Divinity (Sealed)', hp:2500, damage:18, special:25, skill:'Eclipse Blade', bossKey:'evilYuzuyuHP' },
+    6: { name:'Skeleton Army (Sealed)', hp:500, damage:5, special:8, skill:'Bone Rush' },
+    7: { name:'Lich King (Sealed)', hp:3000, damage:20, special:28, skill:'Soul Rend' },
+    8: { name:'Crimson Sovereign (Sealed)', hp:3500, damage:22, special:30, skill:'Life Drain' },
+    9: { name:'Overlord (Sealed)', hp:4000, damage:25, special:35, skill:'End of Dawn' }
   };
 
   function normalize(saved) {
@@ -115,7 +120,10 @@ journal.honey =
       return 'A guardian challenge is already active.';
     }
 
-    if (journal[guardian.bossKey] !== 0) {
+    const defeated = dungeon <= 4 ? journal[guardian.bossKey] === 0 :
+      dungeon === 5 ? journal.evilYuzuyuHP === 0 && journal.evilYuzuyuVictorySeen === true :
+      journal.finaleBosses?.[dungeon]?.hp === 0 && journal.finaleBosses[dungeon].victorySeen === true;
+    if (!defeated) {
       return 'Defeat the original guardian first.';
     }
 
@@ -185,6 +193,7 @@ function attack(index) {
     ? Math.ceil(grade.damage * 0.5)
     : grade.damage;
 
+  const preAttackHP = trial.hp;
   const damage = Math.min(trial.hp, weaponDamage);
 
   trial.hp -= damage;
@@ -339,6 +348,16 @@ function attack(index) {
       messages.push('☠️ Rotten One unleashed Corrosive Slam!');
     }
 
+    if (dungeon >= 5) {
+      const special = turn % 4 === 0;
+      const enraged = dungeon === 9 && preAttackHP <= guardian.hp / 2;
+      if (special) {
+        incomingDamage = guardian.special;
+        messages.push(guardian.name + ' unleashed ' + guardian.skill + '!');
+      }
+      if (enraged) incomingDamage += special ? 5 : 3;
+    }
+
     // Honey protection
 
     const honeyEffect = trial.honeyEffect;
@@ -386,6 +405,11 @@ function attack(index) {
     );
 
     journal.playerHP -= received;
+    if (dungeon === 8 && turn % 4 === 0) {
+      const drained = Math.min(guardian.hp - trial.hp, received);
+      trial.hp += drained;
+      if (drained) messages.push('Life Drain restored ' + drained + ' boss HP.');
+    }
 
     messages.push(
       `${guardian.name} dealt ${received} damage.`
@@ -563,7 +587,12 @@ function getStatus() {
   if (trial && journal.playerHP > 0) {
     const dungeon = trial.dungeon;
 
-    if (dungeon === 1 && nextTurn % 5 === 0) {
+    if (dungeon >= 5) {
+      const special = nextTurn % 4 === 0;
+      const enraged = dungeon === 9 && trial.hp <= guardian.hp / 2;
+      if (special) warning = guardian.skill + ' incoming — ' + (guardian.special + (enraged ? 5 : 0)) + ' damage before protection!';
+      if (enraged) warning += (warning ? ' · ' : '') + 'The Overlord has unleashed his final form.';
+    } else if (dungeon === 1 && nextTurn % 5 === 0) {
       warning = '💥 Incoming Crushing Strike!';
     } else if (dungeon === 2 && nextTurn % 4 === 0) {
       warning = '🛡️ Sacred Barrier on the next attack!';

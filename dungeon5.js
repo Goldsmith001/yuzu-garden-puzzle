@@ -87,6 +87,7 @@
       $('fallenDivinityError').hidden = false;
     }
   }
+  const search = YuzuEndgameSearch.mount(DUNGEON, refresh);
   function refresh() {
     try {
       let j = read();
@@ -130,6 +131,7 @@
       enter.hidden = !s.complete || won;
       enter.textContent = seen ? 'Enter the Battle' : 'View the Confrontation';
       replay.hidden = !s.complete || !seen;
+      search.render(won, j, s);
       for (const [type,b] of buttons) {
         const l = YuzuItems.lightSources[type], count = Number.isSafeInteger(j.lights?.[type]) ? Math.max(0,j.lights[type]) : 0;
         b.textContent = l.icon+' '+l.name+' · '+l.minutes+' min · ×'+count;

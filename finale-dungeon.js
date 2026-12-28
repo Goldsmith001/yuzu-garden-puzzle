@@ -35,6 +35,7 @@
       story.close();lastStage='';refresh();
     }catch(e){console.error('Finale intro:',e);$('finaleIntroError').textContent='Could not save your progress. Please try again.';$('finaleIntroError').hidden=false;}
   }
+  const search=YuzuEndgameSearch.mount(n,refresh);
   function refresh(){
     try{
       let j=F.read();
@@ -63,6 +64,7 @@
       enter.textContent=won?(n===9?'Return to Garden':'Continue to Dungeon '+F.bosses[n+1].roman):seen?'Enter the Battle':'View the Encounter';
       replay.hidden=!complete||!seen;
       $('finaleVictoryReplay').hidden=!won;
+      search.render(won,j,won?(s||YuzuExploration.getStatus(n)):null);
       for(const [type,button] of buttons){const l=YuzuItems.lightSources[type],count=Number.isSafeInteger(j.lights?.[type])?Math.max(0,j.lights[type]):0;button.disabled=complete||s.active||count<1;button.textContent=l.icon+' '+l.name+' · '+l.minutes+' min · ×'+count;}
       if(complete&&!seen&&!autoOpened&&!document.querySelector('dialog[open]'))openStory();
     }catch(e){console.error('Finale dungeon:',e);say('Yuzuyu','Could not load the encounter. Please reload.');}

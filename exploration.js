@@ -10,13 +10,16 @@ const YuzuExploration = (() => {
     3: 90,
     4: 120,
     5: 150,
-    6: 5
+    6: 5,
+    7: 0,
+    8: 0,
+    9: 0
   };
 
   const CHECKPOINT_TIME = 5 * 60 * 1000;
   const RABBIT_CHANCE = 0.05;
   // One Fallen Adventurer bonus roll per completed search.
-  const fallenAdventurerChances = { 1: 0.01, 2: 0.02, 3: 0.03, 4: 0.04 };
+  const fallenAdventurerChances = { 1: 0.01, 2: 0.02, 3: 0.03, 4: 0.04, 5: 0.05, 6: 0.06, 7: 0.07, 8: 0.08, 9: 0.09 };
 
   function normalizeFallenWeapon(grade) {
     return typeof grade === 'string' && Object.hasOwn(YuzuItems.grades, grade)
@@ -28,7 +31,11 @@ const YuzuExploration = (() => {
   2: 100,
   3: 200,
   4: 350,
-  5: 500
+  5: 500,
+  6: 600,
+  7: 750,
+  8: 1000,
+  9: 1250
 };
 
   function getTotalTime(dungeon = 1) {
@@ -50,6 +57,11 @@ const YuzuExploration = (() => {
       ? 'dungeonGateUnlocked'
       : `dungeon${dungeon}GateUnlocked`;
   }
+  function isGateUnlocked(journal, dungeon) {
+    return dungeon >= 7 && dungeon <= 9
+      ? isBossDefeated(journal, dungeon)
+      : journal[getGateKey(dungeon)] === true;
+  }
 function isBossDefeated(journal, dungeon) {
 
   switch (dungeon) {
@@ -61,6 +73,11 @@ function isBossDefeated(journal, dungeon) {
       return journal.kagariHP === 0;
     case 4:
       return journal.rottenOneHP === 0 && journal.rottenOneVictorySeen === true;
+    case 5:
+      return journal.evilYuzuyuHP === 0 && journal.evilYuzuyuVictorySeen === true;
+    case 6: case 7: case 8: case 9:
+      return journal.finaleBosses?.[dungeon]?.hp === 0 &&
+        journal.finaleBosses[dungeon].victorySeen === true;
     default:
       return false;
   }
@@ -291,7 +308,7 @@ journal.mushrooms =
   YuzuItems.normalizeMushrooms(journal.mushrooms);
 
 const mushroomAmount =
-  Math.max(1, Math.min(5, dungeon));
+  Math.max(1, Math.min(9, dungeon));
 
 const raritySize =
   dungeon >= 5 ? 5 :
@@ -496,7 +513,7 @@ sacredCrystals:
 rabbitRescued: journal.rabbitRescued === true,
 searchAvailable:
   isBossDefeated(journal, dungeon) &&
-  journal[getGateKey(dungeon)] === true &&
+  isGateUnlocked(journal, dungeon) &&
   remaining === 0 &&
   !state.rabbitPending,
 
@@ -517,7 +534,7 @@ searchLight:
     : 0,
 
       percentage:
-        (1 - remaining / totalTime) * 100,
+        totalTime === 0 ? 100 : (1 - remaining / totalTime) * 100,
 
       complete: remaining === 0,
 
@@ -535,7 +552,7 @@ function finishSearchIntro(dungeon = 1) {
 
  if (
   !isBossDefeated(journal, dungeon) ||
-  journal[getGateKey(dungeon)] !== true
+  !isGateUnlocked(journal, dungeon)
 ) {
   return false;
 }
@@ -560,7 +577,7 @@ function finishSearchIntro(dungeon = 1) {
   if (
     journal.rabbitRescued !== true ||
     !isBossDefeated(journal, dungeon) ||
-    journal[getGateKey(dungeon)] !== true
+    !isGateUnlocked(journal, dungeon)
   ) {
     return false;
   }
@@ -584,10 +601,10 @@ journal[getStateKey(dungeon)] = state;
 
   const journal = readJournal();
   const now = Date.now();
-if (![1, 2, 3, 4].includes(dungeon)) {
+if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(dungeon)) {
   return 'Searching is not available here yet.';
 }
-  if (journal[getGateKey(dungeon)] !== true) {
+  if (!isGateUnlocked(journal, dungeon)) {
     return 'The sacred gate is still locked.';
   }
 
@@ -653,8 +670,9 @@ fallenScene: null
     const now = Date.now();
 
     getTotalTime(dungeon);
+    if (dungeon >= 7) return 'No exploration is required here.';
 
-    if (journal[getGateKey(dungeon)] !== true) {
+    if (!isGateUnlocked(journal, dungeon)) {
       return 'The sacred gate is still locked.';
     }
 

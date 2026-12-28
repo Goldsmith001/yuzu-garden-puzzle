@@ -26,7 +26,12 @@ const YuzuGuardianSeals = (() => {
       name: 'Seal of Decay',
       boss: 'Rotten One (Sealed)',
       chance: 0.005
-    }
+    },
+    5: { name: 'Seal of Divinity', boss: 'Fallen Divinity (Sealed)', chance: 0.004 },
+    6: { name: 'Seal of Bones', boss: 'Skeleton Army (Sealed)', chance: 0.0035 },
+    7: { name: 'Seal of Souls', boss: 'Lich King (Sealed)', chance: 0.0025 },
+    8: { name: 'Seal of Crimson', boss: 'Crimson Sovereign (Sealed)', chance: 0.0015 },
+    9: { name: 'Seal of the Abyss', boss: 'Overlord (Sealed)', chance: 0.001 }
   };
 
   function normalize(saved = {}) {
