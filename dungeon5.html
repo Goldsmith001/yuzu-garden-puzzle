@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Shattered Reflection</title>
+  <link rel="stylesheet" href="dungeon.css">
+  <link rel="stylesheet" href="devil-shop-panel.css">
+  <link rel="stylesheet" href="mobile.css">
+  <style>
+    body[data-dungeon="5"] .dungeon-scene {
+      background-image: url('assets/dungeon5/entrance.webp');
+    }
+    #dungeonGate { left: 21%; width: 58%; top: 13%; height: 65%; }
+    #fallenDivinityIntro {
+      width: min(94vw, 1000px);
+      max-height: 94dvh;
+      overflow: auto;
+      padding: 0;
+      border: 2px solid #f8e3a5;
+      border-radius: 12px;
+      background: #221e1a;
+      color: #fff6df;
+    }
+    #fallenDivinityIntro::backdrop { background: #000c; }
+    #fallenDivinityScene { display:block; width:100%; max-height:55dvh; object-fit:contain; background:#171710; }
+    .divinity-story { padding: clamp(10px, 2vw, 20px); }
+    .divinity-story h2, .divinity-story h3 { margin: 0 0 8px; color:#f8e3a5; }
+    #fallenDivinityText { white-space: pre-line; line-height:1.45; margin:0 0 14px; }
+    #fallenDivinityError { color:#ffb4a1; }
+    #fallenDivinityIntro .dungeon-controls { justify-content: flex-end; }
+    #explorationLights[hidden], #enterBattle[hidden], #dungeon5Replay[hidden] { display:none !important; }
+    #dungeon5Replay { display:block; margin:6px auto; padding:7px 12px; background:#80634d; color:#fff6df; border:1px solid #f8e3a5; border-radius:8px; cursor:pointer; }
+    @media (max-height:500px) {
+      #fallenDivinityScene { max-height:42dvh; }
+      #fallenDivinityText { font-size:14px; line-height:1.3; }
+      .divinity-story h2 { font-size:18px; }
+      .divinity-story h3 { font-size:15px; }
+    }
+  </style>
+</head>
+<body data-dungeon="5">
+  <main id="dungeonScene" class="dungeon-scene">
+    <div class="devil-shop-container">
+      <button id="toggleDevilShop" type="button" aria-expanded="false" aria-controls="devilShopPanel">Devil's Shop ▼</button>
+      <div id="devilShopPanel" class="devil-shop-panel" inert>
+        <iframe id="devilShopFrame" title="Devil's Bargain — Akuma" data-src="./devil-shop.html"></iframe>
+      </div>
+    </div>
+    <div class="dungeon-title">
+      <h1>The Shattered Reflection</h1>
+      <h2>Dungeon V — The Fallen Divinity</h2>
+    </div>
+    <button id="dungeonGate" type="button" title="Examine the gate" aria-label="Examine the gate"></button>
+    <div class="dungeon-dialogue">
+      <h3 id="dungeon5Speaker">Koharu</h3>
+      <p id="dungeonDialogue" role="status">The sacred barrier is holding. Beyond this seal, my lost power awaits.</p>
+      <div id="explorationPanel" hidden>
+        <h3>Dungeon V — The Shattered Reflection</h3>
+        <div class="exploration-track" role="progressbar" aria-label="Dungeon exploration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="explorationFill"></div>
+        </div>
+        <p id="explorationRemaining">Exploration remaining: 150:00</p>
+        <p id="lightRemaining">No active light source.</p>
+        <div id="explorationLights"></div>
+        <button id="enterBattle" type="button" hidden>View the Confrontation</button>
+        <button id="dungeon5Replay" type="button" hidden>Replay the Gate Story</button>
+      </div>
+      <div class="dungeon-controls">
+        <button id="returnToGarden" type="button">Return to Garden</button>
+        <button id="unlockGate" type="button">Use Sacred Key</button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="fallenDivinityIntro" aria-labelledby="fallenDivinityChapter">
+    <img id="fallenDivinityScene" alt="">
+    <div class="divinity-story">
+      <h2 id="fallenDivinityChapter"></h2>
+      <h3 id="fallenDivinitySpeaker"></h3>
+      <p id="fallenDivinityText"></p>
+      <p id="fallenDivinityError" role="alert" hidden></p>
+      <div class="dungeon-controls">
+        <button id="fallenDivinitySkip" type="button">Skip</button>
+        <button id="fallenDivinityNext" type="button">Continue</button>
+      </div>
+    </div>
+  </dialog>
+  <script src="items.js"></script>
+  <script src="guardian-seals.js"></script>
+  <script src="exploration.js"></script>
+  <script src="tree.js"></script>
+  <script src="dungeon5.js"></script>
+  <script src="devil-shop-panel.js"></script>
+</body>
+</html>
