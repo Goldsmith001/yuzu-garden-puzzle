@@ -15,6 +15,87 @@
 <link rel="stylesheet" href="workshop-fusion.css">
 
   <link rel="stylesheet" href="mobile.css">
+<!-- Journal rankings: scoped styles; existing stylesheets remain unchanged. -->
+<style>
+#gardenJournal .journal-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+#gardenJournal .journal-tabs .journal-tab {
+  min-width: 0;
+  white-space: normal;
+}
+#journal-rankings .journal-ranking-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+#journal-rankings .journal-ranking-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #695337;
+  font-weight: bold;
+}
+#journal-rankings select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #c1a477;
+  border-radius: 6px;
+  background: #fff8e4;
+  color: #543c28;
+  font: inherit;
+}
+#leaderboardScores .journal-ranking-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+#leaderboardScores .journal-ranking-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  margin: 0 0 6px;
+  border: 1px solid #dbc8a4;
+  border-radius: 6px;
+  background: #f3e8cd;
+  color: #543c28;
+}
+#leaderboardScores .journal-ranking-rank {
+  text-align: center;
+  font-weight: bold;
+  color: #82602d;
+}
+#leaderboardScores .journal-ranking-row:first-child {
+  background: #f5dfaa;
+  border-color: #c5a15c;
+}
+#leaderboardScores .journal-ranking-name {
+  overflow-wrap: anywhere;
+  font-weight: bold;
+}
+#leaderboardScores .journal-ranking-result {
+  text-align: right;
+  font-size: .9em;
+  color: #695337;
+  font-variant-numeric: tabular-nums;
+}
+#leaderboardScores .journal-ranking-result span {
+  display: block;
+}
+@media (max-width: 450px) {
+  #journal-rankings .journal-ranking-controls {grid-template-columns: minmax(0, 1fr);}
+  #leaderboardScores .journal-ranking-row {gap: 5px;padding: 8px 5px;}
+}
+</style>
 </head>
 <body>
 
@@ -90,33 +171,6 @@
   <button id="fullscreenButton" class="fullscreen-btn"
     type="button" aria-label="Enter fullscreen"
     title="Enter fullscreen">⛶</button>
-
-  <section id="leaderboard" class="leaderboard-panel">
-    <button id="leaderboardToggle" type="button">
-      🏆 Global Leaderboard
-      <span id="leaderboardArrow">▼</span>
-    </button>
-
-    <div id="leaderboardContent">
-      <div class="leaderboard-controls">
-  <label for="leaderboardPuzzle">Puzzle:</label>
-  <select id="leaderboardPuzzle">
-    <option value="">All puzzles</option>
-  </select>
-
-  <label for="leaderboardSize">Size:</label>
-  <select id="leaderboardSize">
-    <option value="3">3 × 3</option>
-    <option value="4">4 × 4</option>
-    <option value="5">5 × 5</option>
-  </select>
-      </div>
-
-      <div id="leaderboardScores">
-        Loading scores...
-      </div>
-    </div>
-  </section>
 
   <div class="live-stats">
     <div class="live-stat"><strong id="moves">0</strong></div>
@@ -728,6 +782,11 @@ const supabaseClient = window.supabase.createClient(
   ⚒️ Workshop
 </button>
 
+  <button type="button" class="journal-tab"
+          data-journal-tab="rankings" aria-pressed="false">
+    🏆 Rankings
+  </button>
+
 </div>
 
 <!-- Statistics -->
@@ -963,6 +1022,31 @@ const supabaseClient = window.supabase.createClient(
 
   <div id="workshopRecipes"></div>
 
+</section>
+<!-- Global rankings -->
+<section id="journal-rankings" class="journal-page" hidden>
+  <h3>🏆 Global Leaderboard</h3>
+
+  <div class="journal-ranking-controls">
+    <label for="leaderboardPuzzle">
+      Puzzle
+      <select id="leaderboardPuzzle">
+        <option value="">All puzzles</option>
+      </select>
+    </label>
+    <label for="leaderboardSize">
+      Board size
+      <select id="leaderboardSize">
+        <option value="3">3 × 3</option>
+        <option value="4">4 × 4</option>
+        <option value="5">5 × 5</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="leaderboardScores" aria-live="polite">
+    Open Rankings to load scores.
+  </div>
 </section>
 </dialog>
 <script src="puzzle-data.js"></script>

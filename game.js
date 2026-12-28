@@ -841,6 +841,7 @@ pictures.forEach(picture => {
   option.textContent = labels[picture.name] || picture.name;
   puzzleSelect.appendChild(option);
 });
+    if (leaderboardVisible()) loadLeaderboard();
     drawGallery();
     newBoard();
 
@@ -875,73 +876,83 @@ async function submitScore() {
   }
 }
 
+// Rankings are loaded on demand, inside the Garden Journal.
+let leaderboardRequest = 0;
+function leaderboardVisible() {
+  return $('gardenJournal').open && !$('journal-rankings').hidden;
+}
 async function loadLeaderboard() {
+  if (!leaderboardVisible()) return;
+
+  const request = ++leaderboardRequest;
+  const scores = $('leaderboardScores');
   const selectedSize = Number($('leaderboardSize').value);
   const selectedPuzzle = $('leaderboardPuzzle').value;
-  let query = supabaseClient
-  .from('scores')
-  .select('*')
-  .eq('board_size', selectedSize);
+  scores.textContent = 'Loading scores…';
+  scores.setAttribute('aria-busy', 'true');
 
-if (selectedPuzzle) {
-  query = query.eq('puzzle_id', selectedPuzzle);
-}
+  try {
+    let query = supabaseClient
+      .from('scores')
+      .select('*')
+      .eq('board_size', selectedSize);
 
-const { data, error } = await query
-  .order('completion_time_ms', { ascending: true })
-  .order('moves', { ascending: true })
-  .limit(10);
+    if (selectedPuzzle) query = query.eq('puzzle_id', selectedPuzzle);
 
-  if (error) {
+    const { data, error } = await query
+      .order('completion_time_ms', { ascending: true })
+      .order('moves', { ascending: true })
+      .limit(10);
+
+    // Ignore stale responses if the user quickly changes filters.
+    if (request !== leaderboardRequest || !leaderboardVisible()) return;
+    if (error) throw error;
+
+    if (!Array.isArray(data) || !data.length) {
+      scores.textContent = 'No scores yet. Be the first!';
+      return;
+    }
+
+    const list = document.createElement('ol');
+    list.className = 'journal-ranking-list';
+    data.forEach((score, index) => {
+      const row = document.createElement('li');
+      row.className = 'journal-ranking-row';
+
+      const rank = document.createElement('span');
+      rank.className = 'journal-ranking-rank';
+      rank.textContent = String(index + 1);
+
+      const name = document.createElement('span');
+      name.className = 'journal-ranking-name';
+      name.textContent = String(score.player_name ?? '');
+
+      const result = document.createElement('span');
+      result.className = 'journal-ranking-result';
+      const time = document.createElement('span');
+      const ms = Number(score.completion_time_ms);
+      time.textContent = Number.isFinite(ms) && ms >= 0
+        ? `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
+        : '—';
+      const moves = document.createElement('span');
+      moves.textContent = `${score.moves} moves`;
+      result.append(time, moves);
+
+      row.append(rank, name, result);
+      list.appendChild(row);
+    });
+    scores.replaceChildren(list);
+  } catch (error) {
+    if (request !== leaderboardRequest || !leaderboardVisible()) return;
     console.error('Leaderboard error:', error);
-    $('leaderboardScores').textContent = 'Could not load scores.';
-    return;
+    scores.textContent = 'Could not load scores. Try opening Rankings again.';
+  } finally {
+    if (request === leaderboardRequest) scores.setAttribute('aria-busy', 'false');
   }
-
-  if (!data.length) {
-    $('leaderboardScores').textContent = 'No scores yet. Be the first!';
-    return;
-  }
-
-  $('leaderboardScores').innerHTML = data.map((score, index) => `
-    <p>
-      ${index + 1}. ${escapeHTML(score.player_name)}
-      — ${Math.floor(score.completion_time_ms / 60000)}:${String(Math.floor(score.completion_time_ms / 1000) % 60).padStart(2, '0')}
-      — ${score.moves} moves
-    </p>
-  `).join('');
 }
 
 $('leaderboardSize').addEventListener('change', loadLeaderboard);
 $('leaderboardPuzzle').addEventListener('change', loadLeaderboard);
-  loadLeaderboard();
-
-const leaderboardPanel = $('leaderboard');
-const leaderboardToggle = $('leaderboardToggle');
-const leaderboardArrow = $('leaderboardArrow');
-
-function openLeaderboard() {
-  leaderboardPanel.classList.add('open');
-  leaderboardArrow.textContent = '▲';
-}
-
-function closeLeaderboard() {
-  leaderboardPanel.classList.remove('open');
-  leaderboardArrow.textContent = '▼';
-}
-
-leaderboardPanel.addEventListener('mouseenter', openLeaderboard);
-leaderboardPanel.addEventListener('mouseleave', closeLeaderboard);
-
-leaderboardToggle.addEventListener('click', () => {
-  playGallerySelectSound();
-
-  if (leaderboardPanel.classList.contains('open')) {
-    closeLeaderboard();
-  } else {
-    openLeaderboard();
-  }
-});
 
 $('shuffle').addEventListener('click', shuffle);
 
@@ -3859,6 +3870,7 @@ $('journalButton').addEventListener('click', () => {
   stopTimer();
 
   $('gardenJournal').showModal();
+  if (leaderboardVisible()) loadLeaderboard();
 });
 
 $('journalClose').addEventListener('click', () => {
@@ -4239,6 +4251,8 @@ document.querySelectorAll('.journal-tab').forEach(button => {
     document.querySelectorAll('.journal-page').forEach(page => {
       page.hidden = page.id !== `journal-${selectedTab}`;
     });
+
+    if (selectedTab === 'rankings') loadLeaderboard();
 
     if (soundEffectsEnabled) {
       playGallerySelectSound();
