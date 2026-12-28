@@ -24,6 +24,18 @@
   function showStatus(message) {
     $('shopStatus').textContent = message;
   }
+  function renderCrystalBalance(crystals) {
+    const anchor = $('shopTreeHP');
+    let balance = $('shopCrystalBalance');
+    if (!balance) {
+      balance = document.createElement('span');
+      balance.id = 'shopCrystalBalance';
+      balance.style.cssText = 'display:block;margin:6px 0;color:#ffe4a8;font-weight:700;';
+      anchor.insertAdjacentElement('afterend', balance);
+    }
+    balance.textContent = '💎 Sacred Crystals: ' + format(crystals);
+    balance.hidden = false;
+  }
   function renderGreed(container, loaded) {
     const card = document.createElement('article');
     card.className = 'shop-offer shop-healing';
@@ -31,44 +43,66 @@
     card.innerHTML = `
       <div class="shop-item-icon">💎</div>
       <div class="shop-item-name">Greed — The Price of Life</div>
-      <div class="shop-item-description">100 Sacred Crystals per restored HP · Revival available</div>
-      <div class="shop-greed">Player: ${loaded.playerHP}/100 HP · ${format(loaded.sacredCrystals)} crystals</div>
+      <div class="shop-item-description">100 Sacred Crystals per restored HP · No daily limit</div>
     `;
+    renderHealingRow(card, loaded, false);
+    renderHealingRow(card, loaded, true);
+    container.appendChild(card);
+  }
+  function renderHealingRow(card, loaded, tree) {
+    const hp = tree ? loaded.treeHP : loaded.playerHP;
+    const max = tree ? YuzuTree.MAX_TOTAL_HP : 100;
+    const options = tree ? YuzuDevilShop.TREE_HEALING_OPTIONS : YuzuDevilShop.HEALING_OPTIONS;
+    const label = document.createElement('div');
+    label.className = 'shop-greed';
+    label.style.cssText = 'color:#ffe4a8;font-weight:700;margin:5px 0;';
+    label.textContent = (tree ? '🌳 Sacred Tree HP: ' : '❤️ Player HP: ') + hp + '/' + max +
+      (hp === max ? ' — Full health' : !tree && hp === 0 ? ' — Revival available' : '');
+    card.appendChild(label);
     const buttons = document.createElement('div');
     buttons.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;width:100%;';
-    for (const amount of YuzuDevilShop.HEALING_OPTIONS) {
-      const quote = YuzuDevilShop.healingQuote(loaded, amount);
+    for (const amount of options) {
+      const quote = tree ? YuzuDevilShop.treeHealingQuote(loaded, amount)
+        : YuzuDevilShop.healingQuote(loaded, amount);
       const button = document.createElement('button');
       button.type = 'button';
-      const name = amount === 100 ? 'Full recovery' : 'Heal up to ' + amount + ' HP';
-      button.textContent = quote.restoredHP
-        ? name + ' · +' + quote.restoredHP + ' HP / ' + format(quote.cost) + ' 💎'
-        : name + ' · Full health';
-      button.disabled = !quote.affordable;
-      if (quote.restoredHP && !quote.affordable) button.title = 'Not enough Sacred Crystals';
-      button.addEventListener('click', () => confirmHealing(amount, quote));
+      const full = amount === 'full' || (!tree && amount === 100);
+      const name = full ? 'Full recovery' : 'Heal up to ' + amount + ' HP';
+      if (quote?.restoredHP) {
+        button.textContent = name + ' · +' + quote.restoredHP + ' HP / ' + format(quote.cost) + ' 💎';
+      } else {
+        button.textContent = name + ' · Up to ' + format((full ? max : amount) * YuzuDevilShop.HEALING_PRICE) + ' 💎';
+      }
+      button.disabled = !quote?.affordable;
+      if (!quote?.restoredHP) button.title = 'Already at full health or invalid HP';
+      else if (!quote.affordable) button.title = 'Not enough Sacred Crystals';
+      button.addEventListener('click', () => confirmHealing(amount, quote, tree));
       buttons.appendChild(button);
     }
     card.appendChild(buttons);
-    container.appendChild(card);
   }
-  function confirmHealing(amount, quote) {
+  function confirmHealing(amount, quote, tree) {
+    if (!quote?.affordable) return;
+    const target = tree ? 'Sacred Tree' : 'player';
     if (!window.confirm(
-      'Akuma: Your life is precious, Traveler.\n\n' +
-      'Restore ' + quote.restoredHP + ' player HP for ' + format(quote.cost) + ' Sacred Crystals?\n' +
-      'The Sacred Tree will not lose HP.'
+      'Akuma: Everything has a price.\n\n' +
+      'Restore ' + quote.restoredHP + ' ' + target + ' HP for ' + format(quote.cost) + ' Sacred Crystals?\n' +
+      (tree ? 'Player HP remains unchanged.' : 'Sacred Tree HP remains unchanged.')
     )) return;
-    const result = YuzuDevilShop.purchaseHealing(amount, quote.cost);
-    // A real storage event reaches other same-origin frames. Notify this document
-    // too, in case the shop is hosted directly beside game.js.
+    const result = tree ? YuzuDevilShop.purchaseTreeHealing(amount, quote.cost)
+      : YuzuDevilShop.purchaseHealing(amount, quote.cost);
     if (result.success) {
+      // A real storage event reaches other same-origin frames. Also notify
+      // this document if the shop shares a document with another UI.
       try {
-        window.dispatchEvent(new StorageEvent('storage', {
-          key: 'yuzuyuGardenJournal',
-          newValue: localStorage.getItem('yuzuyuGardenJournal'),
-          storageArea: localStorage,
-          url: window.location.href
-        }));
+        for (const key of tree ? ['yuzuyuTreeHP', 'yuzuyuGardenJournal'] : ['yuzuyuGardenJournal']) {
+          window.dispatchEvent(new StorageEvent('storage', {
+            key,
+            newValue: localStorage.getItem(key),
+            storageArea: localStorage,
+            url: window.location.href
+          }));
+        }
       } catch (error) {
         console.warn('Local journal refresh unavailable:', error);
       }
@@ -78,21 +112,24 @@
       showStatus(result.message);
       return;
     }
-    showStatus('Akuma: A delightful bargain... +' + result.restoredHP +
-      ' HP for ' + format(result.cost) + ' crystals. You now have ' +
-      result.playerHP + '/100 HP.');
+    showStatus('Akuma: A delightful bargain... +' + result.restoredHP + ' ' + target +
+      ' HP for ' + format(result.cost) + ' crystals. You have ' +
+      format(result.sacredCrystals) + ' crystals remaining.');
   }
   function renderShop() {
     const loaded = YuzuDevilShop.loadShop();
     const container = $('shopOffers');
     container.replaceChildren();
     if (!loaded.success) {
+      const balance = $('shopCrystalBalance');
+      if (balance) balance.hidden = true;
       showStatus(loaded.message);
       return;
     }
     const {state, treeHP} = loaded;
     $('shopTreeHP').textContent = `${treeHP} / ${YuzuTree.MAX_TOTAL_HP}`;
     $('shopSacrificedHP').textContent = `${state.sacrificedHP} HP`;
+    renderCrystalBalance(loaded.sacredCrystals);
     renderGreed(container, loaded);
     for (const [id, offer] of Object.entries(YuzuDevilShop.offers)) {
       const [icon, name, description] = items[id];

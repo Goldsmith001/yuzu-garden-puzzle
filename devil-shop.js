@@ -15,6 +15,7 @@ const YuzuDevilShop = (() => {
   const TRANSACTION_KEY = 'yuzuyuDevilTransaction';
   const HEALING_PRICE = 100;
   const HEALING_OPTIONS = Object.freeze([10, 25, 50, 100]);
+  const TREE_HEALING_OPTIONS = Object.freeze([10, 25, 50, 'full']);
   function getDay(now = Date.now()) {
     return Math.floor(now / DAY_MS);
   }
@@ -145,6 +146,59 @@ const YuzuDevilShop = (() => {
       return { success: false, message: 'Could not save healing. Please try again.' };
     }
   }
+  // Tree HP lives in its own storage key; use the existing journal/HP
+  // transaction protocol instead of an independent tree restoration write.
+  function treeHealingQuote(data, amount) {
+    if (!TREE_HEALING_OPTIONS.includes(amount)) return null;
+    const maxHP = YuzuTree.MAX_TOTAL_HP;
+    const treeHP = data.treeHP;
+    if (!Number.isSafeInteger(treeHP) || treeHP < 0 || treeHP > maxHP) return null;
+    const sacredCrystals = healingBalances(data).sacredCrystals;
+    const restoredHP = Math.min(amount === 'full' ? maxHP : amount, maxHP - treeHP);
+    const cost = restoredHP * HEALING_PRICE;
+    return { treeHP, sacredCrystals, restoredHP, cost,
+      affordable: restoredHP > 0 && sacredCrystals >= cost };
+  }
+  function purchaseTreeHealing(amount, expectedCost) {
+    if (!recoverTransaction()) {
+      return { success: false, message: 'Unresolved transaction. Shop temporarily unavailable.' };
+    }
+    try {
+      const oldJournal = localStorage.getItem(JOURNAL_KEY);
+      const oldHP = localStorage.getItem(HP_KEY);
+      const journal = JSON.parse(oldJournal);
+      if (!journal || typeof journal !== 'object' || Array.isArray(journal)) {
+        return { success: false, message: 'Garden Journal is unavailable.' };
+      }
+      const treeHP = oldHP === null ? 0 : Number(oldHP);
+      const quote = treeHealingQuote({ ...journal, treeHP }, amount);
+      if (!quote) return { success: false, message: 'Invalid tree HP or unknown healing offer.' };
+      if (!quote.restoredHP) return { success: false, message: 'The Sacred Tree is already at full health.' };
+      if (quote.cost !== expectedCost) {
+        return { success: false, message: 'The healing price has changed. Please confirm again.' };
+      }
+      if (!quote.affordable) return { success: false, message: 'Not enough Sacred Crystals.' };
+      const updated = { ...journal, sacredCrystals: quote.sacredCrystals - quote.cost };
+      const newHP = treeHP + quote.restoredHP;
+      const transaction = { oldJournal, oldHP, newJournal: JSON.stringify(updated), newHP: String(newHP) };
+      localStorage.setItem(TRANSACTION_KEY, JSON.stringify(transaction));
+      localStorage.setItem(HP_KEY, transaction.newHP);
+      localStorage.setItem(JOURNAL_KEY, transaction.newJournal);
+      try {
+        localStorage.removeItem(TRANSACTION_KEY);
+      } catch (error) {
+        console.error('Tree healing transaction cleanup failed:', error);
+      }
+      return { success: true, restoredHP: quote.restoredHP, cost: quote.cost,
+        treeHP: newHP, sacredCrystals: updated.sacredCrystals };
+    } catch (error) {
+      console.error('Tree healing purchase failed:', error);
+      const recovered = recoverTransaction();
+      return { success: false, message: recovered
+        ? 'Tree healing failed. Please try again.'
+        : 'Transaction recovery required. Shop unavailable.' };
+    }
+  }
   function loadShop() {
     if (!recoverTransaction()) {
       return { success: false, message: 'Unresolved transaction. Shop temporarily unavailable.' };
@@ -194,7 +248,7 @@ const YuzuDevilShop = (() => {
       if (!transaction ||
         typeof transaction.oldJournal !== 'string' ||
         typeof transaction.newJournal !== 'string' ||
-        typeof transaction.oldHP !== 'string' ||
+        (transaction.oldHP !== null && typeof transaction.oldHP !== 'string') ||
         typeof transaction.newHP !== 'string') {
         console.error('Invalid Devil Shop transaction.');
         return false;
@@ -259,6 +313,7 @@ const YuzuDevilShop = (() => {
   return {
     offers, normalize, getPrice, canReceive, createRewards, applyRewards,
     loadShop, preparePurchase, recoverTransaction, purchase, getRefreshTime,
-    HEALING_PRICE, HEALING_OPTIONS, healingQuote, purchaseHealing
+    HEALING_PRICE, HEALING_OPTIONS, healingQuote, purchaseHealing,
+    TREE_HEALING_OPTIONS, treeHealingQuote, purchaseTreeHealing
   };
 })();
