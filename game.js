@@ -1662,6 +1662,9 @@ rottenOneIntroSeen: saved.rottenOneIntroSeen === true,
 fishKingQuestUnlocked: saved.fishKingQuestUnlocked === true,
 
 sacredBubble: saved.sacredBubble === true,
+  fishKingOffered: Number.isSafeInteger(saved.fishKingOffered)
+  ? Math.max(0, Math.min(30, saved.fishKingOffered))
+  : 0,
   rabbitName: typeof saved.rabbitName === 'string'
     ? saved.rabbitName.trim().slice(0, 20)
     : '',
