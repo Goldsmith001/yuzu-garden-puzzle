@@ -468,3 +468,13 @@ body {
   }
 
 }
+#dungeon1Status,
+#dungeon2Status,
+#dungeon3Status,
+#dungeon4Status {
+  grid-column: 2 / -1;
+  font-size: 0.9rem;
+  color: #b9c9a2;
+  line-height: 1.3;
+  text-align: left;
+}
