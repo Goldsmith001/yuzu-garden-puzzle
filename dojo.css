@@ -82,3 +82,6 @@ body { display: flex; justify-content: center; padding: 0; }
 .dojo-stage[data-guardian="3"] {
   background-image: url('./assets/dungeon3/kagari.webp');
 }
+.dojo-stage[data-guardian="4"] {
+  background-image: url('./assets/dungeon4/rotten-one.webp');
+}
