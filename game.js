@@ -1657,6 +1657,9 @@ dungeon3Exploration:
   YuzuExploration.normalize(saved.dungeon3Exploration, 3),
   dungeon4Exploration:
   YuzuExploration.normalize(saved.dungeon4Exploration, 4),
+  dungeon5Exploration: YuzuExploration.normalize(saved.dungeon5Exploration, 5),
+dungeon5GateUnlocked: saved.dungeon5GateUnlocked === true,
+evilYuzuyuIntroSeen: saved.evilYuzuyuIntroSeen === true,
 
 dungeon4GateUnlocked: saved.dungeon4GateUnlocked === true,
 
