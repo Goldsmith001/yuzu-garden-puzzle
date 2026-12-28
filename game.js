@@ -4526,7 +4526,6 @@ function renderJournalInventory() {
   YuzuEndgameJournal.render(journalData);
 
   container.replaceChildren();
-  container.replaceChildren();
 function addItem(icon, name, count, color, description, action = null) {
 
   const item = document.createElement(
