@@ -10,7 +10,7 @@
   <main class="king-scene">
     <h1>Altar of the Fish King</h1>
     <section class="king-panel" aria-label="Fish offering">
-      <h2>Koharu</h2>
+      <h2 id="altarSpeaker">Koharu</h2>
       <p id="altarDialogue">A hidden altar! It seems the Fish King requires an offering.</p>
       <div id="offeringArea" hidden>
         <div class="progress-label"><strong>Fish offered</strong><strong id="offeringCount">0 / 30</strong></div>
@@ -25,6 +25,20 @@
         </form>
         <p id="offeringStatus" role="status"></p>
         <button id="meetFishKing" type="button" hidden>Meet the Fish King</button>
+      </div>
+      <div id="tributeArea" hidden>
+        <p id="tributeDialogue">Koharu: You’re running a business now?!
+Fish King: I prefer the term royal taxation.</p>
+        <form id="tributeForm">
+          <label for="tributeFish">Choose one fish · three random rewards</label>
+          <div class="offer-row">
+            <select id="tributeFish" required aria-label="Fish to offer"></select>
+            <button type="submit" id="tributeButton">Offer 1 Fish</button>
+          </div>
+          <p id="tributeQuality"></p>
+        </form>
+        <p id="tributeStatus" role="status"></p>
+        <ul id="tributeRewards" aria-label="Today's rewards" hidden></ul>
       </div>
       <a class="king-button" href="forest.html">Return to Forest</a>
     </section>
@@ -43,7 +57,9 @@
       </div>
     </div>
   </dialog>
+  <script src="items.js"></script>
   <script src="pond-fishing.js"></script>
+  <script src="fish-king-tribute.js"></script>
   <script src="fish-king.js"></script>
 </body>
 </html>

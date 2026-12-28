@@ -26,3 +26,9 @@ button:focus-visible,.king-button:focus-visible,select:focus-visible,input:focus
 .story-controls { display:flex; gap:10px; justify-content:flex-end; }
 #kingError { color:#ffb4a1; }
 @media (max-height:500px) { .king-scene{gap:8px;padding:8px 4%;} .king-panel{padding:9px 12px;} h2{font-size:16px;} p,label,.progress-label,button,select,input,.king-button{font-size:13px;} progress{height:12px;margin:4px 0;} #kingStoryImage{max-height:42dvh;} }
+
+.king-scene.royal-audience { background-image:linear-gradient(#0003,transparent 25%,transparent 55%,#0007),url('assets/story/fish-king/audience.webp'); }
+#tributeQuality { color:#f0d39a; font-size:.9em; }
+#tributeStatus { color:#aee4d0; }
+#tributeRewards { list-style:none; display:flex; flex-wrap:wrap; gap:7px; padding:0; margin:0 0 12px; }
+#tributeRewards li { padding:7px 10px; border:1px solid #c9a66b; background:#392e22; border-radius:7px; }

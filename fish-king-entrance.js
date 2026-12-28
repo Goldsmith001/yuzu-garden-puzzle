@@ -24,7 +24,7 @@
       const j = JSON.parse(localStorage.getItem(KEY) || '{}');
       return j?.dungeon4GateUnlocked === true &&
         j.rottenOneIntroSeen === true && j.fishKingQuestUnlocked === true &&
-        j.sacredBubble !== true && Array.isArray(j.duckStorySeen) && j.duckStorySeen.includes(5);
+        Array.isArray(j.duckStorySeen) && j.duckStorySeen.includes(5);
     } catch { return false; }
   }
 

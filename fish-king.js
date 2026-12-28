@@ -1,4 +1,4 @@
-// Fish King: permanent one-off blessing, independent of daily fishing.
+// Fish King: original blessing and permanent daily royal tribute.
 (() => {
   'use strict';
   const KEY = 'yuzuyuGardenJournal', REQUIRED = 30;
@@ -8,6 +8,61 @@
   const quantity = $('fishQuantity'), status = $('offeringStatus');
   const dialog = $('kingStory');
   let busy = false, page = 0, audienceOpened = false;
+  const tribute = YuzuFishKingTribute;
+  const tributeArea = $('tributeArea'), tributeForm = $('tributeForm'), tributeFish = $('tributeFish');
+  const tributeStatus = $('tributeStatus');
+  const quality = {
+    common:'Common–Uncommon', uncommon:'Common–Rare', rare:'Uncommon–Epic',
+    epic:'Rare–Legendary', legendary:'Epic–Legendary'
+  };
+  function showQuality() {
+    const f = engine.fish[tributeFish.value];
+    $('tributeQuality').textContent = f ? 'Possible reward quality: ' + quality[f.grade] : '';
+  }
+  function renderTribute(j) {
+    tributeArea.hidden = false;
+    $('altarSpeaker').textContent = 'Fish King';
+    $('altarDialogue').textContent = 'You again? Excellent! I was beginning to feel hungry. Bring me a worthy tribute, and I shall reward your generosity.';
+    document.querySelector('.king-scene').classList.add('royal-audience');
+    const ready = tribute.available(j);
+    tributeForm.hidden = !ready;
+    const rewards = $('tributeRewards');
+    rewards.replaceChildren();
+    rewards.hidden = true;
+    if (!ready) {
+      tributeStatus.textContent = 'Your tribute is accepted. Return after midnight for another royal audience.';
+      for (const name of Array.isArray(j.fishKingTributeRewards) ? j.fishKingTributeRewards.slice(0,3) : []) {
+        if(typeof name !== 'string') continue;
+        const li = document.createElement('li');
+        li.textContent = name;
+        rewards.appendChild(li);
+      }
+      rewards.hidden = !rewards.children.length;
+      return;
+    }
+    const inv = engine.normalize(j.pondFishing);
+    const old = tributeFish.value;
+    tributeFish.replaceChildren();
+    for(const [id,f] of Object.entries(engine.fish)){
+      if(!inv.counts[id])continue;
+      const option=document.createElement('option');
+      option.value=id;
+      option.textContent=f.name+' · '+f.grade+' · ×'+inv.counts[id];
+      tributeFish.appendChild(option);
+    }
+    if(inv.counts[old]>0)tributeFish.value=old;
+    if(!tributeFish.options.length){
+      const option=document.createElement('option');
+      option.value='';
+      option.textContent='No fish in basket';
+      tributeFish.appendChild(option);
+    }
+    tributeFish.disabled=busy||!tributeFish.value;
+    $('tributeButton').disabled=busy||!tributeFish.value;
+    tributeStatus.textContent=tributeFish.value?'One tribute per day.':'Catch fish at the restored pond first.';
+    showQuality();
+  }
+
   const pages = [
     { title:'The Royal Audience', speaker:'Narrator', text:'The water begins to ripple. A magnificent golden koi rises from the depths, wearing a tiny royal crown.' },
     { title:'The Royal Audience', speaker:'Fish King', text:'Ah! At last, someone who understands the proper etiquette of a royal audience.\n\nYour tribute has been accepted.' },
@@ -64,6 +119,9 @@
   function refresh() {
     try {
       const j = read();
+      tributeArea.hidden = true;
+      $('altarSpeaker').textContent = 'Koharu';
+      document.querySelector('.king-scene').classList.remove('royal-audience');
       if (!eligible(j)) {
         scene.hidden = true;
         $('altarDialogue').textContent = 'The altar remains silent. Return after discovering the poisoned gate and restoring the pond.';
@@ -71,7 +129,7 @@
       }
       if (j.sacredBubble === true) {
         scene.hidden = true;
-        $('altarDialogue').textContent = 'The Fish King has already granted us his blessing. Let us return to the Putrid Abyss!';
+        renderTribute(j);
         return;
       }
       scene.hidden = false;
@@ -109,6 +167,7 @@
     } catch (error) {
       console.error('Fish King:', error);
       scene.hidden = true;
+      tributeArea.hidden = true;
       $('altarDialogue').textContent = 'Could not load your offering. Please reload and try again.';
     }
   }
@@ -154,6 +213,31 @@
     }
   });
   select.addEventListener('change', () => updateQuantity(read(),true));
+  tributeFish.addEventListener('change',showQuality);
+  tributeForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(busy)return;
+    const id=tributeFish.value;
+    busy=true;
+    tributeFish.disabled=$('tributeButton').disabled=true;
+    let message='';
+    try{
+      const result=await locked(()=>{
+        const r=tribute.exchange(read(),id);
+        if(r.ok)save(r.journal);
+        return r;
+      });
+      if(!result.ok)message=result.message;
+    }catch(error){
+      console.error('Daily tribute:',error);
+      message='Could not save your tribute. Please try again.';
+    }finally{
+      busy=false;
+      refresh();
+      if(message)tributeStatus.textContent=message;
+    }
+  });
+
   $('meetFishKing').addEventListener('click', openAudience);
   async function finish() {
     if (busy) return;
@@ -187,5 +271,7 @@
     if ((e.key === KEY || e.key === null) && !busy) refresh();
   });
   window.addEventListener('pageshow', () => { if (!busy) refresh(); });
+  let day = engine.localDay();
+  setInterval(() => { const today=engine.localDay(); if(!busy && today!==day){day=today;refresh();} }, 15000);
   refresh();
 })();
