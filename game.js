@@ -1651,6 +1651,16 @@ dungeon2Exploration:
 
 dungeon3Exploration:
   YuzuExploration.normalize(saved.dungeon3Exploration, 3),
+  dungeon4Exploration:
+  YuzuExploration.normalize(saved.dungeon4Exploration, 4),
+
+dungeon4GateUnlocked: saved.dungeon4GateUnlocked === true,
+
+rottenOneIntroSeen: saved.rottenOneIntroSeen === true,
+
+fishKingQuestUnlocked: saved.fishKingQuestUnlocked === true,
+
+sacredBubble: saved.sacredBubble === true,
   rabbitName: typeof saved.rabbitName === 'string'
     ? saved.rabbitName.trim().slice(0, 20)
     : '',
