@@ -1408,6 +1408,7 @@ function updateShrineBgm() {
 const musicPages = {
   'dungeon2.html': 'dungeon.html',
   'dungeon3.html': 'dungeon.html',
+  'dungeon4.html': 'dungeon.html',
   'battle2.html': 'battle.html',
   'battle3.html': 'battle.html'
 };
