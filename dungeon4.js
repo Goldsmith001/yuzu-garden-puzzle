@@ -170,13 +170,14 @@
       $('explorationFill').parentElement.setAttribute('aria-valuenow', String(Math.floor(status.percentage)));
       $('explorationRemaining').textContent = status.complete ? 'Exploration Complete!' : 'Exploration remaining: ' + formatTime(status.remainingMs);
       $('lightRemaining').textContent = status.complete
-        ? (seen ? (bubble ? 'Sacred Bubble obtained — battle coming in the next update.' : 'Final chamber sealed — Sacred Bubble required.') : 'The final chamber has been discovered.')
+        ? (seen ? (bubble ? 'Sacred Bubble obtained — the final chamber is accessible.' : 'Final chamber sealed — Sacred Bubble required.') : 'The final chamber has been discovered.')
         : status.active
           ? YuzuItems.lightSources[status.activeLight].name + ': ' + formatTime(status.lightRemainingMs) + ' remaining'
           : 'No active light source. Select one to continue.';
 
       lights.hidden = status.complete;
-      finalButton.hidden = !status.complete || seen;
+      finalButton.hidden = !status.complete || (seen && !bubble);
+      finalButton.textContent = seen ? 'Enter the Final Chamber' : 'Examine the Final Chamber';
       replay.hidden = !status.complete || !seen;
       for (const [type, button] of buttons) {
         const count = Number.isSafeInteger(journal.lights?.[type]) ? Math.max(0, journal.lights[type]) : 0;
@@ -242,7 +243,21 @@
       else say('Koharu', 'The path is open. We must be careful.');
     } catch (error) { say('Koharu', 'Could not load dungeon progress.'); }
   });
-  finalButton.addEventListener('click', openStory);
+  finalButton.addEventListener('click', () => {
+    try {
+      if (!canAccess()) return;
+      const j = readJournal();
+      if (j.dungeon4GateUnlocked !== true || !YuzuExploration.getStatus(DUNGEON).complete) return;
+      if (j.rottenOneIntroSeen === true && j.fishKingQuestUnlocked === true && j.sacredBubble === true && j.rottenOneHP !== 0) {
+        window.location.href = 'battle4.html';
+      } else if (j.rottenOneIntroSeen !== true) {
+        openStory();
+      }
+    } catch (error) {
+      console.error('Dungeon IV chamber:', error);
+      say('Koharu', 'Could not enter the final chamber.');
+    }
+  });
   replay.addEventListener('click', openStory);
   $('rottenOneNext').addEventListener('click', () => {
     if (currentPage === pages.length - 1) finishStory();
