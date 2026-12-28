@@ -70,7 +70,16 @@ const labels = {
 '069.webp': 'Moroccan Palace',
 '070.webp': 'Ice Hotel',
 '071.webp': 'The Dragon Kite Festival',
-'072.webp': 'Hourglass'
+  '072.webp': 'Hourglass',
+  '073.webp': 'Haunted Manor',
+  '074.webp': 'Robot Garage',
+  '075.webp': 'Garden Wedding',
+  '076.webp': 'Azure Liner',
+  '077.webp': 'Origami Exhibition',
+  '078.webp': 'Summer Lanterns',
+  '079.webp': 'Mountain Clouds',
+  '080.webp': 'Yuzu Apothecary',
+  '081.webp': 'Weather Station'
 };
 
 const puzzleSongs = {
@@ -288,7 +297,33 @@ const puzzleSongs = {
   '071.webp':
     'https://mega.nz/embed/tMIRGIZS#nZ158wNR5U0osPfmsMngWH75Pesp9XZJ5to9uquftb8!1v1c',
 
-  '072.webp':
-    'https://mega.nz/embed/8MY11ZzZ#fLN9W14XoF6V7K4II5ZZ58h_VVOSJCge_Ct3uRH3iXA!1v1c'
-};
+    '072.webp':
+    'https://mega.nz/embed/8MY11ZzZ#fLN9W14XoF6V7K4II5ZZ58h_VVOSJCge_Ct3uRH3iXA!1v1c',
+
+  '073.webp':
+    'https://mega.nz/embed/VYIDVZjR#ppe4bgUbJCRjCSsGJNgT768J18XDHPM5Bbd8cqo-k4M!1v1c',
+
+  '074.webp':
+    'https://mega.nz/embed/ZRpHgIYK#jsOEz-9T_-aRJsssp4z-KC_2ppG9sUQqDcJFp-6G6uk!1v1c',
+
+  '075.webp':
+    'https://mega.nz/embed/pRoQDCYQ#hPD2TukDgs2w2Ev_ljo8wQ2u5Eevhg4WbPkx1gca3Vo!1v1c',
+
+  '076.webp':
+    'https://mega.nz/embed/NVgTXQZD#x2idBNjOl6KxZj0nfAav2AI3jZkq9zJ_vjOtZTA8Ukc!1v1c',
+
+  '077.webp':
+    'https://mega.nz/embed/JQAmBaKT#kaFFy-p4BV_ZzC199NtCEmNtLUauFQaT7RtYRRuCjR0!1v1c',
+
+  '078.webp':
+    'https://mega.nz/embed/sVJSxZ6R#vW_55NIBnoVMIbsPrGMQxkhd8H-p9YDar64_ng29Mqg!1v1c',
+
+  '079.webp':
+    'https://mega.nz/embed/QYQASQSQ#bHLd40Qz_TaKVdwDJlo5drp9CO-_R2oGw6lmxNEOodU!1v1c',
+
+  '080.webp':
+    'https://mega.nz/embed/FRRjDbKD#M7dIiNRANdSI-P5c-HmbZrsVW3gg9XEj-EM-sfC9ItQ!1v1c',
+
+  '081.webp':
+    'https://mega.nz/embed/8ZpGURpR#tUWTrT8TJCRZvsaCxtZZvFmtBZYeEGGgB17TDZP7e_w!1v1c'
 };
