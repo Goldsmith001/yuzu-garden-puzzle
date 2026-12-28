@@ -171,7 +171,7 @@ function openDungeonSelection() {
 
   document.getElementById('dungeon1Status')
     .textContent = journal.bossHP === 0
-      ? '✓ Guardian defeated — Search available'
+      ? '✓ Guardian purified — Search available'
       : 'Available';
 
   selectDungeon2.disabled = progress.level < 2;
