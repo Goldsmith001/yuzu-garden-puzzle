@@ -9,7 +9,7 @@ const YuzuExploration = (() => {
     2: 60,
     3: 90,
     4: 120,
-    5: 180
+    5: 150
   };
 
   const CHECKPOINT_TIME = 5 * 60 * 1000;
