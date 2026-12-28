@@ -36,7 +36,7 @@
       status.textContent = card.disabled
         ? '🔒 Requires Sacred Yuzu Tree Lv.4'
         : journal.rottenOneHP === 0 && journal.rottenOneVictorySeen === true
-          ? '✓ Guardian defeated — Search available'
+  ? '✓ Guardian purified — Search available'
           : journal.sacredBubble === true
           ? 'Sacred Bubble obtained'
           : journal.fishKingQuestUnlocked === true
