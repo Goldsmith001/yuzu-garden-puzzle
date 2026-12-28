@@ -4512,21 +4512,20 @@ function useCookedMushroom(grade) {
   `${playerName} — ${journalData.playerHP}/100 HP`;
     $('journalPlayerHealthFill').style.width =
   `${journalData.playerHP}%`;
-    // Sacred Crystal progress
+function renderJournalInventory() {
+  const container = $('journalInventory');
+  const caps = YuzuItems.inventoryCaps;
 
-const crystals = journalData.sacredCrystals;
-const crystalGoal = 40000;
+  $('journalPlayerHealth').textContent =
+    `${playerName} — ${journalData.playerHP}/100 HP`;
 
-$('journalCrystalSection').hidden =
-  !journalData.rabbitRescued;
-$('journalCrystalText').textContent = journalData.barrierRestored === true
-  ? `Sacred Crystals — ${crystals.toLocaleString('en-US')} · Barrier restored`
-  : `Sacred Crystals — ${crystals.toLocaleString('en-US')} / 40,000`;
+  $('journalPlayerHealthFill').style.width =
+    `${journalData.playerHP}%`;
 
-$('journalCrystalFill').style.width = journalData.barrierRestored === true
-  ? '100%'
-  : `${Math.min(100, crystals / crystalGoal * 100)}%`;
+  // Sacred Crystals and campaign progress
+  YuzuEndgameJournal.render(journalData);
 
+  container.replaceChildren();
   container.replaceChildren();
 function addItem(icon, name, count, color, description, action = null) {
 
