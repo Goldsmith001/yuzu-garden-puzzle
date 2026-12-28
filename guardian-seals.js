@@ -21,13 +21,18 @@ const YuzuGuardianSeals = (() => {
       name: 'Seal of Eternal Flame',
       boss: 'Kagari (Sealed)',
       chance: 0.01
+    },
+    4: {
+      name: 'Seal of Decay',
+      boss: 'Rotten One (Sealed)',
+      chance: 0.005
     }
   };
 
   function normalize(saved = {}) {
 
     return Object.fromEntries(
-      [1, 2, 3].map(dungeon => {
+      Object.keys(seals).map(dungeon => {
 
         const count = saved?.[dungeon];
 

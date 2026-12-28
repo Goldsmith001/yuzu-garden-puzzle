@@ -18,6 +18,100 @@
   let replaying = false;
   let autoStoryOpened = false;
   let lastStage = '';
+  const searchPanel = $('dungeon4SearchPanel');
+  const searchButton = $('dungeon4SearchButton');
+  const rewardDialog = $('dungeon4RewardDialog');
+  let selectSearchLight = false;
+
+  function showSearchReward(status) {
+    if (!status.searchReward || rewardDialog.open || document.querySelector('dialog[open]')) return;
+    const r = status.searchReward;
+    const list = $('dungeon4RewardList');
+    list.replaceChildren();
+    function row(label, color) {
+      const item = document.createElement('li');
+      item.textContent = label;
+      if (color) item.style.color = color;
+      list.appendChild(item);
+    }
+    if (r.crystals > 0) row('💎 +' + r.crystals.toLocaleString('en-US') + ' Sacred Crystals', '#91ddf5');
+    for (const [grade,count] of Object.entries(r.mushrooms || {})) {
+      if (count > 0 && YuzuItems.mushrooms[grade]) row('🍄 +' + count + ' ' + YuzuItems.mushrooms[grade].name, YuzuItems.mushrooms[grade].color);
+    }
+    for (const [dungeon,count] of Object.entries(r.seals || {})) {
+      if (count > 0 && YuzuGuardianSeals.seals[dungeon]) row('📜 +' + count + ' ' + YuzuGuardianSeals.seals[dungeon].name, '#e9a45e');
+    }
+    if (r.mirrorFound) row('🪞 Sacred Mirror Fragment discovered!', '#f8e3a5');
+    const image = $('dungeon4FallenImage');
+    image.hidden = true;
+    $('dungeon4RewardNote').textContent = 'All rewards have been added to your inventory.';
+    if (r.fallenWeapon && YuzuItems.grades[r.fallenWeapon]) {
+      const g = YuzuItems.grades[r.fallenWeapon];
+      row('⚔️ ' + g.weapon + ' · ' + g.uses + ' uses', g.color);
+      $('dungeon4RewardNote').textContent = 'A fallen adventurer was discovered. Their weapon can still serve our cause.';
+      // The two existing fallen adventurer images are optional.
+      const n = r.fallenScene === 2 ? 2 : 1;
+      const paths = ['assets/dungeon/fallen-adventurer/' + n + '.webp',
+        'assets/dungeon/fallen-adventurer/fallen-adventurer-' + n + '.webp',
+        'assets/dungeon/fallen-adventurer/scene-' + n + '.webp'];
+      let i = 0;
+      image.onload = () => { image.hidden = false; };
+      image.onerror = () => { if (++i < paths.length) image.src = paths[i]; else image.hidden = true; };
+      image.src = paths[0];
+    }
+    $('dungeon4RewardError').hidden = true;
+    rewardDialog.showModal();
+  }
+
+  function renderSearch(journal, status) {
+    searchPanel.hidden = !status.searchAvailable && !status.searchActive && !status.searchReward;
+    if (status.searchActive || status.searchReward || !status.searchAvailable) selectSearchLight = false;
+    searchButton.hidden = !status.searchAvailable || status.searchActive || !!status.searchReward || selectSearchLight;
+    const text = $('dungeon4SearchText');
+    text.textContent = status.searchActive
+      ? 'Searching the ruins: ' + formatTime(status.searchRemainingMs)
+      : status.searchReward ? 'Search complete — review your rewards.'
+      : selectSearchLight ? 'Select a light source to search the ruins.'
+      : journal.rabbitRescued ? 'Search for 350 Sacred Crystals and four mushrooms per checkpoint.' : 'Search for mushrooms and forgotten treasures.';
+    lights.hidden = !selectSearchLight || status.searchActive || !!status.searchReward;
+    for (const [type,button] of buttons) {
+      const light = YuzuItems.lightSources[type];
+      const count = Number.isSafeInteger(journal.lights?.[type]) ? Math.max(0,journal.lights[type]) : 0;
+      button.textContent = light.icon + ' ' + light.name + ' · ' + light.minutes + ' min · ×' + count;
+      button.disabled = !selectSearchLight || status.searchActive || !!status.searchReward || count < 1;
+    }
+    if (status.searchReward) showSearchReward(status);
+  }
+
+  searchButton.addEventListener('click', () => {
+    try {
+      const status = YuzuExploration.getStatus(DUNGEON);
+      if (!status.searchAvailable || status.searchActive || status.searchReward) return;
+      if (status.rabbitRescued && !status.crystalIntroSeen) {
+        if (!YuzuExploration.finishCrystalIntro(DUNGEON)) return;
+        say('Koharu','Our rabbit can find 350 Sacred Crystals at each checkpoint. Let us gather them to restore the barrier!');
+      } else if (!status.searchIntroSeen) {
+        if (!YuzuExploration.finishSearchIntro(DUNGEON)) return;
+        say('Koharu','The poison has cleared. Let us search these ruins for forgotten treasures.');
+      }
+      selectSearchLight = true;
+      refresh();
+    } catch (error) { console.error('Dungeon IV search:',error); say('Koharu','Could not open the search.'); }
+  });
+  $('dungeon4RewardContinue').addEventListener('click', () => {
+    try {
+      if (!YuzuExploration.dismissSearchReward(DUNGEON)) {
+        if (YuzuExploration.getStatus(DUNGEON).searchReward) throw new Error('Reward notification not saved.');
+      }
+      rewardDialog.close();
+      refresh();
+    } catch (error) {
+      $('dungeon4RewardError').textContent = 'Could not save your search notification. Please try again.';
+      $('dungeon4RewardError').hidden = false;
+    }
+  });
+  rewardDialog.addEventListener('cancel', e => e.preventDefault());
+
 
   const pages = [
     { image: 'gate.webp', title: 'The Breath of Decay', speaker: 'Koharu',
@@ -143,7 +237,7 @@
           window.location.replace('rotten-one-victory.html');
           return;
         }
-        say('Yuzuyu', 'The four Calamities have fallen. Our next task is to protect the Sacred Yuzu Tree with a sacred barrier.');
+        if (lastStage !== 'victory') say('Yuzuyu', 'The four Calamities have fallen. Our next task is to protect the Sacred Yuzu Tree with a sacred barrier.');
         $('explorationFill').style.width = '100%';
         $('explorationFill').parentElement.setAttribute('aria-valuenow', '100');
         $('explorationRemaining').textContent = 'Exploration Complete!';
@@ -152,8 +246,11 @@
         finalButton.hidden = true;
         replay.hidden = false;
         lastStage = 'victory';
+        renderSearch(journal, status);
         return;
       }
+      searchPanel.hidden = true;
+      selectSearchLight = false;
       const seen = journal.rottenOneIntroSeen === true;
       const bubble = journal.sacredBubble === true;
       const stage = status.complete ? (seen ? (bubble ? 'bubble' : 'quest') : 'final') : status.active ? 'active' : 'explore';
@@ -221,7 +318,12 @@
     button.addEventListener('click', () => {
       try {
         if (!canAccess()) return;
-        const error = YuzuExploration.start(type, DUNGEON);
+        const status = YuzuExploration.getStatus(DUNGEON);
+        const searching = status.searchAvailable && selectSearchLight;
+        const error = searching
+          ? YuzuExploration.startSearch(type, DUNGEON)
+          : YuzuExploration.start(type, DUNGEON);
+        if (!error && searching) selectSearchLight = false;
         refresh();
         if (error) say('Koharu', error);
         else say('Koharu', 'Our ' + light.name + ' will guide us through the darkness.');

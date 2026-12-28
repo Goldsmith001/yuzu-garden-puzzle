@@ -35,6 +35,14 @@ const YuzuGuardianRewards = (() => {
       honey: 8,
       crystals: 2000,
       weights: [10, 20, 30, 28, 12]
+    },
+    4: {
+      weapons: 18,
+      fruits: 12,
+      mushrooms: 10,
+      honey: 10,
+      crystals: 3000,
+      weights: [5, 15, 30, 30, 20]
     }
   };
 

@@ -15,7 +15,7 @@ const YuzuExploration = (() => {
   const CHECKPOINT_TIME = 5 * 60 * 1000;
   const RABBIT_CHANCE = 0.05;
   // One Fallen Adventurer bonus roll per completed search.
-  const fallenAdventurerChances = { 1: 0.01, 2: 0.02, 3: 0.03 };
+  const fallenAdventurerChances = { 1: 0.01, 2: 0.02, 3: 0.03, 4: 0.04 };
 
   function normalizeFallenWeapon(grade) {
     return typeof grade === 'string' && Object.hasOwn(YuzuItems.grades, grade)
@@ -58,6 +58,8 @@ function isBossDefeated(journal, dungeon) {
       return journal.shigureHP === 0;
     case 3:
       return journal.kagariHP === 0;
+    case 4:
+      return journal.rottenOneHP === 0 && journal.rottenOneVictorySeen === true;
     default:
       return false;
   }
@@ -315,7 +317,7 @@ if (journal.mushrooms[grade] < 99) {
       if (!Array.isArray(journal.weapons)) journal.weapons = [];
 
       if (journal.weapons.length < YuzuItems.inventoryCaps.weapons) {
-        const grade = YuzuItems.rollGrade(dungeon + 2);
+        const grade = YuzuItems.rollGrade(Math.min(5, dungeon + 2));
         journal.weapons.push({
           grade,
           uses: YuzuItems.grades[grade].uses
@@ -581,7 +583,7 @@ journal[getStateKey(dungeon)] = state;
 
   const journal = readJournal();
   const now = Date.now();
-if (dungeon !== 1 && dungeon !== 2 && dungeon !== 3) {
+if (![1, 2, 3, 4].includes(dungeon)) {
   return 'Searching is not available here yet.';
 }
   if (journal[getGateKey(dungeon)] !== true) {

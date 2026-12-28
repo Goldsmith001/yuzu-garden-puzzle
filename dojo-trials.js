@@ -24,6 +24,12 @@ const YuzuDojoTrials = (() => {
       hp: 1500,
       damage: 12,
       bossKey: 'kagariHP'
+    },
+    4: {
+      name: 'Rotten One (Sealed)',
+      hp: 2000,
+      damage: 15,
+      bossKey: 'rottenOneHP'
     }
   };
 
@@ -327,6 +333,12 @@ function attack(index) {
 
     }
 
+    // Rotten One — Corrosive Slam
+    if (dungeon === 4 && turn % 4 === 0) {
+      incomingDamage = 20;
+      messages.push('☠️ Rotten One unleashed Corrosive Slam!');
+    }
+
     // Honey protection
 
     const honeyEffect = trial.honeyEffect;
@@ -555,6 +567,8 @@ function getStatus() {
       warning = '💥 Incoming Crushing Strike!';
     } else if (dungeon === 2 && nextTurn % 4 === 0) {
       warning = '🛡️ Sacred Barrier on the next attack!';
+    } else if (dungeon === 4 && nextTurn % 4 === 0) {
+      warning = '☠️ Corrosive Slam incoming!';
     } else if (dungeon === 3 && nextTurn % 4 === 0) {
       warning = '🔥 Eternal Flame incoming!';
     } else if (

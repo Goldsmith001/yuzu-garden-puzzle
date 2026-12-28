@@ -19,7 +19,7 @@
   const name = document.createElement('span');
   name.textContent = 'The Putrid Abyss';
   const description = document.createElement('small');
-  description.textContent = '120 min · Fourth Calamity';
+  description.textContent = '120 min · 350 crystals per checkpoint';
   const status = document.createElement('span');
   status.id = 'dungeon4Status';
   info.append(title, name, description);
@@ -35,7 +35,9 @@
       card.disabled = YuzuTree.getProgress().level < 4;
       status.textContent = card.disabled
         ? '🔒 Requires Sacred Yuzu Tree Lv.4'
-        : journal.sacredBubble === true
+        : journal.rottenOneHP === 0 && journal.rottenOneVictorySeen === true
+          ? '✓ Guardian defeated — Search available'
+          : journal.sacredBubble === true
           ? 'Sacred Bubble obtained'
           : journal.fishKingQuestUnlocked === true
             ? 'Sacred Bubble required'
