@@ -277,7 +277,7 @@ function rollRewards(size, fortune = null) {
   let fruit = null;
 
   if (chance) {
-    if (Math.random() < chance.weapon) {
+    if (Math.random() < adjust(chance.weapon)) {
       const grade = rollGrade(size);
 
       weapon = {
@@ -286,17 +286,17 @@ function rollRewards(size, fortune = null) {
       };
     }
 
-    if (Math.random() < chance.fruit) {
+    if (Math.random() < adjust(chance.fruit)) {
       fruit = rollGrade(size);
     }
   }
 
   const carrot =
-    Math.random() < (chance?.carrot || 0);
+    Math.random() < adjust((chance?.carrot || 0));
 
   let light = null;
 
-if (Math.random() < (chance?.light || 0)) {
+if (Math.random() < adjust((chance?.light || 0))) {
   const grade = rollGrade(size);
 
   const lightGrades = {

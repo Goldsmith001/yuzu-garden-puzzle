@@ -45,8 +45,13 @@ const YuzuFortune = (() => {
   }
   function adjustChance(chance, saved) {
     if (!Number.isFinite(chance) || chance <= 0) return 0;
+    if (chance >= 1) return 1;
     const modifier = getStatus(saved).modifier;
     return Math.max(0, Math.min(1, chance + modifier));
+  }
+  function slotOdds(saved) {
+    const modifier = getStatus(saved).modifier;
+    return { win: 1/3 + modifier, draw: 1/3, lose: 1/3 - modifier };
   }
   function draw(saved) {
     const status = getStatus(saved);
@@ -72,6 +77,7 @@ const YuzuFortune = (() => {
     normalize,
     getStatus,
     adjustChance,
+    slotOdds,
     draw
   };
 })();

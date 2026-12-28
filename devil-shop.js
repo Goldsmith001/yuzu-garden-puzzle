@@ -319,6 +319,7 @@ const YuzuDevilShop = (() => {
     const rounds = saved?.day === day && Number.isSafeInteger(saved.rounds)
       ? Math.max(0, Math.min(2, saved.rounds)) : 0;
     return { day, rounds, ...healingBalances(journal),
+      odds: typeof YuzuFortune !== "undefined" ? YuzuFortune.slotOdds(journal.fortune) : {win:1/3,draw:1/3,lose:1/3},
       hpCost: rounds === 1 ? WAGER_HP_COST : 0,
       lastResult: saved?.day === day ? saved.lastResult ?? null : null };
   }
@@ -344,10 +345,12 @@ const YuzuDevilShop = (() => {
       if (!Number.isSafeInteger(amount) || amount < 1 || amount > state.sacredCrystals) return fail('Invalid wager or insufficient crystals.');
       if (state.playerHP <= state.hpCost && state.hpCost > 0) return fail('You need at least 26 HP.');
       if (!Number.isSafeInteger(state.sacredCrystals + amount)) return fail('Wager exceeds the safe balance range.');
-      // Rejection sampling gives each outcome exactly the same probability.
+      // Fortune shifts win/lose odds by one percentage point.
       const random = new Uint32Array(1);
-      do { crypto.getRandomValues(random); } while (random[0] === 4294967295);
-      const outcome = ['win', 'draw', 'lose'][random[0] % 3];
+      do { crypto.getRandomValues(random); } while (random[0] >= 4294950000);
+      const roll = random[0] % 30000;
+      const win = Math.round(state.odds.win * 30000);
+      const outcome = roll < win ? "win" : roll < win + 10000 ? "draw" : "lose";
       const delta = outcome === 'win' ? amount : outcome === 'lose' ? -amount : 0;
       const lastResult = { outcome, amount, delta, hpCost: state.hpCost };
       const updated = { ...journal, sacredCrystals: state.sacredCrystals + delta,
@@ -390,13 +393,13 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   </style><h2>Devil's Wager</h2><p>“I'm generous, don't you think? Win, lose or draw. Only one outcome leaves you poorer. And for a little of your life force, I'll grant you another chance…”</p>
   <p id="dwBalance"></p><div class="dw-reels" aria-hidden="true"><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div></div>
   <p>🍋🍋🍋 Win ×2 · 🔥🔥🔥 Draw ×1 · 💀💀💀 Lose ×0<br>Equal odds: 1 in 3 each</p>
-  <div class="dw-controls"><label>Wager <input id="dwAmount" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button id="dwAll" type="button">ALL IN</button></div><button id="dwPlay" type="button">SPIN</button><p id="dwResult" role="status" aria-live="polite"></p>`;
+  <p id="dwOdds"></p><div class="dw-controls"><label>Wager <input id="dwAmount" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button id="dwAll" type="button">ALL IN</button></div><button id="dwPlay" type="button">SPIN</button><p id="dwResult" role="status" aria-live="polite"></p>`;
   anchor.before(panel);
   const $ = id => panel.querySelector('#'+id), reels = [...panel.querySelectorAll('.dw-reel')];
   const icons = {win:'🍋',draw:'🔥',lose:'💀'}, choices = Object.values(icons);
   let busy = false, state;
   function showResult(r){ if(!r)return; panel.dataset.outcome=r.outcome; reels.forEach(x=>x.firstElementChild.textContent=icons[r.outcome]); $('dwResult').textContent=({win:'You win!',draw:'Draw.',lose:'You lose.'}[r.outcome])+` ${r.delta>0?'+':''}${r.delta.toLocaleString()} crystals${r.hpCost?' · −'+r.hpCost+' HP':''}`; }
-  function refresh(){ if(busy)return; state=YuzuDevilShop.loadWager(); const ok=state.success; $('dwBalance').textContent=ok?`Sacred Crystals: ${state.sacredCrystals.toLocaleString()} · Life force: ${state.playerHP} HP` : state.message; const allowed=ok&&state.rounds<2&&state.sacredCrystals>0&&(state.rounds===0||state.playerHP>25); $('dwAmount').disabled=$('dwAll').disabled=$('dwPlay').disabled=!allowed; $('dwPlay').textContent=!ok?'Unavailable':state.rounds===2?'Return tomorrow':state.rounds===1?'Sacrifice 25 HP & SPIN':'SPIN'; if(ok){$('dwAmount').max=state.sacredCrystals; if(state.lastResult)showResult(state.lastResult); else {delete panel.dataset.outcome; reels.forEach(x=>x.firstElementChild.textContent='❔'); $('dwResult').textContent='';}} }
+  function refresh(){ if(busy)return; state=YuzuDevilShop.loadWager(); const ok=state.success; if(ok) $('dwOdds').textContent = `Win ${(state.odds.win*100).toFixed(2)}% · Draw ${(state.odds.draw*100).toFixed(2)}% · Lose ${(state.odds.lose*100).toFixed(2)}%`; $('dwBalance').textContent=ok?`Sacred Crystals: ${state.sacredCrystals.toLocaleString()} · Life force: ${state.playerHP} HP` : state.message; const allowed=ok&&state.rounds<2&&state.sacredCrystals>0&&(state.rounds===0||state.playerHP>25); $('dwAmount').disabled=$('dwAll').disabled=$('dwPlay').disabled=!allowed; $('dwPlay').textContent=!ok?'Unavailable':state.rounds===2?'Return tomorrow':state.rounds===1?'Sacrifice 25 HP & SPIN':'SPIN'; if(ok){$('dwAmount').max=state.sacredCrystals; if(state.lastResult)showResult(state.lastResult); else {delete panel.dataset.outcome; reels.forEach(x=>x.firstElementChild.textContent='❔'); $('dwResult').textContent='';}} }
   $('dwAll').onclick=()=>{if(state?.success&&!busy)$('dwAmount').value=state.sacredCrystals;};
   $('dwPlay').onclick=()=>{if(busy)return; const amount=Number($('dwAmount').value); if(!Number.isSafeInteger(amount)||amount<1||amount>state.sacredCrystals){$('dwResult').textContent='Enter a valid wager.';return;} if(!confirm(`Wager ${amount.toLocaleString()} Sacred Crystals?${state.rounds===1?' This also costs 25 HP.':''}\nYou may lose the entire wager.`))return;
     const result=YuzuDevilShop.playWager(amount,state.rounds,state.day); if(!result.success){refresh();$('dwResult').textContent=result.message;return;}
