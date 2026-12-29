@@ -193,6 +193,8 @@ const YuzuGameSFX = (() => {
       const before = JSON.parse(event.oldValue), after = JSON.parse(event.newValue);
       if (!before || !after) return;
       if (wasAttack(url, before, after)) play('slash');
+        else if (url.pathname.endsWith('/rabbit.html') &&
+    count(after.carrots) < count(before.carrots)) play('eat');
       else if (/^(battle[2-5]?|finale-battle|dojo)\.html$/.test(url.pathname.split('/').pop()) &&
           ateFood(before, after, true)) play('eat');
     } catch (_) {}
