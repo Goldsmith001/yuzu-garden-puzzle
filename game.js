@@ -4598,10 +4598,9 @@ function addItem(icon, name, count, color, description, action = null) {
 
   // Unique Black Pearl quest item, held until offered.
   if (journalData.devilShop?.blackPearlQuest?.started === true &&
-      journalData.devilShop.blackPearlQuest.owned === true &&
-      journalData.devilShop.blackPearlQuest.completed !== true) {
+      journalData.devilShop.blackPearlQuest.owned === true) {
     addItem('⚫', 'Black Pearl', '×1', '#BA9AE0',
-      'A rare treasure coveted by demons. The blacksmith could use it to settle his debt.');
+      'A rare treasure coveted by demons. The blacksmith can use it to settle his debt or infuse a weapon.');
   }
 
    // Sacred Guardian Seals
@@ -4809,7 +4808,7 @@ for (const stack of weaponStacks) {
     (effect ? ` · ${effect.label}` : '');
 
   const description =
-    `Damage: ${grade.damage} HP — ` +
+    `Damage: ${YuzuEnchantments.weaponDamage(stack)} HP — ` +
     `Durability: ${stack.uses}/${grade.uses} — ` +
     `Quantity: ${stack.count} — ` +
     (effect ? effect.detail + ' — ' : '') +

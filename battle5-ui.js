@@ -48,7 +48,7 @@
       s.weapons.forEach((w,i)=>{
         const g=YuzuItems.grades[w.grade];if(!g||!Number.isSafeInteger(w.uses)||w.uses<1)return;
         const e=YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(w));
-        button(weapons,g.color,'⚔️ '+g.weapon,g.damage+' DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
+        button(weapons,g.color,'⚔️ '+g.weapon,YuzuEnchantments.weaponDamage(w)+' DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
       });
       if(!weapons.children.length)weapons.textContent='No weapons available.';
       const honey=$('battleHoney');honey.replaceChildren();

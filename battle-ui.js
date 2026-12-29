@@ -172,7 +172,7 @@ function renderBattleWeapons(status) {
     button.innerHTML = `
       ⚔️ <br>
       <strong>${grade.weapon}</strong><br>
-      Damage: ${grade.damage}<br>
+      Damage: ${YuzuEnchantments.weaponDamage(weapon)}<br>
       Uses: ${weapon.uses}/${grade.uses}
     `;
     if (effect) {
@@ -180,7 +180,7 @@ function renderBattleWeapons(status) {
       label.style.cssText = 'display:block;color:#f1d8a6;margin-top:5px;line-height:1.4';
       label.textContent = `${effect.icon} ${effect.label} · ${effect.detail}`;
       button.appendChild(label);
-      if (status.battleEffect) {
+      if (status.battleEffect && effect.type !== 'blackPearl') {
         button.title = 'This coating replaces the currently active enchantment.';
       }
     }

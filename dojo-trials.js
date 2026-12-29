@@ -190,8 +190,8 @@ function attack(index) {
     dungeon === 2 && turn % 4 === 0;
 
   const weaponDamage = barrierActive
-    ? Math.ceil(grade.damage * 0.5)
-    : grade.damage;
+    ? Math.ceil(YuzuEnchantments.weaponDamage(weapon) * 0.5)
+    : YuzuEnchantments.weaponDamage(weapon);
 
   const preAttackHP = trial.hp;
   const damage = Math.min(trial.hp, weaponDamage);
@@ -211,7 +211,7 @@ function attack(index) {
   // Activate weapon enchantment
 
   const coating =
-    YuzuEnchantments.fromWeapon(weapon);
+    YuzuEnchantments.attackCoating(weapon);
 
   if (coating) {
 

@@ -37,9 +37,9 @@ const YuzuFinaleBattle = (() => {
     const weapon=j.weapons[index];
     if(!Number.isSafeInteger(index)||index<0||!weapon||!count(weapon.uses)||!Object.hasOwn(YuzuItems.grades,weapon.grade))return fail('No usable weapon selected.');
     const g=YuzuItems.grades[weapon.grade];if(weapon.uses>g.uses)return fail('Invalid weapon durability.');
-    const preAttackHP=s.hp, turn=++s.turns, damage=Math.min(s.hp,g.damage);s.hp-=damage;
+    const preAttackHP=s.hp, turn=++s.turns, damage=Math.min(s.hp,YuzuEnchantments.weaponDamage(weapon));s.hp-=damage;
     const messages=['You dealt '+damage+' damage!'];
-    const coating=YuzuEnchantments.fromWeapon(weapon);
+    const coating=YuzuEnchantments.attackCoating(weapon);
     if(coating){
       const info=YuzuEnchantments.describe(coating);
       if(s.battleEffect)messages.push('Previous enchantment replaced.');

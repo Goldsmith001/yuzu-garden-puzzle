@@ -70,7 +70,7 @@
     const coating = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(weapon));
     weapons.push({
       value:String(index),
-      label:`${grade.weapon} · ${grade.damage} DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
+      label:`${grade.weapon} · ${YuzuEnchantments.weaponDamage(weapon)} DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
       color:grade.color
     });
   });
@@ -218,7 +218,7 @@
       const option = document.createElement('option');
       option.value = String(index);
       const effect = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(weapon));
-      option.textContent = `${grade.weapon} — ${grade.damage} damage${effect ? ' · ' + effect.label : ''}`;
+      option.textContent = `${grade.weapon} — ${YuzuEnchantments.weaponDamage(weapon)} damage${effect ? ' · ' + effect.label : ''}`;
       weaponSelect.appendChild(option);
     });
     if (![...weaponSelect.options].some(o => o.value === selectedWeapon)) selectedWeapon = '-1';

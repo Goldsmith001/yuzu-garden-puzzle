@@ -54,10 +54,10 @@ const YuzuRottenOneBattle = (() => {
     const grade=YuzuItems.grades[weapon.grade];
     if (weapon.uses>grade.uses) return fail('Invalid weapon durability.');
     const turn=++j.rottenOneTurns;
-    const damage=Math.min(j.rottenOneHP,grade.damage);
+    const damage=Math.min(j.rottenOneHP,YuzuEnchantments.weaponDamage(weapon));
     j.rottenOneHP-=damage;
     const messages=['You dealt '+damage+' damage!'];
-    const coating=YuzuEnchantments.fromWeapon(weapon);
+    const coating=YuzuEnchantments.attackCoating(weapon);
     if (coating) {
       const info=YuzuEnchantments.describe(coating);
       if (j.rottenOneBattleEffect) messages.push('Previous enchantment replaced.');

@@ -113,11 +113,11 @@ const YuzuDojo = (() => {
         !Object.hasOwn(YuzuItems.grades, weapon.grade) || !Number.isSafeInteger(weapon.uses) || weapon.uses < 1)) {
       return { success: false, message: 'Choose a usable weapon.' };
     }
-    const base = practice ? 5 : YuzuItems.grades[weapon.grade].damage;
+    const base = practice ? 5 : YuzuEnchantments.weaponDamage(weapon);
     const damage = Math.min(d.hp, base);
     d.hp -= damage;
     const messages = [`${damage} damage!`];
-    const coating = YuzuEnchantments.fromWeapon(weapon);
+    const coating = YuzuEnchantments.attackCoating(weapon);
     if (!practice && coating) {
       const key = weaponKey(index, weapon);
       if (!d.usedCoatings.includes(key) && d.usedCoatings.length < 60) {

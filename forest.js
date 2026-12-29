@@ -522,7 +522,7 @@ function renderForestBattle(status, message = '') {
       weapons,
       coating ? coating.icon : '🗡️',
       grade.weapon,
-      `${grade.damage} DMG · ${weapon.uses} uses`,
+      `${YuzuEnchantments.weaponDamage(weapon)} DMG · ${weapon.uses} uses`,
       grade.color,
       status.playerHP <= 0,
       () => YuzuForest.attackEncounter(index)

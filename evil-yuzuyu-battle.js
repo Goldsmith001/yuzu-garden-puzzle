@@ -54,10 +54,10 @@ const YuzuEvilYuzuyuBattle = (() => {
     const grade=YuzuItems.grades[weapon.grade];
     if (weapon.uses>grade.uses) return fail('Invalid weapon durability.');
     const turn=++j.evilYuzuyuTurns;
-    const damage=Math.min(j.evilYuzuyuHP,grade.damage);
+    const damage=Math.min(j.evilYuzuyuHP,YuzuEnchantments.weaponDamage(weapon));
     j.evilYuzuyuHP-=damage;
     const messages=['You dealt '+damage+' damage!'];
-    const coating=YuzuEnchantments.fromWeapon(weapon);
+    const coating=YuzuEnchantments.attackCoating(weapon);
     if (coating) {
       const info=YuzuEnchantments.describe(coating);
       if (j.evilYuzuyuBattleEffect) messages.push('Previous enchantment replaced.');

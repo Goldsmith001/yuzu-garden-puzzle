@@ -251,3 +251,9 @@
     flex: 1 1 auto;
   }
 }
+
+/* Black Pearl Infusion */
+.forge-pearl-infusion { border:1px solid #b49a70; background:#282331; border-radius:8px; padding:10px; margin:10px 0; }
+.forge-pearl-infusion h3 { margin:0 0 6px; color:#d5b9ff; }
+.forge-pearl-infusion p { font-size:14px; margin:6px 0; }
+.forge-pearl-infusion select { display:block; width:100%; min-width:0; color:#f7e8cb; background:#29242f; border:1px solid #a68d71; border-radius:6px; padding:8px; margin:6px 0; }

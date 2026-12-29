@@ -10,6 +10,7 @@ const YuzuEnchantments = (() => {
 
   function normalize(value) {
     if (!value || typeof value !== 'object') return null;
+    if (value.type === 'blackPearl') return { type: 'blackPearl' };
     if (value.type === 'flame') return { type: 'flame' };
     if ((value.type === 'poison' || value.type === 'oil') &&
         Object.hasOwn(values, value.grade)) {
@@ -23,9 +24,24 @@ const YuzuEnchantments = (() => {
       normalize({ type: 'poison', grade: weapon?.poisonGrade });
   }
 
+  // A pearl infusion is a persistent weapon coating, not a timed effect.
+  function weaponDamage(weapon) {
+    const grade = YuzuItems.grades[weapon?.grade];
+    if (!grade) return 0;
+    return grade.damage * (fromWeapon(weapon)?.type === 'blackPearl' ? 2 : 1);
+  }
+  function attackCoating(weapon) {
+    const coating = fromWeapon(weapon);
+    return coating?.type === 'blackPearl' ? null : coating;
+  }
+
   function describe(value) {
     const coating = normalize(value);
     if (!coating) return null;
+    if (coating.type === 'blackPearl') return {
+      type:'blackPearl', icon:'⚫', name:'Black Pearl Infusion',
+      label:'Black Pearl Infusion', detail:'Double weapon damage · lasts until the weapon breaks'
+    };
     const type = coating.type;
     const grade = coating.grade;
     const turns = type === 'flame' ? 2 : 3;
@@ -41,7 +57,7 @@ const YuzuEnchantments = (() => {
   function normalizeActive(value) {
     const coating = normalize(value);
     const info = describe(coating);
-    if (!info || !Number.isSafeInteger(value.remaining) ||
+    if (!info || coating.type === 'blackPearl' || !Number.isSafeInteger(value.remaining) ||
         value.remaining < 1 || value.remaining > info.turns) return null;
     return { ...coating, remaining: value.remaining };
   }
@@ -94,5 +110,5 @@ const YuzuEnchantments = (() => {
       message: `${YuzuItems.grades[weapon.grade].weapon} enchanted with ${info.label}!` };
   }
 
-  return { normalize, fromWeapon, describe, normalizeActive, ingredients, apply };
+  return { normalize, fromWeapon, describe, normalizeActive, ingredients, apply, weaponDamage, attackCoating };
 })();

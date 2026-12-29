@@ -307,12 +307,12 @@ if (
   journal.sacredMirrorFragment = true;
   search.mirrorFound = true;
 }
-    // A Black Pearl is a unique quest item. No duplicate while owned or after completion.
+    // Pearls remain available after the debt is settled. Hold at most one.
     const pearl = journal.devilShop?.blackPearlQuest;
     if (isBossDefeated(journal,dungeon) && pearl?.started === true &&
-        pearl.completed !== true && pearl.owned !== true &&
+        pearl.owned !== true &&
         Math.random() < 0.01) {
-      journal.devilShop = {...journal.devilShop,blackPearlQuest:{started:true,owned:true,completed:false}};
+      journal.devilShop = {...journal.devilShop,blackPearlQuest:{...pearl,started:true,owned:true,completed:pearl.completed===true}};
       search.blackPearlFound = true;
     }
     // Collect mushrooms during dungeon searches

@@ -46,7 +46,7 @@
       info.append(name);
       const details=[(buy?'Pawned: ':'Owned: ')+format(row.count)];
       if(row.type==='weapons') {
-        details.push(row.uses+'/'+row.maxUses+' uses');
+        details.push(YuzuEnchantments.weaponDamage({grade:row.key,coating:row.coating})+' DMG',row.uses+'/'+row.maxUses+' uses');
         const coating=YuzuEnchantments.describe(row.coating);
         if(coating) details.push(coating.label);
       }

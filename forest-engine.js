@@ -529,7 +529,7 @@ function attackEncounter(index) {
   const enemy = encounters[encounter.type];
   const grade = YuzuItems.grades[weapon.grade];
 
-  const damage = Math.min(encounter.hp, grade.damage);
+  const damage = Math.min(encounter.hp, YuzuEnchantments.weaponDamage(weapon));
 
   encounter.hp -= damage;
 
@@ -540,7 +540,7 @@ function attackEncounter(index) {
   // Activate weapon enchantment
 
   const coating =
-    YuzuEnchantments.fromWeapon(weapon);
+    YuzuEnchantments.attackCoating(weapon);
 
   if (coating) {
 

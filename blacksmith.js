@@ -94,20 +94,54 @@
   giftButton.addEventListener('click', claimGift);
   const pearlButton = $('blackPearlQuest');
   const pearlStatus = $('blackPearlStatus');
+  const infusionPanel = $('blackPearlInfusion');
+  const infusionSelect = $('blackPearlWeapon');
+  const infusionButton = $('infuseBlackPearl');
+  const infusionStatus = $('blackPearlInfusionStatus');
+  let infusionWeapons = [];
   function refreshPearl() {
-    let q;
+    let q, journal;
     try {
-      const journal=readJournal();
+      journal=readJournal();
       if(ready && journal.blacksmithIntroSeen===true) q=YuzuBlackPearl.status(journal);
     } catch (_) {}
     const visible=!!q?.unlocked;
     pearlButton.hidden=!visible;
     pearlButton.style.display=visible?'':'none';
     pearlStatus.hidden=!visible;
+    infusionPanel.hidden=!q?.completed;
     if(!visible) return;
     pearlButton.textContent=q.completed?'A Father’s Wish — Replay':q.owned?'Give Black Pearl':q.started?'The Black Pearl':'Talk to the Blacksmith';
-    pearlStatus.textContent=q.completed?'His debt is settled.':q.owned?'You found a Black Pearl. Will you help him?':q.started?'Search a purified dungeon for a Black Pearl (1% per checkpoint).':'He seems troubled. Ask him what happened.';
+    pearlStatus.textContent=q.completed?'His debt is settled. Bring more pearls to strengthen your weapons.':q.owned?'You found a Black Pearl. Will you help him?':q.started?'Search a purified dungeon for a Black Pearl (1% per checkpoint).':'He seems troubled. Ask him what happened.';
+    if(q.completed) {
+      const prior=infusionSelect.value;
+      infusionWeapons=YuzuBlackPearl.eligibleWeapons(journal);
+      infusionSelect.replaceChildren();
+      for(const w of infusionWeapons) {
+        const option=document.createElement('option');
+        option.value=String(w.index);
+        option.textContent=w.name+' · '+w.damage+' → '+(w.damage*2)+' DMG · '+w.uses+'/'+w.maxUses+' uses';
+        infusionSelect.appendChild(option);
+      }
+      if(infusionWeapons.some(w=>String(w.index)===prior)) infusionSelect.value=prior;
+      else if(infusionWeapons.length) infusionSelect.value=String(infusionWeapons[0].index);
+      infusionSelect.disabled=!q.owned||!infusionWeapons.length;
+      infusionButton.disabled=infusionSelect.disabled;
+      infusionStatus.textContent=!q.owned?'Bring another Black Pearl.':!infusionWeapons.length?'No eligible uncoated weapons.':'Consumes one pearl. The selected weapon keeps its remaining durability.';
+    }
   }
+  infusionButton.addEventListener('click',()=>{
+    if(!ready||$('duckStoryDialog').open) return;
+    const selection=infusionWeapons.find(w=>String(w.index)===infusionSelect.value);
+    if(!selection) return;
+    if(!window.confirm('Infuse '+selection.name+'? Damage '+selection.damage+' → '+(selection.damage*2)+'. One Black Pearl will be consumed.')) return;
+    const result=YuzuBlackPearl.commit('infuse',selection);
+    refresh();
+    if(!result.success) {infusionStatus.textContent=result.message;return;}
+    window.YuzuGameSFX.play('hammer');
+    infusionStatus.textContent=result.weaponName+' infused! '+result.damage+' DMG · '+result.uses+' uses.';
+    YuzuDuckStoryUI.open(YuzuBlacksmithStory.infusion(playerName(),result));
+  });
   pearlButton.addEventListener('click',()=>{
     if(!ready||$('duckStoryDialog').open) return;
     try {

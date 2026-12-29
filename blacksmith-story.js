@@ -61,5 +61,14 @@ const YuzuBlacksmithStory = (() => {
       ['Blacksmith','Hahaha! Now get going, you two. I’ve got a sword to finish.']
     ]}]};
   }
-  return { title, introduction, repair, debt, pearlEnding };
+  function infusion(name,result) {
+    return {title:'The Black Pearl Infusion',assetPath,scenes:[{image:'workbench.webp',dialogue:[
+      ['Blacksmith','Another Black Pearl? Well, hand me that weapon.'],
+      [name||'Traveler','Thanks, Dad!'],
+      ['Blacksmith','I’m not your daddy! Now stand back. I’ll show you what a real blacksmith can do.'],
+      ['Narrator','The pearl’s darkness sinks into the blade. A powerful force awakens within the metal.'],
+      ['Blacksmith','There. Let the evil beneath the tree taste its own power!\n\n⚫ '+result.weaponName+' — '+result.damage+' damage, '+result.uses+' uses remaining.']
+    ]}]};
+  }
+  return { title, introduction, repair, debt, pearlEnding, infusion };
 })();

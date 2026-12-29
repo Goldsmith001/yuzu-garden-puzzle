@@ -143,8 +143,8 @@ const barrierActive =
   DUNGEON === 2 && turn % 4 === 0;
 
 const weaponDamage = barrierActive
-  ? Math.ceil(grade.damage * 0.5)
-  : grade.damage;
+  ? Math.ceil(YuzuEnchantments.weaponDamage(weapon) * 0.5)
+  : YuzuEnchantments.weaponDamage(weapon);
 
 const damage = Math.min(
   journal[BOSS_KEY],
@@ -159,7 +159,7 @@ if (barrierActive) {
 
 journal[BOSS_KEY] -= damage;
 
-    const coating = YuzuEnchantments.fromWeapon(weapon);
+    const coating = YuzuEnchantments.attackCoating(weapon);
     if (coating) {
       const info = YuzuEnchantments.describe(coating);
       if (journal[EFFECT_KEY]) messages.push('Previous enchantment replaced.');
