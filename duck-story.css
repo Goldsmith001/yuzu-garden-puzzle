@@ -310,3 +310,125 @@
     transition: none;
   }
 }
+
+/* Android landscape — keep the entire illustration visible beside the dialogue.
+   Shared by Haunted Duck and other journal stories using this dialog. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  #duckStoryDialog {
+    width: min(96vw, 1100px);
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: hidden;
+    border-radius: 10px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  #duckStoryDialog .duck-story-container {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+
+  #duckStoryDialog .duck-story-header {
+    padding: 6px 42px 6px 12px;
+    gap: 8px;
+  }
+
+  #duckStoryDialog .duck-story-heading {
+    min-width: 0;
+    line-height: 1.15;
+  }
+
+  #duckStoryDialog .duck-story-heading small {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+
+  #duckStoryDialog #duckStoryTitle {
+    font-size: clamp(14px, 4.7dvh, 20px);
+    line-height: 1.15;
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  #duckStoryDialog #duckStoryScene {
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+
+  #duckStoryDialog .duck-story-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    min-height: 0;
+  }
+
+  #duckStoryDialog #duckStoryImage {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  #duckStoryDialog .duck-story-dialogue {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    margin: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  #duckStoryDialog #duckStorySpeaker {
+    align-self: flex-start;
+    flex-shrink: 0;
+    padding: 3px 8px;
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  #duckStoryDialog #duckStoryText {
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0 0 8px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    font-size: clamp(13px, 4.1dvh, 17px);
+    line-height: 1.4;
+    text-shadow: none;
+  }
+
+  #duckStoryDialog .duck-story-controls {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  #duckStoryDialog #duckStoryNext,
+  #duckStoryDialog #duckStorySkip {
+    min-width: 0;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 5px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-sizing: border-box;
+  }
+
+  #duckStoryDialog #duckStoryNext {
+    flex: 1 1 auto;
+  }
+}
