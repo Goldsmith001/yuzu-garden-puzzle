@@ -21,6 +21,15 @@
     }
     const balance = Number.isSafeInteger(journal.sacredCrystals) && journal.sacredCrystals>=0?journal.sacredCrystals:0;
     $('pawnBalance').textContent='💎 Sacred Crystals: '+format(balance);
+    let capacity=$('pawnCapacity');
+    if (!capacity) {
+      capacity=node('div','pawn-capacity');
+      capacity.id='pawnCapacity';
+      $('pawnBalance').after(capacity);
+    }
+    capacity.textContent='Buyback stock: '+YuzuDevilPawn.stockCount(journal)+' / '+YuzuDevilPawn.CAPACITY+' · Oldest items are resold first.';
+    capacity.style.fontSize='12px';
+    capacity.style.color='#f0c98e';
     const buy=mode==='buy', category=$('pawnCategory').value;
     const rows=YuzuDevilPawn.collect(journal,buy).filter(x=>category==='all'||x.type===category);
     if(!rows.length) {
@@ -57,9 +66,13 @@
       button.addEventListener('click',()=>{
         const n=Number(qty.value), action=buy?'Buy back':'Sell';
         if(!Number.isSafeInteger(n)||n<1||n>limit) return;
-        if(!window.confirm(action+' '+n+' × '+row.name+' for '+format(n*unit)+' Sacred Crystals?')) return;
-        const result=YuzuDevilPawn.trade(mode,row.id,n);
+        const retired=buy?0:YuzuDevilPawn.retirementCount(journal,n);
+        const warning=retired?'\n\nAkuma will resell '+format(retired)+' oldest pawned item(s). They cannot be bought back.':'';
+        if(!window.confirm(action+' '+n+' × '+row.name+' for '+format(n*unit)+' Sacred Crystals?'+warning)) return;
+        const result=YuzuDevilPawn.trade(mode,row.id,n,retired);
         status.textContent=result.success?'Akuma: A pleasure doing business. '+(buy?'−':'+')+format(result.total)+' crystals.':result.message;
+        if(result.success && result.retired)
+          status.textContent+=' My other customers have claimed '+format(result.retired)+' item(s). They are gone for good.';
         render();
         if(result.success) {
           window.dispatchEvent(new StorageEvent('storage',{key:'yuzuyuGardenJournal',newValue:JSON.stringify(result.journal),storageArea:localStorage,url:location.href}));

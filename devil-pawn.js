@@ -3,6 +3,7 @@ const YuzuDevilPawn = (() => {
   'use strict';
   const JOURNAL = 'yuzuyuGardenJournal';
   const MAX = Number.MAX_SAFE_INTEGER;
+  const CAPACITY = 30;
   const prices = Object.freeze({
     common: [100, 50, 25, 75, 50],
     uncommon: [250, 100, 50, 150, 100],
@@ -59,6 +60,29 @@ const YuzuDevilPawn = (() => {
     }
     return result;
   }
+  // Keep the newest 30 individual items, not 30 distinct item types.
+  // Entries are chronological lots, so repeat sales never refresh older stock.
+  function normalizeLedger(ledger) {
+    if (!Array.isArray(ledger)) return [];
+    const kept = [];
+    let remaining = CAPACITY;
+    for (let i=ledger.length-1;i>=0 && remaining>0;i--) {
+      const e = ledger[i];
+      if (!e || typeof e !== 'object') continue;
+      const row = item(e.type,e.key,e);
+      const n = Math.min(remaining,count(e.count));
+      if (!row || !n) continue;
+      kept.push(entry(row,n));
+      remaining -= n;
+    }
+    return kept.reverse();
+  }
+  function stockCount(journal) {
+    return normalizeLedger(journal.devilShop?.pawn).reduce((sum,e)=>sum+e.count,0);
+  }
+  function retirementCount(journal,quantity) {
+    return Math.max(0,quantity-(CAPACITY-stockCount(journal)));
+  }
   function collect(journal, buy) {
     const rows = new Map();
     function add(row,n) {
@@ -66,9 +90,8 @@ const YuzuDevilPawn = (() => {
       rows.set(row.id,{...row,count:Math.min(MAX,(rows.get(row.id)?.count || 0)+n)});
     }
     if (buy) {
-      const ledger = journal.devilShop?.pawn;
-      if (Array.isArray(ledger)) for (const e of ledger) {
-        if (e && typeof e === 'object') add(item(e.type,e.key,e),count(e.count));
+      for (const e of normalizeLedger(journal.devilShop?.pawn)) {
+        add(item(e.type,e.key,e),e.count);
       }
     } else {
       if (Array.isArray(journal.weapons)) for (const w of journal.weapons) {
@@ -117,7 +140,7 @@ const YuzuDevilPawn = (() => {
     }
   }
   const fail = message => ({success:false,message});
-  function prepare(journal,mode,id,quantity) {
+  function prepare(journal,mode,id,quantity,expectedRetired) {
     if (!journal || !['sell','buy'].includes(mode) || !Number.isSafeInteger(quantity) || quantity<1) return fail('Invalid trade.');
     const buy = mode === 'buy';
     const row = collect(journal,buy).find(x=>x.id===id);
@@ -127,27 +150,46 @@ const YuzuDevilPawn = (() => {
     if (!Number.isSafeInteger(total)) return fail('Trade amount is too large.');
     if (buy && (total>balance || quantity>space(journal,row))) return fail(total>balance?'Not enough Sacred Crystals.':'Not enough inventory space.');
     if (!buy && total>MAX-balance) return fail('Crystal balance is full.');
-    const ledger = new Map(collect(journal,true).map(x=>[x.id,x]));
-    const old = ledger.get(id)?.count || 0;
-    if (!buy && quantity>MAX-old) return fail('Pawn storage is full.');
-    const next = old+(buy?-quantity:quantity);
-    if (next) ledger.set(id,{...row,count:next}); else ledger.delete(id);
+    const ledger = normalizeLedger(journal.devilShop?.pawn);
+    const retired = buy ? 0 : retirementCount(journal,quantity);
+    if (!buy && expectedRetired !== undefined && expectedRetired !== retired)
+      return fail('Pawnshop stock changed. Please confirm the sale again.');
+    if (buy) {
+      let left = quantity;
+      for (const lot of ledger) {
+        if (left && item(lot.type,lot.key,lot)?.id === id) {
+          const removed = Math.min(left,lot.count);
+          lot.count -= removed;
+          left -= removed;
+        }
+      }
+    } else {
+      ledger.push(entry(row,quantity));
+    }
     const updated = JSON.parse(JSON.stringify(journal));
     changeInventory(updated,row,buy?quantity:-quantity);
     updated.sacredCrystals = balance+(buy?-total:total);
-    updated.devilShop = {...updated.devilShop,pawn:[...ledger.values()].map(x=>entry(x,x.count))};
-    return {success:true,journal:updated,total,quantity,name:row.name};
+    updated.devilShop = {...updated.devilShop,pawn:normalizeLedger(ledger)};
+    return {success:true,journal:updated,total,quantity,name:row.name,retired};
   }
   function read() {
     if (!YuzuDevilShop.recoverTransaction()) throw new Error('Pending shop transaction.');
     const journal = JSON.parse(localStorage.getItem(JOURNAL));
     if (!journal || typeof journal !== 'object' || Array.isArray(journal)) throw new Error('Journal unavailable.');
+    // Migrate old unlimited pawn stock once when the pawnshop is accessed.
+    if (Array.isArray(journal.devilShop?.pawn)) {
+      const normalized = normalizeLedger(journal.devilShop.pawn);
+      if (JSON.stringify(normalized) !== JSON.stringify(journal.devilShop.pawn)) {
+        journal.devilShop.pawn = normalized;
+        localStorage.setItem(JOURNAL,JSON.stringify(journal));
+      }
+    }
     return journal;
   }
-  function trade(mode,id,quantity) {
+  function trade(mode,id,quantity,expectedRetired) {
     try {
       const journal = read();
-      const result = prepare(journal,mode,id,quantity);
+      const result = prepare(journal,mode,id,quantity,expectedRetired);
       if (!result.success) return result;
       localStorage.setItem(JOURNAL,JSON.stringify(result.journal));
       return result;
@@ -156,5 +198,5 @@ const YuzuDevilPawn = (() => {
       return fail('Could not save the trade. Please try again.');
     }
   }
-  return {prices,collect,space,prepare,read,trade};
+  return {prices,CAPACITY,stockCount,retirementCount,collect,space,prepare,read,trade};
 })();
