@@ -77,7 +77,7 @@ function craftWorkshopRecipe(recipeId) {
     const instructions = document.createElement('p');
     instructions.className = 'fusion-description';
    instructions.textContent =
-  'Combine three ingredients of the same grade to receive one random higher-grade item. Use carrots, raw or cooked mushrooms, Yuzu fruits, honey, light sources or full-durability, uncoated weapons. Carrots are common only.';
+  'Combine three ingredients of the same grade to receive one random higher-grade item. Use fish, carrots, raw or cooked mushrooms, Yuzu fruits, honey, light sources or full-durability, uncoated weapons. Carrots are common only; Legendary items cannot be upgraded.';
     section.appendChild(instructions);
 
     const gradeLabel = document.createElement('label');
@@ -107,6 +107,15 @@ function craftWorkshopRecipe(recipeId) {
       if (!options) return;
 
       const types = options.names;
+      const fishTypes = Object.keys(types).filter(type => type === 'fish' || type.startsWith('fish:'));
+      const fishNotice = document.createElement('p');
+      fishNotice.className = 'fusion-description';
+      const fishOwned = fishTypes.reduce((sum, type) => sum + options.owned[type], 0);
+      fishNotice.textContent = '🐟 Fish owned for this grade: ' + fishOwned +
+        (!YuzuPondFishing.unlocked(game.journalData)
+          ? ' · Restore the pond in Haunted Duck V to catch fish.'
+          : ' · Choose them in the Pond fish group below.');
+      body.appendChild(fishNotice);
       const selection = ['', '', ''];
       const formula = document.createElement('div');
       formula.className = 'workshop-formula fusion-formula';
@@ -195,15 +204,22 @@ function craftWorkshopRecipe(recipeId) {
           placeholder.textContent = 'Select item';
           select.appendChild(placeholder);
 
+          const fishGroup = document.createElement('optgroup');
+          fishGroup.label = '🐟 Pond fish';
+          const otherGroup = document.createElement('optgroup');
+          otherGroup.label = 'Other ingredients';
           for (const [type, name] of Object.entries(types)) {
             const elsewhere = selection.filter((value, j) => j !== i && value === type).length;
             const available = options.owned[type] - elsewhere;
             const option = document.createElement('option');
+            const isFish = type === 'fish' || type.startsWith('fish:');
             option.value = type;
             option.textContent = `${name} (${Math.max(0, available)})`;
             option.disabled = available <= 0;
-            select.appendChild(option);
+            (isFish ? fishGroup : otherGroup).appendChild(option);
           }
+          if (fishGroup.children.length) select.appendChild(fishGroup);
+          if (otherGroup.children.length) select.appendChild(otherGroup);
           select.value = selection[i];
 
           const preview = previews[i];

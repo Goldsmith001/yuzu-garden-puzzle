@@ -25,7 +25,7 @@ const YuzuCrafting = (() => {
       !w.poisonGrade && !w.coating;
   }
     // Graded stacks use their inventory key. Lights have no epic tier.  // Graded stacks use their inventory key. Lights have no epic tier.
-  function fusionStacks(grade, journal) {
+  function fusionStacks(grade, journal, includeFishInputs = false) {
     const caps = YuzuItems.inventoryCaps;
     const mushroom = YuzuItems.mushrooms[grade].name;
     const stacks = {
@@ -34,12 +34,13 @@ const YuzuCrafting = (() => {
       cookedMushrooms: { key: grade, name: 'Cooked ' + mushroom, cap: 99 },
       honey: { key: grade, name: YuzuItems.honey[grade].name, cap: caps.honey }
     };
-    if (YuzuPondFishing.unlocked(journal)) {
-      for (const [id, fish] of Object.entries(YuzuPondFishing.fish)) {
-        if (fish.grade !== grade) continue;
-        const type = id === grade ? 'fish' : 'fish:' + id;
-        stacks[type] = { key: id, name: fish.name, cap: Number.MAX_SAFE_INTEGER, fish: true };
-      }
+    const pondUnlocked = YuzuPondFishing.unlocked(journal);
+    // Show every matching fish in the ingredient menu, even at zero stock.
+    // Existing stock can be used, but new fish rewards require a restored pond.
+    for (const [id, fish] of Object.entries(YuzuPondFishing.fish)) {
+      if (fish.grade !== grade || (!pondUnlocked && !includeFishInputs)) continue;
+      const type = id === grade ? 'fish' : 'fish:' + id;
+      stacks[type] = { key: id, name: fish.name, cap: Number.MAX_SAFE_INTEGER, fish: true };
     }
     const light = {
       common: 'candle', uncommon: 'torch', rare: 'lantern', legendary: 'sacredLantern'
@@ -54,7 +55,7 @@ const YuzuCrafting = (() => {
     if (!Object.hasOwn(fusionChances, grade)) return null;
     const names = {};
     const owned = {};
-    for (const [type, item] of Object.entries(fusionStacks(grade, journal))) {
+    for (const [type, item] of Object.entries(fusionStacks(grade, journal, true))) {
       names[type] = item.name;
       owned[type] = item.fish ? YuzuPondFishing.normalize(journal.pondFishing).counts[item.key] : count(journal[type]?.[item.key]);
     }
@@ -85,7 +86,7 @@ const YuzuCrafting = (() => {
     }
 
     const updated = { ...journal };
-    const inputs = fusionStacks(grade, journal);
+    const inputs = fusionStacks(grade, journal, true);
     for (const [type, n] of entries) {
       if (!n) continue;
       if (type === 'carrots') {
