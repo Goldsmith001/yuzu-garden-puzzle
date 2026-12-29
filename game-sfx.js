@@ -97,19 +97,6 @@ const YuzuGameSFX = (() => {
     if (document.hidden) stopAll();
   });
 
-  // The Sacred Tree HP bar is the existing entrance to the garden.
-  // Capture before the original handler opens the garden or its intro.
-  const sacredTree = document.getElementById('treeHealth');
-  function rustleTree() {
-    if (!dialog?.open && document.getElementById('storyIntro')?.hidden === true) {
-      play('tree');
-    }
-  }
-  sacredTree?.addEventListener('click', rustleTree, true);
-  sacredTree?.addEventListener('keydown', event => {
-    if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) rustleTree();
-  }, true);
-
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   const advanced = (before, after) => count(after) === count(before) + 1;
   const durability = journal => Array.isArray(journal.weapons)
@@ -193,6 +180,28 @@ const YuzuGameSFX = (() => {
     } catch (_) { return null; }
   }
 
+  // The real tree lives inside garden.html. Listen on each newly loaded
+  // same-origin garden document and confirm the Sacred Depths menu opened.
+  const boundGardenDocuments = new WeakSet();
+  function bindGardenTree() {
+    try {
+      if (frameRoute()?.pathname.split('/').pop() !== 'garden.html') return;
+      const doc = frame.contentDocument;
+      if (doc?.readyState !== 'complete') return;
+      const tree = doc?.getElementById('enterDungeon');
+      const menu = doc?.getElementById('dungeonSelectDialog');
+      if (!tree || !menu || boundGardenDocuments.has(doc)) return;
+      boundGardenDocuments.add(doc);
+      const pending = new WeakSet();
+      tree.addEventListener('click', event => {
+        if (dialog?.open && !menu.open && !tree.disabled) pending.add(event);
+      }, true);
+      tree.addEventListener('click', event => {
+        if (pending.has(event) && dialog?.open && menu.open) play('tree');
+      });
+    } catch (_) {}
+  }
+
   function battleEntrance(from, to) {
     const previousPage = from.pathname.split('/').pop();
     const nextPage = to.pathname.split('/').pop();
@@ -207,7 +216,9 @@ const YuzuGameSFX = (() => {
   // Observe real, completed iframe navigation, never mouse clicks on locked
   // doors. The puzzle-to-garden temple sound remains unchanged.
   let previousRoute = frameRoute();
+  bindGardenTree();
   frame?.addEventListener('load', () => {
+    bindGardenTree();
     const from = previousRoute, to = frameRoute();
     previousRoute = to;
     if (!dialog?.open || !from || !to ||
