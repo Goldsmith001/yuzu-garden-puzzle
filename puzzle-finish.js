@@ -38,6 +38,7 @@ const YuzuPuzzleFinish = (() => {
     host.appendChild(overlay);
 
     let resolve, finished = false, beginTimer, finishTimer, impactTimer;
+    let riseSound, slamSound, reachedImpact = false;
     const promise = new Promise(done => { resolve = done; });
     const blocked = event => {
       if (event.type !== 'click' && (event.ctrlKey || event.metaKey || event.altKey)) return;
@@ -49,6 +50,8 @@ const YuzuPuzzleFinish = (() => {
       if (finished) return;
       finished = true;
       clearTimeout(beginTimer); clearTimeout(finishTimer); clearTimeout(impactTimer);
+      riseSound?.stop();
+      if (!reachedImpact || !showImage || document.hidden) slamSound?.stop();
       document.removeEventListener('keydown', blocked, true);
       document.removeEventListener('keyup', blocked, true);
       document.removeEventListener('click', blocked, true);
@@ -114,9 +117,12 @@ const YuzuPuzzleFinish = (() => {
           spark.style.setProperty('--ey', y * 1.36 + 'px');
         }
         board.classList.add('yuzu-finish-animating');
-        // Optional existing game sound, honors its existing sound-effects toggle.
+        // Play the rising magic and impact exactly with the existing visual timeline.
+        if (typeof YuzuGameSFX !== 'undefined') riseSound = YuzuGameSFX.play('rise');
         impactTimer = setTimeout(() => {
-          if (typeof impactSound === 'function') {
+          reachedImpact = true;
+          if (typeof YuzuGameSFX !== 'undefined') slamSound = YuzuGameSFX.play('slam');
+          if (!slamSound && typeof impactSound === 'function') {
             try { Promise.resolve(impactSound()).catch(() => {}); } catch (_) {}
           }
         }, 1700);
