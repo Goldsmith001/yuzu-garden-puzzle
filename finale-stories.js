@@ -73,14 +73,19 @@ const YuzuFinaleStories = (() => {
       page('Yuzuyu','{playerName}, everything we have accomplished has led us to this moment.\n\nLet us end this. Together.','assets/dungeon8/victory-scene-3.webp')
     ],
     9:[
-      page('Narrator','The Overlord’s sword shatters. The void collapses inward as Yuzuyu’s golden flame tears through the last of the darkness.'),
-      page('The Overlord','Impossible... The light... will not die...'),
-      page('Yuzuyu','It never belonged to you. Even the smallest spark can guide us home.'),
-      page('Narrator','The Sacred Barrier holds. The last of the darkness dissolves, and the roots of the Sacred Yuzu Tree shine with pure golden light.','assets/dungeon9/epilogue.webp'),
-      page('Koharu','We did it! We really did it! And now... can we finally go home?','assets/dungeon9/epilogue.webp'),
-      page('Yuzuyu','We can, Koharu. The tree is safe, and the people we cherish are free.','assets/dungeon9/epilogue.webp'),
-      page('Yuzuyu','{playerName}, thank you. From the first little puzzle to this final battle, you never gave up. Our garden lives because of you.','assets/dungeon9/epilogue.webp'),
-      page('Koharu','Come back to visit us often, okay? There will always be a place for you in the Sacred Yuzu Garden.','assets/dungeon9/epilogue.webp'),
+      page('Narrator','The Overlord’s enormous sword shatters. Cracks spread across his armor.','assets/dungeon9/victory-scene-1.webp'),
+      page('The Overlord','Impossible... How could a mere mortal bring me to my knees?!','assets/dungeon9/victory-scene-1.webp'),
+      page('Yuzuyu','A single mortal accomplished what even I could not.\n\n{playerName} restored my strength, awakened the Sacred Tree, and brought hope back to this world.','assets/dungeon9/victory-scene-1.webp'),
+      page('The Overlord','I am eternal! You cannot destroy darkness!','assets/dungeon9/victory-scene-1.webp'),
+      page('Yuzuyu','Perhaps not. But your reign ends here.','assets/dungeon9/victory-scene-1.webp'),
+      page('Yuzuyu','By the power of the Sacred Yuzu Tree...\n\nDivine Flame — Blade of the Eternal Dawn!','assets/dungeon9/victory-scene-2.webp'),
+      page('Narrator','A wave of golden fire tears through the abyss. The Overlord dissolves into the light, and the darkness finally disappears.','assets/dungeon9/victory-scene-2.webp'),
+      page('Narrator','The Sacred Yuzu Tree shines beneath the morning sun. The garden is peaceful once more.','assets/dungeon9/victory-scene-3.webp'),
+      page('Koharu','We did it! We really did it!','assets/dungeon9/victory-scene-3.webp'),
+      page('Yuzuyu',"Yes, Koharu. We're finally home.",'assets/dungeon9/victory-scene-3.webp'),
+      page('Yuzuyu','{playerName}, do you remember our first little puzzle?\n\nLook how far we’ve come.\n\nThank you for never giving up on us.','assets/dungeon9/epilogue.webp'),
+      page('Koharu',"And don't forget to visit! We still have so many adventures waiting for us!",'assets/dungeon9/epilogue.webp'),
+      page('Yuzuyu','This garden will always be your home, my dear friend.','assets/dungeon9/epilogue.webp'),
       page('Narrator','The End — and a new beginning.','assets/dungeon9/epilogue.webp')
     ]
   };
