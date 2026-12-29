@@ -1,0 +1,115 @@
+/* Sacred Yuzu Garden — puzzle completion visuals only. */
+#board.yuzu-finish-animating > .tile,
+#board.yuzu-finish-complete > .tile {
+  visibility: hidden !important;
+}
+#board.yuzu-finish-complete {
+  background-image: var(--yuzu-finish-picture) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-origin: content-box !important;
+  background-clip: content-box !important;
+}
+.yuzu-finish-overlay {
+  position: fixed; inset: 0; z-index: 2147483000;
+  pointer-events: auto; overflow: hidden; isolation: isolate;
+  touch-action: none; user-select: none;
+}
+.yuzu-finish-dimmer {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 20%, #120a16b8 100%);
+  opacity: 0;
+  animation: yuzuDim 2.15s ease both;
+}
+.yuzu-finish-stage {
+  position: fixed; overflow: visible; pointer-events: none;
+  perspective: 900px;
+}
+.yuzu-finish-light {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse, #fffef0 0%, #fffbc3 22%, #ffcd52 55%, #a77719 100%);
+  box-shadow: 0 0 16px #fff5b0, 0 0 45px #ffcd56;
+  opacity: 0; animation: yuzuCracks 2.15s ease both;
+}
+.yuzu-finish-piece {
+  position: absolute; box-sizing: border-box;
+  background-repeat: no-repeat;
+  border-radius: 2px; will-change: transform, opacity;
+  transform-origin: center; backface-visibility: hidden;
+  animation: yuzuLift 1.7s cubic-bezier(.18,.65,.16,1) both;
+}
+.yuzu-finish-piece.missing {
+  opacity: 0;
+  animation: yuzuMissing 1.7s cubic-bezier(.18,.65,.16,1) both;
+  z-index: 2;
+}
+.yuzu-finish-whole {
+  position: absolute; inset: 0;
+  background-size: 100% 100%; background-position: center;
+  background-repeat: no-repeat; opacity: 0; z-index: 3;
+  animation: yuzuSlam 2.15s cubic-bezier(.18,.75,.22,1) both;
+}
+.yuzu-finish-impact {
+  position: absolute; inset: -5%; z-index: 4; pointer-events: none;
+  border: 3px solid #fff9d0; border-radius: 3%;
+  box-shadow: 0 0 32px #ffdf71, inset 0 0 25px #fff4bc;
+  opacity: 0; animation: yuzuImpact 2.15s ease-out both;
+}
+.yuzu-finish-flash {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: #fff5c3; opacity: 0;
+  animation: yuzuFlash 2.15s ease-out both;
+}
+.yuzu-finish-spark {
+  position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
+  background: #fffde0; border-radius: 1px; opacity: 0; z-index: 6;
+  box-shadow: 0 0 9px 3px #ffd960;
+  animation: yuzuSpark 2.15s ease-out both;
+}
+@keyframes yuzuDim {
+  0%,100% {opacity:0} 25%,65% {opacity:1} 85% {opacity:.55}
+}
+@keyframes yuzuCracks {
+  0% {opacity:0; transform:scale(.97)}
+  26% {opacity:1; transform:scale(1.015)}
+  63% {opacity:1; transform:scale(1.025)}
+  76%,100% {opacity:0; transform:scale(1)}
+}
+@keyframes yuzuLift {
+  0% {transform:translate(0,0) scale(1); box-shadow:none}
+  24%,64% {transform:translate(var(--x),var(--y)) scale(.91) rotate(var(--angle)); box-shadow:0 12px 20px #160a05aa, 0 0 9px #fff3a7}
+  87% {transform:translate(0,0) scale(1); box-shadow:0 0 7px #fff2a1}
+  94%,100% {transform:translate(0,0) scale(1); opacity:0}
+}
+@keyframes yuzuMissing {
+  0%,35% {opacity:0; transform:translate(0,-36px) scale(.35) rotate(-8deg)}
+  50%,64% {opacity:1; transform:translate(var(--x),var(--y)) scale(.91) rotate(var(--angle)); box-shadow:0 0 23px 4px #fff6ad}
+  87% {opacity:1; transform:translate(0,0) scale(1)}
+  94%,100% {opacity:0; transform:translate(0,0) scale(1)}
+}
+@keyframes yuzuSlam {
+  0%,70% {opacity:0; transform:translateY(-13px) scale(1.04)}
+  74% {opacity:1; transform:translateY(-13px) scale(1.04)}
+  79% {opacity:1; transform:translateY(3px) scale(.985)}
+  85% {opacity:1; transform:translateY(-1px) scale(1.006)}
+  91%,100% {opacity:1; transform:translateY(0) scale(1)}
+}
+@keyframes yuzuImpact {
+  0%,76% {opacity:0; transform:scale(.97)}
+  79% {opacity:1; transform:scale(1)}
+  100% {opacity:0; transform:scale(1.18)}
+}
+@keyframes yuzuFlash {
+  0%,76% {opacity:0}
+  79% {opacity:.66}
+  86%,100% {opacity:0}
+}
+@keyframes yuzuSpark {
+  0%,76% {opacity:0; transform:translate(var(--sx),var(--sy)) rotate(45deg) scale(.25)}
+  79% {opacity:1}
+  100% {opacity:0; transform:translate(var(--ex),var(--ey)) rotate(135deg) scale(.3)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .yuzu-finish-overlay {display:none}
+}
