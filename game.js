@@ -431,6 +431,7 @@ function solvedBoard() {
 }
 
 function drawBoard() {
+  if (typeof YuzuPuzzleFlip !== 'undefined') YuzuPuzzleFlip.beforeDraw();
     if (typeof YuzuPuzzleFinish !== 'undefined') YuzuPuzzleFinish.reset(boardEl);
   boardEl.style.gridTemplateColumns =
     `repeat(${size}, minmax(0, 1fr))`;
@@ -808,6 +809,9 @@ function selectPicture(i) {
     !isLevelUnlocked(i)
   ) return;
 
+  const oldFace = i !== current && typeof YuzuPuzzleFlip !== 'undefined'
+    ? YuzuPuzzleFlip.capture(boardEl) : null;
+
   current = i;
   galleryPage = Math.floor(current / 9);
 
@@ -818,6 +822,7 @@ function selectPicture(i) {
 
   drawGallery();
   newBoard();
+  if (oldFace) YuzuPuzzleFlip.play(boardEl, oldFace, playWoodPush);
 }
 async function loadPictures() {
   try {
@@ -1010,6 +1015,8 @@ function updatePuzzleBackground() {
   document.querySelectorAll('[data-size]').forEach(btn =>
   btn.addEventListener('click', () => {
     playGallerySelectSound();
+    const oldFace = Number(btn.dataset.size) !== size && typeof YuzuPuzzleFlip !== 'undefined'
+      ? YuzuPuzzleFlip.capture(boardEl) : null;
 
     document.querySelectorAll('[data-size]').forEach(b =>
       b.classList.toggle('active', b === btn)
@@ -1028,6 +1035,7 @@ function updatePuzzleBackground() {
 
     newBoard();
     updatePuzzleBackground();
+    if (oldFace) YuzuPuzzleFlip.play(boardEl, oldFace, playWoodPush);
   })
 );
 function preloadPuzzleBackgrounds() {
@@ -1123,6 +1131,7 @@ previewPlay.onclick = () => {
 // Preview controls
 
 function setPreview(show) {
+  if (show && typeof YuzuPuzzleFlip !== 'undefined') YuzuPuzzleFlip.cancel();
   stopPreviewMusic();
 
   hint = show;
@@ -1556,6 +1565,7 @@ const currentPage =
 
 }
 function openGarden() {
+  if (typeof YuzuPuzzleFlip !== 'undefined') YuzuPuzzleFlip.cancel();
   if (
     gardenOverlay.open ||
     !$('storyIntro').hidden
@@ -4967,6 +4977,7 @@ function applyMainMenuAudio() {
   window.dispatchEvent(new Event('yuzuyu-audio-settings'));
 }
 function pauseForMainMenu() {
+  if (typeof YuzuPuzzleFlip !== 'undefined') YuzuPuzzleFlip.cancel();
   stopTimer();
   if (previewPlayer.hasAttribute('src')) stopPreviewMusic();
   for (const id of ['bgm','shrineBgm','rabbitBgm','forestBgm','dojoBgm','dungeonBgm','bossBgm']) $(id)?.pause();
