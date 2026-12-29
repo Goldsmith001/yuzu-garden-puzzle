@@ -4,7 +4,9 @@ const YuzuGameSFX = (() => {
   const sounds = {
     slash: { file: 'sword-slash.mp3', volume: .65 },
     rise: { file: 'puzzle-rise.mp3', volume: .55 },
-    slam: { file: 'puzzle-slam.mp3', volume: .8 }
+    slam: { file: 'puzzle-slam.mp3', volume: .8 },
+    page: { file: 'journal-page.mp3', volume: .60 },
+    eat: { file: 'food-bite.mp3', volume: .65 }
   };
   const button = document.getElementById('seToggle');
   const dialog = document.getElementById('gardenOverlay');
@@ -18,7 +20,7 @@ const YuzuGameSFX = (() => {
   let context;
   let loading = false;
 
-  // Fetch only three very small files. Missing or blocked audio never blocks gameplay.
+  // Fetch five very small files. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
     incoming[name] = fetch(new URL(sound.file, base))
       .then(response => response.ok ? response.arrayBuffer() : null)
@@ -90,6 +92,61 @@ const YuzuGameSFX = (() => {
   const durability = journal => Array.isArray(journal.weapons)
     ? journal.weapons.reduce((sum, weapon) => sum + count(weapon?.uses), 0) : 0;
 
+  const journal = document.getElementById('gardenJournal');
+  const JOURNAL_KEY = 'yuzuyuGardenJournal';
+  let pageClickHandled = false;
+  const foodClicks = new WeakMap();
+
+  function readJournal() {
+    try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) || 'null'); }
+    catch (_) { return null; }
+  }
+
+  // A food must actually leave inventory and restore health. This excludes
+  // gathering, crafting, gifts, failed heals and HP bought with crystals.
+  const spentOne = (before, after) => Object.keys(before || {}).some(key =>
+    count(before[key]) > 0 && count(after?.[key]) === count(before[key]) - 1
+  );
+  function ateFood(before, after, allowHoney = false) {
+    if (!before || !after) return false;
+    const healed = Number.isSafeInteger(before.playerHP) &&
+      Number.isSafeInteger(after.playerHP) && after.playerHP > before.playerHP;
+    return (healed && (
+      spentOne(before.fruits, after.fruits) ||
+      spentOne(before.cookedMushrooms, after.cookedMushrooms) ||
+      spentOne(before.pondFishing?.counts, after.pondFishing?.counts)
+    )) || (allowHoney && spentOne(before.honey, after.honey));
+  }
+
+  // Capture before the original UI acts. Page-turn sound is immediate;
+  // verify successful inventory consumption in the bubble phase below.
+  document.addEventListener('click', event => {
+    pageClickHandled = false;
+    const target = event.target?.closest?.('button');
+    if (!target || target.disabled || !enabled()) return;
+    if (target.id === 'journalButton' && journal && !journal.open ||
+        journal?.open && (
+          target.id === 'journalClose' ||
+          target.matches('.journal-tab:not(.active)') ||
+          target.closest('#journalCollectionNav, .fish-encyclopedia-nav')
+        )) {
+      pageClickHandled = !!play('page');
+      // Safety reset if another listener stops propagation.
+      setTimeout(() => { pageClickHandled = false; }, 0);
+    }
+    if (journal?.open && target.matches('.inventory-action') &&
+        target.closest('#journalInventory')) {
+      const before = readJournal();
+      if (before) foodClicks.set(event, before);
+    }
+  }, true);
+
+  document.addEventListener('click', event => {
+    pageClickHandled = false;
+    const before = foodClicks.get(event);
+    if (before && ateFood(before, readJournal())) play('eat');
+  });
+
   function wasAttack(url, before, after) {
     const page = url.pathname.split('/').pop();
     const ordinary = { 'battle.html': 1, 'battle2.html': 2, 'battle3.html': 3 };
@@ -133,9 +190,15 @@ const YuzuGameSFX = (() => {
       // Final strikes can navigate immediately to a victory scene.
       if (url.pathname !== current.pathname &&
           !/victory\.html$/.test(current.pathname)) return;
-      if (wasAttack(url, JSON.parse(event.oldValue), JSON.parse(event.newValue))) play('slash');
+      const before = JSON.parse(event.oldValue), after = JSON.parse(event.newValue);
+      if (!before || !after) return;
+      if (wasAttack(url, before, after)) play('slash');
+      else if (/^(battle[2-5]?|finale-battle|dojo)\.html$/.test(url.pathname.split('/').pop()) &&
+          ateFood(before, after, true)) play('eat');
     } catch (_) {}
   });
 
-  return { play };
+  // Optional integration in the existing gallery click helper avoids
+  // playing both the old UI click and the new paper sound together.
+  return { play, isPageTurn: () => pageClickHandled };
 })();
