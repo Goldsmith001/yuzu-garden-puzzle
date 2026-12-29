@@ -31,6 +31,67 @@
   };
   const renderWorkshop = createWorkshop(game, KEY, refresh);
   let ready = false;
+  const giftButton = $('dailyBlacksmithGift');
+  const giftStatus = $('blacksmithGiftStatus');
+  function localDay(date = new Date()) {
+    const pad = n => String(n).padStart(2, '0');
+    return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-');
+  }
+  function giftState(journal, today = localDay()) {
+    if (journal.blacksmithIntroSeen !== true) return 'intro';
+    const last = journal.blacksmithGiftDate;
+    if (typeof last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(last) && last >= today) return 'claimed';
+    if (!Array.isArray(journal.weapons)) return 'unavailable';
+    if (journal.weapons.length >= YuzuItems.inventoryCaps.weapons) return 'full';
+    return 'available';
+  }
+  function refreshGift() {
+    let state = 'unavailable';
+    if (ready) {
+      try { state = giftState(readJournal()); } catch (_) {}
+    }
+    giftButton.disabled = state !== 'available';
+    giftButton.textContent = state === 'claimed' ? '✓ Daily Sword claimed' : '🗡 Daily Sword';
+    giftStatus.textContent = ({
+      intro: 'Finish the introduction to receive your daily gift.',
+      claimed: 'Come back tomorrow for another sword.',
+      full: 'Weapon inventory is full. Make room to claim your gift.',
+      available: 'One free random sword each day.',
+      unavailable: 'Daily gift unavailable.'
+    })[state];
+  }
+  function claimGift() {
+    if (!ready || $('duckStoryDialog').open) return;
+    try {
+      const current = readJournal();
+      const today = localDay();
+      if (giftState(current, today) !== 'available') { refreshGift(); return; }
+      // The same grade distribution used by 4×4 puzzle rewards.
+      const grade = YuzuItems.rollGrade(4);
+      const item = YuzuItems.grades[grade];
+      if (!item) throw new Error('Invalid gift grade');
+      const updated = {
+        ...current,
+        blacksmithGiftDate: today,
+        weapons: [...current.weapons, { grade, uses: item.uses }]
+      };
+      // Persist weapon and daily claim together, before showing the story.
+      localStorage.setItem(KEY, JSON.stringify(updated));
+      refresh();
+      giftStatus.textContent = item.weapon + ' received! Come back tomorrow.';
+      YuzuDuckStoryUI.open({
+        title: 'A Father’s Request',
+        assetPath: 'assets/blacksmith/',
+        scenes: [{ image: 'forge.webp', dialogue: [
+          ['Blacksmith', 'Bring my daughter here every day. I want to check on her.\n\n🗡 ' + item.weapon + ' obtained!']
+        ] }]
+      });
+    } catch (error) {
+      console.error('Blacksmith daily gift:', error);
+      giftStatus.textContent = 'Could not save your gift. Please try again.';
+    }
+  }
+  giftButton.addEventListener('click', claimGift);
   function refresh() {
     try {
       renderWorkshop();
@@ -42,6 +103,7 @@
       console.error('Blacksmith workshop:', error);
     }
     $('repairWeapons').disabled = !ready;
+    refreshGift();
   }
   function completeIntro() {
     try {
@@ -58,6 +120,8 @@
   window.addEventListener('storage', event => {
     if (event.storageArea === localStorage && event.key === KEY) refresh();
   });
+  window.addEventListener('focus', refreshGift);
+  setInterval(refreshGift, 60000);
   refresh();
   if (ready && readJournal().blacksmithIntroSeen !== true) {
     YuzuDuckStoryUI.open(YuzuBlacksmithStory.introduction(playerName()), completeIntro);

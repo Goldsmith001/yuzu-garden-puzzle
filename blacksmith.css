@@ -99,7 +99,10 @@
   box-shadow: 0 12px 30px #0008;
 }
 .forge-page #journal-workshop { padding: 8px; }
-.forge-actions { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.forge-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-bottom: 6px; }
+.forge-actions #dailyBlacksmithGift { background: linear-gradient(#82633e,#4b3525); }
+#blacksmithGiftStatus { margin: 4px 0 8px; font-size: .85rem; text-align: center; color: #e7d0a6; }
+#blacksmithGiftStatus:empty { display: none; }
 .forge-actions button { background: #59382e; }
 .forge-actions button:disabled { opacity: .5; cursor: not-allowed; }
 .forge-page #workshopStatus { margin: 4px 0; }
