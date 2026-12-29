@@ -42,6 +42,7 @@ const YuzuDevilShop = (() => {
     return {
       day, prices, purchases,
       wager: saved?.wager ?? null,
+      wagerStats: normalizeWagerStats(saved?.wagerStats),
       sacrificedHP: Number.isSafeInteger(saved?.sacrificedHP)
         ? Math.max(0, saved.sacrificedHP)
         : 0
@@ -308,6 +309,42 @@ const YuzuDevilShop = (() => {
         : 'Transaction recovery required. Shop unavailable.' };
     }
   }
+  // Lifetime statistics are separate from the daily wager reset.
+  const safeCount = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  function crystalTotal(n) {
+    // Decimal strings keep accumulated turnover exact even when it exceeds
+    // the maximum safe numeric value of the current crystal balance.
+    if (Number.isSafeInteger(n) && n >= 0) return String(n);
+    if (typeof n === 'string' && /^\d{1,40}$/.test(n)) return BigInt(n).toString();
+    return '0';
+  }
+  function normalizeWagerStats(saved) {
+    return {
+      wins: safeCount(saved?.wins),
+      draws: safeCount(saved?.draws),
+      losses: safeCount(saved?.losses),
+      crystalsWon: crystalTotal(saved?.crystalsWon),
+      crystalsLost: crystalTotal(saved?.crystalsLost),
+      lifeForceSpent: safeCount(saved?.lifeForceSpent)
+    };
+  }
+  function getWagerStats(journal) {
+    const stats = normalizeWagerStats(journal?.devilShop?.wagerStats);
+    return {
+      ...stats,
+      spins: Math.min(Number.MAX_SAFE_INTEGER, stats.wins + stats.draws + stats.losses),
+      netCrystals: (BigInt(stats.crystalsWon) - BigInt(stats.crystalsLost)).toString()
+    };
+  }
+  function recordWager(stats, result) {
+    const next = normalizeWagerStats(stats);
+    const key = { win: 'wins', draw: 'draws', lose: 'losses' }[result.outcome];
+    next[key] = Math.min(Number.MAX_SAFE_INTEGER, next[key] + 1);
+    if (result.outcome === 'win') next.crystalsWon = (BigInt(next.crystalsWon) + BigInt(result.amount)).toString();
+    if (result.outcome === 'lose') next.crystalsLost = (BigInt(next.crystalsLost) + BigInt(result.amount)).toString();
+    next.lifeForceSpent = Math.min(Number.MAX_SAFE_INTEGER, next.lifeForceSpent + result.hpCost);
+    return next;
+  }
   // Wager state is independent of the shop's UTC price refresh.
   const WAGER_HP_COST = 25;
   function wagerDay(now = new Date()) {
@@ -319,6 +356,7 @@ const YuzuDevilShop = (() => {
     const rounds = saved?.day === day && Number.isSafeInteger(saved.rounds)
       ? Math.max(0, Math.min(2, saved.rounds)) : 0;
     return { day, rounds, ...healingBalances(journal),
+      stats: getWagerStats(journal),
       odds: typeof YuzuFortune !== "undefined" ? YuzuFortune.slotOdds(journal.fortune) : {win:1/3,draw:1/3,lose:1/3},
       hpCost: rounds === 1 ? WAGER_HP_COST : 0,
       lastResult: saved?.day === day ? saved.lastResult ?? null : null };
@@ -355,7 +393,12 @@ const YuzuDevilShop = (() => {
       const lastResult = { outcome, amount, delta, hpCost: state.hpCost };
       const updated = { ...journal, sacredCrystals: state.sacredCrystals + delta,
         playerHP: state.playerHP - state.hpCost,
-        devilShop: { ...normalize(journal.devilShop), wager: { day: state.day, rounds: state.rounds + 1, lastResult } } };
+        devilShop: {
+          ...normalize(journal.devilShop),
+          wager: { day: state.day, rounds: state.rounds + 1, lastResult },
+          wagerStats: recordWager(journal.devilShop?.wagerStats, lastResult)
+        }
+      };
       localStorage.setItem(JOURNAL_KEY, JSON.stringify(updated));
       return { success: true, ...wagerStatus(updated), lastResult };
     } catch (error) {
@@ -371,7 +414,7 @@ const YuzuDevilShop = (() => {
     loadShop, preparePurchase, recoverTransaction, purchase, getRefreshTime,
     HEALING_PRICE, HEALING_OPTIONS, healingQuote, purchaseHealing,
     TREE_HEALING_OPTIONS, treeHealingQuote, purchaseTreeHealing,
-    WAGER_HP_COST, loadWager, playWager
+    WAGER_HP_COST, loadWager, playWager, getWagerStats
   };
 })();
 // Mount only on the standalone Devil Shop page, without replacing existing UI.
@@ -389,17 +432,59 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   @keyframes dwSpin{from{transform:translateY(-55px);opacity:.5}to{transform:translateY(55px);opacity:.5}}
   .dw-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.dw-controls input{min-width:0;width:150px;padding:8px;color:#fff;background:#211522;border:1px solid #a87b45;border-radius:5px;font:inherit}
   #dwResult{min-height:2em;font-weight:bold} #devilWagerPanel[data-outcome=win] .dw-reel{box-shadow:0 0 14px #e9bd73} #devilWagerPanel[data-outcome=lose] .dw-reel{box-shadow:0 0 12px #a32636} #devilWagerPanel[data-outcome=draw] .dw-reel{box-shadow:0 0 12px #ed813a}
+  #dwStats{margin:12px 0 0;padding:12px 8px;border:1px solid #805d45;border-radius:8px;background:#1a101a}
+  #dwStats h3{margin:0 0 8px;color:#e9bd73;font-size:1rem}
+  #dwStats .dw-record{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  #dwStats .dw-record div{padding:7px 3px;border-radius:6px;background:#35232c;min-width:0}
+  #dwStats .dw-record strong,#dwStats .dw-record span{display:block;overflow-wrap:anywhere}
+  #dwStats .dw-record span{font-size:.77rem;color:#ddc8b6}
+  #dwStats .dw-record strong{font-size:1.15rem;margin-top:3px}
+  #dwWins{color:#bce497} #dwLosses{color:#ef9c9b} #dwDraws{color:#efcf90}
+  #dwNet{font-size:1.08rem;font-weight:bold;margin:10px 0 5px;overflow-wrap:anywhere}
+  #dwNet[data-sign=profit]{color:#bce497} #dwNet[data-sign=loss]{color:#f3a5a2}
+  #dwTotals,#dwLifeForce{font-size:.8rem;margin:4px 0;color:#dcc8b3;overflow-wrap:anywhere}
   @media(prefers-reduced-motion:reduce){.dw-reel.spinning span{animation:none}}
   </style><h2>Devil's Wager</h2><p>“I'm generous, don't you think? Win, lose or draw. Only one outcome leaves you poorer. And for a little of your life force, I'll grant you another chance…”</p>
   <p id="dwBalance"></p><div class="dw-reels" aria-hidden="true"><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div></div>
-  <p>🍋🍋🍋 Win ×2 · 🔥🔥🔥 Draw ×1 · 💀💀💀 Lose ×0<br>Equal odds: 1 in 3 each</p>
-  <p id="dwOdds"></p><div class="dw-controls"><label>Wager <input id="dwAmount" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button id="dwAll" type="button">ALL IN</button></div><button id="dwPlay" type="button">SPIN</button><p id="dwResult" role="status" aria-live="polite"></p>`;
+  <p>🍋🍋🍋 Win ×2 · 🔥🔥🔥 Draw ×1 · 💀💀💀 Lose ×0</p>
+  <p id="dwOdds"></p><div class="dw-controls"><label>Wager <input id="dwAmount" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button id="dwAll" type="button">ALL IN</button></div><button id="dwPlay" type="button">SPIN</button><p id="dwResult" role="status" aria-live="polite"></p>
+  <section id="dwStats" aria-labelledby="dwStatsTitle">
+    <h3 id="dwStatsTitle">Lifetime Wager Record</h3>
+    <div class="dw-record">
+      <div><span>Spins</span><strong id="dwSpins">0</strong></div>
+      <div><span>Wins</span><strong id="dwWins">0</strong></div>
+      <div><span>Draws</span><strong id="dwDraws">0</strong></div>
+      <div><span>Losses</span><strong id="dwLosses">0</strong></div>
+    </div>
+    <p id="dwNet">Break-even · 0 crystals</p>
+    <p id="dwTotals">Won: 0 · Lost: 0 crystals</p>
+    <p id="dwLifeForce">Life force sacrificed: 0 HP</p>
+  </section>`;
   anchor.before(panel);
   const $ = id => panel.querySelector('#'+id), reels = [...panel.querySelectorAll('.dw-reel')];
   const icons = {win:'🍋',draw:'🔥',lose:'💀'}, choices = Object.values(icons);
   let busy = false, state;
   function showResult(r){ if(!r)return; panel.dataset.outcome=r.outcome; reels.forEach(x=>x.firstElementChild.textContent=icons[r.outcome]); $('dwResult').textContent=({win:'You win!',draw:'Draw.',lose:'You lose.'}[r.outcome])+` ${r.delta>0?'+':''}${r.delta.toLocaleString()} crystals${r.hpCost?' · −'+r.hpCost+' HP':''}`; }
-  function refresh(){ if(busy)return; state=YuzuDevilShop.loadWager(); const ok=state.success; if(ok) $('dwOdds').textContent = `Win ${(state.odds.win*100).toFixed(2)}% · Draw ${(state.odds.draw*100).toFixed(2)}% · Lose ${(state.odds.lose*100).toFixed(2)}%`; $('dwBalance').textContent=ok?`Sacred Crystals: ${state.sacredCrystals.toLocaleString()} · Life force: ${state.playerHP} HP` : state.message; const allowed=ok&&state.rounds<2&&state.sacredCrystals>0&&(state.rounds===0||state.playerHP>25); $('dwAmount').disabled=$('dwAll').disabled=$('dwPlay').disabled=!allowed; $('dwPlay').textContent=!ok?'Unavailable':state.rounds===2?'Return tomorrow':state.rounds===1?'Sacrifice 25 HP & SPIN':'SPIN'; if(ok){$('dwAmount').max=state.sacredCrystals; if(state.lastResult)showResult(state.lastResult); else {delete panel.dataset.outcome; reels.forEach(x=>x.firstElementChild.textContent='❔'); $('dwResult').textContent='';}} }
+  function renderStats(stats) {
+    $('dwStats').hidden = !stats;
+    if (!stats) return;
+    $('dwSpins').textContent = stats.spins.toLocaleString('en-US');
+    $('dwWins').textContent = stats.wins.toLocaleString('en-US');
+    $('dwDraws').textContent = stats.draws.toLocaleString('en-US');
+    $('dwLosses').textContent = stats.losses.toLocaleString('en-US');
+    const net = BigInt(stats.netCrystals);
+    const netEl = $('dwNet');
+    netEl.dataset.sign = net > 0n ? 'profit' : net < 0n ? 'loss' : 'even';
+    netEl.textContent = net > 0n
+      ? 'Net profit · +' + net.toLocaleString('en-US') + ' crystals'
+      : net < 0n
+        ? 'Net loss · −' + (-net).toLocaleString('en-US') + ' crystals'
+        : 'Break-even · 0 crystals';
+    $('dwTotals').textContent = 'Won: ' + BigInt(stats.crystalsWon).toLocaleString('en-US') +
+      ' · Lost: ' + BigInt(stats.crystalsLost).toLocaleString('en-US') + ' crystals';
+    $('dwLifeForce').textContent = 'Life force sacrificed: ' + stats.lifeForceSpent.toLocaleString('en-US') + ' HP';
+  }
+  function refresh(){ if(busy)return; state=YuzuDevilShop.loadWager(); const ok=state.success; renderStats(ok ? state.stats : null); if(ok) $('dwOdds').textContent = `Win ${(state.odds.win*100).toFixed(2)}% · Draw ${(state.odds.draw*100).toFixed(2)}% · Lose ${(state.odds.lose*100).toFixed(2)}%`; $('dwBalance').textContent=ok?`Sacred Crystals: ${state.sacredCrystals.toLocaleString()} · Life force: ${state.playerHP} HP` : state.message; const allowed=ok&&state.rounds<2&&state.sacredCrystals>0&&(state.rounds===0||state.playerHP>25); $('dwAmount').disabled=$('dwAll').disabled=$('dwPlay').disabled=!allowed; $('dwPlay').textContent=!ok?'Unavailable':state.rounds===2?'Return tomorrow':state.rounds===1?'Sacrifice 25 HP & SPIN':'SPIN'; if(ok){$('dwAmount').max=state.sacredCrystals; if(state.lastResult)showResult(state.lastResult); else {delete panel.dataset.outcome; reels.forEach(x=>x.firstElementChild.textContent='❔'); $('dwResult').textContent='';}} }
   $('dwAll').onclick=()=>{if(state?.success&&!busy)$('dwAmount').value=state.sacredCrystals;};
   $('dwPlay').onclick=()=>{if(busy)return; const amount=Number($('dwAmount').value); if(!Number.isSafeInteger(amount)||amount<1||amount>state.sacredCrystals){$('dwResult').textContent='Enter a valid wager.';return;} if(!confirm(`Wager ${amount.toLocaleString()} Sacred Crystals?${state.rounds===1?' This also costs 25 HP.':''}\nYou may lose the entire wager.`))return;
     const result=YuzuDevilShop.playWager(amount,state.rounds,state.day); if(!result.success){refresh();$('dwResult').textContent=result.message;return;}
