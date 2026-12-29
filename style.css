@@ -32,7 +32,7 @@ body {
   position: relative;
   width: min(100vw, calc((100dvh - 12px) * 1448 / 1086));
   aspect-ratio: 1448 / 1086;
-  background: url('./assets/3x3 bcg.png') center / contain no-repeat;
+  background: transparent;
   flex: none;
   overflow: hidden;
 }
@@ -422,163 +422,6 @@ body {
   pointer-events: none;
 }
 
-/* Welcome screen */
-.welcome {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(30, 45, 30, 0.88);
-}
-
-.welcome-box {
-  width: min(90%, 380px);
-  padding: 30px 24px;
-  text-align: center;
-  background: #f7edcf;
-  border: 4px solid #9a7046;
-  border-radius: 18px;
-  box-shadow: 0 8px 25px rgba(0,0,0,.35);
-  color: #59442e;
-}
-
-.welcome-box h2 {
-  margin-top: 0;
-}
-
-.welcome-box input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 12px;
-  margin: 12px 0;
-  border: 2px solid #b18b5e;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-.welcome-box button {
-  padding: 12px 20px;
-  border: 0;
-  border-radius: 8px;
-  background: #a56d49;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-/* Leaderboard */
-.leaderboard-panel {
-  position: absolute;
-  z-index: 50;
-  top: 0;
-  left: 50%;
-  width: 42%;
-  transform: translateX(-50%) translateY(0);
-  text-align: center;
-  font-family: 'Trebuchet MS', sans-serif;
-}
-
-#leaderboardToggle {
-  width: 100%;
-  padding: 9px;
-  border: 3px solid #f8dca8;
-  border-top: 0;
-  border-radius: 0 0 14px 14px;
-  background: linear-gradient(#f7d49a, #c8894d);
-  color: #633b25;
-  font-weight: bold;
-  font-size: clamp(11px, 1.2vw, 16px);
-  cursor: pointer;
-  box-shadow: 0 3px 0 #8e542f;
-}
-
-#leaderboardArrow {
-  margin-left: 8px;
-}
-
-#leaderboardContent {
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  background: #f7edcf;
-  border-radius: 0 0 14px 14px;
-  transition: max-height 0.4s ease, opacity 0.3s ease;
-}
-
-.leaderboard-panel.open #leaderboardContent {
-  max-height: 400px;
-  opacity: 1;
-  overflow-y: auto;
-  border: 3px solid #c8894d;
-  border-top: 0;
-}
-
-#leaderboardContent p {
-  margin: 7px;
-  padding: 6px;
-  color: #633c35;
-  border-bottom: 1px solid #d9bd91;
-}
-
-.leaderboard-controls {
-  padding: 10px;
-  color: #633c35;
-}
-/* About popup */
-#aboutButton {
-  position: absolute;
-  right: 3%;
-  bottom: 4%;
-  width: 8%;
-  height: 5%;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  z-index: 20;
-}
-
-.about-backdrop {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: rgba(45, 25, 20, 0.65);
-  z-index: 30;
-  align-items: center;
-  justify-content: center;
-}
-
-.about-backdrop.show {
-  display: flex;
-}
-
-.about-popup {
-  position: relative;
-  width: 45%;
-  padding: 25px;
-  background: #80634D;
-  border: 3px solid #c8894d;
-  border-radius: 14px;
-  text-align: center;
-  color: #633c35;
-}
-
-#aboutClose {
-  position: absolute;
-  top: 5px;
-  right: 10px;
-  border: none;
-  background: none;
-  font-size: 24px;
-  cursor: pointer;
-}
-
-.about-popup h2 {
-  margin-top: 0;
-}
-
 /* Invisible click areas over puzzle-size buttons */
 .sizes .wood-btn {
   background: transparent !important;
@@ -719,16 +562,6 @@ body {
   font-size: clamp(10px, 1vw, 15px);
 }
 
-/* Leaderboard */
-.scene:fullscreen .leaderboard-panel {
-  width: 42%;
-}
-
-.scene:fullscreen #leaderboardToggle {
-  padding: 8px;
-  font-size: clamp(11px, 1.2vw, 17px);
-}
-
 /* Fullscreen toggle button */
 .scene:fullscreen .fullscreen-btn {
   top: 2%;
@@ -740,23 +573,6 @@ body {
   font-size: clamp(16px, 2vw, 28px);
 }
 
-/* About button */
-.scene:fullscreen #aboutButton {
-  right: 2%;
-  bottom: 2%;
-  width: 4%;
-  height: 5%;
-}
-
-/* About popup */
-.scene:fullscreen .about-popup {
-  width: 45%;
-  max-height: 85%;
-  overflow-y: auto;
-  padding: 2%;
-  font-size: clamp(12px, 1vw, 16px);
-}
-
 /* Fullscreen preview */
 .scene:fullscreen .preview {
   max-width: 80vw;
@@ -764,26 +580,6 @@ body {
 }
   /* ANDROID / MOBILE ADJUSTMENTS */
 @media (max-width: 1024px) {
-.leaderboard-panel {
-  width: 35%;
-}
-
-#leaderboardToggle {
-  padding: 3px;
-  font-size: 9px;
-}
-
-#leaderboardContent {
-  font-size: 11px;
-}
-
-.leaderboard-panel.open #leaderboardContent {
-  max-height: 220px;
-}
-
-.leaderboard-controls {
-  padding: 5px;
-}
 .live-stats {
   left: 43.5%;
   width: 23%;
@@ -897,23 +693,6 @@ body {
 .audio-controls button:active {
   background: #8d593b;
 }
-  .audio-controls button:has(#unused) {
-  opacity: 0.5;
-}
-
-/* About popup links */
-.about-popup a {
-  color: var(--yuzu-yellow);
-  text-decoration: underline;
-}
-
-.about-popup a:hover {
-  color: var(--yuzu-green);
-}
-/* Smaller audio buttons on mobile */
-
-
-
 /* =================================
    KOHARU - VISUAL NOVEL INTRO
 ================================= */
@@ -1351,43 +1130,6 @@ body {
   margin: 10px 0 0;
   font-size: 14px;
   font-weight: bold;
-}
-/* About popup — matching Android appearance */
-
-.about-backdrop.show {
-  position: fixed;
-  inset: 0;
-  z-index: 10001;
-}
-
-.about-backdrop.show .about-popup {
-  background: #fff6df;
-  color: #4a2d1f;
-  border: 3px solid #c8894d;
-  border-radius: 14px;
-  max-height: 85dvh;
-  overflow-y: auto;
-  box-sizing: border-box;
-  line-height: 1.5;
-  box-shadow: 0 10px 35px #0006;
-}
-
-.about-popup h2,
-.about-popup h3 {
-  color: #4a2d1f;
-}
-
-.about-popup a {
-  color: #843445;
-  text-decoration: underline;
-}
-
-.about-popup a:hover {
-  color: #b34c61;
-}
-
-#aboutClose {
-  color: #4a2d1f;
 }
 /* Permanent fullscreen button */
 
