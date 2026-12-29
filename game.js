@@ -1508,6 +1508,7 @@ function updateShrineBgm() {
   currentPath.split('/').pop();
 
 const musicPages = {
+  'blacksmith.html': 'garden.html',
   'dungeon2.html': 'dungeon.html',
   'dungeon3.html': 'dungeon.html',
   'dungeon4.html': 'dungeon.html',
@@ -1640,6 +1641,13 @@ window.addEventListener('message', event => {
   ) {
     closeGarden();
   }
+  if (event.origin === window.location.origin &&
+      event.source === gardenFrame.contentWindow &&
+      gardenOverlay.open && event.data?.type === 'blacksmithSFX' &&
+      ['page', 'hammer'].includes(event.data.name) &&
+      gardenFrame.contentWindow.location.pathname.endsWith('/blacksmith.html')) {
+    if (typeof YuzuGameSFX !== 'undefined') YuzuGameSFX.play(event.data.name);
+  }
 });
 
 gardenOverlay.addEventListener('cancel', event => {
@@ -1740,6 +1748,7 @@ guardianTrial: YuzuDojoTrials.normalize(
   ? Math.max(0, Math.min(650, saved.alaricMushroomsFed)) : 0,
 
 knightChapter2Seen: saved.knightChapter2Seen === true,
+  blacksmithIntroSeen: saved.blacksmithIntroSeen === true,
 
   dojoTraining: YuzuDojo.normalize(saved.dojoTraining),
   honeyBattleEffect:
@@ -3824,6 +3833,22 @@ heading.textContent = page.chapter;
     container.appendChild(details);
   }
       
+  if (journalData.blacksmithIntroSeen === true) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'duck-journal-chapter';
+    button.textContent = '✓ The Sacred Forge — An Unexpected Reunion';
+    button.addEventListener('click', () => {
+      const heading = document.querySelector('#duckStoryDialog .duck-story-heading small');
+      const previous = heading.textContent;
+      heading.textContent = YuzuBlacksmithStory.title;
+      if (!YuzuDuckStoryUI.open(YuzuBlacksmithStory.introduction(playerName), () => {
+        heading.textContent = previous;
+      })) heading.textContent = previous;
+    });
+    container.append(button);
+  }
+
   if (journalData.dojoTraining?.firstVictory) {
     const details = document.createElement('details');
     const heading = document.createElement('summary');
@@ -4364,24 +4389,6 @@ function useJournalFruit(rarity) {
   $('journalInventoryStatus').textContent =
     `${grade.weapon} has been discarded.`;
 }
-  // =============================================
-// SACRED WORKSHOP
-// =============================================
-
-const renderWorkshop = createWorkshop(
-  {
-    get journalData() {
-      return journalData;
-    },
-
-    set journalData(value) {
-      journalData = value;
-    }
-  },
-  JOURNAL_KEY,
-  renderJournalInventory
-);
-
 function renderQuestItems() {
   const container = $('journalQuestItems');
 
@@ -4850,7 +4857,6 @@ for (const stack of weaponStacks) {
 
   container.prepend(weaponCapacity);
     renderQuestItems();
-    renderWorkshop();
 }
   (() => {
   const button = document.getElementById('fortuneButton');

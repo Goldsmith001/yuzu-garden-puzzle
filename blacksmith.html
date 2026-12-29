@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Sacred Forge</title>
+  <link rel="stylesheet" href="journal.css">
+  <link rel="stylesheet" href="duck-story.css">
+  <link rel="stylesheet" href="workshop-fusion.css">
+  <link rel="stylesheet" href="blacksmith.css">
+</head>
+<body class="forge-page">
+  <main class="forge-layout">
+    <header class="forge-header">
+      <h1>The Sacred Forge</h1>
+      <a class="forge-button" href="garden.html">Return to Garden</a>
+    </header>
+    <div class="forge-art" aria-label="The village blacksmith in his forge" role="img"></div>
+    <section id="gardenJournal" class="forge-workshop" aria-label="Sacred Workshop">
+      <div class="forge-actions">
+        <button type="button" id="repairWeapons">⚒ Repair Weapons</button>
+      </div>
+      <section id="journal-workshop">
+        <p id="workshopStatus" role="status"></p>
+        <div id="workshopRecipes"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="duckStoryDialog" aria-labelledby="duckStoryTitle">
+    <div class="duck-story-container">
+      <header class="duck-story-header">
+        <div class="duck-story-heading"><small>The Sacred Forge</small><h2 id="duckStoryTitle">An Unexpected Reunion</h2></div>
+        <span id="duckStoryScene"></span>
+      </header>
+      <div class="duck-story-stage">
+        <img id="duckStoryImage" alt="Story illustration">
+        <div class="duck-story-dialogue">
+          <div id="duckStorySpeaker"></div>
+          <p id="duckStoryText"></p>
+          <div class="duck-story-controls">
+            <button type="button" id="duckStorySkip">Skip Story</button>
+            <button type="button" id="duckStoryNext">Next ▸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script src="items.js"></script>
+  <script src="enchantments.js"></script>
+  <script src="pond-fishing.js"></script>
+  <script src="crafting.js"></script>
+  <script src="duck-story.js"></script>
+  <script src="workshop.js"></script>
+  <script src="blacksmith-story.js"></script>
+  <script src="blacksmith.js"></script>
+</body>
+</html>

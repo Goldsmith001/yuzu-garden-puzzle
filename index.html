@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="journal.css?v=workshop3">
 <link rel="stylesheet" href="duck-story.css">
 <link rel="stylesheet" href="pond-event.css">
-<link rel="stylesheet" href="workshop-fusion.css">
 
   <link rel="stylesheet" href="mobile.css">
 <!-- Journal rankings: scoped styles; existing stylesheets remain unchanged. -->
@@ -714,12 +713,6 @@ const supabaseClient = window.supabase?.createClient?.(
     data-journal-tab="inventory" aria-pressed="false">
     Inventory
   </button>
-  <button class="journal-tab"
-        data-journal-tab="workshop"
-        type="button"
-        aria-pressed="false">
-  ⚒️ Workshop
-</button>
 
   <button type="button" class="journal-tab"
           data-journal-tab="rankings" aria-pressed="false">
@@ -949,19 +942,6 @@ const supabaseClient = window.supabase?.createClient?.(
 <div id="journalQuestItems"></div>
 </section>
 
-<!-- Sacred Workshop -->
-
-<section id="journal-workshop"
-         class="journal-page"
-         hidden>
-
-  <h3>⚒️ Sacred Workshop</h3>
-
-  <p id="workshopStatus" role="status"></p>
-
-  <div id="workshopRecipes"></div>
-
-</section>
 <!-- Global rankings -->
 <section id="journal-rankings" class="journal-page" hidden>
   <h3>🏆 Global Leaderboard</h3>
@@ -1006,7 +986,7 @@ const supabaseClient = window.supabase?.createClient?.(
 <script src="dojo-engine.js"></script>
 <script src="dojo-trials.js"></script>
 <script src="forest-engine.js"></script>
-<script src="workshop.js"></script>
+<script src="blacksmith-story.js"></script>
  <script src="finale-config.js"></script>
   <script src="endgame-journal.js"></script>
   <script src="puzzle-finish.js"></script>
