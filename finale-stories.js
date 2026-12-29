@@ -49,11 +49,14 @@ const YuzuFinaleStories = (() => {
       page('Yuzuyu','Indeed. Prepare yourself, {playerName}. Our journey is not over yet.','assets/dungeon6/victory-scene-3.webp')
     ],
     7:[
-      page('Narrator','The Lich King’s staff breaks. Its imprisoned souls rise together, disappearing into the light above.'),
-      page('The Lich King','The darkness... can no longer bind them...'),
-      page('Yuzuyu','You will never command another soul. Let them find the peace they earned.'),
-      page('Koharu','One servant defeated! But I have a feeling the next one will be worse.'),
-      page('Yuzuyu','The Crimson Sovereign controls the living as this king controlled the dead. We must free them too.')
+      page('The Lich King','Impossible... My immortality...','assets/dungeon7/victory-scene-1.webp'),
+      page('Yuzuyu','Even eternity must come to an end.','assets/dungeon7/victory-scene-1.webp'),
+      page('Narrator',"The Lich King's crown crumbles as countless imprisoned souls escape into the golden light.",'assets/dungeon7/victory-scene-2.webp'),
+      page('Koharu',"It's beautiful, Yuzuyu!",'assets/dungeon7/victory-scene-2.webp'),
+      page('Yuzuyu','At last, they can rest in peace.','assets/dungeon7/victory-scene-2.webp'),
+      page('Narrator','Beyond the cathedral, an enormous crimson moon hangs above a sinister castle.','assets/dungeon7/victory-scene-3.webp'),
+      page('Koharu','I have a bad feeling about that place...','assets/dungeon7/victory-scene-3.webp'),
+      page('Yuzuyu','The Crimson Sovereign awaits.\n\nCome, {playerName}. Only two enemies remain.','assets/dungeon7/victory-scene-3.webp')
     ],
     8:[
       page('Narrator','The crimson threads snap, one after another. The Sovereign’s power fades and the red moon grows dim.'),
