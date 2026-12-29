@@ -31,5 +31,35 @@ const YuzuBlacksmithStory = (() => {
       ] }
     ] };
   }
-  return { title, introduction, repair };
+  function debt(name) {
+    return {title:'The Blacksmith’s Debt',assetPath,scenes:[{image:'forge.webp',dialogue:[
+      ['Koharu','Father… why are demons so unpopular around here?'],
+      ['Blacksmith','You’ve been visiting Akuma’s casino, haven’t you, '+(name||'Traveler')+'?'],
+      ['Blacksmith','I used to play there myself. Before I knew it, she had put a charm on me. I couldn’t stop coming back.'],
+      ['Blacksmith','Now I’m in debt. I need your help.'],
+      ['Blacksmith','There is one valuable treasure that could solve all my problems. A Black Pearl. Demons absolutely adore them.'],
+      ['Blacksmith','If you find one while searching the Sacred Depths, please bring it to me.'],
+      ['Koharu','We’ll find one, Father. I promise!']
+    ]}]};
+  }
+  function pearlEnding(name) {
+    name=name||'Traveler';
+    return {title:'A Father’s Wish',assetPath,scenes:[{image:'a-fathers-wish.webp',dialogue:[
+      ['Narrator','You hand the Black Pearl to the blacksmith. He examines it in disbelief.'],
+      ['Blacksmith','A Black Pearl… You actually found one! With this, I can finally settle my debt with that demon. You have my gratitude, '+name+'.'],
+      [name,'Is business suffering because of the evil beneath the Sacred Yuzu Tree?'],
+      ['Blacksmith','That’s part of it. But the truth is, I’m getting old.'],
+      ['Blacksmith','Forging even a single sword takes nearly all my strength these days. One sword a day is all I can manage.'],
+      ['Blacksmith','I suppose I could use a young apprentice again…'],
+      ['Koharu','Father…'],
+      ['Blacksmith','I had one once. A good lad, hardworking and full of ambition.'],
+      ['Blacksmith','He ventured into the Sacred Depths one day. He never came back.'],
+      ['Narrator','The blacksmith lowers his gaze for a moment.'],
+      ['Blacksmith','Listen, '+name+'. Don’t you dare die on me too.'],
+      ['Blacksmith','And above all… take good care of my daughter.'],
+      ['Koharu','Father! You’re embarrassing me again!'],
+      ['Blacksmith','Hahaha! Now get going, you two. I’ve got a sword to finish.']
+    ]}]};
+  }
+  return { title, introduction, repair, debt, pearlEnding };
 })();

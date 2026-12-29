@@ -42,6 +42,7 @@
       if (count > 0 && YuzuGuardianSeals.seals[dungeon]) row('📜 +' + count + ' ' + YuzuGuardianSeals.seals[dungeon].name, '#e9a45e');
     }
     if (r.mirrorFound) row('🪞 Sacred Mirror Fragment discovered!', '#f8e3a5');
+      if (r.blackPearlFound) row('⚫ Black Pearl discovered!', '#d4b8ff');
     const image = $('dungeon4FallenImage');
     image.hidden = true;
     $('dungeon4RewardNote').textContent = 'All rewards have been added to your inventory.';

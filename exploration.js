@@ -95,6 +95,7 @@ function normalizeSearchReward(saved) {
     YuzuItems.normalizeMushrooms(saved.mushrooms);
 
   const mirrorFound = saved.mirrorFound === true;
+  const blackPearlFound = saved.blackPearlFound === true;
   const fallenWeapon = normalizeFallenWeapon(saved.fallenWeapon);
   const seals = YuzuGuardianSeals.normalize(saved.seals);
 
@@ -108,6 +109,7 @@ if (
   mushroomTotal === 0 &&
   sealTotal === 0 &&
   !mirrorFound &&
+  !blackPearlFound &&
   !fallenWeapon
 ) {
   return null;
@@ -117,6 +119,7 @@ return {
   mushrooms,
   seals,
   mirrorFound,
+  blackPearlFound,
   fallenWeapon,
   fallenScene: fallenWeapon ? (saved.fallenScene === 2 ? 2 : 1) : null
 };
@@ -146,6 +149,7 @@ return {
   YuzuGuardianSeals.normalize(saved.sealsEarned),
 
 mirrorFound: saved.mirrorFound === true,
+    blackPearlFound: saved.blackPearlFound === true,
     fallenWeapon: normalizeFallenWeapon(saved.fallenWeapon),
     fallenScene: normalizeFallenWeapon(saved.fallenWeapon) ? (saved.fallenScene === 2 ? 2 : 1) : null,
     crystalsEarned:
@@ -243,6 +247,7 @@ crystalIntroSeen: saved.crystalIntroSeen === true
   mushrooms: search.mushroomsEarned,
   seals: search.sealsEarned,
   mirrorFound: search.mirrorFound,
+  blackPearlFound: search.blackPearlFound,
   fallenWeapon: search.fallenWeapon,
   fallenScene: search.fallenScene
 });
@@ -302,6 +307,14 @@ if (
   journal.sacredMirrorFragment = true;
   search.mirrorFound = true;
 }
+    // A Black Pearl is a unique quest item. No duplicate while owned or after completion.
+    const pearl = journal.devilShop?.blackPearlQuest;
+    if (isBossDefeated(journal,dungeon) && pearl?.started === true &&
+        pearl.completed !== true && pearl.owned !== true &&
+        Math.random() < 0.01) {
+      journal.devilShop = {...journal.devilShop,blackPearlQuest:{started:true,owned:true,completed:false}};
+      search.blackPearlFound = true;
+    }
     // Collect mushrooms during dungeon searches
 
 journal.mushrooms =
@@ -653,6 +666,7 @@ crystalsEarned: 0,
 mushroomsEarned: YuzuItems.normalizeMushrooms(),
   sealsEarned: YuzuGuardianSeals.normalize(),
 mirrorFound: false,
+blackPearlFound: false,
 fallenWeapon: null,
 fallenScene: null
 };

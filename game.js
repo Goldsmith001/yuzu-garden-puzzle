@@ -4596,6 +4596,14 @@ function addItem(icon, name, count, color, description, action = null) {
     'Unlocks an ancient sacred gate.'
   );
 
+  // Unique Black Pearl quest item, held until offered.
+  if (journalData.devilShop?.blackPearlQuest?.started === true &&
+      journalData.devilShop.blackPearlQuest.owned === true &&
+      journalData.devilShop.blackPearlQuest.completed !== true) {
+    addItem('⚫', 'Black Pearl', '×1', '#BA9AE0',
+      'A rare treasure coveted by demons. The blacksmith could use it to settle his debt.');
+  }
+
    // Sacred Guardian Seals
   const guardianSeals =
     YuzuGuardianSeals.normalize(journalData.guardianSeals);

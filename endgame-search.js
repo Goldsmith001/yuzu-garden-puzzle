@@ -35,6 +35,7 @@ const YuzuEndgameSearch = (() => {
         const seal=YuzuGuardianSeals.seals[n];if(count>0&&seal)row('📜 +'+count+' '+seal.name,'#e9a45e');
       }
       if(r.mirrorFound)row('🪞 Sacred Mirror Fragment discovered!','#f8e3a5');
+      if (r.blackPearlFound) row('⚫ Black Pearl discovered!', '#d4b8ff');
       if(r.fallenWeapon&&YuzuItems.grades[r.fallenWeapon]){
         const item=YuzuItems.grades[r.fallenWeapon];
         row('⚔️ '+item.weapon+' · '+item.uses+' uses',item.color);

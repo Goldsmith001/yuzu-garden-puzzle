@@ -23,6 +23,13 @@
       <div>Lifetime Sacrifice: <strong id="shopSacrificedHP">0</strong></div>
       <div>Prices refresh in: <strong id="shopCountdown">--:--:--</strong></div>
     </section>
+    <section id="blackPearlOffer" class="shop-offer" hidden style="margin:12px 0">
+      <div class="shop-item-icon">⚫</div>
+      <div class="shop-item-name">The Black Pearl</div>
+      <p id="blackPearlOfferText" class="shop-item-description"></p>
+      <button id="sellBlackPearl" type="button" hidden>Offer Black Pearl — 5,000 crystals</button>
+      <p id="blackPearlOfferStatus" role="status" aria-live="polite"></p>
+    </section>
     <button id="openPawn" class="pawn-open" type="button">💎 Akuma's Pawnshop</button>
     <dialog id="pawnDialog" aria-labelledby="pawnTitle">
       <header class="pawn-header">
@@ -64,5 +71,7 @@
   <script src="./pond-fishing.js"></script>
   <script src="./devil-pawn.js"></script>
   <script src="./devil-pawn-ui.js"></script>
+  <script src="./black-pearl.js"></script>
+  <script src="./black-pearl-shop.js"></script>
 </body>
 </html>

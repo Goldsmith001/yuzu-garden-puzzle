@@ -92,6 +92,48 @@
     }
   }
   giftButton.addEventListener('click', claimGift);
+  const pearlButton = $('blackPearlQuest');
+  const pearlStatus = $('blackPearlStatus');
+  function refreshPearl() {
+    let q;
+    try {
+      const journal=readJournal();
+      if(ready && journal.blacksmithIntroSeen===true) q=YuzuBlackPearl.status(journal);
+    } catch (_) {}
+    const visible=!!q?.unlocked;
+    pearlButton.hidden=!visible;
+    pearlButton.style.display=visible?'':'none';
+    pearlStatus.hidden=!visible;
+    if(!visible) return;
+    pearlButton.textContent=q.completed?'A Father’s Wish — Replay':q.owned?'Give Black Pearl':q.started?'The Black Pearl':'Talk to the Blacksmith';
+    pearlStatus.textContent=q.completed?'His debt is settled.':q.owned?'You found a Black Pearl. Will you help him?':q.started?'Search a purified dungeon for a Black Pearl (1% per checkpoint).':'He seems troubled. Ask him what happened.';
+  }
+  pearlButton.addEventListener('click',()=>{
+    if(!ready||$('duckStoryDialog').open) return;
+    try {
+      const q=YuzuBlackPearl.status(readJournal());
+      if(!q.unlocked) return;
+      if(q.completed) {YuzuDuckStoryUI.open(YuzuBlacksmithStory.pearlEnding(playerName()));return;}
+      if(!q.started) {
+        YuzuDuckStoryUI.open(YuzuBlacksmithStory.debt(playerName()),()=>{
+          const result=YuzuBlackPearl.commit('start');
+          refresh();
+          if(!result.success) pearlStatus.textContent=result.message;
+        });
+        return;
+      }
+      if(!q.owned) {YuzuDuckStoryUI.open(YuzuBlacksmithStory.debt(playerName()));return;}
+      if(!window.confirm('Give your Black Pearl to the blacksmith? He can finally settle his debt.')) return;
+      const result=YuzuBlackPearl.commit('blacksmith');
+      refresh();
+      if(!result.success) {pearlStatus.textContent=result.message;return;}
+      YuzuDuckStoryUI.open(YuzuBlacksmithStory.pearlEnding(playerName()));
+    } catch(error) {
+      console.error('Black Pearl story:',error);
+      pearlStatus.textContent='Could not open the story. Please try again.';
+    }
+  });
+
   function refresh() {
     try {
       renderWorkshop();
@@ -104,6 +146,7 @@
     }
     $('repairWeapons').disabled = !ready;
     refreshGift();
+    refreshPearl();
   }
   function completeIntro() {
     try {
@@ -120,7 +163,7 @@
   window.addEventListener('storage', event => {
     if (event.storageArea === localStorage && event.key === KEY) refresh();
   });
-  window.addEventListener('focus', refreshGift);
+  window.addEventListener('focus', () => {refreshGift();refreshPearl();});
   setInterval(refreshGift, 60000);
   refresh();
   if (ready && readJournal().blacksmithIntroSeen !== true) {

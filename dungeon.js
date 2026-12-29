@@ -637,6 +637,13 @@ for (const [dungeon, count] of Object.entries(seals)) {
       loot.appendChild(row);
     }
 
+    if (reward.blackPearlFound) {
+      const pearl = document.createElement('div');
+      pearl.className = 'search-loot-row';
+      pearl.textContent = '⚫ Black Pearl discovered! Bring it to the blacksmith or Akuma.';
+      pearl.style.color = '#d4b8ff';
+      loot.appendChild(pearl);
+    }
     loot.hidden = loot.children.length === 0;
   }
 

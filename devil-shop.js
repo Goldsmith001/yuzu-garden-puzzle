@@ -44,6 +44,7 @@ const YuzuDevilShop = (() => {
       wager: saved?.wager ?? null,
       wagerStats: normalizeWagerStats(saved?.wagerStats),
       pawn: saved?.pawn ?? null,
+      blackPearlQuest: saved?.blackPearlQuest ?? null,
       sacrificedHP: Number.isSafeInteger(saved?.sacrificedHP)
         ? Math.max(0, saved.sacrificedHP)
         : 0
