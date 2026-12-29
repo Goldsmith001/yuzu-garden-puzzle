@@ -11,7 +11,9 @@ const YuzuGameSFX = (() => {
     gate: { file: 'dungeon-gate.mp3', volume: .75 },
     hammer: { file: 'workshop-hammer.mp3', volume: .75 },
     tree: { file: 'tree-branches.mp3', volume: .65 },
-    card: { file: 'fortune-card-flip.mp3', volume: .75 }
+    card: { file: 'fortune-card-flip.mp3', volume: .75 },
+    stairs: { file: 'dungeon-stairs.mp3', volume: .75 },
+    spin: { file: 'devil-shop-spin.mp3', volume: .65 }
   };
   const button = document.getElementById('seToggle');
   const dialog = document.getElementById('gardenOverlay');
@@ -25,7 +27,7 @@ const YuzuGameSFX = (() => {
   let context;
   let loading = false;
 
-  // Fetch ten small files. Missing or blocked audio never blocks gameplay.
+  // Fetch twelve small files. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
     incoming[name] = fetch(new URL(sound.file, base))
       .then(response => response.ok ? response.arrayBuffer() : null)
@@ -202,6 +204,70 @@ const YuzuGameSFX = (() => {
     } catch (_) {}
   }
 
+  function dungeonSelection(from, to) {
+    if (from.pathname.split('/').pop() !== 'garden.html') return false;
+    const page = to.pathname.split('/').pop();
+    if (/^dungeon[2-5]?\.html$/.test(page)) return true;
+    const n = Number(to.searchParams.get('boss'));
+    return page === 'finale-dungeon.html' && Number.isInteger(n) && n >= 6 && n <= 9;
+  }
+
+  // The Devil Shop is a second iframe inside the dungeon iframe. Observe
+  // the existing actual reel animation, not wager clicks or results.
+  // Never edit the wager, balance, odds, or the shop's scripts.
+  let detachShop = () => {};
+  function bindDevilShop() {
+    detachShop();
+    detachShop = () => {};
+    try {
+      const doc = frame?.contentDocument;
+      const shopFrame = doc?.getElementById('devilShopFrame');
+      const panel = doc?.getElementById('devilShopPanel');
+      if (!shopFrame || !panel || typeof MutationObserver === 'undefined') return;
+
+      let reelObserver, panelObserver, handle, spinning = false;
+      const visible = () => dialog?.open && !panel.hidden && !panel.inert &&
+        doc.getElementById('toggleDevilShop')?.getAttribute('aria-expanded') !== 'false';
+      const stopSpin = () => {
+        handle?.stop();
+        handle = null;
+      };
+      function attachReels() {
+        reelObserver?.disconnect();
+        reelObserver = null;
+        stopSpin();
+        spinning = false;
+        try {
+          const shopDoc = shopFrame.contentDocument;
+          const reels = shopDoc?.querySelector('#devilWagerPanel .dw-reels');
+          if (!reels) return;
+          const isSpinning = () => !!reels.querySelector('.dw-reel.spinning');
+          spinning = isSpinning(); // loading or reopening never replays old spins
+          reelObserver = new MutationObserver(() => {
+            const active = isSpinning();
+            if (active && !spinning && visible()) handle = play('spin');
+            if (!active || !visible()) stopSpin();
+            spinning = active;
+          });
+          reelObserver.observe(reels, { attributes: true, attributeFilter: ['class'], subtree: true });
+        } catch (_) {}
+      }
+      shopFrame.addEventListener('load', attachReels);
+      attachReels();
+      panelObserver = new MutationObserver(() => { if (!visible()) stopSpin(); });
+      panelObserver.observe(panel, { attributes: true, attributeFilter: ['inert', 'hidden', 'class', 'style'] });
+      const toggle = doc.getElementById('toggleDevilShop');
+      if (toggle) panelObserver.observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
+      detachShop = () => {
+        stopSpin();
+        panelObserver?.disconnect();
+        reelObserver?.disconnect();
+        shopFrame.removeEventListener('load', attachReels);
+      };
+    } catch (_) {}
+  }
+  dialog?.addEventListener('close', () => playing.get('spin')?.stop());
+
   function battleEntrance(from, to) {
     const previousPage = from.pathname.split('/').pop();
     const nextPage = to.pathname.split('/').pop();
@@ -217,13 +283,16 @@ const YuzuGameSFX = (() => {
   // doors. The puzzle-to-garden temple sound remains unchanged.
   let previousRoute = frameRoute();
   bindGardenTree();
+  bindDevilShop();
   frame?.addEventListener('load', () => {
     bindGardenTree();
+    bindDevilShop();
     const from = previousRoute, to = frameRoute();
     previousRoute = to;
     if (!dialog?.open || !from || !to ||
         from.pathname + from.search === to.pathname + to.search) return;
     if (battleEntrance(from, to)) play('gate');
+    else if (dungeonSelection(from, to)) play('stairs');
     else if (to.pathname.split('/').pop() === 'dojo.html') play('door');
   });
 
