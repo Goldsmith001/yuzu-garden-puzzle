@@ -576,6 +576,49 @@ async function playWoodPush() {
 
   noise.start(now);
 }
+// Personal puzzle records — independent best moves and time per puzzle and size.
+function normalizePersonalRecords(saved) {
+  const clean = {};
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return clean;
+
+  for (const [key, record] of Object.entries(saved)) {
+    if (!/^[345]:[^\x00-\x1f]{1,260}\.(?:jpe?g|png|webp)$/i.test(key) ||
+        !record || !Number.isSafeInteger(record.moves) || record.moves < 1 ||
+        !Number.isSafeInteger(record.seconds) || record.seconds < 0) continue;
+    clean[key] = { moves: record.moves, seconds: record.seconds };
+  }
+
+  return clean;
+}
+
+function recordPersonalPuzzleResult(picture, boardSize, moveCount, elapsedSeconds) {
+  const key = `${boardSize}:${picture.name}`;
+  const records = journalData.personalPuzzleRecords ||
+    (journalData.personalPuzzleRecords = {});
+  const previous = records[key];
+  const first = !previous;
+  const newMoves = !first && moveCount < previous.moves;
+  const newTime = !first && elapsedSeconds < previous.seconds;
+  const best = {
+    moves: first ? moveCount : Math.min(moveCount, previous.moves),
+    seconds: first ? elapsedSeconds : Math.min(elapsedSeconds, previous.seconds)
+  };
+  records[key] = best;
+
+  // Copy the completed puzzle and results before the victory animation.
+  // recordJournalCompletion saves the updated journal with the usual rewards.
+  return {
+    picture: { ...picture },
+    size: boardSize,
+    moves: moveCount,
+    seconds: elapsedSeconds,
+    best: { ...best },
+    first,
+    newMoves,
+    newTime
+  };
+}
+
 function moveTile(i) {
   if (hint || solved || !pictures.length) return;
 
@@ -611,20 +654,22 @@ newTile.animate([
 });
 if (solvedBoard()) {
     solved = true;
+    stopTimer();
 
+  const completion = recordPersonalPuzzleResult(
+    pictures[current], size, moves, seconds
+  );
   const restoredHP = restoreTreeHP();
 
 const unlockedNext = unlockNextLevel();
 const rewards = recordJournalCompletion(restoredHP);
 
 if (typeof YuzuPuzzleFinish !== 'undefined') {
-  YuzuPuzzleFinish.play(boardEl, pictures[current].url, size, playWoodPush)
-    .then(() => showCompletionPopup(restoredHP, rewards));
+  YuzuPuzzleFinish.play(boardEl, completion.picture.url, completion.size, playWoodPush)
+    .then(() => showCompletionPopup(restoredHP, rewards, completion));
 } else {
-  showCompletionPopup(restoredHP, rewards);
+  showCompletionPopup(restoredHP, rewards, completion);
 }
-    clearInterval(timer);
-  timer = null;
 $('status').textContent =
   `🌸 Complete! +${restoredHP} HP`;
 
@@ -1250,7 +1295,80 @@ fullscreenObserver.observe(document.body, {
 });
 
 updateFullscreenPosition();
-function showCompletionPopup(restoredHP, rewards = {}) {
+// Compact personal scores, separate from the online leaderboard.
+function formatPersonalPuzzleTime(seconds) {
+  return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' +
+    String(seconds % 60).padStart(2, '0');
+}
+
+function renderPersonalPuzzleResult(result) {
+  let panel = $('completionPersonalStats');
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'completionPersonalStats';
+    panel.setAttribute('aria-label', 'Personal puzzle results');
+    $('completionTitle').insertAdjacentElement('afterend', panel);
+  }
+  panel.replaceChildren();
+  panel.hidden = !result;
+  if (!result) return;
+
+  const heading = document.createElement('div');
+  heading.className = 'completion-stats-heading';
+  heading.textContent = `${result.size} × ${result.size} · Personal results`;
+  panel.appendChild(heading);
+
+  if (result.first || result.newMoves || result.newTime) {
+    const badge = document.createElement('div');
+    badge.className = 'completion-record-banner';
+    badge.textContent = result.first
+      ? '🏆 First personal record!'
+      : '🏆 New personal record!';
+    panel.appendChild(badge);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'completion-stats-grid';
+  const metrics = [
+    {
+      label: 'Moves',
+      value: result.moves.toLocaleString('en-US'),
+      best: result.best.moves.toLocaleString('en-US'),
+      improved: result.newMoves
+    },
+    {
+      label: 'Time',
+      value: formatPersonalPuzzleTime(result.seconds),
+      best: formatPersonalPuzzleTime(result.best.seconds),
+      improved: result.newTime
+    }
+  ];
+  for (const metric of metrics) {
+    const card = document.createElement('div');
+    card.className = 'completion-stat' + (metric.improved ? ' is-record' : '');
+    const label = document.createElement('span');
+    label.className = 'completion-stat-label';
+    label.textContent = metric.label;
+    const value = document.createElement('strong');
+    value.className = 'completion-stat-value';
+    value.textContent = metric.value;
+    const best = document.createElement('span');
+    best.className = 'completion-stat-best';
+    best.textContent = 'Personal best: ' + metric.best;
+    card.append(label, value, best);
+    if (metric.improved) {
+      const improved = document.createElement('span');
+      improved.className = 'completion-stat-record';
+      improved.textContent = 'New best!';
+      card.appendChild(improved);
+    }
+    grid.appendChild(card);
+  }
+  panel.appendChild(grid);
+}
+
+let completionSong = '';
+function showCompletionPopup(restoredHP, rewards = {}, result = null) {
   const fullNotice = $('completionInventoryFull');
 
 const fullItems = rewards.inventoryFull || [];
@@ -1260,14 +1378,17 @@ fullNotice.hidden = fullItems.length === 0;
 fullNotice.textContent = fullItems.length
   ? `Koharu: Our inventory is full! We couldn't carry: ${fullItems.join(', ')}.`
   : '';
-  const picture = pictures[current];
+  const picture = result?.picture || pictures[current];
   const song = puzzleSongs[picture.name];
+  completionSong = song || '';
 const { keyDropped, weapon, fruit, carrot, light } = rewards;
 
 $('completionImage').src = picture.url;
 
 $('completionTitle').textContent =
   labels[picture.name] || 'Beautifully done!';
+
+renderPersonalPuzzleResult(result);
 
 $('completionHP').textContent = `+${restoredHP} HP`;
 
@@ -1347,11 +1468,12 @@ $('completionPlay').style.display =
   song ? 'inline-block' : 'none';
 
 $('completionBackdrop').classList.add('show');
+$('completionBackdrop').querySelector('.completion-popup').scrollTop = 0;
 
 }
 
 $('completionPlay').addEventListener('click', () => {
-  const song = puzzleSongs[pictures[current].name];
+  const song = completionSong;
 
   if (!song) return;
 
@@ -1361,6 +1483,7 @@ $('completionPlay').addEventListener('click', () => {
 });
 
 $('completionClose').addEventListener('click', () => {
+  completionSong = '';
   $('completionPlayer').src = '';
   $('completionPlayer').style.display = 'none';
   $('completionPlay').style.display = 'inline-block';
@@ -1628,6 +1751,7 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 
 return {
   weapons,
+  personalPuzzleRecords: normalizePersonalRecords(saved.personalPuzzleRecords),
   guardianSeals: YuzuGuardianSeals.normalize(
   saved.guardianSeals
 ),
@@ -4932,4 +5056,3 @@ updateTreeHealth();
 loadPictures();
 
 })();
-
