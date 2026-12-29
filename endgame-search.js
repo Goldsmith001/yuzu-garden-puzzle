@@ -40,7 +40,7 @@ const YuzuEndgameSearch = (() => {
         row('⚔️ '+item.weapon+' · '+item.uses+' uses',item.color);
         note.textContent='A fallen adventurer was discovered. Their weapon can still serve our cause.';
         const n=r.fallenScene===2?2:1,base='assets/dungeon/fallen-adventurer/';
-        const paths=[base+n+'.webp',base+'fallen-adventurer-'+n+'.webp',base+'scene-'+n+'.webp'];
+        const paths=[base+(n===2?'pilgrim':'knight')+'.webp',base+n+'.webp',base+'fallen-adventurer-'+n+'.webp',base+'scene-'+n+'.webp'];
         let index=0;
         image.onload=()=>{image.hidden=false;};
         image.onerror=()=>{if(++index<paths.length)image.src=paths[index];else image.hidden=true;};

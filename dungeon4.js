@@ -51,7 +51,8 @@
       $('dungeon4RewardNote').textContent = 'A fallen adventurer was discovered. Their weapon can still serve our cause.';
       // The two existing fallen adventurer images are optional.
       const n = r.fallenScene === 2 ? 2 : 1;
-      const paths = ['assets/dungeon/fallen-adventurer/' + n + '.webp',
+      const paths = ['assets/dungeon/fallen-adventurer/' + (n === 2 ? 'pilgrim' : 'knight') + '.webp',
+        'assets/dungeon/fallen-adventurer/' + n + '.webp',
         'assets/dungeon/fallen-adventurer/fallen-adventurer-' + n + '.webp',
         'assets/dungeon/fallen-adventurer/scene-' + n + '.webp'];
       let i = 0;
