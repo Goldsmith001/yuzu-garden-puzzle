@@ -671,7 +671,7 @@ if (typeof YuzuPuzzleFinish !== 'undefined') {
   showCompletionPopup(restoredHP, rewards, completion);
 }
 $('status').textContent =
-  `🌸 Complete! +${restoredHP} HP` + (rewards.personalGrowth ? ` · +${rewards.personalGrowth} Growth` : '');
+  `🌸 Complete! +${restoredHP} HP`;
 
 $('bgm').pause();
 submitScore();
@@ -1390,9 +1390,7 @@ $('completionTitle').textContent =
 
 renderPersonalPuzzleResult(result);
 
-$('completionHP').textContent = rewards.personalGrowth > 0
-  ? `+${restoredHP} HP · +${rewards.personalGrowth} Tree Growth`
-  : `+${restoredHP} HP`;
+$('completionHP').textContent = `+${restoredHP} HP`;
 
 $('completionKeyReward').hidden = !keyDropped;
 
@@ -1561,8 +1559,7 @@ const musicPages = {
 'evil-yuzuyu-victory.html': 'dungeon.html',
   'finale-dungeon.html': 'dungeon.html',
 'finale-battle.html': 'battle.html',
-'finale-victory.html': 'dungeon.html',
-'personal-garden.html': 'garden.html'
+'finale-victory.html': 'dungeon.html'
 };
 
 const currentPage =
@@ -1821,7 +1818,6 @@ dungeon8Exploration: YuzuExploration.normalize(saved.dungeon8Exploration, 8),
 dungeon9Exploration: YuzuExploration.normalize(saved.dungeon9Exploration, 9),
 dungeon6GateUnlocked: saved.dungeon6GateUnlocked === true,
 finaleBosses: YuzuFinale.normalize(saved.finaleBosses),
-personalGarden: YuzuPersonalGarden.normalize(saved.personalGarden),
 
 evilYuzuyuTurns: Number.isSafeInteger(saved.evilYuzuyuTurns) && saved.evilYuzuyuTurns >= 0
   ? saved.evilYuzuyuTurns
@@ -2098,7 +2094,6 @@ function saveJournal() {
 
 // Record completed puzzles
 function recordJournalCompletion(restoredHP) {
-  const personalGrowth = YuzuPersonalGarden.puzzle(journalData, size, YuzuTree.readHP());
   journalData.puzzles++;
   if (Number.isFinite(restoredHP)) {
     journalData.hp += restoredHP;
@@ -2194,7 +2189,6 @@ function recordJournalCompletion(restoredHP) {
 
   saveJournal();
 
-  rewards.personalGrowth = personalGrowth;
   return rewards;
 }
 
@@ -3891,89 +3885,7 @@ heading.textContent = page.chapter;
 
 // Refresh the journal
 function renderDungeonStats() {
-
-  const container = $('journalDungeonStats');
-
-  if (!container) return;
-
-  const dungeons = [
-    { level: 1, name: 'Gakuro', key: 'bossHP', maxHP: 1000 },
-    { level: 2, name: 'Shigure', key: 'shigureHP', maxHP: 2000 },
-    { level: 3, name: 'Kagari', key: 'kagariHP', maxHP: 3000 }
-  ];
-
-  const treeLevel = YuzuTree.getProgress().level;
-
-  container.innerHTML = dungeons.map(dungeon => {
-
-    const level = dungeon.level;
-
-    const hp = journalData[dungeon.key] ?? dungeon.maxHP;
-
-    const stateKey = level === 1
-      ? 'exploration'
-      : `dungeon${level}Exploration`;
-
-    const state = YuzuExploration.normalize(
-      journalData[stateKey], level
-    );
-
-    const total = YuzuExploration.getTotalTime(level);
-
-    const elapsed = state.startedAt && state.endsAt
-      ? Math.max(0,
-          Math.min(Date.now(), state.endsAt) - state.startedAt
-        )
-      : 0;
-
-    const remaining = Math.max(0, state.remainingMs - elapsed);
-
-    const percentage = Math.floor(
-      Math.max(0, Math.min(100, (1 - remaining / total) * 100))
-    );
-
-    const gateKey = level === 1
-      ? 'dungeonGateUnlocked'
-      : `dungeon${level}GateUnlocked`;
-
-    const status = hp === 0
-      ? '✓ Guardian purified'
-      : treeLevel < level
-        ? '🔒 Undiscovered'
-        : !journalData[gateKey]
-          ? '🔒 Gate sealed'
-          : 'Guardian undefeated';
-
-    return `
-      <div class="dungeon-stat-card">
-
-        <strong>Dungeon ${['I', 'II', 'III'][level - 1]}
-          — ${dungeon.name}</strong>
-
-        <p>${status}</p>
-
-        <small>Exploration: ${percentage}%</small>
-
-        <div class="dungeon-stat-track">
-          <div style="width:${percentage}%"></div>
-        </div>
-
-        <small>Guardian HP: ${hp} / ${dungeon.maxHP}</small>
-
-      </div>
-    `;
-
-  }).join('') + `
-
-    <div class="dungeon-stat-card locked">
-      🔒 Dungeon IV — Undiscovered
-    </div>
-
-    <div class="dungeon-stat-card locked">
-      🔒 Dungeon V — Undiscovered
-    </div>
-
-  `;
+  YuzuEndgameJournal.renderDungeonStats(journalData);
 }
 function updateJournal() {
   renderDungeonStats();
@@ -4696,12 +4608,6 @@ function addItem(icon, name, count, color, description, action = null) {
     `;
 
     container.appendChild(item);
-  }
-
-  if (YuzuPersonalGarden.unlocked(journalData) &&
-      !YuzuPersonalGarden.normalize(journalData.personalGarden).planted) {
-    addItem('🌱', 'Sacred Yuzu Seed', '★', '#A8D28B',
-      'A gift from Yuzuyu. Plant it in your own sacred garden.');
   }
 
   // Sacred Key
