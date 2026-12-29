@@ -79,7 +79,16 @@ const labels = {
   '078.webp': 'Summer Lanterns',
   '079.webp': 'Mountain Clouds',
   '080.webp': 'Yuzu Apothecary',
-  '081.webp': 'Weather Station'
+  '081.webp': 'Weather Station',
+  '082.webp': 'Rainy Bookshop',
+'083.webp': 'Jousting Arena',
+'084.webp': 'Canopy Village',
+'085.webp': 'Pearl Palace',
+'086.webp': 'Lunar Greenhouse',
+'087.webp': 'Silent Cinema',
+'088.webp': 'Starlit Bazaar',
+'089.webp': 'Cloudside Tea',
+'090.webp': 'Automaton Garden'
 };
 
 const puzzleSongs = {
