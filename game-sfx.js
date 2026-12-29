@@ -8,7 +8,8 @@ const YuzuGameSFX = (() => {
     page: { file: 'journal-page.mp3', volume: .60 },
     eat: { file: 'food-bite.mp3', volume: .65 },
     door: { file: 'japanese-door.mp3', volume: .65 },
-    gate: { file: 'dungeon-gate.mp3', volume: .75 }
+    gate: { file: 'dungeon-gate.mp3', volume: .75 },
+    hammer: { file: 'workshop-hammer.mp3', volume: .75 }
   };
   const button = document.getElementById('seToggle');
   const dialog = document.getElementById('gardenOverlay');
@@ -22,7 +23,7 @@ const YuzuGameSFX = (() => {
   let context;
   let loading = false;
 
-  // Fetch seven small files. Missing or blocked audio never blocks gameplay.
+  // Fetch eight small files. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
     incoming[name] = fetch(new URL(sound.file, base))
       .then(response => response.ok ? response.arrayBuffer() : null)
@@ -130,7 +131,6 @@ const YuzuGameSFX = (() => {
         journal?.open && (
           target.id === 'journalClose' ||
           target.matches('.journal-tab:not(.active)') ||
-          target.matches('.workshop-switcher button:not([aria-pressed="true"])') ||
           target.closest('#journalCollectionNav, .fish-encyclopedia-nav')
         )) {
       pageClickHandled = !!play('page');

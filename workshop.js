@@ -10,6 +10,12 @@ function createWorkshop(
 
   const $ = id => document.getElementById(id);
 
+  // The workshop owns its navigation and success events. Trigger directly
+  // instead of relying on the journal's delegated page-click observer.
+  function workshopSound(name) {
+    if (typeof YuzuGameSFX !== 'undefined') YuzuGameSFX.play(name);
+  }
+
   // =============================================
   // SACRED WORKSHOP
   // =============================================
@@ -46,6 +52,7 @@ function craftWorkshopRecipe(recipeId) {
     return;
   }
 
+  workshopSound('hammer');
   renderJournalInventory();
 
   status.textContent = result.message;
@@ -263,6 +270,7 @@ function craftWorkshopRecipe(recipeId) {
           return;
         }
         lastFusionReward = result.reward;
+        workshopSound('hammer');
         renderJournalInventory();
         $('workshopStatus').textContent = result.message;
       });
@@ -377,6 +385,7 @@ function craftWorkshopRecipe(recipeId) {
         details.textContent = 'Could not save. No ingredient was consumed.';
         return;
       }
+      workshopSound('hammer');
       renderJournalInventory();
       $('workshopStatus').textContent = result.message;
       const currentDetails = $('workshopRecipes').querySelector('.enchantment-panel .fusion-status');
@@ -423,6 +432,7 @@ function renderWorkshop() {
   container.append(switcher, recipesView, fusionView, enchantView);
 
   function switchWorkshopView(view, scroll = false) {
+    if (scroll && view !== workshopView) workshopSound('page');
     workshopView = view;
     const entries = [
       ['recipes', recipesView, recipesButton],
