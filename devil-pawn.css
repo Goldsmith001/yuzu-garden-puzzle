@@ -1,0 +1,35 @@
+.pawn-open {
+  display:block; width:100%; margin:12px 0; padding:12px;
+  color:#ffe1a3; background:linear-gradient(180deg,#66373b,#351a20);
+  border:1px solid #9a7751; border-radius:8px; font-weight:bold;
+}
+#pawnDialog {
+  box-sizing:border-box; width:min(660px,94%); max-height:92vh; max-height:92dvh;
+  background:#28151b; color:#f4dfbb; border:1px solid #b68b53;
+  border-radius:12px; padding:16px; overflow:hidden; font:inherit;
+}
+#pawnDialog[open] {display:flex; flex-direction:column; gap:10px;}
+#pawnDialog::backdrop {background:rgba(13,5,10,.78);}
+.pawn-header {display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.pawn-header h2 {margin:0; color:#f4d18c; font-size:clamp(17px,3vw,24px);}
+#pawnDialog .pawn-header button {width:auto; padding:6px 12px;}
+.pawn-quote {margin:0; color:#dbc3b1; font-style:italic; font-size:14px;}
+#pawnBalance {color:#b4e2f5; font-size:16px;}
+.pawn-tabs {display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+#pawnDialog button {border:1px solid #886951; border-radius:6px; background:#4d2630; color:#efd9b6; padding:8px; font:inherit; cursor:pointer;}
+#pawnDialog button[aria-pressed="true"] {background:#7d5036;color:#ffedc5;border-color:#e4b575;}
+#pawnDialog button:disabled {opacity:.55;cursor:not-allowed;}
+.pawn-filter {display:flex; align-items:center; gap:10px; font-size:14px;}
+#pawnDialog select,#pawnDialog input {background:#35232b;color:#f4dfbb;border:1px solid #8a6957;border-radius:5px;padding:7px;font:inherit;min-width:0;}
+.pawn-list {display:grid; gap:6px; min-height:0; overflow:auto; overscroll-behavior:contain; padding:1px 5px 1px 0;}
+.pawn-item {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); align-items:center; gap:8px; background:#342027; border:1px solid #65474a; border-radius:7px; padding:9px;}
+.pawn-info {display:grid; gap:4px; min-width:0; overflow-wrap:anywhere;}
+.pawn-info small {color:#d7c2b5; font-size:12px;}
+.pawn-info .pawn-price {color:#a7d8f6;}
+.pawn-controls {display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:flex-end;}
+.pawn-controls input {width:64px; box-sizing:border-box;}
+.pawn-controls button {min-width:100px;}
+#pawnStatus {margin:0; min-height:1em; color:#f0c98e; font-size:13px;}
+.pawn-empty {padding:10px; color:#d5bba2;}
+@media (max-width:420px) {#pawnDialog {padding:10px;gap:7px;} .pawn-item {grid-template-columns:1fr;} .pawn-controls {justify-content:flex-start;}}
+@media (max-height:420px) {#pawnDialog {padding:8px;gap:5px;} .pawn-quote {display:none;} .pawn-header h2 {font-size:17px;} #pawnDialog button {padding:5px 8px;}}
