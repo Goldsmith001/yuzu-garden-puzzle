@@ -64,6 +64,7 @@ const YuzuGameSFX = (() => {
   }
 
   function play(name) {
+    if (typeof YuzuMainMenu !== 'undefined' && YuzuMainMenu.isOpen()) return null;
     if (name === 'water' || !enabled() || context?.state !== 'running' || !buffers[name]) return null;
     // If the older Workshop uses delegated navigation and the newer
     // Workshop also calls play directly, reuse this click's paper sound.
@@ -76,7 +77,7 @@ const YuzuGameSFX = (() => {
       const source = context.createBufferSource();
       const gain = context.createGain();
       source.buffer = buffers[name];
-      gain.gain.value = sounds[name].volume;
+      gain.gain.value = typeof YuzuMainMenu !== 'undefined' ? YuzuMainMenu.effectsGain(sounds[name].volume) : sounds[name].volume;
       source.connect(gain); gain.connect(context.destination);
       let stopped = false;
       const handle = { stop() {
@@ -97,7 +98,7 @@ const YuzuGameSFX = (() => {
   // Only the Restored Pond replaces its background music. Keep the
   // ambience separate from the effects toggle and use the music toggle.
   function atPond() {
-    return !!dialog?.open && frameRoute()?.pathname.split('/').pop() === 'pond.html';
+    return !!dialog?.open && !(typeof YuzuMainMenu !== 'undefined' && YuzuMainMenu.isOpen()) && frameRoute()?.pathname.split('/').pop() === 'pond.html';
   }
 
   function stopWater() {
@@ -126,7 +127,7 @@ const YuzuGameSFX = (() => {
       const gain = context.createGain();
       source.buffer = buffers.water;
       source.loop = true;
-      gain.gain.value = sounds.water.volume;
+      gain.gain.value = typeof YuzuMainMenu !== 'undefined' ? YuzuMainMenu.musicGain(sounds.water.volume) : sounds.water.volume;
       source.connect(gain); gain.connect(context.destination);
       source.onended = () => {
         source.disconnect(); gain.disconnect();
@@ -156,6 +157,13 @@ const YuzuGameSFX = (() => {
   document.addEventListener('keydown', unlock, { capture: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopAll(); cancelShopSounds(); }
+    syncWater();
+  });
+
+  window.addEventListener('yuzuyu-audio-settings', () => {
+    if (!enabled() || (typeof YuzuMainMenu !== 'undefined' && YuzuMainMenu.isOpen())) stopAll();
+    // Restart water only when its music settings or the menu state change.
+    if (waterSource && (!atPond() || !musicEnabled())) stopWater();
     syncWater();
   });
 

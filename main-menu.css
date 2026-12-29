@@ -1,0 +1,40 @@
+/* Full-screen menu, existing original prologue artwork used for now. */
+#yuzuMainMenu {
+  box-sizing:border-box; position:fixed; inset:0; width:100%; height:100%;
+  max-width:none; max-height:none; margin:0; padding:clamp(12px,3vw,40px);
+  border:0; color:#f8ecd5; overflow:auto;
+  background:linear-gradient(90deg,rgba(28,22,18,.2),rgba(22,16,12,.84)),url('assets/intro/prologue-1.webp') center/cover no-repeat,#33291e;
+}
+#yuzuMainMenu[open]{display:flex;align-items:safe center;justify-content:flex-end}
+#yuzuMainMenu::backdrop{background:#1d170f}
+#yuzuMainMenu .yuzu-menu-panel {
+  width:min(100%,410px); margin:auto clamp(0px,5vw,95px) auto auto;
+  border:2px solid #d5ab6f;border-radius:22px;padding:clamp(18px,3vw,30px);
+  background:linear-gradient(150deg,#35271fee,#211b17f5);box-shadow:0 12px 50px #100a07aa;
+  font:500 16px/1.35 Georgia,serif;text-align:left;
+}
+#yuzuMainMenu header{text-align:center;margin-bottom:18px}
+#yuzuMainMenu h1{font-size:clamp(26px,4vw,36px);line-height:1.04;color:#ffdea4;margin:0}
+#yuzuMainMenu header p{color:#d3d9b2;margin:7px 0 0;font-size:21px}
+#yuzuMainMenu .yuzu-menu-actions{display:grid;gap:9px}
+#yuzuMainMenu button,#yuzuMainMenu select,#yuzuMainMenu input[type=text],#menuNickname{
+  box-sizing:border-box;width:100%;font:inherit;border:1px solid #c4975e;border-radius:9px;
+  padding:10px 12px;background:#564030;color:#ffefd6;min-height:42px
+}
+#yuzuMainMenu button{cursor:pointer;font-weight:bold}
+#yuzuMainMenu button:hover,#yuzuMainMenu button:focus-visible{background:#795c3d;outline:2px solid #f3d9a1}
+#yuzuMainMenu .menu-primary{background:linear-gradient(#e9bc78,#bd8246);color:#322215;font-size:19px}
+#yuzuMainMenu .menu-save-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#yuzuMainMenu #menuSettingsPanel:not([hidden]){display:grid;gap:8px;padding:12px;border:1px solid #8e6e4a;border-radius:10px;background:#211a15}
+#yuzuMainMenu #menuSettingsPanel label{display:flex;justify-content:space-between}
+#yuzuMainMenu input[type=range]{width:100%;accent-color:#e4b979}
+#yuzuMainMenu #menuStatus{margin:0;color:#e3c991;min-height:1em;font-size:14px;overflow-wrap:anywhere}
+#yuzuMainMenu [hidden]{display:none!important}
+#mainMenuButton{cursor:pointer}
+#mainMenuButton.menu-floating{position:absolute;top:10px;left:10px;z-index:10000;width:42px;height:42px;background:#b98048;color:white;border:2px solid #efcc89;border-radius:9px;font-size:23px}
+html[data-yuzu-display="original"] .scene {width:min(100vw,calc(100dvh * 16 / 9));height:min(100dvh,calc(100vw * 9 / 16));margin:auto}
+@media(max-width:650px){#yuzuMainMenu[open]{justify-content:center}#yuzuMainMenu .yuzu-menu-panel{margin:auto;background:#292019ed}#yuzuMainMenu{background-position:30% center}}
+#yuzuMainMenu #menuCredits{color:#d8bf98;font-size:14px}
+#yuzuMainMenu #menuCredits summary{cursor:pointer;text-align:center;padding:5px}
+#yuzuMainMenu #menuCredits a{color:#ffe0a5}
+#yuzuMainMenu #menuCredits p{margin:5px 0}

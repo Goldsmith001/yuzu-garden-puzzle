@@ -10,6 +10,8 @@ const gallerySelectSound = new Audio('./sounds/gallery-click.mp3');
 gallerySelectSound.volume = 0.35;
 
 function playGallerySelectSound() {
+  if (!soundEffectsEnabled) return;
+  gallerySelectSound.volume = YuzuMainMenu.effectsGain(0.35);
     if (!soundEffectsEnabled ||
       (typeof YuzuGameSFX !== 'undefined' &&
        YuzuGameSFX.isPageTurn?.())) return;
@@ -20,7 +22,7 @@ function playGallerySelectSound() {
   if (!soundEffectsEnabled) return;
 
   const sound = $('templeSound');
-  sound.volume = 0.5;
+  sound.volume = YuzuMainMenu.effectsGain(0.5);
   sound.currentTime = 0;
 
   sound.play().catch(error => {
@@ -52,8 +54,8 @@ let started = false;
 let solved = true;
 let timer = null;
 let hint = false;
-let playerName = '';
-let bgmEnabled = true;
+let playerName = YuzuMainMenu.nickname();
+let bgmEnabled = YuzuMainMenu.musicEnabled();
   // Sacred Yuzu Tree - HP restoration
 
 // Sacred Yuzu Tree restoration
@@ -145,7 +147,7 @@ function updateLevelNavigation() {
   $('previous').disabled = !multiplePages;
   $('next').disabled = !multiplePages;
 }
-let soundEffectsEnabled = true;
+let soundEffectsEnabled = YuzuMainMenu.effectsEnabled();
  
 const welcomeEl = $('welcome');
 const playerNameInput = $('playerName');
@@ -280,7 +282,7 @@ const storyIntroHome = $('storyIntro').parentElement;
 const prologueBgm = new Audio('./sounds/prologue.mp3');
 
 prologueBgm.loop = true;
-prologueBgm.volume = 0.25;
+prologueBgm.volume = YuzuMainMenu.musicGain(0.25);
 prologueBgm.preload = 'none';
 
 // Original introduction
@@ -321,7 +323,7 @@ function startShrineStory() {
   $('storyIntro').hidden = false;
 
   const music = $('shrineBgm');
-  music.volume = 0.25;
+  music.volume = YuzuMainMenu.musicGain(0.25);
 
   if (bgmEnabled) {
     music.play().catch(() => {});
@@ -382,8 +384,9 @@ function finishStoryIntro() {
     return;
   }
 
+  try { YuzuMainMenu.markPrologue(); } catch (error) { console.warn('Could not remember prologue:',error); }
   const bgm = $('bgm');
-  bgm.volume = 0.25;
+  bgm.volume = YuzuMainMenu.musicGain(0.25);
 
   if (bgmEnabled) {
     bgm.play().catch(() => {});
@@ -422,6 +425,7 @@ function resetStats() {
 }
 
 function startTimer() {
+  if (YuzuMainMenu.isOpen()) return;
   if (!started) {
     started = true;
   }
@@ -520,6 +524,7 @@ function drawBoard() {
 }
 
 let woodAudioContext = null;
+let woodMaster = null;
 
 async function playWoodPush() {
   if (!soundEffectsEnabled) return;
@@ -532,6 +537,8 @@ async function playWoodPush() {
 
   const ctx = woodAudioContext;
   if (ctx.state === 'suspended') await ctx.resume();
+  if (!woodMaster) { woodMaster = ctx.createGain(); woodMaster.connect(ctx.destination); }
+  woodMaster.gain.value = YuzuMainMenu.effectsGain(1);
 
   const now = ctx.currentTime;
 
@@ -547,7 +554,7 @@ async function playWoodPush() {
   thunkGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
 
   thunk.connect(thunkGain);
-  thunkGain.connect(ctx.destination);
+  thunkGain.connect(woodMaster);
 
   thunk.start(now);
   thunk.stop(now + 0.17);
@@ -575,7 +582,7 @@ async function playWoodPush() {
 
   noise.connect(filter);
   filter.connect(scrapeGain);
-  scrapeGain.connect(ctx.destination);
+  scrapeGain.connect(woodMaster);
 
   noise.start(now);
 }
@@ -691,6 +698,8 @@ async function playShuffleRattle() {
 
   const ctx = woodAudioContext;
   if (ctx.state === 'suspended') await ctx.resume();
+  if (!woodMaster) { woodMaster = ctx.createGain(); woodMaster.connect(ctx.destination); }
+  woodMaster.gain.value = YuzuMainMenu.effectsGain(1);
 
   const now = ctx.currentTime;
 
@@ -708,7 +717,7 @@ async function playShuffleRattle() {
     gain.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(woodMaster);
 
     osc.start(start);
     osc.stop(start + 0.08);
@@ -1185,7 +1194,7 @@ function setPreview(show) {
     show ? 'block' : 'none';
 }
 document.addEventListener('keydown', e => {
-  if ($('gardenOverlay').open) return;
+  if (YuzuMainMenu.isOpen() || $('gardenOverlay').open) return;
   if (e.target.matches('input, textarea')) return;
 
   if (e.key.toLowerCase() === 'h' && pictures.length) {
@@ -1494,7 +1503,9 @@ $('completionClose').addEventListener('click', () => {
     checkDuckStoryUnlocks();
 });
 $('bgmToggle').addEventListener('click', () => {
-  bgmEnabled = !bgmEnabled;
+  YuzuMainMenu.toggleMusic();
+  bgmEnabled = YuzuMainMenu.musicEnabled();
+  applyMainMenuAudio();
   if (
   !$('storyIntro').hidden &&
   activeStoryPages === storyPages
@@ -1520,7 +1531,9 @@ $('bgmToggle').addEventListener('click', () => {
   }
 });
   $('seToggle').addEventListener('click', () => {
-  soundEffectsEnabled = !soundEffectsEnabled;
+  YuzuMainMenu.toggleEffects();
+  soundEffectsEnabled = YuzuMainMenu.effectsEnabled();
+  applyMainMenuAudio();
 
   $('seToggle').textContent =
     soundEffectsEnabled ? '🔊' : '🔇';
@@ -1574,10 +1587,11 @@ const currentPage =
 
     if (!music) continue;
 
-    music.volume = 0.25;
+    music.volume = YuzuMainMenu.musicGain(0.25);
 
     if (
       !gardenOverlay.open ||
+      YuzuMainMenu.isOpen() ||
       !bgmEnabled ||
       page !== currentPage
     ) {
@@ -1589,7 +1603,7 @@ const currentPage =
 
   const activeMusic = tracks[currentPage];
 
-  if (gardenOverlay.open && bgmEnabled && activeMusic) {
+  if (gardenOverlay.open && !YuzuMainMenu.isOpen() && bgmEnabled && activeMusic) {
     activeMusic.play().catch(() => {});
   }
 
@@ -3993,7 +4007,8 @@ $('exportSave').addEventListener('click', () => {
       version: 1,
       exportedAt: new Date().toISOString(),
 
-      playerName: playerName,
+      playerName: playerName || YuzuMainMenu.nickname(),
+      prologueSeen: YuzuMainMenu.prologueSeen() || journalData.puzzles > 0 || journalData.shrineIntroSeen === true,
       treeHP: YuzuTree.readHP(),
       levelProgress: levelProgress,
       journal: journalData
@@ -4116,7 +4131,8 @@ $('importSaveFile').addEventListener('change', async event => {
     const keys = [
       'yuzuyuTreeHP',
       LEVEL_PROGRESS_KEY,
-      JOURNAL_KEY
+      JOURNAL_KEY,
+      YuzuMainMenu.PROFILE_KEY
     ];
 
     const previous = keys.map(key =>
@@ -4253,6 +4269,7 @@ milestones: {
         JOURNAL_KEY,
         JSON.stringify(restoredJournal)
       );
+      YuzuMainMenu.importProfile(save);
 
     } catch (error) {
       // Restore existing data if importing fails
@@ -4971,8 +4988,54 @@ for (const stack of weaponStacks) {
     timer = null;
   });
 })();
-// Start the game
-
+// Start the game with the main menu.
+function applyMainMenuAudio() {
+  bgmEnabled = YuzuMainMenu.musicEnabled();
+  soundEffectsEnabled = YuzuMainMenu.effectsEnabled();
+  $('bgmToggle').textContent = bgmEnabled ? '♫' : '♪';
+  $('seToggle').textContent = soundEffectsEnabled ? '🔊' : '🔇';
+  for (const id of ['bgm','shrineBgm','rabbitBgm','forestBgm','dojoBgm','dungeonBgm','bossBgm']) {
+    const track = $(id);
+    if (track) track.volume = YuzuMainMenu.musicGain(.25);
+  }
+  prologueBgm.volume = YuzuMainMenu.musicGain(.25);
+  gallerySelectSound.volume = YuzuMainMenu.effectsGain(.35);
+  $('templeSound').volume = YuzuMainMenu.effectsGain(.5);
+  if (woodMaster) woodMaster.gain.value = YuzuMainMenu.effectsGain(1);
+  window.dispatchEvent(new Event('yuzuyu-audio-settings'));
+}
+function pauseForMainMenu() {
+  stopTimer();
+  if (previewPlayer.hasAttribute('src')) stopPreviewMusic();
+  for (const id of ['bgm','shrineBgm','rabbitBgm','forestBgm','dojoBgm','dungeonBgm','bossBgm']) $(id)?.pause();
+  prologueBgm.pause();
+  const player = $('journalPlayer');
+  if (player && !player.hidden) { player.removeAttribute('src'); player.hidden=true; }
+  journalSongActive=false; journalResumeBgm=false;
+}
+function resumeFromMainMenu() {
+  applyMainMenuAudio();
+  if (gardenOverlay.open) updateShrineBgm();
+  else if (bgmEnabled) $('bgm').play().catch(()=>{});
+  if (started && !solved && !document.hidden && !gardenOverlay.open && !$('gardenJournal').open) startTimer();
+  checkDuckStoryUnlocks();
+}
+YuzuMainMenu.mount({
+  ready: () => pictures.length > 0,
+  hasLegacyProgress: () => journalData.puzzles > 0 || journalData.shrineIntroSeen === true ||
+    YuzuTree.readHP() > 0 || journalData.chapters.length > 0,
+  canOpen: () => $('storyIntro').hidden && !$('completionBackdrop').classList.contains('show') && !boardEl.classList.contains('yuzu-finish-animating'),
+  onName: name => { playerName=name; if ($('gardenJournal').open) $('journalTitle').textContent=name+"'s Garden Journal"; },
+  onOpen: pauseForMainMenu,
+  onResume: resumeFromMainMenu,
+  onSettings: applyMainMenuAudio,
+  onStart: (name,skip) => {
+    playerName=name;
+    applyMainMenuAudio();
+    if (skip) { try{YuzuMainMenu.markPrologue();}catch(_){} resumeFromMainMenu(); }
+    else startStoryIntro();
+  }
+});
 updateTreeHealth();
 loadPictures();
 
