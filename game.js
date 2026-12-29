@@ -467,6 +467,7 @@ function solvedBoard() {
 }
 
 function drawBoard() {
+    if (typeof YuzuPuzzleFinish !== 'undefined') YuzuPuzzleFinish.reset(boardEl);
   boardEl.style.gridTemplateColumns =
     `repeat(${size}, minmax(0, 1fr))`;
   boardEl.style.gridTemplateRows =
