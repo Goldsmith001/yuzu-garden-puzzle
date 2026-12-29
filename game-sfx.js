@@ -6,7 +6,9 @@ const YuzuGameSFX = (() => {
     rise: { file: 'puzzle-rise.mp3', volume: .55 },
     slam: { file: 'puzzle-slam.mp3', volume: .8 },
     page: { file: 'journal-page.mp3', volume: .60 },
-    eat: { file: 'food-bite.mp3', volume: .65 }
+    eat: { file: 'food-bite.mp3', volume: .65 },
+    door: { file: 'japanese-door.mp3', volume: .65 },
+    gate: { file: 'dungeon-gate.mp3', volume: .75 }
   };
   const button = document.getElementById('seToggle');
   const dialog = document.getElementById('gardenOverlay');
@@ -20,7 +22,7 @@ const YuzuGameSFX = (() => {
   let context;
   let loading = false;
 
-  // Fetch five very small files. Missing or blocked audio never blocks gameplay.
+  // Fetch seven small files. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
     incoming[name] = fetch(new URL(sound.file, base))
       .then(response => response.ok ? response.arrayBuffer() : null)
@@ -148,6 +150,48 @@ const YuzuGameSFX = (() => {
     if (before && ateFood(before, readJournal())) play('eat');
   });
 
+  function frameRoute() {
+    try {
+      const url = new URL(frame.contentWindow.location.href);
+      return new URL('.', url).href === new URL('.', document.baseURI).href
+        ? url : null;
+    } catch (_) { return null; }
+  }
+
+  function battleEntrance(from, to) {
+    const previousPage = from.pathname.split('/').pop();
+    const nextPage = to.pathname.split('/').pop();
+    const match = /^(dungeon)([2-5]?)\.html$/.exec(previousPage);
+    if (match) return nextPage === 'battle' + match[2] + '.html';
+    if (previousPage !== 'finale-dungeon.html' || nextPage !== 'finale-battle.html') return false;
+    const boss = Number(from.searchParams.get('boss'));
+    return Number.isInteger(boss) && boss >= 6 && boss <= 9 &&
+      Number(to.searchParams.get('boss')) === boss;
+  }
+
+  // Observe real, completed iframe navigation, never mouse clicks on locked
+  // doors. The puzzle-to-garden temple sound remains unchanged.
+  let previousRoute = frameRoute();
+  frame?.addEventListener('load', () => {
+    const from = previousRoute, to = frameRoute();
+    previousRoute = to;
+    if (!dialog?.open || !from || !to ||
+        from.pathname + from.search === to.pathname + to.search) return;
+    if (battleEntrance(from, to)) play('gate');
+    else if (to.pathname.split('/').pop() === 'dojo.html') play('door');
+  });
+
+  function openedGate(url, before, after) {
+    // The first five chambers use actual Sacred Keys. Dungeon VI unlocks
+    // automatically, and VII–IX have no key requirement.
+    const match = /^dungeon([2-5]?)\.html$/.exec(url.pathname.split('/').pop());
+    if (!match) return false;
+    const key = 'dungeon' + match[1] + 'GateUnlocked';
+    return before[key] !== true && after[key] === true &&
+      Number.isSafeInteger(before.sacredKeys) && before.sacredKeys > 0 &&
+      after.sacredKeys === before.sacredKeys - 1;
+  }
+
   function wasAttack(url, before, after) {
     const page = url.pathname.split('/').pop();
     const ordinary = { 'battle.html': 1, 'battle2.html': 2, 'battle3.html': 3 };
@@ -193,7 +237,8 @@ const YuzuGameSFX = (() => {
           !/victory\.html$/.test(current.pathname)) return;
       const before = JSON.parse(event.oldValue), after = JSON.parse(event.newValue);
       if (!before || !after) return;
-      if (wasAttack(url, before, after)) play('slash');
+      if (openedGate(url, before, after)) play('gate');
+      else if (wasAttack(url, before, after)) play('slash');
       else if (url.pathname.endsWith('/rabbit.html') &&
           count(after.carrots) < count(before.carrots)) play('eat');
       else if (/^(battle[2-5]?|finale-battle|dojo)\.html$/.test(url.pathname.split('/').pop()) &&
