@@ -13,9 +13,16 @@ const YuzuGameSFX = (() => {
     tree: { file: 'tree-branches.mp3', volume: .65 },
     card: { file: 'fortune-card-flip.mp3', volume: .75 },
     stairs: { file: 'dungeon-stairs.mp3', volume: .75 },
-    spin: { file: 'devil-shop-spin.mp3', volume: .65 }
+    spin: { file: 'devil-shop-spin.mp3', volume: .65 },
+    win: { file: 'devil-shop-win.mp3', volume: .55 },
+    draw: { file: 'devil-shop-draw.mp3', volume: .60 },
+    lose: { file: 'devil-shop-lose.mp3', volume: .55 },
+    water: { file: 'pond-water.mp3', volume: .27 }
   };
   const button = document.getElementById('seToggle');
+  const musicButton = document.getElementById('bgmToggle');
+  const musicEnabled = () => !!musicButton && musicButton.textContent.trim() !== '♪' &&
+    musicButton.getAttribute('aria-pressed') !== 'false';
   const dialog = document.getElementById('gardenOverlay');
   const frame = document.getElementById('gardenFrame');
   const enabled = () => !document.hidden && !!button &&
@@ -26,8 +33,9 @@ const YuzuGameSFX = (() => {
   const playing = new Map();
   let context;
   let loading = false;
+  let waterSource = null;
 
-  // Fetch twelve small files. Missing or blocked audio never blocks gameplay.
+  // Fetch the existing effects and the new sounds. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
     incoming[name] = fetch(new URL(sound.file, base))
       .then(response => response.ok ? response.arrayBuffer() : null)
@@ -36,23 +44,23 @@ const YuzuGameSFX = (() => {
 
   function unlock() {
     try {
-      if (!enabled()) return;
+      if (!enabled() && !musicEnabled()) return;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
       if (!context) context = new AudioContext();
-      if (context.state === 'suspended') context.resume().catch(() => {});
-      if (loading) return;
+      if (context.state === 'suspended') context.resume().then(syncWater).catch(() => {});
+      if (loading) { syncWater(); return; }
       loading = true;
       for (const name of Object.keys(sounds)) {
         incoming[name].then(data => data && context.decodeAudioData(data))
-          .then(buffer => { if (buffer) buffers[name] = buffer; })
+          .then(buffer => { if (buffer) { buffers[name] = buffer; if (name === 'water') syncWater(); } })
           .catch(() => {});
       }
     } catch (_) {}
   }
 
   function play(name) {
-    if (!enabled() || context?.state !== 'running' || !buffers[name]) return null;
+    if (name === 'water' || !enabled() || context?.state !== 'running' || !buffers[name]) return null;
     // If the older Workshop uses delegated navigation and the newer
     // Workshop also calls play directly, reuse this click's paper sound.
     if (name === 'page' && pageClickHandled && playing.has('page')) {
@@ -82,6 +90,49 @@ const YuzuGameSFX = (() => {
     } catch (_) { return null; }
   }
 
+  // Only the Restored Pond replaces its background music. Keep the
+  // ambience separate from the effects toggle and use the music toggle.
+  function atPond() {
+    return !!dialog?.open && frameRoute()?.pathname.split('/').pop() === 'pond.html';
+  }
+
+  function stopWater() {
+    if (!waterSource) return;
+    const source = waterSource;
+    waterSource = null;
+    try { source.stop(); } catch (_) {}
+  }
+
+  function syncWater() {
+    if (!atPond()) { stopWater(); return; }
+    // game.js handles other locations. Suppress its existing music
+    // tracks only here, including when its global toggle starts puzzle BGM.
+    for (const id of ['bgm', 'shrineBgm', 'rabbitBgm', 'forestBgm',
+                      'dojoBgm', 'dungeonBgm', 'bossBgm']) {
+      const track = document.getElementById(id);
+      try { track?.pause(); } catch (_) {}
+    }
+    if (document.hidden || !musicEnabled() ||
+        context?.state !== 'running' || !buffers.water) {
+      stopWater(); return;
+    }
+    if (waterSource) return;
+    try {
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = buffers.water;
+      source.loop = true;
+      gain.gain.value = sounds.water.volume;
+      source.connect(gain); gain.connect(context.destination);
+      source.onended = () => {
+        source.disconnect(); gain.disconnect();
+        if (waterSource === source) waterSource = null;
+      };
+      source.start();
+      waterSource = source;
+    } catch (_) {}
+  }
+
   function stopAll() {
     for (const handle of playing.values()) handle.stop();
     playing.clear();
@@ -93,10 +144,15 @@ const YuzuGameSFX = (() => {
     if (!enabled()) stopAll();
     else unlock();
   });
+  musicButton?.addEventListener('click', () => {
+    syncWater();
+    if (musicEnabled()) unlock();
+  });
   document.addEventListener('pointerdown', unlock, { capture: true, passive: true });
   document.addEventListener('keydown', unlock, { capture: true });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAll();
+    if (document.hidden) { stopAll(); cancelShopSounds(); }
+    syncWater();
   });
 
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -216,26 +272,34 @@ const YuzuGameSFX = (() => {
   // the existing actual reel animation, not wager clicks or results.
   // Never edit the wager, balance, odds, or the shop's scripts.
   let detachShop = () => {};
+  let cancelShopSounds = () => {};
   function bindDevilShop() {
     detachShop();
     detachShop = () => {};
+    cancelShopSounds = () => {};
     try {
       const doc = frame?.contentDocument;
       const shopFrame = doc?.getElementById('devilShopFrame');
       const panel = doc?.getElementById('devilShopPanel');
       if (!shopFrame || !panel || typeof MutationObserver === 'undefined') return;
 
-      let reelObserver, panelObserver, handle, spinning = false;
-      const visible = () => dialog?.open && !panel.hidden && !panel.inert &&
+      let reelObserver, panelObserver, handle, spinning = false, eligible = false;
+      const visible = () => !document.hidden && dialog?.open && !panel.hidden && !panel.inert &&
         doc.getElementById('toggleDevilShop')?.getAttribute('aria-expanded') !== 'false';
       const stopSpin = () => {
         handle?.stop();
         handle = null;
       };
+      const cancel = () => {
+        eligible = false;
+        stopSpin();
+        for (const name of ['win', 'draw', 'lose']) playing.get(name)?.stop();
+      };
+      cancelShopSounds = cancel;
       function attachReels() {
         reelObserver?.disconnect();
         reelObserver = null;
-        stopSpin();
+        cancel();
         spinning = false;
         try {
           const shopDoc = shopFrame.contentDocument;
@@ -245,8 +309,21 @@ const YuzuGameSFX = (() => {
           spinning = isSpinning(); // loading or reopening never replays old spins
           reelObserver = new MutationObserver(() => {
             const active = isSpinning();
-            if (active && !spinning && visible()) handle = play('spin');
-            if (!active || !visible()) stopSpin();
+            if (active && !spinning) {
+              eligible = visible();
+              if (eligible) handle = play('spin');
+            }
+            if (!visible()) cancel();
+            if (!active && spinning) {
+              stopSpin();
+              // The original shop sets its final outcome in the same
+              // callback that removes the last reel's spinning class.
+              const outcome = shopDoc?.getElementById?.('devilWagerPanel')?.dataset?.outcome;
+              if (eligible && visible() && ['win', 'draw', 'lose'].includes(outcome)) {
+                play(outcome);
+              }
+              eligible = false;
+            }
             spinning = active;
           });
           reelObserver.observe(reels, { attributes: true, attributeFilter: ['class'], subtree: true });
@@ -254,19 +331,25 @@ const YuzuGameSFX = (() => {
       }
       shopFrame.addEventListener('load', attachReels);
       attachReels();
-      panelObserver = new MutationObserver(() => { if (!visible()) stopSpin(); });
+      panelObserver = new MutationObserver(() => { if (!visible()) cancel(); });
       panelObserver.observe(panel, { attributes: true, attributeFilter: ['inert', 'hidden', 'class', 'style'] });
       const toggle = doc.getElementById('toggleDevilShop');
       if (toggle) panelObserver.observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
       detachShop = () => {
-        stopSpin();
+        cancel();
         panelObserver?.disconnect();
         reelObserver?.disconnect();
         shopFrame.removeEventListener('load', attachReels);
       };
     } catch (_) {}
   }
-  dialog?.addEventListener('close', () => playing.get('spin')?.stop());
+  dialog?.addEventListener('close', () => { cancelShopSounds(); stopWater(); });
+  if (dialog && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      if (!dialog.open) cancelShopSounds();
+      syncWater();
+    }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  }
 
   function battleEntrance(from, to) {
     const previousPage = from.pathname.split('/').pop();
@@ -287,6 +370,7 @@ const YuzuGameSFX = (() => {
   frame?.addEventListener('load', () => {
     bindGardenTree();
     bindDevilShop();
+    syncWater();
     const from = previousRoute, to = frameRoute();
     previousRoute = to;
     if (!dialog?.open || !from || !to ||
