@@ -17,7 +17,8 @@ const YuzuGameSFX = (() => {
     win: { file: 'devil-shop-win.mp3', volume: .55 },
     draw: { file: 'devil-shop-draw.mp3', volume: .60 },
     lose: { file: 'devil-shop-lose.mp3', volume: .55 },
-    water: { file: 'pond-water.mp3', volume: .27 }
+    water: { file: 'pond-water.mp3', volume: .27 },
+    sacrifice: { file: 'devil-sacrifice.mp3', volume: .70 }
   };
   const button = document.getElementById('seToggle');
   const musicButton = document.getElementById('bgmToggle');
@@ -284,6 +285,7 @@ const YuzuGameSFX = (() => {
       if (!shopFrame || !panel || typeof MutationObserver === 'undefined') return;
 
       let reelObserver, panelObserver, handle, spinning = false, eligible = false;
+      let detachPurchase = () => {};
       const visible = () => !document.hidden && dialog?.open && !panel.hidden && !panel.inert &&
         doc.getElementById('toggleDevilShop')?.getAttribute('aria-expanded') !== 'false';
       const stopSpin = () => {
@@ -293,16 +295,56 @@ const YuzuGameSFX = (() => {
       const cancel = () => {
         eligible = false;
         stopSpin();
-        for (const name of ['win', 'draw', 'lose']) playing.get(name)?.stop();
+        for (const name of ['win', 'draw', 'lose', 'sacrifice']) playing.get(name)?.stop();
       };
       cancelShopSounds = cancel;
+      // The purchase UI confirms and commits synchronously. Snapshot the
+      // actual Sacrifice button click before it runs, and verify both HP
+      // and the lifetime sacrifice counter afterwards. No engine changes.
+      function attachPurchase(shopDoc) {
+        const pending = new WeakMap();
+        function snapshot() {
+          try {
+            const raw = localStorage.getItem('yuzuyuTreeHP');
+            const hp = raw === null ? 0 : Number(raw);
+            const total = readJournal()?.devilShop?.sacrificedHP ?? 0;
+            return Number.isSafeInteger(hp) && hp >= 0 &&
+              Number.isSafeInteger(total) && total >= 0 ? { hp, total } : null;
+          } catch (_) { return null; }
+        }
+        const beforeClick = event => {
+          const target = event.target?.closest?.('button');
+          if (!visible() || !enabled() || !target || target.disabled ||
+              !target.closest('#shopOffers .shop-offer:not(.shop-healing)') ||
+              !/^Sacrifice\s+\d[\d,]*\s+HP$/i.test(target.textContent.trim())) return;
+          const before = snapshot();
+          if (before) pending.set(event, before);
+        };
+        const afterClick = event => {
+          const before = pending.get(event);
+          if (!before || !visible()) return;
+          pending.delete(event);
+          const after = snapshot();
+          if (after && after.hp < before.hp &&
+              after.total - before.total === before.hp - after.hp) play('sacrifice');
+        };
+        shopDoc.addEventListener('click', beforeClick, true);
+        shopDoc.addEventListener('click', afterClick);
+        return () => {
+          shopDoc.removeEventListener('click', beforeClick, true);
+          shopDoc.removeEventListener('click', afterClick);
+        };
+      }
       function attachReels() {
+        detachPurchase();
+        detachPurchase = () => {};
         reelObserver?.disconnect();
         reelObserver = null;
         cancel();
         spinning = false;
         try {
           const shopDoc = shopFrame.contentDocument;
+          if (shopDoc?.addEventListener) detachPurchase = attachPurchase(shopDoc);
           const reels = shopDoc?.querySelector('#devilWagerPanel .dw-reels');
           if (!reels) return;
           const isSpinning = () => !!reels.querySelector('.dw-reel.spinning');
@@ -337,6 +379,7 @@ const YuzuGameSFX = (() => {
       if (toggle) panelObserver.observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
       detachShop = () => {
         cancel();
+        detachPurchase();
         panelObserver?.disconnect();
         reelObserver?.disconnect();
         shopFrame.removeEventListener('load', attachReels);
