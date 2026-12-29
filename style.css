@@ -448,16 +448,7 @@ body {
   box-shadow: none;
 }
 
-/* All three image paths share identical artwork; reflect the selected
-   difficulty live. The 3×3 painting already has a darker selected state. */
-.sizes .wood-btn[data-size="3"]:not(.active) {
-  backdrop-filter: brightness(1.38) saturate(.87);
-  -webkit-backdrop-filter: brightness(1.38) saturate(.87);
-}
-.sizes .wood-btn:not([data-size="3"]).active {
-  backdrop-filter: brightness(.73) saturate(1.12);
-  -webkit-backdrop-filter: brightness(.73) saturate(1.12);
-}
+/* Difficulty buttons are painted into the three matched backgrounds. */
 .sizes .wood-btn.active::after {
   content: "";
   position: absolute;
