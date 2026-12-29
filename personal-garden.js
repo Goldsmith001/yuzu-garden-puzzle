@@ -10,7 +10,8 @@ const YuzuPersonalGarden = (() => {
   function normalize(saved) {
     const planted = saved?.planted === true;
     return { planted, growth: planted ? Math.min(MAX,count(saved.growth)) : 0,
-      wateredOn: planted && /^\d{4}-\d{2}-\d{2}$/.test(saved?.wateredOn || '') ? saved.wateredOn : '' };
+      wateredOn: planted && /^\d{4}-\d{2}-\d{2}$/.test(saved?.wateredOn || '') ? saved.wateredOn : '',
+      akumaStorySeen: planted && saved?.akumaStorySeen === true };
   }
   function day(now = new Date()) {
     return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
