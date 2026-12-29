@@ -10,6 +10,9 @@ const gallerySelectSound = new Audio('./sounds/gallery-click.mp3');
 gallerySelectSound.volume = 0.35;
 
 function playGallerySelectSound() {
+    if (!soundEffectsEnabled ||
+      (typeof YuzuGameSFX !== 'undefined' &&
+       YuzuGameSFX.isPageTurn?.())) return;
   gallerySelectSound.currentTime = 0;
   gallerySelectSound.play().catch(() => {});
 }
