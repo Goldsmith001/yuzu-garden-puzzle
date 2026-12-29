@@ -59,11 +59,18 @@ const YuzuFinaleStories = (() => {
       page('Yuzuyu','The Crimson Sovereign awaits.\n\nCome, {playerName}. Only two enemies remain.','assets/dungeon7/victory-scene-3.webp')
     ],
     8:[
-      page('Narrator','The crimson threads snap, one after another. The Sovereign’s power fades and the red moon grows dim.'),
-      page('The Crimson Sovereign','How... could they reject my command...?'),
-      page('Yuzuyu','Their hearts were never yours to possess.'),
-      page('Koharu','Look! They are free!'),
-      page('Yuzuyu','Both servants have fallen. Only the Overlord remains. {playerName}, let us finish what we began.')
+      page('Narrator','The Crimson Sovereign falls to his knees. His crimson aura begins to fade.','assets/dungeon8/victory-scene-1.webp'),
+      page('The Crimson Sovereign','How?! I have consumed the life force of thousands! I cannot be defeated!','assets/dungeon8/victory-scene-1.webp'),
+      page('Yuzuyu','Stolen power will never surpass true strength.','assets/dungeon8/victory-scene-1.webp'),
+      page('Narrator','Yuzuyu raises her divine sword. The crimson moon shatters, breaking the Sovereign’s spell.','assets/dungeon8/victory-scene-2.webp'),
+      page('Koharu','The moon! Yuzuyu, look!','assets/dungeon8/victory-scene-2.webp'),
+      page('Yuzuyu','His curse is broken. Those under his control are finally free.','assets/dungeon8/victory-scene-2.webp'),
+      page('Koharu','Does that mean only the Overlord remains?','assets/dungeon8/victory-scene-2.webp'),
+      page('Narrator','An enormous black gate stands before them. Dark energy pours through its cracks, while Yuzuyu’s golden flames grow brighter.','assets/dungeon8/victory-scene-3.webp'),
+      page('Yuzuyu','I can feel his presence. He knows we are here.','assets/dungeon8/victory-scene-3.webp'),
+      page('Koharu',"I've never felt anything so terrifying...",'assets/dungeon8/victory-scene-3.webp'),
+      page('Yuzuyu','Stay close to me, Koharu.','assets/dungeon8/victory-scene-3.webp'),
+      page('Yuzuyu','{playerName}, everything we have accomplished has led us to this moment.\n\nLet us end this. Together.','assets/dungeon8/victory-scene-3.webp')
     ],
     9:[
       page('Narrator','The Overlord’s sword shatters. The void collapses inward as Yuzuyu’s golden flame tears through the last of the darkness.'),
