@@ -40,10 +40,13 @@ const YuzuFinaleStories = (() => {
   };
   const victory={
     6:[
-      page('Narrator','The last skeleton collapses into scattered bones. Pale lights rise from the graveyard, finally released.'),
-      page('Koharu','Whew... I never want to hear another rattling bone again!'),
-      page('Yuzuyu','Rest now, all of you. Your watch is over.'),
-      page('Yuzuyu','The path to the Lich King is open. We will not leave the remaining souls in his grasp.')
+      page('Koharu','We did it! But... why are they glowing?','assets/dungeon6/victory-scene-1.webp'),
+      page('Yuzuyu','Their souls are finally free.','assets/dungeon6/victory-scene-1.webp'),
+      page('Yuzuyu','Rest now, brave warriors. Your battle is over.','assets/dungeon6/victory-scene-2.webp'),
+      page('Koharu',"Look! They're saluting us!",'assets/dungeon6/victory-scene-2.webp'),
+      page('Yuzuyu','Their master awaits us beyond those gates.','assets/dungeon6/victory-scene-3.webp'),
+      page('Koharu','The Lich King?','assets/dungeon6/victory-scene-3.webp'),
+      page('Yuzuyu','Indeed. Prepare yourself, {playerName}. Our journey is not over yet.','assets/dungeon6/victory-scene-3.webp')
     ],
     7:[
       page('Narrator','The Lich King’s staff breaks. Its imprisoned souls rise together, disappearing into the light above.'),
