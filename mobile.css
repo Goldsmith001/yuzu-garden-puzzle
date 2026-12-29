@@ -1115,3 +1115,205 @@
     gap: 5px;
   }
 }
+/* Yuzu Garden Puzzle — journal/menu shortcuts and compact victory popup.
+   Append to the END of mobile.css (which is also loaded on desktop). */
+
+/* One transparent positioning row. Only the four buttons catch clicks.
+   Keep the music and SFX buttons on the left; move the two navigation
+   buttons into the space formerly occupied by JP/EN and Info. */
+.scene .audio-controls {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  width: auto;
+  bottom: 1.8%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.scene .audio-controls > button {
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+.scene .audio-controls > #journalButton {
+  margin-left: auto;
+}
+#mainMenuButton[hidden] {
+  display: none !important;
+}
+
+/* Phone layouts: retain the existing compact audio button sizing. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px),
+       (max-width: 600px) {
+  .scene .audio-controls {
+    left: 1.5%;
+    right: 14%;
+    bottom: 1.5%;
+    gap: 5px;
+  }
+}
+
+/* Compact victory card on short landscape screens and phones in portrait.
+   All existing rewards and the music player remain in the scrollable card. */
+@media (orientation: landscape) and (max-height: 600px),
+       (pointer: coarse) and (max-width: 700px) {
+  #completionBackdrop.show {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box;
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  #completionBackdrop .completion-popup {
+    position: relative;
+    inset: auto;
+    transform: none;
+    box-sizing: border-box;
+    width: min(100%, 660px);
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font: 14px/1.3 Georgia, serif;
+    text-align: center;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  #completionBackdrop .completion-popup > h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+  #completionBackdrop #completionImage {
+    display: block;
+    margin: 0 auto 4px;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(26dvh, 150px);
+    object-fit: contain;
+  }
+  #completionBackdrop #completionTitle,
+  #completionBackdrop .blessing-message,
+  #completionBackdrop .koharu-blessing {
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  #completionBackdrop #completionHP {
+    font-size: 24px;
+    line-height: 1.15;
+    margin: 5px auto;
+  }
+  #completionBackdrop #completionPersonalStats {
+    margin: 6px auto;
+    max-width: 440px;
+  }
+  #completionBackdrop .completion-stats-heading,
+  #completionBackdrop .completion-record-banner {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  #completionBackdrop .completion-record-banner {
+    padding: 3px 6px;
+  }
+  #completionBackdrop .completion-stat {
+    padding: 4px;
+    gap: 1px;
+  }
+  #completionBackdrop .completion-stat-value {
+    font-size: 17px;
+  }
+  #completionBackdrop .completion-stat-label,
+  #completionBackdrop .completion-stat-best,
+  #completionBackdrop .completion-stat-record {
+    font-size: 11px;
+  }
+  #completionBackdrop #completionItemRewards:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin: 6px 0;
+  }
+  #completionBackdrop .completion-item {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: 5px 8px;
+    margin: 0;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  #completionBackdrop .completion-item-icon,
+  #completionBackdrop .key-reward-icon {
+    font-size: 23px;
+  }
+  #completionBackdrop #completionKeyReward:not([hidden]),
+  #completionBackdrop #completionInventoryFull:not([hidden]) {
+    margin: 5px 0;
+    padding: 5px;
+    font-size: 12px;
+  }
+  #completionBackdrop #completionKeyReward p {
+    margin: 4px 0;
+  }
+  #completionBackdrop #completionPlay {
+    max-width: 100%;
+    min-height: 34px;
+    font-size: 13px;
+    padding: 6px 12px;
+    margin: 6px auto;
+  }
+
+  /* Give the embedded player a wider internal viewport, then scale it
+     down as a whole; do not override the game's display:none state. */
+  #completionBackdrop #completionPlayer {
+    position: relative;
+    width: 125% !important;
+    max-width: none !important;
+    height: 144px !important;
+    left: 50%;
+    transform: translateX(-50%) scale(.8);
+    transform-origin: center top;
+    margin: 5px 0 -29px !important;
+    border: 0;
+    border-radius: 9px;
+  }
+
+  /* The action is always reachable, even when there are many loot drops
+     or the embedded music player is open. */
+  #completionBackdrop #completionClose {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 320px);
+    min-height: 38px;
+    margin: 8px auto 0;
+    padding: 7px 12px;
+    color: #3c2917;
+    background: linear-gradient(#f7df9d, #e1bc72);
+    border: 1px solid #ad8448;
+    border-radius: 9px;
+    box-shadow: 0 0 0 5px #fff7e7, 0 2px 6px #57351655;
+    font: bold 13px/1.2 Georgia, serif;
+    cursor: pointer;
+  }
+  #completionBackdrop .completion-popup > br {
+    display: none;
+  }
+}
