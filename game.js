@@ -617,7 +617,12 @@ if (solvedBoard()) {
 const unlockedNext = unlockNextLevel();
 const rewards = recordJournalCompletion(restoredHP);
 
-showCompletionPopup(restoredHP, rewards);
+if (typeof YuzuPuzzleFinish !== 'undefined') {
+  YuzuPuzzleFinish.play(boardEl, pictures[current].url, size, playWoodPush)
+    .then(() => showCompletionPopup(restoredHP, rewards));
+} else {
+  showCompletionPopup(restoredHP, rewards);
+}
     clearInterval(timer);
   timer = null;
 $('status').textContent =
