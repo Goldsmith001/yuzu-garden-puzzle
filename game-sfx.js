@@ -10,7 +10,8 @@ const YuzuGameSFX = (() => {
     door: { file: 'japanese-door.mp3', volume: .65 },
     gate: { file: 'dungeon-gate.mp3', volume: .75 },
     hammer: { file: 'workshop-hammer.mp3', volume: .75 },
-    tree: { file: 'tree-branches.mp3', volume: .65 }
+    tree: { file: 'tree-branches.mp3', volume: .65 },
+    card: { file: 'fortune-card-flip.mp3', volume: .75 }
   };
   const button = document.getElementById('seToggle');
   const dialog = document.getElementById('gardenOverlay');
@@ -24,7 +25,7 @@ const YuzuGameSFX = (() => {
   let context;
   let loading = false;
 
-  // Fetch nine small files. Missing or blocked audio never blocks gameplay.
+  // Fetch ten small files. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
     incoming[name] = fetch(new URL(sound.file, base))
       .then(response => response.ok ? response.arrayBuffer() : null)
@@ -118,6 +119,8 @@ const YuzuGameSFX = (() => {
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
   let pageClickHandled = false;
   const foodClicks = new WeakMap();
+  const fortuneClicks = new WeakMap();
+  const fortuneDialog = document.getElementById('fortuneDialog');
 
   function readJournal() {
     try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) || 'null'); }
@@ -157,6 +160,11 @@ const YuzuGameSFX = (() => {
       // Safety reset if another listener stops propagation.
       setTimeout(() => { pageClickHandled = false; }, 0);
     }
+    if (fortuneDialog?.open && target.matches('.fortune-card') &&
+        target.closest('#fortuneDialog')) {
+      // Snapshot the saved draw before the card's original click handler.
+      fortuneClicks.set(event, { drawnAt: count(readJournal()?.fortune?.drawnAt), target });
+    }
     if (journal?.open && target.matches('.inventory-action') &&
         target.closest('#journalInventory')) {
       const before = readJournal();
@@ -168,6 +176,13 @@ const YuzuGameSFX = (() => {
     pageClickHandled = false;
     const before = foodClicks.get(event);
     if (before && ateFood(before, readJournal())) play('eat');
+    const chosen = fortuneClicks.get(event);
+    if (chosen) {
+      const after = readJournal()?.fortune;
+      if (count(after?.drawnAt) > chosen.drawnAt &&
+          ['bad', 'normal', 'good'].includes(after?.result) &&
+          chosen.target.dataset.result === after.result) play('card');
+    }
   });
 
   function frameRoute() {
