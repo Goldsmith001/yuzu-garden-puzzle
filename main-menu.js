@@ -172,7 +172,7 @@ const YuzuMainMenu = (() => {
       window.dispatchEvent(new Event('yuzuyu-audio-settings'));
     });
     const observer=new MutationObserver(positionShortcut);
-    for (const id of ['gardenOverlay','gardenJournal']) {
+    for (const id of ['gardenOverlay','gardenJournal','yuzuMainMenu']) {
       observer.observe($(id),{attributes:true,attributeFilter:['open']});
     }
     refresh();
