@@ -11,10 +11,8 @@ gallerySelectSound.volume = 0.35;
 
 function playGallerySelectSound() {
   if (!soundEffectsEnabled) return;
+  if (typeof YuzuGameSFX !== 'undefined' && YuzuGameSFX.isPageTurn?.()) return;
   gallerySelectSound.volume = YuzuMainMenu.effectsGain(0.35);
-    if (!soundEffectsEnabled ||
-      (typeof YuzuGameSFX !== 'undefined' &&
-       YuzuGameSFX.isPageTurn?.())) return;
   gallerySelectSound.currentTime = 0;
   gallerySelectSound.play().catch(() => {});
 }
@@ -29,16 +27,6 @@ function playGallerySelectSound() {
     console.error('Temple sound error:', error);
   });
 }
-function escapeHTML(text) {
-  return String(text).replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[char]);
-}
-
 const boardEl = $('board');
 const galleryEl = $('gallery');
 const preview = $('preview');
@@ -56,8 +44,6 @@ let timer = null;
 let hint = false;
 let playerName = YuzuMainMenu.nickname();
 let bgmEnabled = YuzuMainMenu.musicEnabled();
-  // Sacred Yuzu Tree - HP restoration
-
 // Sacred Yuzu Tree restoration
 
 function updateTreeHealth() {
@@ -149,35 +135,6 @@ function updateLevelNavigation() {
 }
 let soundEffectsEnabled = YuzuMainMenu.effectsEnabled();
  
-const welcomeEl = $('welcome');
-const playerNameInput = $('playerName');
-const enterButton = $('enterGame');
-
-function enterGarden() {
-  playGallerySelectSound();
-
-  const name = playerNameInput.value.trim();
-
-  if (!name) {
-    alert('Please enter a nickname!');
-    return;
-  }
-
-  playerName = name;
-  sessionStorage.setItem('yuzuyuPlayerName', playerName);
-
-  $('bgm').pause();
-
-  welcomeEl.style.display = 'none';
-  startStoryIntro();
-}
-enterButton.addEventListener('click', enterGarden);
-
-playerNameInput.addEventListener('keydown', function(event) {
-  if (event.key === 'Enter') {
-    enterGarden();
-  }
-});
 const storyPages = [
 
   {
@@ -922,20 +879,22 @@ pictures.forEach(picture => {
 }
 
 async function submitScore() {
-  const { error } = await supabaseClient
-    .from('scores')
-    .insert({
-      player_name: playerName,
-      puzzle_id: pictures[current].name,
-      completion_time_ms: seconds * 1000,
-      moves: moves,
-      board_size: size
-    });
+  if (!supabaseClient) return;
+  try {
+    const { error } = await supabaseClient
+      .from('scores')
+      .insert({
+        player_name: playerName,
+        puzzle_id: pictures[current].name,
+        completion_time_ms: seconds * 1000,
+        moves: moves,
+        board_size: size
+      });
 
-  if (error) {
-    console.error('Score submission failed:', error);
-  } else {
+    if (error) throw error;
     loadLeaderboard();
+  } catch (error) {
+    console.error('Score submission failed:', error);
   }
 }
 
@@ -949,6 +908,11 @@ async function loadLeaderboard() {
 
   const request = ++leaderboardRequest;
   const scores = $('leaderboardScores');
+  if (!supabaseClient) {
+    scores.textContent = 'Online rankings are unavailable. You can still play and set personal records.';
+    scores.setAttribute('aria-busy', 'false');
+    return;
+  }
   const selectedSize = Number($('leaderboardSize').value);
   const selectedPuzzle = $('leaderboardPuzzle').value;
   scores.textContent = 'Loading scores…';
@@ -1042,7 +1006,6 @@ function updatePuzzleBackground() {
   document.body.style.backgroundImage =
     `url("assets/yuzu-${size}x${size}-wide.webp")`;
 }
-  updatePuzzleBackground();
 
   document.querySelectorAll('[data-size]').forEach(btn =>
   btn.addEventListener('click', () => {
@@ -1067,11 +1030,11 @@ function updatePuzzleBackground() {
     updatePuzzleBackground();
   })
 );
-    function preloadPuzzleBackgrounds() {
+function preloadPuzzleBackgrounds() {
   const images = [
-    'assets/3x3%20bcg.png',
-    'assets/4x4%20bcg.png',
-    'assets/5x5%20bcg.png'
+    'assets/yuzu-3x3-wide.webp',
+    'assets/yuzu-4x4-wide.webp',
+    'assets/yuzu-5x5-wide.webp'
   ];
 
   images.forEach(src => {
@@ -1233,25 +1196,8 @@ $('previewBackdrop').addEventListener('click', () => {
   }
 });
 
-// About popup
-$('aboutButton').addEventListener('click', () => {
-  playGallerySelectSound();
-  $('aboutBackdrop').classList.add('show');
-});
-
-$('aboutClose').addEventListener('click', () => {
-  $('aboutBackdrop').classList.remove('show');
-});
-
-$('aboutBackdrop').addEventListener('click', e => {
-  if (e.target === $('aboutBackdrop')) {
-    $('aboutBackdrop').classList.remove('show');
-  }
-});
-
 // Fullscreen toggle
 const fullscreenButton = $('fullscreenButton');
-const gameScene = document.querySelector('.scene');
 
 fullscreenButton.addEventListener('click', async () => {
   playGallerySelectSound();
