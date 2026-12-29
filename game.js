@@ -671,7 +671,7 @@ if (typeof YuzuPuzzleFinish !== 'undefined') {
   showCompletionPopup(restoredHP, rewards, completion);
 }
 $('status').textContent =
-  `🌸 Complete! +${restoredHP} HP`;
+  `🌸 Complete! +${restoredHP} HP` + (rewards.personalGrowth ? ` · +${rewards.personalGrowth} Growth` : '');
 
 $('bgm').pause();
 submitScore();
@@ -1390,7 +1390,9 @@ $('completionTitle').textContent =
 
 renderPersonalPuzzleResult(result);
 
-$('completionHP').textContent = `+${restoredHP} HP`;
+$('completionHP').textContent = rewards.personalGrowth > 0
+  ? `+${restoredHP} HP · +${rewards.personalGrowth} Tree Growth`
+  : `+${restoredHP} HP`;
 
 $('completionKeyReward').hidden = !keyDropped;
 
@@ -1559,7 +1561,8 @@ const musicPages = {
 'evil-yuzuyu-victory.html': 'dungeon.html',
   'finale-dungeon.html': 'dungeon.html',
 'finale-battle.html': 'battle.html',
-'finale-victory.html': 'dungeon.html'
+'finale-victory.html': 'dungeon.html',
+'personal-garden.html': 'garden.html'
 };
 
 const currentPage =
@@ -1818,6 +1821,7 @@ dungeon8Exploration: YuzuExploration.normalize(saved.dungeon8Exploration, 8),
 dungeon9Exploration: YuzuExploration.normalize(saved.dungeon9Exploration, 9),
 dungeon6GateUnlocked: saved.dungeon6GateUnlocked === true,
 finaleBosses: YuzuFinale.normalize(saved.finaleBosses),
+personalGarden: YuzuPersonalGarden.normalize(saved.personalGarden),
 
 evilYuzuyuTurns: Number.isSafeInteger(saved.evilYuzuyuTurns) && saved.evilYuzuyuTurns >= 0
   ? saved.evilYuzuyuTurns
@@ -2094,6 +2098,7 @@ function saveJournal() {
 
 // Record completed puzzles
 function recordJournalCompletion(restoredHP) {
+  const personalGrowth = YuzuPersonalGarden.puzzle(journalData, size, YuzuTree.readHP());
   journalData.puzzles++;
   if (Number.isFinite(restoredHP)) {
     journalData.hp += restoredHP;
@@ -2189,6 +2194,7 @@ function recordJournalCompletion(restoredHP) {
 
   saveJournal();
 
+  rewards.personalGrowth = personalGrowth;
   return rewards;
 }
 
@@ -4690,6 +4696,12 @@ function addItem(icon, name, count, color, description, action = null) {
     `;
 
     container.appendChild(item);
+  }
+
+  if (YuzuPersonalGarden.unlocked(journalData) &&
+      !YuzuPersonalGarden.normalize(journalData.personalGarden).planted) {
+    addItem('🌱', 'Sacred Yuzu Seed', '★', '#A8D28B',
+      'A gift from Yuzuyu. Plant it in your own sacred garden.');
   }
 
   // Sacred Key

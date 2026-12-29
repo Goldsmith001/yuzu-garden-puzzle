@@ -86,6 +86,8 @@ const YuzuFinaleStories = (() => {
       page('Yuzuyu','{playerName}, do you remember our first little puzzle?\n\nLook how far we’ve come.\n\nThank you for never giving up on us.','assets/dungeon9/epilogue.webp'),
       page('Koharu',"And don't forget to visit! We still have so many adventures waiting for us!",'assets/dungeon9/epilogue.webp'),
       page('Yuzuyu','This garden will always be your home, my dear friend.','assets/dungeon9/epilogue.webp'),
+      page('Yuzuyu','You have saved our village… perhaps even the entire world. Yet every Guardian must have a sacred tree of their own.','assets/dungeon9/epilogue.webp'),
+      page('Yuzuyu','Here, take this Sacred Yuzu Seed, {playerName}. Nurture it with the same devotion you have shown mine. From this day forward, you are a Guardian.','assets/dungeon9/epilogue.webp'),
       page('Narrator','The End — and a new beginning.','assets/dungeon9/epilogue.webp')
     ]
   };

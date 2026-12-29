@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Guardian's Garden</title><link rel="stylesheet" href="personal-garden.css"></head>
+<body><main><header><h1>Your Sacred Yuzu Tree</h1><p id="stage"></p><progress id="growth" max="1000" value="0" aria-label="Tree growth"></progress><p id="growthText"></p></header>
+<section class="panel"><div id="seed"><h2>Yuzuyu</h2><p>You have saved our village… perhaps even the entire world. Every Guardian must have a sacred tree of their own. Take this seed and nurture it with the same devotion you have shown mine.</p><button id="plant" type="button">Plant the Sacred Yuzu Seed</button></div>
+<div id="care" hidden><h2>Nurture your tree</h2><p id="balance"></p><button id="water" type="button">Water the tree · +5 Growth</button><form id="offerForm"><label for="offering">Offer nourishment</label><select id="offering"></select><label for="quantity">Quantity</label><input id="quantity" type="number" min="1" value="1" required><button id="offerButton" type="submit">Offer</button></form><p>Completed puzzles nourish your tree when the original Sacred Yuzu Tree has full HP.</p></div>
+<p id="status" role="status" aria-live="polite"></p><a href="garden.html">Return to Sacred Yuzu Garden</a></section></main>
+<script src="items.js"></script><script src="pond-fishing.js"></script><script src="personal-garden.js"></script><script src="personal-garden-ui.js"></script></body></html>
