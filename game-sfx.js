@@ -20,7 +20,8 @@ const YuzuGameSFX = (() => {
     water: { file: 'pond-water.mp3', volume: .27 },
     sacrifice: { file: 'devil-sacrifice.mp3', volume: .70 },
     altar: { file: 'fish-king-altar.mp3', volume: .55 },
-    net: { file: 'fishing-net.mp3', volume: .70 }
+    net: { file: 'fishing-net.mp3', volume: .70 },
+    locked: { file: 'locked-latch.mp3', volume: .65 }
   };
   const button = document.getElementById('seToggle');
   const musicButton = document.getElementById('bgmToggle');
@@ -241,6 +242,51 @@ const YuzuGameSFX = (() => {
     } catch (_) { return null; }
   }
 
+  // Disabled native buttons may suppress all mouse events. Let only the
+  // locked cards pass pointer events through to their existing container.
+  // Their disabled attributes and game access checks stay untouched.
+  const boundLockedAreas = new WeakSet();
+  function bindLockedArea(area, selector, cssSelector, active) {
+    if (!area || boundLockedAreas.has(area)) return;
+    const doc = area.ownerDocument;
+    if (!doc?.head) return;
+    boundLockedAreas.add(area);
+    const style = doc.createElement('style');
+    style.textContent = cssSelector + ', ' + cssSelector +
+      ' * { pointer-events: none !important; }';
+    doc.head.appendChild(style);
+    // Some overlay layouts disable hit-testing on the container itself.
+    if (doc.defaultView?.getComputedStyle(area).pointerEvents === 'none')
+      area.style.pointerEvents = 'auto';
+
+    const normalCursor = area.style.cursor;
+    function lockedAt(event) {
+      if (!active() || event.target?.closest?.('button:not(:disabled)')) return false;
+      const x = event.clientX, y = event.clientY;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+      return [...area.querySelectorAll(selector)].some(card => {
+        if (!card.getClientRects().length) return false;
+        const r = card.getBoundingClientRect();
+        return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+      });
+    }
+    function restoreCursor() { area.style.cursor = normalCursor; }
+    area.addEventListener('pointermove', event => {
+      area.style.cursor = lockedAt(event) ? 'not-allowed' : normalCursor;
+    }, { passive: true });
+    area.addEventListener('pointerleave', restoreCursor);
+    area.addEventListener('pointerdown', event => {
+      if (lockedAt(event)) unlock();
+    }, { passive: true });
+    area.addEventListener('click', event => {
+      if (event.button !== 0 || event.detail === 0 || !lockedAt(event)) return;
+      play('locked');
+    }, true);
+  }
+
+  bindLockedArea(document.getElementById('gallery'), '.thumb.locked:disabled',
+    '#gallery .thumb.locked:disabled', () => !dialog?.open);
+
   // The real tree lives inside garden.html. Listen on each newly loaded
   // same-origin garden document and confirm the Sacred Depths menu opened.
   const boundGardenDocuments = new WeakSet();
@@ -253,6 +299,10 @@ const YuzuGameSFX = (() => {
       const menu = doc?.getElementById('dungeonSelectDialog');
       if (!tree || !menu || boundGardenDocuments.has(doc)) return;
       boundGardenDocuments.add(doc);
+      bindLockedArea(menu.querySelector?.('.dungeon-selection-list'),
+        'button.dungeon-selection-card[id^="selectDungeon"]:disabled',
+        '#dungeonSelectDialog button.dungeon-selection-card[id^="selectDungeon"]:disabled',
+        () => dialog?.open && menu.open);
       const pending = new WeakSet();
       tree.addEventListener('click', event => {
         if (dialog?.open && !menu.open && !tree.disabled) pending.add(event);
