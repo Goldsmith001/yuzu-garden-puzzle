@@ -9,7 +9,8 @@ const YuzuGameSFX = (() => {
     eat: { file: 'food-bite.mp3', volume: .65 },
     door: { file: 'japanese-door.mp3', volume: .65 },
     gate: { file: 'dungeon-gate.mp3', volume: .75 },
-    hammer: { file: 'workshop-hammer.mp3', volume: .75 }
+    hammer: { file: 'workshop-hammer.mp3', volume: .75 },
+    tree: { file: 'tree-branches.mp3', volume: .65 }
   };
   const button = document.getElementById('seToggle');
   const dialog = document.getElementById('gardenOverlay');
@@ -23,7 +24,7 @@ const YuzuGameSFX = (() => {
   let context;
   let loading = false;
 
-  // Fetch eight small files. Missing or blocked audio never blocks gameplay.
+  // Fetch nine small files. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
     incoming[name] = fetch(new URL(sound.file, base))
       .then(response => response.ok ? response.arrayBuffer() : null)
@@ -49,6 +50,11 @@ const YuzuGameSFX = (() => {
 
   function play(name) {
     if (!enabled() || context?.state !== 'running' || !buffers[name]) return null;
+    // If the older Workshop uses delegated navigation and the newer
+    // Workshop also calls play directly, reuse this click's paper sound.
+    if (name === 'page' && pageClickHandled && playing.has('page')) {
+      return playing.get('page');
+    }
     try {
       // Prevent a rapid series of attacks from stacking loud effects.
       playing.get(name)?.stop();
@@ -89,6 +95,19 @@ const YuzuGameSFX = (() => {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopAll();
   });
+
+  // The Sacred Tree HP bar is the existing entrance to the garden.
+  // Capture before the original handler opens the garden or its intro.
+  const sacredTree = document.getElementById('treeHealth');
+  function rustleTree() {
+    if (!dialog?.open && document.getElementById('storyIntro')?.hidden === true) {
+      play('tree');
+    }
+  }
+  sacredTree?.addEventListener('click', rustleTree, true);
+  sacredTree?.addEventListener('keydown', event => {
+    if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) rustleTree();
+  }, true);
 
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   const advanced = (before, after) => count(after) === count(before) + 1;
@@ -131,6 +150,7 @@ const YuzuGameSFX = (() => {
         journal?.open && (
           target.id === 'journalClose' ||
           target.matches('.journal-tab:not(.active)') ||
+          target.matches('.workshop-switcher button:not([aria-pressed="true"])') ||
           target.closest('#journalCollectionNav, .fish-encyclopedia-nav')
         )) {
       pageClickHandled = !!play('page');
