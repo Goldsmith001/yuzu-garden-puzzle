@@ -58,9 +58,6 @@ const YuzuMainMenu = (() => {
   function mount(callbacks) {
     hooks=callbacks;
     const $=id=>document.getElementById(id);
-    const welcome=$('welcome');
-    welcome.style.display='none';
-    welcome.setAttribute('aria-hidden','true');
     dialog=document.createElement('dialog');
     dialog.id='yuzuMainMenu';
     dialog.setAttribute('aria-labelledby','mainMenuTitle');
@@ -83,7 +80,15 @@ const YuzuMainMenu = (() => {
             <button type="button" id="menuFullscreen">Toggle Fullscreen</button>
           </section>
           <div class="menu-save-row" id="menuSaveButtons"></div>
-          <details id="menuCredits"><summary>Credits</summary><div id="menuCreditLinks"></div></details>
+          <details id="menuCredits">
+            <summary>Credits</summary>
+            <div id="menuCreditLinks">
+              <p>A fan-made sliding puzzle game inspired by VTuber Norimaki Yuzuyu (のりまきゆずゆ).</p>
+              <p lang="ja">VTuber「のりまきゆずゆ」をモチーフにしたファンメイドのスライドパズルゲームです。</p>
+              <p><a href="https://share.google/THBsDcXTSaTYdNcPp" target="_blank" rel="noopener">Norimaki Yuzuyu — Official YouTube Channel</a></p>
+              <p>BGM: <a href="https://share.google/p2bVE90ENMDxHTBzr" target="_blank" rel="noopener">パトロール猫出動（Patrol Cat Departure）</a><br>雨雲メガネ (@AMAGUMOMEGANE)</p>
+            </div>
+          </details>
           <p id="menuStatus" role="status" aria-live="polite"></p>
         </div>
       </div>`;
@@ -103,9 +108,6 @@ const YuzuMainMenu = (() => {
     }
     applyDisplay();
     const oldStatus=$('journalSaveStatus');
-    for (const link of document.querySelectorAll('#aboutBackdrop a')) {
-      const row=document.createElement('p');row.appendChild(link.cloneNode(true));$('menuCreditLinks').appendChild(row);
-    }
     for (const id of ['exportSave','importSave']) {
       const button=$(id);
       $('menuSaveButtons').appendChild(button);
@@ -170,7 +172,9 @@ const YuzuMainMenu = (() => {
       window.dispatchEvent(new Event('yuzuyu-audio-settings'));
     });
     const observer=new MutationObserver(positionShortcut);
-    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open'],childList:true});
+    for (const id of ['gardenOverlay','gardenJournal']) {
+      observer.observe($(id),{attributes:true,attributeFilter:['open']});
+    }
     refresh();
     hooks.onOpen();dialog.showModal();positionShortcut();
     hooks.onSettings();

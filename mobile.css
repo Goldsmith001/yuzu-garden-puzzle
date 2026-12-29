@@ -46,24 +46,6 @@
   padding: 1px;
   min-height: 0;
 }
-.about-popup {
-  width: 85%;
-  max-height: 80%;
-  overflow-y: auto;
-  padding: 15px;
-  border-width: 2px;
-  border-radius: 10px;
-}
-
-#aboutClose {
-  top: 3px;
-  right: 7px;
-  font-size: 20px;
-}
-
-.about-popup h2 {
-  font-size: 18px;
-}
 }
 
 @media (max-width: 600px) {
@@ -112,40 +94,6 @@
     font: bold clamp(10px, 3dvh, 14px)/1 Georgia, serif;
     color: #512e17;
     background: #ffe2a5;
-  }
-
-  .about-backdrop.show {
-    position: fixed;
-    inset: 0;
-    z-index: 10001;
-  }
-
-  body:has(.about-backdrop.show) :is(.leaderboard-panel, .audio-controls) {
-    visibility: hidden;
-  }
-
-  .about-backdrop.show .about-popup {
-    box-sizing: border-box;
-    width: min(92vw, 580px, 96%);
-    max-height: min(88dvh, 94%);
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 12px 18px;
-    background: #fff6df;
-    color: #4a2d1f;
-    font: 15px/1.45 Georgia, serif;
-  }
-
-  .about-popup h2 { margin: 0 36px 8px; }
-  .about-popup p { margin: 8px 0; }
-  .about-popup a, .about-popup a:hover { color: #843445; }
-  .about-popup #aboutClose {
-    top: 0;
-    right: 0;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    color: #4a2d1f;
   }
 
   #gardenJournal {

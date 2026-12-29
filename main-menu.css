@@ -38,9 +38,3 @@ html[data-yuzu-display="original"] .scene {width:min(100vw,calc(100dvh * 16 / 9)
 #yuzuMainMenu #menuCredits summary{cursor:pointer;text-align:center;padding:5px}
 #yuzuMainMenu #menuCredits a{color:#ffe0a5}
 #yuzuMainMenu #menuCredits p{margin:5px 0}
-#welcome {
-  display: none !important;
-}
-#aboutButton {
-  display: none !important;
-}
