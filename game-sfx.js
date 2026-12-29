@@ -18,7 +18,9 @@ const YuzuGameSFX = (() => {
     draw: { file: 'devil-shop-draw.mp3', volume: .60 },
     lose: { file: 'devil-shop-lose.mp3', volume: .55 },
     water: { file: 'pond-water.mp3', volume: .27 },
-    sacrifice: { file: 'devil-sacrifice.mp3', volume: .70 }
+    sacrifice: { file: 'devil-sacrifice.mp3', volume: .70 },
+    altar: { file: 'fish-king-altar.mp3', volume: .55 },
+    net: { file: 'fishing-net.mp3', volume: .70 }
   };
   const button = document.getElementById('seToggle');
   const musicButton = document.getElementById('bgmToggle');
@@ -462,6 +464,40 @@ const YuzuGameSFX = (() => {
     return false;
   }
 
+  // The pond and altar perform asynchronous locked journal transactions.
+  // Observe only the actual saved result, never a click or an old basket.
+  function fishCountChange(before, after) {
+    const old = before.pondFishing?.counts || {};
+    const next = after.pondFishing?.counts || {};
+    return [...new Set([...Object.keys(old), ...Object.keys(next)])]
+      .reduce((sum, id) => sum + (count(next[id]) - count(old[id])), 0);
+  }
+
+  function freshDate(before, after) {
+    return typeof after === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(after) &&
+      after > (typeof before === 'string' ? before : '');
+  }
+
+  function fishingSound(page, before, after) {
+    if (page === 'pond.html') {
+      if (freshDate(before.pondFishing?.lastDate, after.pondFishing?.lastDate) &&
+          Array.isArray(after.pondFishing?.lastCatch) &&
+          after.pondFishing.lastCatch.length === 3 &&
+          fishCountChange(before, after) === 3) return 'net';
+    } else if (page === 'fish-king.html') {
+      const offered = count(after.fishKingOffered) - count(before.fishKingOffered);
+      if (offered > 0 && offered <= 30 && fishCountChange(before, after) === -offered)
+        return 'altar';
+      if (freshDate(before.fishKingTributeDate, after.fishKingTributeDate) &&
+          Array.isArray(after.fishKingTributeRewards) &&
+          after.fishKingTributeRewards.length === 3 &&
+          fishCountChange(before, after) === -1) return 'altar';
+      if (before.sacredBubble !== true && after.sacredBubble === true &&
+          after.fishKingOffered === 30) return 'altar';
+    }
+    return null;
+  }
+
   // Combat lives inside the existing same-origin garden iframe. A successful
   // strike advances its saved turn, including the final blow. Healing,
   // movement, imports and menu clicks do not play a sword effect.
@@ -479,7 +515,10 @@ const YuzuGameSFX = (() => {
           !/victory\.html$/.test(current.pathname)) return;
       const before = JSON.parse(event.oldValue), after = JSON.parse(event.newValue);
       if (!before || !after) return;
-      if (openedGate(url, before, after)) play('gate');
+      const fishCue = url.pathname === current.pathname
+        ? fishingSound(url.pathname.split('/').pop(), before, after) : null;
+      if (fishCue) play(fishCue);
+      else if (openedGate(url, before, after)) play('gate');
       else if (wasAttack(url, before, after)) play('slash');
       else if (url.pathname.endsWith('/rabbit.html') &&
           count(after.carrots) < count(before.carrots)) play('eat');
