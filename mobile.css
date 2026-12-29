@@ -30,22 +30,17 @@
 }
 
 @media (max-width: 1024px) {
-.gallery-inner-controls {
-  height: 2.25%;
-  gap: 1%;
-}
+  .gallery-inner-controls {
+    gap: 2%;
+  }
 
-#previewButton {
-  font-size: 6px;
-  padding: 1px;
-}
-
-.gallery-page-nav button {
-  height: 12px;
-  font-size: 6px;
-  padding: 1px;
-  min-height: 0;
-}
+  #previewButton,
+  .gallery-page-nav button {
+    padding: 1px;
+    min-height: 0;
+    border-width: 1px;
+    border-radius: 5px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -78,7 +73,7 @@
 
   /* Keep the middle button inside the painted strip below the thumbnails. */
   .scene .gallery-inner-controls {
-    grid-template-columns: 1fr 2.8fr 1fr;
+    grid-template-columns: 1fr 1.5fr 1fr;
     grid-template-rows: 100%;
     gap: 1%;
   }
@@ -88,10 +83,10 @@
     place-self: center;
     box-sizing: border-box;
     width: 100%;
-    height: clamp(16px, min(5.7dvh, 4.2vw), 28px);
+    height: 100%;
     padding: 0 2px;
     border-width: 1px;
-    font: bold clamp(10px, 3dvh, 14px)/1 Georgia, serif;
+    font: bold clamp(8px, calc(var(--scene-unit) * 1.12), 14px)/1 Georgia, serif;
     color: #512e17;
     background: #ffe2a5;
   }
@@ -1071,10 +1066,10 @@
    buttons into the space formerly occupied by JP/EN and Info. */
 .scene .audio-controls {
   position: absolute;
-  left: 14%;
-  right: 14%;
+  left: 15%;
+  right: 3%;
   width: auto;
-  bottom: 1.8%;
+  bottom: 2.1%;
   display: flex;
   align-items: center;
   pointer-events: none;
@@ -1082,6 +1077,10 @@
 .scene .audio-controls > button {
   flex: 0 0 auto;
   pointer-events: auto;
+  width: clamp(22px, calc(var(--scene-unit) * 4.7), 48px);
+  height: clamp(22px, calc(var(--scene-unit) * 4.7), 48px);
+  font-size: clamp(13px, calc(var(--scene-unit) * 2.6), 28px);
+  padding: 0;
 }
 .scene .audio-controls > #journalButton {
   margin-left: auto;
@@ -1094,8 +1093,8 @@
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px),
        (max-width: 600px) {
   .scene .audio-controls {
-    left: 1.5%;
-    right: 14%;
+    left: 4%;
+    right: 3%;
     bottom: 1.5%;
     gap: 5px;
   }
