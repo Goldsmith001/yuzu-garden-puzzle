@@ -410,6 +410,7 @@ function renderForestBattle(status, message = '') {
     .style.width =
       `${status.playerHP}%`;
   YuzuStamina.mount("forestPlayerFill");
+  YuzuCombatFeedback.mount("forestPlayerFill",enemy.battleEffect,enemy.honeyEffect);
 
   // Compact combat summary
 
@@ -499,7 +500,7 @@ function renderForestBattle(status, message = '') {
 
     button.addEventListener('click', () => {
 
-      handleForestBattleResult(action());
+      handleForestBattleResult(YuzuCombatFeedback.perform(action,container===weapons?"attack":"auto"));
 
     });
 

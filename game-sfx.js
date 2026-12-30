@@ -3,6 +3,12 @@ const YuzuGameSFX = (() => {
   'use strict';
   const sounds = {
     slash: { file: 'sword-slash.mp3', volume: .65 },
+    arrow: {file:'arrow-flight.mp3',volume:.7},
+    shuriken: {file:'shuriken-throw.mp3',volume:.7},
+    burn: {file:'combat-burning.mp3',volume:.45},
+    poison: {file:'combat-poison.mp3',volume:.45},
+    magicHeal: {file:'combat-heal.mp3',volume:.5},
+    chargedSlash: {file:'stamina-slash.mp3',volume:.75},
     rise: { file: 'puzzle-rise.mp3', volume: .55 },
     slam: { file: 'puzzle-slam.mp3', volume: .8 },
     page: { file: 'journal-page.mp3', volume: .60 },
@@ -168,10 +174,6 @@ const YuzuGameSFX = (() => {
   });
 
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
-  const advanced = (before, after) => count(after) === count(before) + 1;
-  const durability = journal => Array.isArray(journal.weapons)
-    ? journal.weapons.reduce((sum, weapon) => sum + count(weapon?.uses), 0) : 0;
-
   const journal = document.getElementById('gardenJournal');
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
   let pageClickHandled = false;
@@ -499,34 +501,6 @@ const YuzuGameSFX = (() => {
       after.sacredKeys === before.sacredKeys - 1;
   }
 
-  function wasAttack(url, before, after) {
-    const page = url.pathname.split('/').pop();
-    const ordinary = { 'battle.html': 1, 'battle2.html': 2, 'battle3.html': 3 };
-    if (Object.hasOwn(ordinary, page)) {
-      const n = ordinary[page];
-      return advanced(before.guardianTurns?.[n], after.guardianTurns?.[n]);
-    }
-    if (page === 'battle4.html') return advanced(before.rottenOneTurns, after.rottenOneTurns);
-    if (page === 'battle5.html') return advanced(before.evilYuzuyuTurns, after.evilYuzuyuTurns);
-    if (page === 'finale-battle.html') {
-      const n = Number(url.searchParams.get('boss'));
-      return Number.isInteger(n) && n >= 6 && n <= 9 &&
-        advanced(before.finaleBosses?.[n]?.turns, after.finaleBosses?.[n]?.turns);
-    }
-    if (page === 'dojo.html') {
-      const old = before.guardianTrial, next = after.guardianTrial;
-      if (old) {
-        if (!next) return durability(after) < durability(before);
-        return old.dungeon === next.dungeon && advanced(old.turns, next.turns);
-      }
-      const hpBefore = before.dojoTraining?.hp;
-      const hpAfter = after.dojoTraining?.hp;
-      return !next && Number.isSafeInteger(hpBefore) &&
-        Number.isSafeInteger(hpAfter) && hpAfter < hpBefore;
-    }
-    return false;
-  }
-
   // The pond and altar perform asynchronous locked journal transactions.
   // Observe only the actual saved result, never a click or an old basket.
   function fishCountChange(before, after) {
@@ -561,9 +535,8 @@ const YuzuGameSFX = (() => {
     return null;
   }
 
-  // Combat lives inside the existing same-origin garden iframe. A successful
-  // strike advances its saved turn, including the final blow. Healing,
-  // movement, imports and menu clicks do not play a sword effect.
+  // Non-combat save observers remain unchanged. Combat uses a direct
+  // validated iframe message to distinguish sword, ranged and enchantments.
   window.addEventListener('storage', event => {
     if (!enabled() || !dialog?.open || !frame ||
         event.storageArea !== localStorage || event.key !== 'yuzuyuGardenJournal' ||
@@ -582,12 +555,25 @@ const YuzuGameSFX = (() => {
         ? fishingSound(url.pathname.split('/').pop(), before, after) : null;
       if (fishCue) play(fishCue);
       else if (openedGate(url, before, after)) play('gate');
-      else if (wasAttack(url, before, after)) play('slash');
+      // Combat UI now reports successful attacks directly (including ranged).
       else if (url.pathname.endsWith('/rabbit.html') &&
           count(after.carrots) < count(before.carrots)) play('eat');
-      else if (/^(battle[2-5]?|finale-battle|dojo)\.html$/.test(url.pathname.split('/').pop()) &&
-          ateFood(before, after, true)) play('eat');
+      // Combat fruit and honey sounds are sent by the combat UI.
     } catch (_) {}
+  });
+
+  // Only accept the combat cue from our own same-origin garden iframe.
+  // The frame may have navigated to a victory scene by delivery time.
+  const combatCues=new Set(['slash','chargedSlash','arrow','shuriken','burn','poison','magicHeal','eat']);
+  window.addEventListener('message', event => {
+    if(!dialog?.open || event.origin!==location.origin || event.source!==frame?.contentWindow ||
+       event.data?.type!=='yuzuCombatSFX' || !Array.isArray(event.data.cues) || !enabled()) return;
+    const cues=event.data.cues.slice(0,3).filter(cue=>combatCues.has(cue));
+    if(!cues.length)return;
+    const main=cues[0];
+    const handle=play(main);
+    if(!handle && main==='chargedSlash')play('slash');
+    for(const cue of cues.slice(1))play(cue);
   });
 
   // Optional integration in the existing gallery click helper avoids

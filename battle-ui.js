@@ -115,6 +115,7 @@ function updateBattle(message = '') {
   document.getElementById('playerHealthText').textContent =
     `${status.playerHP} / ${status.playerMaxHP} HP`;
   YuzuStamina.mount("playerHealthFill");
+  YuzuCombatFeedback.mount("playerHealthFill",status.battleEffect,status.honeyEffect,status.warning);
 
   const active = status.battleEffect;
   const effect = YuzuEnchantments.describe(active);
@@ -186,7 +187,7 @@ function renderBattleWeapons(status) {
       }
     }
     button.disabled = status.defeated || status.victory;
-    button.addEventListener('click', () => updateBattle(YuzuBattle.attack(index)));
+    button.addEventListener('click', () => updateBattle(YuzuCombatFeedback.perform(()=>YuzuBattle.attack(index),"attack")));
     container.appendChild(button);
   });
   for(const shot of YuzuRanged.currentOptions()){
@@ -194,7 +195,7 @@ function renderBattleWeapons(status) {
     button.style.borderColor=button.style.color=shot.color;
     button.textContent=YuzuRanged.label(shot);
     button.disabled=status.defeated||status.victory;
-    button.addEventListener('click',()=>updateBattle(YuzuBattle.attack(shot.token)));
+    button.addEventListener('click',()=>updateBattle(YuzuCombatFeedback.perform(()=>YuzuBattle.attack(shot.token),"attack")));
     container.appendChild(button);
   }
   if (!container.children.length) container.textContent = 'No weapons available.';
@@ -258,7 +259,7 @@ function renderBattleHoney(status) {
 
     button.addEventListener('click', () => {
 
-      updateBattle(YuzuBattle.useHoney(grade));
+      updateBattle(YuzuCombatFeedback.perform(()=>YuzuBattle.useHoney(grade)));
 
     });
 
@@ -287,7 +288,7 @@ function renderBattleFruits(status) {
       ×${count}
     `;
     button.disabled = status.playerHP >= status.playerMaxHP && YuzuStamina.current().full;
-    button.addEventListener('click', () => updateBattle(YuzuBattle.heal(name)));
+    button.addEventListener('click', () => updateBattle(YuzuCombatFeedback.perform(()=>YuzuBattle.heal(name))));
     container.appendChild(button);
   }
   if (!container.children.length) container.textContent = 'No healing fruits available.';

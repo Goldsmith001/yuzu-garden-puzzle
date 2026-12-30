@@ -512,3 +512,124 @@ const YuzuStamina = (() => {
   }
   return {FULL,COST,fruitMinutes,normalize,status,damage,strike,eat,describeFruit,current,mount};
 })();
+
+// Combat feedback is UI-only: no new save fields and no changes to damage.
+const YuzuCombatFeedback = (() => {
+  'use strict';
+  const KEY = 'yuzuyuGardenJournal';
+  const MAX = 30;
+  let entries = [], button, dialog, log, effects, title;
+  let sequence = 0;
+  function snapshot() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
+    catch (_) { return {}; }
+  }
+  function spent(before, after) {
+    return Object.keys(before || {}).some(k => Number.isSafeInteger(before[k]) &&
+      before[k] > 0 && (after?.[k] || 0) === before[k] - 1);
+  }
+  function cues(before, after, result, kind, now = Date.now()) {
+    const message = typeof result === 'string' ? result : result?.message || '';
+    if (result?.ok === false || result?.success === false || result?.error) return [];
+    if (JSON.stringify(before) === JSON.stringify(after)) return [];
+    // Victory rewards can refill the same ammunition in the same save,
+    // so the successful engine result takes priority over net stock.
+    if (kind === 'attack' || result?.attack === true) {
+      if (/^(?:Common|Uncommon|Rare|Epic|Legendary) Arrow dealt [1-9]\d* damage!/i.test(message)) return ['arrow'];
+      if (/^(?:Common|Uncommon|Rare|Epic|Legendary) Shuriken dealt [1-9]\d* damage!/i.test(message)) return ['shuriken'];
+    }
+    if (spent(before.ranged?.arrows, after.ranged?.arrows)) return ['arrow'];
+    if (spent(before.ranged?.shurikens, after.ranged?.shurikens)) return ['shuriken'];
+    if (spent(before.fruits, after.fruits) || spent(before.honey, after.honey)) return ['eat'];
+    if (kind !== 'attack' && result?.attack !== true) return [];
+    if (!/\b(?:dealt [1-9]\d* damage|[1-9]\d* damage!)/i.test(message)) return [];
+    const output = [YuzuStamina.status(before, now).full ? 'chargedSlash' : 'slash'];
+    // Read the engine's actual positive-effect result, not a mere coating
+    // activation or expiration. Each engine reports its real capped damage.
+    if (/🔥\s*(?:Flame:\s*)?\+[1-9]\d*\s+(?:flame\s+)?damage/i.test(message)) output.push('burn');
+    if (/☠️?\s*(?:Poison:\s*)?\+[1-9]\d*\s+(?:poison\s+)?damage/i.test(message)) output.push('poison');
+    if (/(?:Sacred Yuzu Oil restored|Restored|Simulated healing:\s*\+)\s*[1-9]\d* HP/i.test(message)) output.push('magicHeal');
+    return output;
+  }
+  function sound(names) {
+    if (!names.length) return;
+    try {
+      if (window.parent !== window)
+        window.parent.postMessage({type:'yuzuCombatSFX', cues:names}, window.location.origin);
+    } catch (_) {}
+  }
+  function perform(fn, kind = 'auto') {
+    const before = snapshot(), now = Date.now();
+    const result = fn();
+    try {
+      const after = snapshot();
+      const names = cues(before, after, result, kind, now);
+      sound(names);
+      const message = typeof result === 'string' ? result : result?.message;
+      if (message && names.length) {
+        const enemy = typeof result === 'object' && result?.enemy;
+        const text = message + (enemy && !message.includes(enemy) ? '\n' + enemy : '');
+        entries.unshift({number:++sequence, text});
+        if(entries.length > MAX) entries.length = MAX;
+        paintLog();
+      }
+    } catch (_) { /* Feedback must never interrupt combat. */ }
+    return result;
+  }
+  function paintLog() {
+    if (!log) return;
+    log.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Your combat actions will appear here.';
+      log.append(empty); return;
+    }
+    for (const entry of entries) {
+      const row = document.createElement('div');
+      row.style.cssText = 'border-bottom:1px solid #554637;padding:9px 0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.45;';
+      const label = document.createElement('small');
+      label.textContent = 'Action ' + entry.number;
+      label.style.cssText = 'color:#c6ab79;display:block;margin-bottom:3px;';
+      const body = document.createElement('div');
+      body.textContent = entry.text;
+      row.append(label,body);log.append(row);
+    }
+    log.scrollTop=0;
+  }
+  function create() {
+    button=document.createElement('button');button.type='button';
+    button.textContent='⚔ Effects & Battle Log';button.id='yuzuCombatLogButton';
+    button.style.cssText='display:block;width:100%;margin:5px 0;padding:5px 8px;min-height:28px;border:1px solid #b89a65;border-radius:6px;color:#ffe7b0;background:#29212aeF;font:inherit;cursor:pointer;line-height:1.2;';
+    dialog=document.createElement('dialog');dialog.id='yuzuCombatLogDialog';
+    dialog.style.cssText='position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,92vw);max-width:92vw;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#211c26;color:#f8efd9;border:1px solid #b89a65;border-radius:12px;padding:14px;font:clamp(13px,1.15vw,17px)/1.4 Georgia,serif;box-shadow:0 12px 45px #000b;text-align:left;';
+    dialog.setAttribute('aria-labelledby','yuzuCombatLogTitle');
+    const header=document.createElement('div');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;';
+    title=document.createElement('h2');title.id='yuzuCombatLogTitle';title.textContent='Combat Status';title.style.cssText='font-size:1.3em;color:#ffe7b0;margin:0;';
+    const close=document.createElement('button');close.type='button';close.textContent='Close';close.style.cssText='min-height:36px;padding:6px 12px;color:#ffe7b0;background:#49392d;border:1px solid #b89a65;border-radius:6px;font:inherit;cursor:pointer;';
+    close.addEventListener('click',()=>dialog.close());header.append(title,close);
+    effects=document.createElement('div');effects.style.cssText='background:#302833;border:1px solid #65513c;border-radius:7px;padding:9px;margin:12px 0;white-space:pre-line;line-height:1.55;';
+    const heading=document.createElement('h3');heading.textContent='Battle Log';heading.style.cssText='font-size:1.05em;color:#ffe7b0;margin:12px 0 4px;';
+    log=document.createElement('div');log.style.cssText='max-height:min(42dvh,310px);overflow-y:auto;overscroll-behavior:contain;';
+    dialog.append(header,effects,heading,log);document.body.append(dialog);
+    button.addEventListener('click',()=>{paintLog();if(!dialog.open)dialog.showModal();});
+  }
+  function mount(anchorId, active, honey, warning = '') {
+    try {
+      const track=document.getElementById(anchorId)?.parentElement;
+      if (!track) return;
+      if (!button) create();
+      const stamina=document.getElementById('yuzuStaminaBar');
+      const anchor=stamina?.parentElement===track.parentElement ? stamina : track;
+      if(anchor.nextElementSibling!==button) anchor.insertAdjacentElement('afterend',button);
+      const lines=[];
+      const info=YuzuEnchantments.describe(active);
+      if(info && active?.remaining) lines.push(info.icon+' '+info.label+' — '+info.amount+' '+(info.type==='oil'?'HP':'damage')+'/turn · '+active.remaining+' turns');
+      if(honey?.remaining) {
+        const item=YuzuItems.honey[honey.grade];
+        if(item) lines.push('🍯 '+item.name+' — '+Math.round(item.reduction*100)+'% protection · '+honey.remaining+' turns');
+      }
+      effects.textContent='Active Effects\n'+(lines.length?lines.join('\n'):'No active effects.')+(warning?'\n⚠ '+warning:'');
+    } catch (_) { /* Older layouts can still play normally. */ }
+  }
+  return {perform,mount,cues};
+})();

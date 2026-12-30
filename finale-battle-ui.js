@@ -12,7 +12,7 @@
     if (busy||leaving) return;
     busy=true;
     try {
-      const result=fn();
+      const result=YuzuCombatFeedback.perform(fn);
       $('battlePlayerAction').textContent=result.message;
       $('battleEnemyAction').textContent=result.ok ? result.enemy : '';
     } catch(error) {
@@ -44,6 +44,7 @@
       $('playerHealthFill').parentElement.setAttribute('aria-valuenow',String(s.playerHP));
       $('playerHealthText').textContent=s.playerHP+' / '+s.playerMaxHP+' HP';
       YuzuStamina.mount('playerHealthFill');
+      YuzuCombatFeedback.mount('playerHealthFill',s.battleEffect,s.honeyEffect,s.warning);
       $('divinityWarning').textContent=s.defeated?'Recover your health to continue.':s.warning;
       $('battleDialogue').textContent=s.defeated?'Please recover your strength. Our enemy is still waiting.':'Stand with me. We shall overcome this darkness together.';
       const effects=[];

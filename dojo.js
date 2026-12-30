@@ -51,6 +51,7 @@
   $('guardianPlayerFill').style.width = `${s.playerHP}%`;
   $('guardianPlayerText').textContent = `${s.playerHP} / ${s.playerMaxHP} HP`;
   YuzuStamina.mount('guardianPlayerFill');
+  YuzuCombatFeedback.mount('guardianPlayerFill',s.battleEffect,s.honeyEffect,s.warning);
   $('guardianTurn').textContent = `Turn ${s.nextTurn}`;
   $('guardianWarning').hidden = !s.warning;
   $('guardianWarning').textContent = s.warning;
@@ -178,6 +179,7 @@
     $('dojoHealthFill').style.width = `${s.hp}%`;
     $('dojoHealthText').textContent = `${s.hp} / ${YuzuDojo.MAX_HP} HP`;
     YuzuStamina.mount('dojoHealthFill');
+    YuzuCombatFeedback.mount('dojoHealthFill',s.active,null);
     $('dojoDailyStatus').textContent = defeated
       ? 'Daily training complete · Resets at local midnight'
       : 'Daily training available · 3 random common items';
@@ -306,15 +308,15 @@ function guardianAction(action) {
     if (action === 'attack') {
       const value = $('guardianWeapon').value;
       if (value === '') return;
-      message = YuzuDojoTrials.attack(YuzuRanged.selection(value));
+      message = YuzuCombatFeedback.perform(()=>YuzuDojoTrials.attack(YuzuRanged.selection(value)), "attack");
     } else if (action === 'heal') {
       const grade = $('guardianFruit').value;
       if (!grade) return;
-      message = YuzuDojoTrials.heal(grade);
+      message = YuzuCombatFeedback.perform(()=>YuzuDojoTrials.heal(grade));
     } else if (action === 'honey') {
       const grade = $('guardianHoney').value;
       if (!grade) return;
-      message = YuzuDojoTrials.useHoney(grade);
+      message = YuzuCombatFeedback.perform(()=>YuzuDojoTrials.useHoney(grade));
     } else return;
     $('dojoMessage').textContent = message;
     render();
@@ -328,7 +330,7 @@ function guardianAction(action) {
   const s = YuzuDojo.getStatus();
     if (s.hp === 0) { render(); return; }
     try {
-      const result = YuzuDojo.attack(YuzuRanged.selection(selectedWeapon));
+      const result = YuzuCombatFeedback.perform(()=>YuzuDojo.attack(YuzuRanged.selection(selectedWeapon)), "attack");
       $('dojoMessage').textContent = result.message;
       render();
       if (result.victory) showPendingStory();
