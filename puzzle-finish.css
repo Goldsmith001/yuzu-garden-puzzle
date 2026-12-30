@@ -417,3 +417,191 @@
 }
 .scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #bgmToggle { left: 80.82%; }
 .scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #seToggle { left: 87.96%; }
+
+/* Browse locked illustrations without making playable cells. */
+.scene.yuzu-final-layout .thumb.locked { cursor: pointer; }
+#board.yuzu-locked-preview { position: relative; }
+#board.yuzu-locked-preview, .yuzu-flip-face.yuzu-locked-preview { overflow: hidden; }
+.yuzu-lock-preview {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  --lock-size: clamp(48px, 15vmin, 145px);
+  pointer-events: none;
+}
+.yuzu-lock-picture {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: grayscale(.85) brightness(.42);
+}
+.yuzu-lock-center {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: clamp(5px, 1.5vmin, 15px);
+}
+.yuzu-lock-medallion {
+  position: relative;
+  width: var(--lock-size);
+  height: calc(var(--lock-size) * 1.16);
+  filter: drop-shadow(0 6px 12px #000b);
+}
+.yuzu-lock-shackle {
+  position: absolute;
+  left: 19%;
+  top: 0;
+  width: 62%;
+  height: 66%;
+  border: clamp(5px, 1.35vmin, 14px) solid #d5a74a;
+  border-top-color: #ffeb99;
+  border-right-color: #966625;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+  box-shadow: inset 1px 2px 3px #fff1a8, 1px 0 1px #704111;
+  transform-origin: 12% 89%;
+}
+.yuzu-lock-body {
+  position: absolute;
+  top: 43%;
+  left: 0;
+  width: 100%;
+  height: 57%;
+  border-radius: 12%;
+  border: 2px solid #ffdc7f;
+  background: linear-gradient(135deg,#fff1ad 0%,#edbb50 27%,#ba782b 60%,#f0c965 100%);
+  box-shadow: inset 0 0 0 3px #89551e65, inset 0 3px 4px #fff4ad, 0 2px 0 #7d501e;
+}
+.yuzu-lock-keyhole {
+  position: absolute;
+  left: 42%;
+  top: 29%;
+  width: 16%;
+  height: 47%;
+  background: #48250f;
+  clip-path: polygon(25% 0,75% 0,100% 27%,70% 50%,90% 100%,10% 100%,30% 50%,0 27%);
+  filter: drop-shadow(0 1px 0 #ffe39d);
+}
+.yuzu-lock-caption {
+  color: #fff5dc;
+  font: bold clamp(10px, 2.45vmin, 22px)/1.2 Georgia, serif;
+  padding: .5em .9em;
+  max-width: 90%;
+  border-radius: 5px;
+  background: #1d130dc9;
+  text-shadow: 0 1px 2px #000;
+  text-align: center;
+}
+.yuzu-unlock-key {
+  position: absolute;
+  width: calc(var(--lock-size) * 1.3);
+  height: calc(var(--lock-size) * .38);
+  left: 50%;
+  top: 72%;
+  z-index: 4;
+  filter: drop-shadow(0 3px 4px #24170dbb);
+  animation: yuzuKeyInsert 1.55s ease-in-out both;
+}
+.yuzu-unlock-key::before {
+  content: "";
+  position: absolute;
+  top: 29%;
+  left: 0;
+  height: 56%;
+  width: 76%;
+  background: linear-gradient(#ffeda4,#c98928 72%,#946020);
+  clip-path: polygon(0 0,100% 0,100% 48%,39% 48%,39% 100%,27% 100%,27% 48%,15% 48%,15% 80%,0 80%);
+}
+.yuzu-unlock-key::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  border: clamp(5px,1.3vmin,14px) solid #e8ba53;
+  border-top-color: #fff0a0;
+  border-bottom-color: #ae7322;
+  border-radius: 50%;
+}
+.yuzu-lock-opening .yuzu-lock-shackle { animation: yuzuLockOpen 1.55s ease both; }
+.yuzu-lock-opening .yuzu-lock-medallion { animation: yuzuLockFade 1.55s ease both; }
+.yuzu-lock-opening .yuzu-lock-picture { animation: yuzuColorReveal 1.55s ease both; }
+.yuzu-lock-opening::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse,#fff5c3cc,#ffdc6266 35%,transparent 75%);
+  animation: yuzuUnlockFlash 1.55s ease-out both;
+}
+.yuzu-unlock-petal {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  width: clamp(5px,1.1vmin,12px);
+  height: clamp(7px,1.4vmin,16px);
+  border-radius: 65% 0 65% 65%;
+  background: linear-gradient(#fff4d5,#f396b5);
+  animation: yuzuUnlockPetal 1.55s ease-out both;
+}
+@keyframes yuzuKeyInsert {
+  0% { opacity:0; transform:translate(115%,-125%) rotate(-25deg); }
+  20% { opacity:1; }
+  47% { opacity:1; transform:translate(-3%,-50%) rotate(0); }
+  61% { transform:translate(-3%,-50%) rotateX(68deg); }
+  75% { opacity:1; transform:translate(13%,-56%) rotate(-15deg); }
+  100% { opacity:0; transform:translate(85%,-115%) rotate(-25deg); }
+}
+@keyframes yuzuLockOpen {
+  0%,48% { transform:rotate(0); }
+  62%,100% { transform:translateY(-13%) rotate(-35deg); }
+}
+@keyframes yuzuLockFade {
+  0%,61% { opacity:1; transform:scale(1); }
+  76% { opacity:.9; transform:scale(1.07); }
+  100% { opacity:0; transform:translateY(-15px) scale(.85); }
+}
+@keyframes yuzuColorReveal {
+  0%,49% { filter:grayscale(.85) brightness(.42); }
+  78% { filter:grayscale(.12) brightness(1.19); }
+  100% { filter:none; }
+}
+@keyframes yuzuUnlockFlash {
+  0%,47%,100% { opacity:0; }
+  61% { opacity:.9; }
+  78% { opacity:.24; }
+}
+@keyframes yuzuUnlockPetal {
+  0%,49% { opacity:0; transform:translate(0,0) rotate(0); }
+  61% { opacity:1; }
+  100% { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(170deg); }
+}
+/* A small previous-navigation control fits under Focus's existing audio icons.
+   It is a live wood-style button, not another background illustration. */
+.scene.yuzu-final-layout > #focusPreviousPuzzle {
+  position: absolute;
+  left: 80.9%;
+  top: 83.3%;
+  width: 12.9%;
+  height: 5.9%;
+  z-index: 5;
+  font-size: clamp(9px,calc(var(--scene-unit) * 1.25),24px);
+  line-height: 1;
+  padding: 0 2px;
+  border-radius: 9px;
+}
+.scene.yuzu-final-layout > #focusPreviousPuzzle[hidden] { display:none; }
+.scene.yuzu-final-layout > #focusPreviousPuzzle:disabled { opacity:.55; cursor:not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .yuzu-lock-opening *, .yuzu-lock-opening::after { animation: none; }
+}

@@ -166,6 +166,14 @@ const YuzuPuzzleFlip = (() => {
     face.className = 'board yuzu-flip-face';
     face.style.gridTemplateColumns = board.style.gridTemplateColumns;
     face.style.gridTemplateRows = board.style.gridTemplateRows;
+    if (board.classList.contains('yuzu-locked-preview') && board.firstElementChild) {
+      face.classList.add('yuzu-locked-preview');
+      const preview = board.firstElementChild.cloneNode(true);
+      preview.classList.remove('yuzu-lock-opening');
+      preview.querySelectorAll('.yuzu-unlock-key, .yuzu-unlock-petal').forEach(node => node.remove());
+      face.appendChild(preview);
+      return face;
+    }
     if (board.classList.contains('yuzu-finish-complete')) {
       const css = getComputedStyle(board);
       face.style.backgroundImage = css.backgroundImage;
@@ -289,14 +297,15 @@ const YuzuPuzzleFlip = (() => {
 // Final painted puzzle layout: same live board, timer, and audio controls.
 const YuzuPuzzleFocus = (() => {
   'use strict';
-  let hooks, scene, toggle, next, exit, sizeLabel, audio;
+  let hooks, scene, toggle, next, previous, exit, sizeLabel, audio;
   let active = false;
   function refresh() {
     if (!hooks) return;
     const state = hooks.getState();
     toggle.disabled = !state.ready;
     next.disabled = !state.hasNext;
-    next.title = state.hasNext ? 'Next unlocked picture' : 'No next unlocked picture';
+    next.title = state.hasNext ? 'Next picture' : 'Last picture';
+    previous.disabled = !state.hasPrevious;
     sizeLabel.textContent = state.size + '×' + state.size;
   }
   function refreshAudio() {
@@ -326,6 +335,7 @@ const YuzuPuzzleFocus = (() => {
     toggle.hidden = active;
     toggle.setAttribute('aria-pressed', String(active));
     next.hidden = !active;
+    previous.hidden = !active;
     exit.hidden = !active;
     sizeLabel.hidden = !active;
     refresh();
@@ -352,21 +362,27 @@ const YuzuPuzzleFocus = (() => {
     // Keep originals in place; only change their positions in CSS.
     toggle = makeButton('focusToggle', 'Focus');
     next = makeButton('focusNextPuzzle', 'Next puzzle');
+    previous = makeButton('focusPreviousPuzzle', '◀ Previous');
     exit = makeButton('focusExit', 'Exit Focus');
     sizeLabel = document.createElement('div');
     sizeLabel.id = 'focusSize';
     sizeLabel.setAttribute('aria-label', 'Current puzzle difficulty');
     toggle.setAttribute('aria-pressed', 'false');
     next.hidden = true;
+    previous.hidden = true;
     exit.hidden = true;
     sizeLabel.hidden = true;
     navigation.append(toggle, next, exit);
-    scene.append(sizeLabel);
+    scene.append(sizeLabel, previous);
     toggle.addEventListener('click', () => setActive(true));
     exit.addEventListener('click', () => setActive(false));
     next.addEventListener('click', () => {
       refresh();
       if (active && !next.disabled && canInteract()) hooks.onNext();
+    });
+    previous.addEventListener('click', () => {
+      refresh();
+      if (active && !previous.disabled && canInteract()) hooks.onPrevious();
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && active && !event.defaultPrevented && canInteract()) {
@@ -382,4 +398,88 @@ const YuzuPuzzleFocus = (() => {
     image.src = 'assets/puzzle-focus-background.webp';
   }
   return { mount, refresh, canInteract, isActive: () => active };
+})();
+
+// The Sacred Unlock: cosmetic lock/key, never an inventory item or a gate.
+const YuzuPuzzleUnlock = (() => {
+  'use strict';
+  let active = null;
+  const make = (cls, parent) => {
+    const el = document.createElement('div');
+    el.className = cls;
+    if (parent) parent.appendChild(el);
+    return el;
+  };
+  function cancel() {
+    active?.stop(false);
+  }
+  function clear(board) {
+    cancel();
+    if (board.classList.contains('yuzu-locked-preview')) {
+      board.classList.remove('yuzu-locked-preview');
+      board.replaceChildren();
+      board.setAttribute('aria-label', 'Sliding picture puzzle');
+    }
+  }
+  function show(board, src, locked) {
+    const preview = make('yuzu-lock-preview');
+    const picture = make('yuzu-lock-picture', preview);
+    picture.style.backgroundImage = 'url(' + JSON.stringify(String(src)) + ')';
+    const center = make('yuzu-lock-center', preview);
+    const lock = make('yuzu-lock-medallion', center);
+    make('yuzu-lock-shackle', lock);
+    const body = make('yuzu-lock-body', lock);
+    make('yuzu-lock-keyhole', body);
+    if (locked) {
+      const label = make('yuzu-lock-caption', center);
+      label.textContent = 'Complete the previous puzzle to unlock';
+    }
+    preview.setAttribute('aria-hidden', 'true');
+    board.classList.add('yuzu-locked-preview');
+    board.setAttribute('aria-label', locked ? 'Locked puzzle — view only' : 'Newly unlocked picture');
+    board.replaceChildren(preview);
+  }
+  function play(board, delay, onDone, sound) {
+    cancel();
+    const frame = board.querySelector('.yuzu-lock-preview');
+    if (!frame) { onDone(); return; }
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || document.hidden) { onDone(); return; }
+    let startTimer, soundTimer, endTimer, stopped = false;
+    function stop(complete) {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(startTimer); clearTimeout(soundTimer); clearTimeout(endTimer);
+      document.removeEventListener('visibilitychange', hidden);
+      motion.removeEventListener?.('change', reducedChanged);
+      frame.classList.remove('yuzu-lock-opening');
+      if (active?.stop === stop) active = null;
+      if (complete) onDone();
+    }
+    function hidden() { if (document.hidden) stop(true); }
+    function reducedChanged() { if (motion.matches) stop(true); }
+    active = {stop};
+    document.addEventListener('visibilitychange', hidden);
+    motion.addEventListener?.('change', reducedChanged);
+    startTimer = setTimeout(() => {
+      if (stopped) return;
+      try {
+      const key = make('yuzu-unlock-key', frame.querySelector('.yuzu-lock-center'));
+      key.setAttribute('aria-hidden', 'true');
+      for (let i=0; i<10; i++) {
+        const petal = make('yuzu-unlock-petal', frame);
+        const angle = i * 2 * Math.PI / 10;
+        petal.style.setProperty('--dx', (Math.cos(angle) * 145) + 'px');
+        petal.style.setProperty('--dy', (Math.sin(angle) * 110 + 35) + 'px');
+      }
+      frame.classList.add('yuzu-lock-opening');
+      soundTimer = setTimeout(() => { if (!stopped) { try { sound?.(); } catch (_) {} } }, 720);
+      endTimer = setTimeout(() => stop(true), 1550);
+      } catch (error) {
+        console.warn('Puzzle key reveal skipped:', error);
+        stop(true);
+      }
+    }, Math.max(0, delay));
+  }
+  return {clear, show, play, cancel};
 })();

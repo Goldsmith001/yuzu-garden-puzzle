@@ -75,17 +75,44 @@ let levelProgress = {
   5: 0
 };
 
+// Only new unlocks earned after this update await the cosmetic key reveal.
+function normalizePendingUnlocks(saved, progress) {
+  const result = {};
+  for (const difficulty of [3, 4, 5]) {
+    const values = Array.isArray(saved?.[difficulty]) ? saved[difficulty] : [];
+    result[difficulty] = [...new Set(values.filter(index =>
+      Number.isSafeInteger(index) && index > 0 && index <= progress[difficulty]
+    ))];
+  }
+  return result;
+}
+function revealPending(difficulty = size, index = current) {
+  return levelProgress.pendingUnlocks?.[difficulty]?.includes(index) === true;
+}
+function canPlayPicture() {
+  return pictures.length > 0 && isLevelUnlocked(current) && !revealPending();
+}
+function markRevealSeen(difficulty, index) {
+  const pending = levelProgress.pendingUnlocks?.[difficulty];
+  if (!pending?.includes(index)) return;
+  levelProgress.pendingUnlocks[difficulty] = pending.filter(value => value !== index);
+  saveLevelProgress();
+}
+
+
 function loadLevelProgress() {
   try {
     const saved = JSON.parse(
       localStorage.getItem(LEVEL_PROGRESS_KEY)
     ) || {};
 migrateShrineChapters(saved);
-    return {
+    const progress = {
       3: Math.max(0, Math.min(pictures.length - 1, Number(saved[3]) || 0)),
       4: Math.max(0, Math.min(pictures.length - 1, Number(saved[4]) || 0)),
       5: Math.max(0, Math.min(pictures.length - 1, Number(saved[5]) || 0))
     };
+    progress.pendingUnlocks = normalizePendingUnlocks(saved.pendingUnlocks, progress);
+    return progress;
   } catch (error) {
     console.error('Could not load level progress:', error);
     return { 3: 0, 4: 0, 5: 0 };
@@ -112,6 +139,7 @@ function isLevelUnlocked(index) {
 }
 
 function unlockNextLevel() {
+  if (!solved || !canPlayPicture()) return false;
   const nextLevel = current + 1;
 
   if (
@@ -119,6 +147,8 @@ function unlockNextLevel() {
     nextLevel > getUnlockedLevelIndex()
   ) {
     levelProgress[size] = nextLevel;
+    levelProgress.pendingUnlocks = normalizePendingUnlocks(levelProgress.pendingUnlocks, levelProgress);
+    levelProgress.pendingUnlocks[size].push(nextLevel);
     saveLevelProgress();
     drawGallery();
     return true;
@@ -383,7 +413,7 @@ function resetStats() {
 }
 
 function startTimer() {
-  if (YuzuMainMenu.isOpen()) return;
+  if (YuzuMainMenu.isOpen() || !canPlayPicture()) return;
   if (!started) {
     started = true;
   }
@@ -445,6 +475,18 @@ function drawBoard() {
   }
 
   const src = pictures[current].url;
+  const unlocked = isLevelUnlocked(current);
+  const pending = unlocked && revealPending();
+  $('shuffle').disabled = !unlocked || pending;
+  if (typeof YuzuPuzzleUnlock !== 'undefined') YuzuPuzzleUnlock.clear(boardEl);
+  if (!unlocked || pending) {
+    if (typeof YuzuPuzzleUnlock !== 'undefined') {
+      YuzuPuzzleUnlock.show(boardEl, src, !unlocked);
+    } else {
+      boardEl.replaceChildren();
+    }
+    return;
+  }
 
   // Create buttons only when the board size changes
   if (boardEl.children.length !== tiles.length) {
@@ -589,7 +631,7 @@ function recordPersonalPuzzleResult(picture, boardSize, moveCount, elapsedSecond
 }
 
 function moveTile(i) {
-  if (hint || solved || !pictures.length) return;
+  if (hint || solved || !canPlayPicture()) return;
 
   const empty = tiles.indexOf(0);
 
@@ -684,7 +726,7 @@ async function playShuffleRattle() {
 }
 
 function shuffle() {
-  if (!pictures.length) return;
+  if (!canPlayPicture()) return;
     playShuffleRattle();
 
   tiles = Array.from(
@@ -735,7 +777,27 @@ function newBoard() {
   resetStats();
   drawBoard();
 
-  $('status').textContent = 'Shuffle Puzzle';
+  $('status').textContent = !isLevelUnlocked(current)
+    ? 'Locked — complete the previous puzzle'
+    : revealPending() ? 'New illustration unlocked!' : 'Shuffle Puzzle';
+}
+
+// Animate only a newly earned pending unlock. Navigation cancels stale effects.
+function startPendingReveal(flipStarted = false) {
+  if (!isLevelUnlocked(current) || !revealPending()) return;
+  const difficulty = size, index = current;
+  const finish = () => {
+    if (size !== difficulty || current !== index || !revealPending(difficulty, index)) return;
+    markRevealSeen(difficulty, index);
+    drawBoard();
+    $('status').textContent = 'Shuffle Puzzle';
+  };
+  if (typeof YuzuPuzzleUnlock === 'undefined') { finish(); return; }
+  YuzuPuzzleUnlock.play(boardEl, flipStarted ? 770 : 0, finish, () => {
+    if (!soundEffectsEnabled) return;
+    if (typeof YuzuGameSFX !== 'undefined' && YuzuGameSFX.play('locked')) return;
+    playGallerySelectSound();
+  });
 }
 
 function drawGallery() {
@@ -758,31 +820,25 @@ function drawGallery() {
       (p ? '' : ' blank');
 
     if (p) {
-      b.title = locked
-        ? 'Locked level'
-        : labels[p.name] || p.name;
+      const name = labels[p.name] || p.name;
+      b.title = locked ? name + ' — Locked (view only)' : name;
+      b.setAttribute('aria-label', b.title);
 
       const im = document.createElement('img');
       im.loading = 'lazy';
       im.decoding = 'async';
       im.src = p.url;
-      im.alt = locked ? 'Locked level' : b.title;
+      im.alt = b.title;
 
       b.appendChild(im);
 
       if (locked) {
-        b.disabled = true;
-
         const lock = document.createElement('span');
         lock.className = 'thumb-lock';
         lock.textContent = '🔒';
         b.appendChild(lock);
-      } else {
-        b.addEventListener('click', () => {
-          playGallerySelectSound();
-          selectPicture(index);
-        });
       }
+      b.addEventListener('click', () => browsePicture(index));
     } else {
       b.disabled = true;
       b.setAttribute('aria-label', 'Empty gallery slot');
@@ -803,13 +859,24 @@ function changeGalleryPage(direction) {
   galleryPage = (galleryPage + direction + pages) % pages;
   drawGallery();
 }
+function browsePicture(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= pictures.length) return;
+  if (!isLevelUnlocked(index) && typeof YuzuGameSFX !== 'undefined' &&
+      YuzuGameSFX.play('locked')) {
+    // The existing metallic latch replaces the ordinary selection sound.
+  } else playGallerySelectSound();
+  selectPicture(index);
+}
 function selectPicture(i) {
   if (
-    !pictures.length ||
-    i < 0 ||
-    i >= pictures.length ||
-    !isLevelUnlocked(i)
+    !pictures.length || !Number.isInteger(i) ||
+    i < 0 || i >= pictures.length ||
+    YuzuMainMenu.isOpen() || document.querySelector('dialog[open]') ||
+    !$('storyIntro').hidden ||
+    $('completionBackdrop').classList.contains('show') ||
+    boardEl.classList.contains('yuzu-finish-animating')
   ) return;
+  if (i === current) return;
 
   const oldFace = i !== current && typeof YuzuPuzzleFlip !== 'undefined'
     ? YuzuPuzzleFlip.capture(boardEl) : null;
@@ -825,6 +892,7 @@ function selectPicture(i) {
   drawGallery();
   newBoard();
   if (oldFace) YuzuPuzzleFlip.play(boardEl, oldFace, playWoodPush);
+  startPendingReveal(!!oldFace);
 }
 async function loadPictures() {
   try {
@@ -1016,6 +1084,9 @@ function updatePuzzleBackground() {
 
   document.querySelectorAll('[data-size]').forEach(btn =>
   btn.addEventListener('click', () => {
+    if (Number(btn.dataset.size) === size ||
+        $('completionBackdrop').classList.contains('show') ||
+        boardEl.classList.contains('yuzu-finish-animating')) return;
     playGallerySelectSound();
     const oldFace = Number(btn.dataset.size) !== size && typeof YuzuPuzzleFlip !== 'undefined'
       ? YuzuPuzzleFlip.capture(boardEl) : null;
@@ -1026,8 +1097,8 @@ function updatePuzzleBackground() {
 
     size = Number(btn.dataset.size);
 
-    // Keep the selected level within this size's unlocked progress.
-    current = Math.min(current, getUnlockedLevelIndex());
+    // Retain the selected illustration when changing difficulty; locked ones are view-only.
+    current = Math.max(0, Math.min(current, Math.max(0, pictures.length - 1)));
     galleryPage = Math.floor(current / 9);
 
     if (pictures.length) {
@@ -1038,6 +1109,7 @@ function updatePuzzleBackground() {
     newBoard();
     updatePuzzleBackground();
     if (oldFace) YuzuPuzzleFlip.play(boardEl, oldFace, playWoodPush);
+    startPendingReveal(!!oldFace);
   })
 );
 function preloadPuzzleBackgrounds() {
@@ -1133,6 +1205,7 @@ previewPlay.onclick = () => {
 // Preview controls
 
 function setPreview(show) {
+  if (show && !canPlayPicture()) return;
   if (show && typeof YuzuPuzzleFlip !== 'undefined') YuzuPuzzleFlip.cancel();
   stopPreviewMusic();
 
@@ -1174,7 +1247,7 @@ document.addEventListener('keydown', e => {
   const focused = typeof YuzuPuzzleFocus !== 'undefined' && YuzuPuzzleFocus.isActive();
   if (focused && !YuzuPuzzleFocus.canInteract()) return;
 
-  if (e.key.toLowerCase() === 'h' && pictures.length && !focused) {
+  if (e.key.toLowerCase() === 'h' && canPlayPicture() && !focused) {
     playGallerySelectSound();
     setPreview(!hint);
   }
@@ -1186,14 +1259,12 @@ document.addEventListener('keydown', e => {
 
   if (e.key === 'ArrowLeft' && pictures.length) {
     e.preventDefault();
-    playGallerySelectSound();
-    selectPicture(current - 1);
+    browsePicture(current - 1);
   }
 
   if (e.key === 'ArrowRight' && pictures.length) {
     e.preventDefault();
-    playGallerySelectSound();
-    selectPicture(current + 1);
+    browsePicture(current + 1);
   }
 });
 
@@ -5015,7 +5086,8 @@ if (typeof YuzuPuzzleFocus !== 'undefined') {
     getState: () => ({
       ready: pictures.length > 0,
       size,
-      hasNext: current + 1 < pictures.length && isLevelUnlocked(current + 1)
+      hasNext: current + 1 < pictures.length,
+      hasPrevious: current > 0
     }),
     getAudio: () => ({
       music: YuzuMainMenu.musicEnabled(),
@@ -5027,12 +5099,8 @@ if (typeof YuzuPuzzleFocus !== 'undefined') {
       !document.querySelector('dialog[open]') &&
       !$('completionBackdrop').classList.contains('show') &&
       !boardEl.classList.contains('yuzu-finish-animating'),
-    onNext: () => {
-      const index = current + 1;
-      if (index >= pictures.length || !isLevelUnlocked(index)) return;
-      playGallerySelectSound();
-      selectPicture(index);
-    },
+    onNext: () => browsePicture(current + 1),
+    onPrevious: () => browsePicture(current - 1),
     playSound: playGallerySelectSound
   });
 }
