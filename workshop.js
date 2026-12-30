@@ -84,7 +84,7 @@ function craftWorkshopRecipe(recipeId) {
     const instructions = document.createElement('p');
     instructions.className = 'fusion-description';
    instructions.textContent =
-  'Combine three ingredients of the same grade to receive one random higher-grade item. Use fish, carrots, raw or cooked mushrooms, Yuzu fruits, honey, light sources or full-durability, uncoated weapons. Carrots are common only; Legendary items cannot be upgraded.';
+  'Combine three ingredients of the same grade to receive one random higher-grade item. Use arrows, shurikens, fish, carrots, raw or cooked mushrooms, Yuzu fruits, honey, light sources or full-durability, uncoated weapons. Carrots are common only; Legendary items cannot be upgraded.';
     section.appendChild(instructions);
 
     const gradeLabel = document.createElement('label');
@@ -213,6 +213,8 @@ function craftWorkshopRecipe(recipeId) {
 
           const fishGroup = document.createElement('optgroup');
           fishGroup.label = '🐟 Pond fish';
+          const ammoGroup = document.createElement('optgroup');
+          ammoGroup.label = 'Ranged ammunition';
           const otherGroup = document.createElement('optgroup');
           otherGroup.label = 'Other ingredients';
           for (const [type, name] of Object.entries(types)) {
@@ -223,9 +225,10 @@ function craftWorkshopRecipe(recipeId) {
             option.value = type;
             option.textContent = `${name} (${Math.max(0, available)})`;
             option.disabled = available <= 0;
-            (isFish ? fishGroup : otherGroup).appendChild(option);
+            (isFish ? fishGroup : YuzuRanged.types.includes(type) ? ammoGroup : otherGroup).appendChild(option);
           }
           if (fishGroup.children.length) select.appendChild(fishGroup);
+          if (ammoGroup.children.length) select.appendChild(ammoGroup);
           if (otherGroup.children.length) select.appendChild(otherGroup);
           select.value = selection[i];
 
@@ -460,6 +463,12 @@ function renderWorkshop() {
 
 // Find the correct item icon, color and information
 function getItemVisual(name) {
+    for (const type of YuzuRanged.types) {
+      for (const grade of YuzuRanged.grades) {
+        const ammo = YuzuRanged.ammo(type, grade);
+        if (name === ammo.name) return {icon: ammo.icon, color: ammo.color, info: ammo.damage + ' base DMG · No retaliation'};
+      }
+    }
     for (const fish of Object.values(YuzuPondFishing.fish)) {
       if (name === fish.name) {
         return {
@@ -623,6 +632,7 @@ if (visual.image) {
     { category: 'Cooking', title: '🔥 Cooking' },
     { category: 'Lights', title: '🏮 Light Sources' },
     { category: 'Weapons', title: '⚔️ Weapon Upgrades' },
+    { category: 'Ammunition', title: '🏹 Ranged Weapon Crafting' },
   { category: 'Fruits', title: '🍋 Yuzu Fruit Upgrades' },
 { category: 'Honey', title: '🍯 Sacred Honey Upgrades' }
   ];

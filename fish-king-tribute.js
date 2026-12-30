@@ -29,7 +29,8 @@ const YuzuFishKingTribute = (() => {
     const caps=YuzuItems.inventoryCaps;
     const updated={...j, weapons:Array.isArray(j.weapons)?[...j.weapons]:[],
       fruits:{...j.fruits}, lights:{...j.lights},
-      mushrooms:YuzuItems.normalizeMushrooms(j.mushrooms), honey:YuzuItems.normalizeHoney(j.honey)};
+      mushrooms:YuzuItems.normalizeMushrooms(j.mushrooms), honey:YuzuItems.normalizeHoney(j.honey),
+      ranged:YuzuRanged.normalize(j.ranged)};
     const rewards=[];
     function candidates(grade,index){
       const g=YuzuItems.grades[grade], m=YuzuItems.mushrooms[grade], h=YuzuItems.honey[grade];
@@ -40,6 +41,10 @@ const YuzuFishKingTribute = (() => {
       if(m&&n(updated.mushrooms[grade])<99)list.push({kind:'mushroom',key:grade,name:m.name,icon:'🍄',color:m.color,apply:()=>updated.mushrooms[grade]++});
       if(h&&n(updated.honey[grade])<caps.honey)list.push({kind:'honey',key:grade,name:h.name,icon:'🍯',color:h.color,apply:()=>updated.honey[grade]++});
       if(l&&n(updated.lights[lightKey])<caps.lights)list.push({kind:'light',key:lightKey,name:l.name,icon:l.icon,color:l.color,apply:()=>updated.lights[lightKey]=n(updated.lights[lightKey])+1});
+      for (const type of YuzuRanged.types) {
+        const ammo = YuzuRanged.ammo(type, grade);
+        if (updated.ranged[type][grade] < YuzuRanged.cap) list.push({kind:type,key:grade,name:ammo.name,icon:ammo.icon,color:ammo.color,apply:()=>YuzuRanged.addAmmo(updated,type,grade,1)});
+      }
       return list;
     }
     for(let i=0;i<3;i++){
