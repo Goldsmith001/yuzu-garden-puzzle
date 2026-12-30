@@ -1571,6 +1571,14 @@ $('bgmToggle').addEventListener('click', () => {
 const gardenOverlay = $('gardenOverlay');
 const gardenFrame = $('gardenFrame');
 let resumePuzzleBgm = false;
+// Reuse the existing dungeon player for the separate entrance tracks.
+const defaultDungeonBgmSrc = $('dungeonBgm')?.getAttribute('src') || './sounds/dungeon-1.mp3';
+const dungeonEntranceMusic = {
+  'dungeon2.html': './sounds/II.mp3',
+  'dungeon3.html': './sounds/III.mp3',
+  'dungeon4.html': './sounds/IV.mp3',
+  'dungeon5.html': './sounds/V.mp3'
+};
 function updateShrineBgm() {
 
   const tracks = {
@@ -1608,6 +1616,17 @@ const musicPages = {
 
 const currentPage =
   musicPages[pageName] || pageName;
+
+  // Select entrance music by the actual page, not its shared music alias.
+  // Victories and other dungeon pages return to the original track.
+  if (currentPage === 'dungeon.html' && tracks[currentPage]) {
+    const dungeonMusic = tracks[currentPage];
+    const expectedSrc = dungeonEntranceMusic[pageName] || defaultDungeonBgmSrc;
+    if (dungeonMusic.getAttribute('src') !== expectedSrc) {
+      dungeonMusic.pause();
+      dungeonMusic.setAttribute('src', expectedSrc);
+    }
+  }
 
   // Pause music from all inactive locations
 
