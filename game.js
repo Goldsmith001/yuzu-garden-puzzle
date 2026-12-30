@@ -5032,6 +5032,29 @@ for (const stack of weaponStacks) {
     timer = null;
   });
 })();
+// Title-screen music follows the menu state and shared music settings.
+// Initial autoplay may be blocked; retry on ordinary menu interactions.
+function updateMainMenuBgm() {
+  const track = $('mainMenuBgm');
+  if (!track) return;
+  track.volume = YuzuMainMenu.musicGain(.25);
+  if (!YuzuMainMenu.isOpen() || !YuzuMainMenu.musicEnabled()) {
+    track.pause();
+    return;
+  }
+  if (track.paused) track.play().catch(() => {});
+}
+window.addEventListener('yuzuyu-audio-settings', updateMainMenuBgm);
+document.addEventListener('pointerdown', () => {
+  if (YuzuMainMenu.isOpen()) updateMainMenuBgm();
+}, {capture:true, passive:true});
+document.addEventListener('click', () => {
+  if (YuzuMainMenu.isOpen()) updateMainMenuBgm();
+}, true);
+document.addEventListener('keydown', () => {
+  if (YuzuMainMenu.isOpen()) updateMainMenuBgm();
+}, true);
+
 // Start the game with the main menu.
 function applyMainMenuAudio() {
   bgmEnabled = YuzuMainMenu.musicEnabled();
