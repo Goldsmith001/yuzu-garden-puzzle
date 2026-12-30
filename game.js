@@ -1621,7 +1621,11 @@ const currentPage =
   // Victories and other dungeon pages return to the original track.
   if (currentPage === 'dungeon.html' && tracks[currentPage]) {
     const dungeonMusic = tracks[currentPage];
-    const expectedSrc = dungeonEntranceMusic[pageName] || defaultDungeonBgmSrc;
+    const isSkeletonEntrance = pageName === 'finale-dungeon.html' &&
+      new URLSearchParams(gardenFrame.contentWindow.location.search).get('boss') === '6';
+    const expectedSrc = isSkeletonEntrance
+      ? './sounds/VI.mp3'
+      : dungeonEntranceMusic[pageName] || defaultDungeonBgmSrc;
     if (dungeonMusic.getAttribute('src') !== expectedSrc) {
       dungeonMusic.pause();
       dungeonMusic.setAttribute('src', expectedSrc);
