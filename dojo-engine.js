@@ -32,6 +32,7 @@ const YuzuDojo = (() => {
       pending: Object.fromEntries(pool.map(type => [type, int(s.pending?.[type])])),
       lastRewards: reset ? [] : Array.isArray(s.lastRewards)
         ? s.lastRewards.filter(type => pool.includes(type)).slice(0, 3) : [],
+      lastRangedRewards: reset ? YuzuRanged.normalizeLoot() : YuzuRanged.normalizeLoot(s.lastRangedRewards),
       active: reset || hp === 0 ? null : YuzuEnchantments.normalizeActive(s.active),
       usedCoatings: reset ? [] : Array.isArray(s.usedCoatings)
         ? [...new Set(s.usedCoatings.filter(key => typeof key === 'string' && key.length <= 160))].slice(0, 60) : []
@@ -107,6 +108,14 @@ const YuzuDojo = (() => {
     if (d.hp === 0) return { success: false, message: 'Training complete. Come back tomorrow.' };
 
     // Free practice sword is not an inventory item and cannot be taken away.
+    const ranged=YuzuRanged.isToken(index);
+    let messages;
+    if(ranged){
+      const shot=YuzuRanged.consume(journal,index);
+      if(!shot)return {success:false,message:'No usable ranged weapon or ammunition.'};
+      const damage=Math.min(d.hp,shot.damage);d.hp-=damage;
+      messages=[shot.name+' dealt '+damage+' damage!'];
+    }else{
     const practice = index === -1;
     const weapon = practice ? null : journal.weapons?.[index];
     if (!practice && (!Number.isSafeInteger(index) || index < 0 || !weapon ||
@@ -116,7 +125,7 @@ const YuzuDojo = (() => {
     const base = practice ? 5 : YuzuEnchantments.weaponDamage(weapon);
     const damage = Math.min(d.hp, base);
     d.hp -= damage;
-    const messages = [`${damage} damage!`];
+    messages = [`${damage} damage!`];
     const coating = YuzuEnchantments.attackCoating(weapon);
     if (!practice && coating) {
       const key = weaponKey(index, weapon);
@@ -140,6 +149,7 @@ const YuzuDojo = (() => {
       if (d.active.remaining === 0) d.active = null;
     }
 
+    } // melee practice
     let victory = false;
     if (d.hp === 0) {
       victory = true;
@@ -156,6 +166,14 @@ const YuzuDojo = (() => {
 );
       for (const type of d.lastRewards) d.pending[type] = Math.min(Number.MAX_SAFE_INTEGER, d.pending[type] + 1);
       const granted = grantPending(journal);
+      d.lastRangedRewards=YuzuRanged.normalizeLoot();
+      for(const type of YuzuRanged.types){
+        const bonus=YuzuRanged.roll(journal,type,0.2,3);
+        if(bonus?.count){
+          d.lastRangedRewards[type][bonus.grade]+=bonus.count;
+          granted.push(YuzuRanged.rewardLabel(bonus));
+        }
+      }
       messages.push(`Training complete! ${granted.length ? 'Received: ' + granted.join(', ') : ''}`.trim());
       if (Object.values(d.pending).some(n => n > 0)) messages.push('Unclaimed rewards are saved until you make inventory space.');
       if (!d.firstVictory) {

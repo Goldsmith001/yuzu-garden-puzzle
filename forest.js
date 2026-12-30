@@ -179,7 +179,7 @@ function showForestRewards(rewards, title, message) {
       ? 'Inventory full'
       : reward.guaranteed
         ? '×1 — Guaranteed'
-        : '×1';
+        : '×'+(reward.quantity || 1);
 
     slot.append(icon, name, info);
 
@@ -530,6 +530,9 @@ function renderForestBattle(status, message = '') {
 
   });
 
+  for(const shot of YuzuRanged.currentOptions()){
+    addButton(weapons,shot.icon,shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',shot.color,status.playerHP<=0,()=>YuzuForest.attackEncounter(shot.token));
+  }
   // Honey
 
   for (const [grade, item] of

@@ -165,6 +165,15 @@ function attack(index) {
     return 'You need to recover your health.';
   }
 
+  const guardian = guardians[trial.dungeon];
+  const dungeon = trial.dungeon;
+  let messages;
+  if(YuzuRanged.isToken(index)){
+    const shot=YuzuRanged.consume(journal,index);
+    if(!shot)return 'No usable ranged weapon or ammunition.';
+    const damage=Math.min(trial.hp,shot.damage);trial.hp-=damage;
+    messages=[shot.name+' dealt '+damage+' damage! No counterattack.'];
+  } else {
   const weapon = journal.weapons?.[index];
 
   if (
@@ -178,14 +187,11 @@ function attack(index) {
     return 'Choose a usable weapon.';
   }
 
-  const guardian = guardians[trial.dungeon];
   const grade = YuzuItems.grades[weapon.grade];
 
   trial.turns++;
 
   const turn = trial.turns;
-  const dungeon = trial.dungeon;
-
   const barrierActive =
     dungeon === 2 && turn % 4 === 0;
 
@@ -198,7 +204,7 @@ function attack(index) {
 
   trial.hp -= damage;
 
-  const messages = [
+  messages = [
     `You dealt ${damage} damage!`
   ];
 
@@ -416,6 +422,8 @@ function attack(index) {
     );
 
   }
+
+  } // melee only
 
   // Resolve challenge
 

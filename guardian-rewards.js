@@ -83,7 +83,8 @@ function normalize(saved = {}) {
     'weapons',
     'fruits',
     'mushrooms',
-    'honey'
+    'honey',
+    'arrows', 'shurikens'
   ]) {
     chest[type] = emptyCounts();
 
@@ -107,10 +108,11 @@ function add(journal, rewards) {
     'weapons',
     'fruits',
     'mushrooms',
-    'honey'
+    'honey',
+    'arrows', 'shurikens'
   ]) {
     for (const grade of grades) {
-      const count = rewards[type][grade];
+      const count = rewards[type]?.[grade] || 0;
 
       chest[type][grade] = Math.min(
         Number.MAX_SAFE_INTEGER,
@@ -195,6 +197,10 @@ function claim(journal) {
     }
   }
 
+  for(const type of YuzuRanged.types) for (const grade of grades) {
+    const amount=YuzuRanged.addAmmo(journal,type,grade,chest[type][grade]);
+    chest[type][grade]-=amount;claimed[type][grade]=amount;
+  }
   journal.guardianRewardChest = chest;
 
   return {
@@ -225,6 +231,7 @@ function countPending(saved) {
       fruits: emptyCounts(),
       mushrooms: emptyCounts(),
       honey: emptyCounts(),
+      arrows: emptyCounts(), shurikens: emptyCounts(),
       crystals: table.crystals
     };
 
@@ -240,6 +247,10 @@ function countPending(saved) {
       }
     }
 
+    for(const type of YuzuRanged.types){
+      const amount=dungeon===6?3:3+dungeon;
+      for(let i=0;i<amount;i++)rewards[type][rollGrade(dungeon)]++;
+    }
     return rewards;
   }
 

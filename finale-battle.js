@@ -34,6 +34,14 @@ const YuzuFinaleBattle = (() => {
     const {j,s}=state();
     if(j.playerHP===0)return fail('Recover your health first.');
     if(s.hp===0)return fail('This enemy has already fallen.');
+    if(YuzuRanged.isToken(index)){
+      const shot=YuzuRanged.consume(j,index);
+      if(!shot)return fail('No usable ranged weapon or ammunition.');
+      const damage=Math.min(s.hp,shot.damage);s.hp-=damage;
+      if(s.hp===0){s.battleEffect=null;s.honeyEffect=null;}
+      try{F.save(j);}catch(error){return fail('Attack could not be saved.');}
+      return {ok:true,message:shot.name+' dealt '+damage+' damage!',enemy:'No counterattack.',attack:true};
+    }
     const weapon=j.weapons[index];
     if(!Number.isSafeInteger(index)||index<0||!weapon||!count(weapon.uses)||!Object.hasOwn(YuzuItems.grades,weapon.grade))return fail('No usable weapon selected.');
     const g=YuzuItems.grades[weapon.grade];if(weapon.uses>g.uses)return fail('Invalid weapon durability.');

@@ -74,6 +74,9 @@
       color:grade.color
     });
   });
+  for(const shot of YuzuRanged.currentOptions()){
+    weapons.push({value:shot.token,label:YuzuRanged.label(shot),color:shot.color});
+  }
   const fruits = [];
   const honeys = [];
   for (const [grade,item] of Object.entries(YuzuItems.grades)) {
@@ -146,7 +149,7 @@
     weapons:'🗡️',
     fruits:'🍋',
     mushrooms:'🍄',
-    honey:'🍯'
+    honey:'🍯', arrows:'➶', shurikens:'✦'
   };
   for (const [type, icon] of Object.entries(types)) {
     for (const [grade, count] of Object.entries(s.rewardChest[type])) {
@@ -155,7 +158,7 @@
       const name = type === 'weapons' ? item.weapon
         : type === 'fruits' ? item.fruit
         : type === 'mushrooms' ? YuzuItems.mushrooms[grade].name
-        : YuzuItems.honey[grade].name;
+        : type === 'honey' ? YuzuItems.honey[grade].name : YuzuRanged.ammo(type,grade).name;
       const row = document.createElement('div');
       row.className = 'guardian-chest-row';
       row.style.color = item.color;
@@ -201,6 +204,12 @@
       item.append(icon,name);
       rewards.appendChild(item);
     }
+    for(const drop of YuzuRanged.lootRows(s.lastRangedRewards)){
+      const item=document.createElement('div');item.className='dojo-reward';
+      const icon=document.createElement('span');icon.textContent=YuzuRanged.ammo(drop.type,drop.grade).icon;
+      const name=document.createElement('strong');name.textContent=YuzuRanged.ammo(drop.type,drop.grade).name+' ×'+drop.count;
+      item.append(icon,name);rewards.appendChild(item);
+    }
     const active = YuzuEnchantments.describe(s.active);
     $('dojoEffect').hidden = !active;
     $('dojoEffect').textContent = active
@@ -221,6 +230,11 @@
       option.textContent = `${grade.weapon} — ${YuzuEnchantments.weaponDamage(weapon)} damage${effect ? ' · ' + effect.label : ''}`;
       weaponSelect.appendChild(option);
     });
+    for(const shot of YuzuRanged.currentOptions()){
+      const option=document.createElement('option');option.value=shot.token;
+      option.textContent=YuzuRanged.label(shot)+' (consumes ammunition)';
+      weaponSelect.appendChild(option);
+    }
     if (![...weaponSelect.options].some(o => o.value === selectedWeapon)) selectedWeapon = '-1';
         weaponSelect.value = selectedWeapon;
     renderGuardianPanels();
@@ -290,7 +304,7 @@ function guardianAction(action) {
     if (action === 'attack') {
       const value = $('guardianWeapon').value;
       if (value === '') return;
-      message = YuzuDojoTrials.attack(Number(value));
+      message = YuzuDojoTrials.attack(YuzuRanged.selection(value));
     } else if (action === 'heal') {
       const grade = $('guardianFruit').value;
       if (!grade) return;
@@ -312,7 +326,7 @@ function guardianAction(action) {
   const s = YuzuDojo.getStatus();
     if (s.hp === 0) { render(); return; }
     try {
-      const result = YuzuDojo.attack(Number(selectedWeapon));
+      const result = YuzuDojo.attack(YuzuRanged.selection(selectedWeapon));
       $('dojoMessage').textContent = result.message;
       render();
       if (result.victory) showPendingStory();

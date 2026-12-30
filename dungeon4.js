@@ -61,6 +61,19 @@
       image.onerror = () => { if (++i < paths.length) image.src = paths[i]; else image.hidden = true; };
       image.src = paths[0];
     }
+    for(const drop of YuzuRanged.lootRows(r.rangedLoot)){
+      const item=YuzuRanged.ammo(drop.type,drop.grade);
+      row(item.icon+' +'+drop.count+' '+item.name,item.color);
+    }
+    if(r.fallenBow){
+      const bow=YuzuRanged.bow(r.fallenBow);
+      if(bow){
+        row(bow.icon+' '+bow.name+' · +'+bow.bonus+' arrow damage · Permanent',bow.color);
+        $('dungeon4RewardNote').textContent='The Fallen Archer — Koharu: May your soul find peace. Your bow will help us protect those who remain.';
+        image.onload=()=>{image.hidden=false;};image.onerror=()=>{image.hidden=true;};
+        image.src='assets/dungeon/fallen-adventurer/archer.webp';
+      }
+    }
     $('dungeon4RewardError').hidden = true;
     rewardDialog.showModal();
   }

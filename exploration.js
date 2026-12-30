@@ -97,6 +97,8 @@ function normalizeSearchReward(saved) {
   const mirrorFound = saved.mirrorFound === true;
   const blackPearlFound = saved.blackPearlFound === true;
   const fallenWeapon = normalizeFallenWeapon(saved.fallenWeapon);
+  const fallenBow = normalizeFallenWeapon(saved.fallenBow);
+  const rangedLoot = YuzuRanged.normalizeLoot(saved.rangedLoot);
   const seals = YuzuGuardianSeals.normalize(saved.seals);
 
 const sealTotal = Object.values(seals)
@@ -110,7 +112,7 @@ if (
   sealTotal === 0 &&
   !mirrorFound &&
   !blackPearlFound &&
-  !fallenWeapon
+  !fallenWeapon && !fallenBow && !YuzuRanged.lootRows(rangedLoot).length
 ) {
   return null;
 }
@@ -120,7 +122,7 @@ return {
   seals,
   mirrorFound,
   blackPearlFound,
-  fallenWeapon,
+  fallenWeapon, fallenBow, rangedLoot,
   fallenScene: fallenWeapon ? (saved.fallenScene === 2 ? 2 : 1) : null
 };
 }
@@ -151,6 +153,8 @@ return {
 mirrorFound: saved.mirrorFound === true,
     blackPearlFound: saved.blackPearlFound === true,
     fallenWeapon: normalizeFallenWeapon(saved.fallenWeapon),
+    fallenBow: normalizeFallenWeapon(saved.fallenBow),
+    rangedLoot: YuzuRanged.normalizeLoot(saved.rangedLoot),
     fallenScene: normalizeFallenWeapon(saved.fallenWeapon) ? (saved.fallenScene === 2 ? 2 : 1) : null,
     crystalsEarned:
   Number.isSafeInteger(saved.crystalsEarned)
@@ -249,6 +253,8 @@ crystalIntroSeen: saved.crystalIntroSeen === true
   mirrorFound: search.mirrorFound,
   blackPearlFound: search.blackPearlFound,
   fallenWeapon: search.fallenWeapon,
+  fallenBow: search.fallenBow,
+  rangedLoot: search.rangedLoot,
   fallenScene: search.fallenScene
 });
 
@@ -358,6 +364,19 @@ if (journal.mushrooms[grade] < 99) {
       }
     }
 
+    // Independent Fallen Archer discovery on the first checkpoint only.
+    // Existing sword discovery remains untouched; if a sword was found,
+    // show its own CG and leave the archer for a later search.
+    if(search.checkedCheckpoints===1 && !search.fallenWeapon && !search.fallenBow &&
+       Math.random() < (fallenAdventurerChances[dungeon] || 0)*0.25){
+      const grade=YuzuItems.rollGrade(Math.min(5,dungeon+2));
+      if(YuzuRanged.addBow(journal,grade))search.fallenBow=grade;
+    }
+    // Bonus ammunition per completed checkpoint, with the usual rarity scaling.
+    for(const [type,rate] of [['arrows',0.10],['shurikens',0.05]]){
+      const drop=YuzuRanged.roll(journal,type,rate,raritySize);
+      if(drop?.count)search.rangedLoot[type][drop.grade]+=drop.count;
+    }
     // Collect crystals with the rabbit's help
 
     if (journal.rabbitRescued) {
@@ -668,6 +687,8 @@ mushroomsEarned: YuzuItems.normalizeMushrooms(),
 mirrorFound: false,
 blackPearlFound: false,
 fallenWeapon: null,
+fallenBow: null,
+rangedLoot: YuzuRanged.normalizeLoot(),
 fallenScene: null
 };
 

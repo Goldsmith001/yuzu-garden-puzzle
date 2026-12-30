@@ -120,6 +120,15 @@ honeyEffect: journal[HONEY_KEY],
     if (journal.playerHP === 0) return 'You need to recover your health.';
     if (journal[BOSS_KEY] === 0) return 'The boss has already been defeated.';
 
+    if (YuzuRanged.isToken(index)) {
+      const shot=YuzuRanged.consume(journal,index);
+      if(!shot)return 'No usable ranged weapon or ammunition.';
+      const damage=Math.min(journal[BOSS_KEY],shot.damage);
+      journal[BOSS_KEY]-=damage;
+      if(journal[BOSS_KEY]===0){journal[EFFECT_KEY]=null;journal[HONEY_KEY]=null;}
+      try { saveJournal(journal); } catch(error) { return 'Attack could not be saved.'; }
+      return shot.name+' dealt '+damage+' damage! No counterattack.';
+    }
     const weapon = journal.weapons?.[index];
     if (!Number.isSafeInteger(index) || index < 0 || !weapon ||
         !Number.isSafeInteger(weapon.uses) || weapon.uses < 1) return 'No usable weapon selected.';

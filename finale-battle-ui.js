@@ -55,6 +55,9 @@
         const e=YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(w));
         button(weapons,g.color,'⚔️ '+g.weapon,YuzuEnchantments.weaponDamage(w)+' DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
       });
+      for(const shot of YuzuRanged.currentOptions()){
+        button(weapons,shot.color,shot.icon+' '+shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',s.defeated,()=>engine.attack(shot.token));
+      }
       if(!weapons.children.length)weapons.textContent='No weapons available.';
       const honey=$('battleHoney');honey.replaceChildren();
       for(const [id,item] of Object.entries(YuzuItems.honey)){

@@ -75,15 +75,17 @@
         blacksmithGiftDate: today,
         weapons: [...current.weapons, { grade, uses: item.uses }]
       };
+      const bonus=YuzuRanged.roll(updated,'shurikens',0.25,4);
+      const bonusText=bonus?.count?' · '+YuzuRanged.rewardLabel(bonus):'';
       // Persist weapon and daily claim together, before showing the story.
       localStorage.setItem(KEY, JSON.stringify(updated));
       refresh();
-      giftStatus.textContent = item.weapon + ' received! Come back tomorrow.';
+      giftStatus.textContent = item.weapon + bonusText + ' received! Come back tomorrow.';
       YuzuDuckStoryUI.open({
         title: 'A Father’s Request',
         assetPath: 'assets/blacksmith/',
         scenes: [{ image: 'forge.webp', dialogue: [
-          ['Blacksmith', 'Bring my daughter here every day. I want to check on her.\n\n🗡 ' + item.weapon + ' obtained!']
+          ['Blacksmith', 'Bring my daughter here every day. I want to check on her.\n\n🗡 ' + item.weapon + bonusText + ' obtained!']
         ] }]
       });
     } catch (error) {

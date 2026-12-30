@@ -596,6 +596,27 @@ for (const [dungeon, count] of Object.entries(seals)) {
   row.append(name, quantity);
   loot.appendChild(row);
 }
+    for(const drop of YuzuRanged.lootRows(reward.rangedLoot)){
+      const item=YuzuRanged.ammo(drop.type,drop.grade);
+      const row=document.createElement('div');row.className='search-loot-row';
+      const name=document.createElement('span');name.textContent=item.icon+' '+item.name;name.style.color=item.color;
+      const count=document.createElement('strong');count.textContent='+'+drop.count;
+      row.append(name,count);loot.appendChild(row);
+    }
+    if(reward.fallenBow){
+      const bow=YuzuRanged.bow(reward.fallenBow);
+      if(bow){
+        const title=document.createElement('h3');title.textContent='The Fallen Archer';loot.appendChild(title);
+        const cg=document.createElement('img');cg.src='assets/dungeon/fallen-adventurer/archer.webp';
+        cg.alt='Koharu discovers a forgotten archer and their bow.';
+        cg.style.cssText='display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:10px;margin:8px 0;';
+        cg.addEventListener('error',()=>cg.hidden=true);loot.appendChild(cg);
+        const note=document.createElement('p');note.textContent='Koharu: May your soul find peace. Your bow will help us protect those who remain.';
+        loot.appendChild(note);
+        const row=document.createElement('div');row.className='search-loot-row';
+        row.textContent=bow.icon+' '+bow.name+' · +'+bow.bonus+' arrow damage · Permanent';row.style.color=bow.color;loot.appendChild(row);
+      }
+    }
     // Fallen Adventurer bonus (weapon already placed in inventory).
     if (reward.fallenWeapon && Object.hasOwn(YuzuItems.grades, reward.fallenWeapon)) {
       const weapon = YuzuItems.grades[reward.fallenWeapon];

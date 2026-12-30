@@ -327,3 +327,101 @@ normalizeHoneyEffect,
 };
 
 })();
+
+// Permanent bows and expendable ranged ammunition. Kept in the shared item
+// module so every existing combat/search page already loads it.
+const YuzuRanged = (() => {
+  'use strict';
+  const grades = Object.keys(YuzuItems.grades);
+  const names = ['Wooden Bow','Bamboo Bow','Sacred Bow','Spirit Bow','Divine Yuzu Bow'];
+  const damage = [2,4,7,12,20];
+  const types = ['arrows','shurikens'];
+  const cap = 99;
+  const empty = () => Object.fromEntries(grades.map(g => [g,0]));
+  const valid = g => grades.includes(g);
+  const normalizeCounts = saved => Object.fromEntries(grades.map(g => [g,
+    Number.isSafeInteger(saved?.[g]) ? Math.max(0, Math.min(cap,saved[g])) : 0]));
+  function normalize(saved) {
+    const bows = grades.filter(g=>saved?.bows?.[g] === true);
+    return {
+      bows: Object.fromEntries(grades.map(g=>[g,bows.includes(g)])),
+      equipped: bows.includes(saved?.equipped) ? saved.equipped : null,
+      arrows: normalizeCounts(saved?.arrows),
+      shurikens: normalizeCounts(saved?.shurikens)
+    };
+  }
+  function bow(g) {
+    if (!valid(g)) return null;
+    const i=grades.indexOf(g);
+    return {name:names[i],bonus:i+1,color:YuzuItems.grades[g].color,icon:'🏹'};
+  }
+  function ammo(type,g) {
+    if (!types.includes(type)||!valid(g)) return null;
+    return {name:g[0].toUpperCase()+g.slice(1)+(type==='arrows'?' Arrow':' Shuriken'),
+      damage:damage[grades.indexOf(g)],color:YuzuItems.grades[g].color,icon:type==='arrows'?'➶':'✦'};
+  }
+  function addBow(j,g) {
+    const r=normalize(j.ranged);
+    if(!valid(g)||r.bows[g])return false;
+    r.bows[g]=true;
+    if(!r.equipped)r.equipped=g;
+    j.ranged=r;
+    return true;
+  }
+  function equip(j,g) {
+    const r=normalize(j.ranged);
+    if(!valid(g)||!r.bows[g])return false;
+    r.equipped=g;j.ranged=r;return true;
+  }
+  function addAmmo(j,type,g,count) {
+    if(!ammo(type,g)||!Number.isSafeInteger(count)||count<=0)return 0;
+    const r=normalize(j.ranged);
+    const added=Math.min(count,cap-r[type][g]);
+    r[type][g]+=added;j.ranged=r;return added;
+  }
+  function roll(j,type,chance,size,count=3) {
+    const fortune=j.fortune;
+    const validFortune=fortune && Number.isSafeInteger(fortune.drawnAt) &&
+      fortune.drawnAt>0 && Number.isSafeInteger(fortune.drawnAt+86400000) &&
+      fortune.drawnAt+86400000>Date.now();
+    const delta=validFortune?(fortune.result==='good'?0.01:fortune.result==='bad'?-0.01:0):0;
+    const rate=typeof YuzuFortune!=='undefined'?YuzuFortune.adjustChance(chance,fortune):Math.max(0,Math.min(1,chance+delta));
+    if(Math.random()>=rate)return null;
+    const grade=YuzuItems.rollGrade(size);
+    const added=addAmmo(j,type,grade,count);
+    return {type,grade,count:added};
+  }
+  function isToken(value) { return typeof value==='string' && /^(arrows|shurikens):/.test(value); }
+  function quote(j,token) {
+    if(!isToken(token))return null;
+    const [type,grade,...rest]=token.split(':');
+    if(rest.length)return null;
+    const r=normalize(j.ranged), item=ammo(type,grade);
+    if(!item||r[type][grade]<1||(type==='arrows'&&!r.equipped))return null;
+    return {...item,type,grade,token,count:r[type][grade],
+      damage:item.damage+(type==='arrows'?bow(r.equipped).bonus:0)};
+  }
+  function consume(j,token) {
+    const shot=quote(j,token);
+    if(!shot)return null;
+    const r=normalize(j.ranged);r[shot.type][shot.grade]--;j.ranged=r;
+    return shot;
+  }
+  function options(j) {
+    return types.flatMap(type=>grades.map(g=>quote(j,type+':'+g)).filter(Boolean));
+  }
+  function currentOptions() {
+    try{return options(JSON.parse(localStorage.getItem('yuzuyuGardenJournal')||'{}'));}catch(_){return [];}
+  }
+  function label(shot) {return shot.icon+' '+shot.name+' · '+shot.damage+' DMG · ×'+shot.count+' · No retaliation';}
+  function selection(value){return isToken(value)?value:Number(value);}
+  function rewardLabel(r){const item=ammo(r.type,r.grade);return item?item.icon+' '+item.name+' ×'+r.count:'';}
+  function normalizeLoot(saved) {
+    return Object.fromEntries(types.map(type=>[type,normalizeCounts(saved?.[type])]));
+  }
+  function lootRows(saved) {
+    const loot=normalizeLoot(saved);
+    return types.flatMap(type=>grades.filter(g=>loot[type][g]>0).map(grade=>({type,grade,count:loot[type][grade]})));
+  }
+  return {grades,types,cap,normalize,bow,ammo,addBow,equip,addAmmo,roll,isToken,quote,consume,options,currentOptions,label,selection,rewardLabel,normalizeLoot,lootRows};
+})();

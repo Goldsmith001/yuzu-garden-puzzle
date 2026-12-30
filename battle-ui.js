@@ -188,6 +188,14 @@ function renderBattleWeapons(status) {
     button.addEventListener('click', () => updateBattle(YuzuBattle.attack(index)));
     container.appendChild(button);
   });
+  for(const shot of YuzuRanged.currentOptions()){
+    const button=document.createElement('button');button.type='button';
+    button.style.borderColor=button.style.color=shot.color;
+    button.textContent=YuzuRanged.label(shot);
+    button.disabled=status.defeated||status.victory;
+    button.addEventListener('click',()=>updateBattle(YuzuBattle.attack(shot.token)));
+    container.appendChild(button);
+  }
   if (!container.children.length) container.textContent = 'No weapons available.';
 }
 function renderBattleHoney(status) {

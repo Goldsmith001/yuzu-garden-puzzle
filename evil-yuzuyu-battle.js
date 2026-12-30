@@ -49,6 +49,15 @@ const YuzuEvilYuzuyuBattle = (() => {
     const j=state();
     if (j.playerHP===0) return fail('Recover your health first.');
     if (j.evilYuzuyuHP===0) return fail('The Fallen Divinity has already fallen.');
+    if(YuzuRanged.isToken(index)){
+      const shot=YuzuRanged.consume(j,index);
+      if(!shot)return fail('No usable ranged weapon or ammunition.');
+      const damage=Math.min(j.evilYuzuyuHP,shot.damage);
+      j.evilYuzuyuHP-=damage;
+      if(j.evilYuzuyuHP===0){j.evilYuzuyuBattleEffect=null;j.evilYuzuyuHoneyBattleEffect=null;}
+      try{save(j);}catch(error){return fail('Attack could not be saved.');}
+      return {ok:true,message:shot.name+' dealt '+damage+' damage!',enemy:'No counterattack.',attack:true};
+    }
     const weapon=j.weapons[index];
     if (!Number.isSafeInteger(index)||index<0||!weapon||!count(weapon.uses)||!Object.hasOwn(YuzuItems.grades,weapon.grade)) return fail('No usable weapon selected.');
     const grade=YuzuItems.grades[weapon.grade];

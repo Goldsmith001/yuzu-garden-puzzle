@@ -1495,7 +1495,11 @@ if (light) {
   );
 }
 
-container.hidden = !weapon && !fruit && !carrot && !light;
+for (const drop of rewards.ranged || []) {
+  const item = YuzuRanged.ammo(drop.type,drop.grade);
+  if (item) showItem(item.icon,item.name+' ×'+drop.count,item.color,item.damage+' base damage · No retaliation');
+}
+container.hidden = !weapon && !fruit && !carrot && !light && !rewards.ranged?.length;
 
   $('completionDialogue').textContent = light
   ? '“A light for our journey! Keep it safe. The chambers below are far too dark to explore without one.”'
@@ -1856,6 +1860,7 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 
 return {
   weapons,
+  ranged: YuzuRanged.normalize(saved.ranged),
   personalPuzzleRecords: normalizePersonalRecords(saved.personalPuzzleRecords),
   guardianSeals: YuzuGuardianSeals.normalize(
   saved.guardianSeals
@@ -2230,8 +2235,14 @@ function recordJournalCompletion(restoredHP) {
     fruit: null,
     carrot: false,
     light: null,
-    inventoryFull: []
+    inventoryFull: [],
+    ranged: []
   };
+  for (const [type, chances] of [["arrows", [0.20,0.35,0.50]], ["shurikens", [0.10,0.20,0.30]]]) {
+    const drop = YuzuRanged.roll(journalData,type,chances[size-3] || 0,size);
+    if (drop?.count) rewards.ranged.push(drop);
+    else if (drop) rewards.inventoryFull.push(YuzuRanged.ammo(type,drop.grade).name);
+  }
   // Weapons
 
   if (rolled.weapon) {
@@ -4720,6 +4731,32 @@ function addItem(icon, name, count, color, description, action = null) {
     container.appendChild(item);
   }
 
+  // Permanent bows and ammunition.
+  const ranged = YuzuRanged.normalize(journalData.ranged);
+  for (const grade of YuzuRanged.grades) {
+    if (!ranged.bows[grade]) continue;
+    const bow=YuzuRanged.bow(grade), equipped=ranged.equipped===grade;
+    addItem(bow.icon,bow.name,equipped?'Equipped':'Equip',bow.color,
+      'Permanent bow · +'+bow.bonus+' arrow damage'+(equipped?' · Equipped':' · Click to equip'),
+      equipped?null:()=>{
+        const latest=loadJournal();
+        if (!YuzuRanged.equip(latest,grade)) return;
+        try {
+          localStorage.setItem(JOURNAL_KEY, JSON.stringify(latest));
+          journalData=latest;
+          renderJournalInventory();
+        } catch(error) {
+          console.error('Could not equip bow:',error);
+        }
+      });
+  }
+  for(const type of YuzuRanged.types) for(const grade of YuzuRanged.grades){
+    const count=ranged[type][grade];
+    if(!count)continue;
+    const item=YuzuRanged.ammo(type,grade);
+    addItem(item.icon,item.name,count+'/99',item.color,
+      item.damage+' base damage · Single use · No retaliation'+(type==='arrows'?' · Requires equipped bow':''));
+  }
   // Sacred Key
 
   addItem(

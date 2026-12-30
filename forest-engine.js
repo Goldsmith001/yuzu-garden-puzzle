@@ -396,6 +396,11 @@ const encounterType = rollEncounter(
 const rewards = [];
 // Three random forest supplies
 addForestSupplies(journal, rewards, 3);
+const arrowDrop=YuzuRanged.roll(journal,'arrows',0.15,3);
+if(arrowDrop){
+  const item=YuzuRanged.ammo('arrows',arrowDrop.grade);
+  rewards.push({icon:item.icon,name:item.name,color:item.color,quantity:arrowDrop.count,added:arrowDrop.count>0});
+}
  
     // Fourth reward — guaranteed Wooden Sword
 
@@ -514,6 +519,15 @@ function attackEncounter(index) {
     return { error: 'Recover your health first.', rewards };
   }
 
+  const enemy = encounters[encounter.type];
+  const ranged=YuzuRanged.isToken(index);
+  let messages;
+  if(ranged){
+    const shot=YuzuRanged.consume(journal,index);
+    if(!shot)return {error:'No usable ranged weapon or ammunition.',rewards};
+    const damage=Math.min(encounter.hp,shot.damage);encounter.hp-=damage;
+    messages=[shot.name+' dealt '+damage+' damage! No counterattack.'];
+  } else {
   const weapon = journal.weapons?.[index];
 
   if (
@@ -526,14 +540,13 @@ function attackEncounter(index) {
     return { error: 'No usable weapon.', rewards };
   }
 
-  const enemy = encounters[encounter.type];
   const grade = YuzuItems.grades[weapon.grade];
 
   const damage = Math.min(encounter.hp, YuzuEnchantments.weaponDamage(weapon));
 
   encounter.hp -= damage;
 
-  const messages = [
+  messages = [
     `You dealt ${damage} damage!`
   ];
 
@@ -603,6 +616,8 @@ function attackEncounter(index) {
     }
   }
 
+  } // melee only
+
   // Victory — the animal retreats deeper into the forest
 
   if (encounter.hp <= 0) {
@@ -627,6 +642,10 @@ function attackEncounter(index) {
     };
   }
 
+  if(ranged){
+    saveJournal(journal,state);
+    return {error:null,message:messages.join(' '),rewards,finished:false};
+  }
   // Enemy counterattack
 
   let incomingDamage = enemy.damage;

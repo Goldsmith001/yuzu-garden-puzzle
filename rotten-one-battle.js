@@ -49,6 +49,15 @@ const YuzuRottenOneBattle = (() => {
     const j=state();
     if (j.playerHP===0) return fail('Recover your health first.');
     if (j.rottenOneHP===0) return fail('The Rotten One has already fallen.');
+    if(YuzuRanged.isToken(index)){
+      const shot=YuzuRanged.consume(j,index);
+      if(!shot)return fail('No usable ranged weapon or ammunition.');
+      const damage=Math.min(j.rottenOneHP,shot.damage);
+      j.rottenOneHP-=damage;
+      if(j.rottenOneHP===0){j.rottenOneBattleEffect=null;j.rottenOneHoneyBattleEffect=null;}
+      try{save(j);}catch(error){return fail('Attack could not be saved.');}
+      return {ok:true,message:shot.name+' dealt '+damage+' damage!',enemy:'No counterattack.',attack:true};
+    }
     const weapon=j.weapons[index];
     if (!Number.isSafeInteger(index)||index<0||!weapon||!count(weapon.uses)||!Object.hasOwn(YuzuItems.grades,weapon.grade)) return fail('No usable weapon selected.');
     const grade=YuzuItems.grades[weapon.grade];
