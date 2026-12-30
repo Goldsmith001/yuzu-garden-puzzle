@@ -57,35 +57,45 @@ const YuzuMainMenu = (() => {
   }
   function mount(callbacks) {
     hooks=callbacks;
-    // The title voice is a one-shot sound effect, not background music.
-    // Preload it so the successful Start/Continue click can play directly.
-    let entranceVoice;
-    try {
-      entranceVoice = new Audio('./sounds/effects/entrence.mp3');
-      entranceVoice.preload = 'auto';
-      entranceVoice.loop = false;
-    } catch (_) {}
-    function stopEntrance() {
-      if (!entranceVoice) return;
-      try { entranceVoice.pause(); entranceVoice.currentTime = 0; } catch (_) {}
-    }
-    function syncEntrance() {
-      if (!entranceVoice) return;
+    // One-shot SE for successful transitions, separate from background music.
+    function makeVoice(file) {
       try {
-        entranceVoice.volume = effectsGain(1);
-        if (!effectsEnabled()) stopEntrance();
-      } catch (_) {}
+        const voice = new Audio('./sounds/effects/' + file);
+        voice.preload = 'auto';
+        voice.loop = false;
+        return voice;
+      } catch (_) { return null; }
     }
-    function playEntrance() {
-      if (!entranceVoice || !effectsEnabled() || document.hidden) return;
+    const entranceVoice = makeVoice('entrence.mp3');
+    const exitVoice = makeVoice('exit.mp3');
+    function stopVoice(voice) {
+      if (!voice) return;
+      try { voice.pause(); voice.currentTime = 0; } catch (_) {}
+    }
+    function syncVoices() {
+      for (const voice of [entranceVoice, exitVoice]) {
+        if (!voice) continue;
+        try {
+          voice.volume = effectsGain(1);
+          if (!effectsEnabled()) stopVoice(voice);
+        } catch (_) {}
+      }
+    }
+    function playVoice(voice) {
+      if (!voice || !effectsEnabled() || document.hidden) return;
       try {
-        entranceVoice.volume = effectsGain(1);
-        entranceVoice.currentTime = 0;
-        Promise.resolve(entranceVoice.play()).catch(() => {});
-      } catch (_) {} // A missing/blocked voice never prevents starting.
+        voice.volume = effectsGain(1);
+        voice.currentTime = 0;
+        Promise.resolve(voice.play()).catch(() => {});
+      } catch (_) {} // Optional audio never blocks a menu transition.
     }
-    window.addEventListener('yuzuyu-audio-settings', syncEntrance);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stopEntrance(); });
+    window.addEventListener('yuzuyu-audio-settings', syncVoices);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopVoice(entranceVoice);
+        stopVoice(exitVoice);
+      }
+    });
     const $=id=>document.getElementById(id);
     dialog=document.createElement('dialog');
     dialog.id='yuzuMainMenu';
@@ -183,10 +193,11 @@ const YuzuMainMenu = (() => {
         markStarted();
         inGame=true;
         dialog.close();
+        stopVoice(exitVoice);
         if(resume)hooks.onResume();
         else {
           hooks.onStart(value,skip);
-          playEntrance();
+          playVoice(entranceVoice);
         }
         window.dispatchEvent(new Event('yuzuyu-audio-settings'));
       }catch(error){status.textContent=error.message;}
@@ -209,8 +220,9 @@ const YuzuMainMenu = (() => {
     }
     shortcut.addEventListener('click',()=>{
       if(!inGame||!hooks.canOpen()||isOpen())return;
-      stopEntrance();
+      stopVoice(entranceVoice);
       hooks.onOpen();refresh();status.textContent='';dialog.showModal();positionShortcut();
+      playVoice(exitVoice);
       window.dispatchEvent(new Event('yuzuyu-audio-settings'));
     });
     const observer=new MutationObserver(positionShortcut);
