@@ -1575,6 +1575,7 @@ function updateShrineBgm() {
 
   const tracks = {
     'garden.html': $('shrineBgm'),
+    'blacksmith.html': $('blacksmithBgm'),
     'rabbit.html': $('rabbitBgm'),
     'forest.html': $('forestBgm'),
     'dojo.html': $('dojoBgm'),
@@ -1589,7 +1590,6 @@ function updateShrineBgm() {
   currentPath.split('/').pop();
 
 const musicPages = {
-  'blacksmith.html': 'garden.html',
   'dungeon2.html': 'dungeon.html',
   'dungeon3.html': 'dungeon.html',
   'dungeon4.html': 'dungeon.html',
@@ -5038,7 +5038,7 @@ function applyMainMenuAudio() {
   soundEffectsEnabled = YuzuMainMenu.effectsEnabled();
   $('bgmToggle').textContent = bgmEnabled ? '♫' : '♪';
   $('seToggle').textContent = soundEffectsEnabled ? '🔊' : '🔇';
-  for (const id of ['bgm','shrineBgm','rabbitBgm','forestBgm','dojoBgm','dungeonBgm','bossBgm']) {
+  for (const id of ['bgm','shrineBgm','rabbitBgm','forestBgm','dojoBgm','dungeonBgm','bossBgm','blacksmithBgm']) {
     const track = $(id);
     if (track) track.volume = YuzuMainMenu.musicGain(.25);
   }
@@ -5052,7 +5052,7 @@ function pauseForMainMenu() {
   if (typeof YuzuPuzzleFlip !== 'undefined') YuzuPuzzleFlip.cancel();
   stopTimer();
   if (previewPlayer.hasAttribute('src')) stopPreviewMusic();
-  for (const id of ['bgm','shrineBgm','rabbitBgm','forestBgm','dojoBgm','dungeonBgm','bossBgm']) $(id)?.pause();
+  for (const id of ['bgm','shrineBgm','rabbitBgm','forestBgm','dojoBgm','dungeonBgm','bossBgm','blacksmithBgm']) $(id)?.pause();
   prologueBgm.pause();
   const player = $('journalPlayer');
   if (player && !player.hidden) { player.removeAttribute('src'); player.hidden=true; }
