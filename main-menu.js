@@ -57,6 +57,35 @@ const YuzuMainMenu = (() => {
   }
   function mount(callbacks) {
     hooks=callbacks;
+    // The title voice is a one-shot sound effect, not background music.
+    // Preload it so the successful Start/Continue click can play directly.
+    let entranceVoice;
+    try {
+      entranceVoice = new Audio('./sounds/effects/entrence.mp3');
+      entranceVoice.preload = 'auto';
+      entranceVoice.loop = false;
+    } catch (_) {}
+    function stopEntrance() {
+      if (!entranceVoice) return;
+      try { entranceVoice.pause(); entranceVoice.currentTime = 0; } catch (_) {}
+    }
+    function syncEntrance() {
+      if (!entranceVoice) return;
+      try {
+        entranceVoice.volume = effectsGain(1);
+        if (!effectsEnabled()) stopEntrance();
+      } catch (_) {}
+    }
+    function playEntrance() {
+      if (!entranceVoice || !effectsEnabled() || document.hidden) return;
+      try {
+        entranceVoice.volume = effectsGain(1);
+        entranceVoice.currentTime = 0;
+        Promise.resolve(entranceVoice.play()).catch(() => {});
+      } catch (_) {} // A missing/blocked voice never prevents starting.
+    }
+    window.addEventListener('yuzuyu-audio-settings', syncEntrance);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopEntrance(); });
     const $=id=>document.getElementById(id);
     dialog=document.createElement('dialog');
     dialog.id='yuzuMainMenu';
@@ -155,7 +184,10 @@ const YuzuMainMenu = (() => {
         inGame=true;
         dialog.close();
         if(resume)hooks.onResume();
-        else hooks.onStart(value,skip);
+        else {
+          hooks.onStart(value,skip);
+          playEntrance();
+        }
         window.dispatchEvent(new Event('yuzuyu-audio-settings'));
       }catch(error){status.textContent=error.message;}
     });
@@ -177,6 +209,7 @@ const YuzuMainMenu = (() => {
     }
     shortcut.addEventListener('click',()=>{
       if(!inGame||!hooks.canOpen()||isOpen())return;
+      stopEntrance();
       hooks.onOpen();refresh();status.textContent='';dialog.showModal();positionShortcut();
       window.dispatchEvent(new Event('yuzuyu-audio-settings'));
     });
