@@ -33,3 +33,56 @@
 .pawn-empty {padding:10px; color:#d5bba2;}
 @media (max-width:420px) {#pawnDialog {padding:10px;gap:7px;} .pawn-item {grid-template-columns:1fr;} .pawn-controls {justify-content:flex-start;}}
 @media (max-height:420px) {#pawnDialog {padding:8px;gap:5px;} .pawn-quote {display:none;} .pawn-header h2 {font-size:17px;} #pawnDialog button {padding:5px 8px;}}
+
+/* Compact pawnshop inside the Devil's Shop iframe.
+   Media queries measure the iframe, not the outer phone screen. */
+@media (max-height: 420px) {
+  #pawnDialog {
+    width: min(660px, 96%);
+    padding: 8px;
+  }
+  #pawnDialog[open] { gap: 5px; }
+  #pawnDialog .pawn-header h2 { font-size: 17px; }
+  #pawnDialog .pawn-header button { padding: 4px 10px; min-height: 32px; }
+  #pawnDialog #pawnBalance { font-size: 14px; }
+  #pawnDialog .pawn-capacity { line-height: 1.25; overflow-wrap: anywhere; }
+  #pawnDialog .pawn-tabs { gap: 5px; }
+  #pawnDialog .pawn-filter { gap: 5px; min-width: 0; font-size: 13px; }
+  #pawnDialog .pawn-filter select { flex: 1; width: 0; min-width: 0; }
+  #pawnDialog .pawn-item { padding: 6px; gap: 6px; }
+  #pawnDialog .pawn-info { gap: 2px; font-size: 14px; }
+  #pawnDialog .pawn-controls { font-size: 14px; }
+  #pawnDialog .pawn-controls input { width: 54px; }
+  #pawnDialog .pawn-list { align-content: start; }
+  #pawnDialog #pawnStatus { min-height: 0; font-size: 12px; }
+  #pawnDialog #pawnStatus:empty { display: none; }
+}
+
+/* One compact row for balance and stock; one for tabs and category.
+   The remaining space belongs to the independently scrollable items. */
+@media (min-width: 500px) and (min-height: 221px) and (max-height: 420px) {
+  #pawnDialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    height: 92vh;
+    height: 92dvh;
+  }
+  #pawnDialog .pawn-header { grid-area: 1 / 1 / 2 / 3; }
+  #pawnDialog #pawnBalance { grid-area: 2 / 1; align-self: center; }
+  #pawnDialog .pawn-capacity { grid-area: 2 / 2; align-self: center; }
+  #pawnDialog .pawn-tabs { grid-area: 3 / 1; }
+  #pawnDialog .pawn-filter { grid-area: 3 / 2; }
+  #pawnDialog .pawn-list { grid-area: 4 / 1 / 5 / 3; min-height: 0; overflow-y: auto; }
+  #pawnDialog #pawnStatus { grid-area: 5 / 1 / 6 / 3; max-height: 2.8em; overflow-y: auto; }
+}
+
+/* Very narrow or exceptionally short frames: let the entire dialog
+   scroll instead of squeezing the item list out of view. */
+@media (max-width: 499px) and (max-height: 420px), (max-height: 220px) {
+  #pawnDialog[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  #pawnDialog[open] > :not(.pawn-header) { margin-top: 6px; }
+  #pawnDialog .pawn-header { position: sticky; top: -8px; z-index: 1; background: #28151b; padding: 3px 0; }
+  #pawnDialog #pawnBalance { display: block; }
+  #pawnDialog .pawn-list { overflow: visible; }
+}
