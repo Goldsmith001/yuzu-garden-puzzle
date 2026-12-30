@@ -310,6 +310,7 @@ function startShrineStory() {
 
   $('storyIntro').hidden = false;
 
+  selectShrineTrack();
   const music = $('shrineBgm');
   music.volume = YuzuMainMenu.musicGain(0.25);
 
@@ -1571,6 +1572,22 @@ $('bgmToggle').addEventListener('click', () => {
 const gardenOverlay = $('gardenOverlay');
 const gardenFrame = $('gardenFrame');
 let resumePuzzleBgm = false;
+// The garden theme follows the actual, talisman-gated tree level.
+const defaultShrineBgmSrc = $('shrineBgm')?.getAttribute('src') || './sounds/shrine.mp3';
+const shrineLevelMusic = {
+  2: './sounds/shrine-2.mp3',
+  3: './sounds/shrine-3.mp3',
+  4: './sounds/shrine-4.mp3'
+};
+function selectShrineTrack() {
+  const music = $('shrineBgm');
+  if (!music) return false;
+  const expectedSrc = shrineLevelMusic[YuzuTree.getProgress().level] || defaultShrineBgmSrc;
+  if (music.getAttribute('src') === expectedSrc) return false;
+  music.pause();
+  music.setAttribute('src', expectedSrc);
+  return true;
+}
 // Reuse the existing dungeon player for the separate entrance tracks.
 const defaultDungeonBgmSrc = $('dungeonBgm')?.getAttribute('src') || './sounds/dungeon-1.mp3';
 const dungeonEntranceMusic = {
@@ -1616,6 +1633,8 @@ const musicPages = {
 
 const currentPage =
   musicPages[pageName] || pageName;
+
+  if (currentPage === 'garden.html') selectShrineTrack();
 
   // Select entrance music by the actual page, not its shared music alias.
   // Victories and other dungeon pages return to the original track.
@@ -1734,6 +1753,16 @@ gardenFrame.addEventListener('load', () => {
       window.location.origin
     );
   }
+});
+
+// A tree-level change from another same-origin game screen can occur
+// while the garden is visible (HP or talisman progression).
+window.addEventListener('storage', event => {
+  if (event.storageArea !== localStorage ||
+      !['yuzuyuTreeHP', 'yuzuyuGardenJournal', null].includes(event.key) ||
+      !gardenOverlay.open || YuzuMainMenu.isOpen()) return;
+  if (gardenFrame.contentWindow.location.pathname.split('/').pop() === 'garden.html' &&
+      selectShrineTrack()) updateShrineBgm();
 });
 
 // Receive Return to Puzzle message
