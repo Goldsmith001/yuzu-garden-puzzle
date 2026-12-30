@@ -258,3 +258,162 @@
   .yuzu-flip-layer { display:none; }
   #board.yuzu-flip-hidden { visibility:visible; pointer-events:auto; }
 }
+
+/* Final painted interface — all geometry is relative to the fitted 16:9 canvas.
+   Existing style.css/mobile.css continue to govern every other game screen. */
+.scene.yuzu-final-layout > .gallery-inner-controls {
+  display: none;
+}
+.scene.yuzu-final-layout > .gallery-live {
+  height: 34%;
+}
+.scene.yuzu-final-layout > .gallery-buttons {
+  left: 73.49%;
+  top: 65.74%;
+  width: 24.48%;
+  height: 21%;
+  grid-template-rows: 68fr 68fr 72fr;
+  row-gap: 4.2%;
+}
+.scene.yuzu-final-layout .gallery-buttons > .nav {
+  gap: 1.7%;
+}
+.scene.yuzu-final-layout .gallery-buttons button {
+  pointer-events: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 12%;
+}
+.scene.yuzu-final-layout .gallery-buttons button:disabled {
+  cursor: not-allowed;
+  backdrop-filter: saturate(.35) brightness(.78);
+}
+.scene.yuzu-final-layout .gallery-buttons button[hidden],
+.scene.yuzu-final-layout #focusSize[hidden] {
+  display: none;
+}
+
+/* Artwork already contains the four utility icons. Only the hitboxes are live. */
+.scene.yuzu-final-layout > .audio-controls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.scene.yuzu-final-layout > .audio-controls > button {
+  position: absolute;
+  top: 89.9%;
+  width: 5.2%;
+  height: 9.5%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18%;
+  color: transparent;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.scene.yuzu-final-layout > .audio-controls > #bgmToggle { left: 22.95%; }
+.scene.yuzu-final-layout > .audio-controls > #seToggle { left: 28.45%; }
+.scene.yuzu-final-layout > .audio-controls > #journalButton { left: 68.75%; margin-left: 0; }
+.scene.yuzu-final-layout > .audio-controls > #mainMenuButton { left: 74.2%; }
+.scene.yuzu-final-layout > .audio-controls > button[hidden] {
+  display: none;
+}
+.scene.yuzu-final-layout > .audio-controls > button:focus-visible,
+.scene.yuzu-final-layout .gallery-buttons > button:focus-visible {
+  outline: 2px solid #fff9c8;
+  outline-offset: -3px;
+}
+.scene.yuzu-final-layout > .audio-controls > button:active {
+  background: #42220f33;
+}
+.scene.yuzu-final-layout > .audio-controls > button[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  width: 12%;
+  height: 73%;
+  top: 13%;
+  left: 44%;
+  border-radius: 5px;
+  transform: rotate(45deg);
+  background: #b52926;
+  box-shadow: 0 0 0 1px #fff0c8;
+  pointer-events: none;
+}
+
+/* Focus uses its own painted background, and exactly the SAME board and controls. */
+.scene.yuzu-final-layout.yuzu-puzzle-focus {
+  background: url('assets/puzzle-focus-background.webp') center / 100% 100% no-repeat;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .board-area {
+  left: 8.53%;
+  top: 4.85%;
+  width: 64.55%;
+  height: 90.75%;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .live-stats {
+  left: 75.95%;
+  top: 14.35%;
+  width: 21.8%;
+  height: 6.05%;
+  color: #512d16;
+  text-shadow: 0 1px 1px #ffe0ad;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus .live-stat strong {
+  font-size: clamp(12px, calc(var(--scene-unit) * 2.45), 47px);
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > #focusSize {
+  position: absolute;
+  left: 81.51%;
+  top: 25.3%;
+  width: 10.77%;
+  height: 8.3%;
+  display: grid;
+  place-items: center;
+  font: bold clamp(13px, calc(var(--scene-unit) * 2.55), 49px)/1 'Trebuchet MS', sans-serif;
+  color: #512d16;
+  text-shadow: 0 1px 1px #ffebbf;
+  pointer-events: none;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .gallery-live,
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .sizes,
+.scene.yuzu-final-layout.yuzu-puzzle-focus > #treeHealth,
+.scene.yuzu-final-layout.yuzu-puzzle-focus > #fortuneButton,
+.scene.yuzu-final-layout.yuzu-puzzle-focus > #status,
+.scene.yuzu-final-layout.yuzu-puzzle-focus .gallery-buttons > .nav,
+.scene.yuzu-final-layout.yuzu-puzzle-focus .gallery-buttons > #focusToggle,
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #journalButton,
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #mainMenuButton {
+  display: none;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .gallery-buttons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .gallery-buttons > button {
+  position: absolute;
+  left: 77.35%;
+  width: 19.30%;
+  pointer-events: auto;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus #focusNextPuzzle { top: 36.88%; height: 9.77%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus #shuffle { top: 48.48%; height: 10%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus #focusExit { top: 60.35%; height: 10.15%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #bgmToggle,
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #seToggle {
+  top: 72.93%;
+  width: 5.65%;
+  height: 8.25%;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #bgmToggle { left: 80.82%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #seToggle { left: 87.96%; }

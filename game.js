@@ -132,6 +132,7 @@ function updateLevelNavigation() {
 
   $('previous').disabled = !multiplePages;
   $('next').disabled = !multiplePages;
+  if (typeof YuzuPuzzleFocus !== 'undefined') YuzuPuzzleFocus.refresh();
 }
 let soundEffectsEnabled = YuzuMainMenu.effectsEnabled();
  
@@ -721,6 +722,7 @@ function shuffle() {
 
 function newBoard() {
   size = Number(document.querySelector('[data-size].active').dataset.size);
+  if (typeof YuzuPuzzleFocus !== 'undefined') YuzuPuzzleFocus.refresh();
 
   tiles = Array.from(
     { length: size * size },
@@ -1169,7 +1171,10 @@ document.addEventListener('keydown', e => {
   if (YuzuMainMenu.isOpen() || $('gardenOverlay').open) return;
   if (e.target.matches('input, textarea')) return;
 
-  if (e.key.toLowerCase() === 'h' && pictures.length) {
+  const focused = typeof YuzuPuzzleFocus !== 'undefined' && YuzuPuzzleFocus.isActive();
+  if (focused && !YuzuPuzzleFocus.canInteract()) return;
+
+  if (e.key.toLowerCase() === 'h' && pictures.length && !focused) {
     playGallerySelectSound();
     setPreview(!hint);
   }
@@ -1192,12 +1197,8 @@ document.addEventListener('keydown', e => {
   }
 });
 
-$('previewButton').addEventListener('click', () => {
-  if (pictures.length) {
-    playGallerySelectSound();
-    setPreview(!hint);
-  }
-});
+// Remove the obsolete gallery Preview button. The journal and H shortcut remain.
+$('previewButton')?.remove();
 $('previewBackdrop').addEventListener('click', () => {
   if (hint) {
     playGallerySelectSound();
@@ -5009,6 +5010,32 @@ YuzuMainMenu.mount({
     else startStoryIntro();
   }
 });
+if (typeof YuzuPuzzleFocus !== 'undefined') {
+  YuzuPuzzleFocus.mount({
+    getState: () => ({
+      ready: pictures.length > 0,
+      size,
+      hasNext: current + 1 < pictures.length && isLevelUnlocked(current + 1)
+    }),
+    getAudio: () => ({
+      music: YuzuMainMenu.musicEnabled(),
+      effects: YuzuMainMenu.effectsEnabled()
+    }),
+    menuOpen: YuzuMainMenu.isOpen,
+    canInteract: () => pictures.length > 0 && !hint &&
+      $('storyIntro').hidden && !YuzuMainMenu.isOpen() &&
+      !document.querySelector('dialog[open]') &&
+      !$('completionBackdrop').classList.contains('show') &&
+      !boardEl.classList.contains('yuzu-finish-animating'),
+    onNext: () => {
+      const index = current + 1;
+      if (index >= pictures.length || !isLevelUnlocked(index)) return;
+      playGallerySelectSound();
+      selectPicture(index);
+    },
+    playSound: playGallerySelectSound
+  });
+}
 updateTreeHealth();
 loadPictures();
 

@@ -285,3 +285,101 @@ const YuzuPuzzleFlip = (() => {
 
   return { capture, play, cancel, beforeDraw };
 })();
+
+// Final painted puzzle layout: same live board, timer, and audio controls.
+const YuzuPuzzleFocus = (() => {
+  'use strict';
+  let hooks, scene, toggle, next, exit, sizeLabel, audio;
+  let active = false;
+  function refresh() {
+    if (!hooks) return;
+    const state = hooks.getState();
+    toggle.disabled = !state.ready;
+    next.disabled = !state.hasNext;
+    next.title = state.hasNext ? 'Next unlocked picture' : 'No next unlocked picture';
+    sizeLabel.textContent = state.size + '×' + state.size;
+  }
+  function refreshAudio() {
+    if (!hooks) return;
+    const { music, effects } = hooks.getAudio();
+    for (const [id, enabled, name] of [
+      ['bgmToggle', music, 'Music'], ['seToggle', effects, 'Sound effects']
+    ]) {
+      const button = document.getElementById(id);
+      if (!button) continue;
+      button.setAttribute('aria-pressed', String(enabled));
+      button.setAttribute('aria-label', name + (enabled ? ' on' : ' off'));
+      button.title = name + (enabled ? ' on — click to mute' : ' off — click to enable');
+    }
+    // Older menu versions only refreshed this shortcut after closing the journal.
+    const menu = document.getElementById('mainMenuButton');
+    if (menu && menu.parentElement === audio) menu.hidden = hooks.menuOpen();
+  }
+  function canInteract() {
+    return !!hooks && hooks.canInteract();
+  }
+  function setActive(value) {
+    if (active === value || !canInteract()) return;
+    if (typeof YuzuPuzzleFlip !== 'undefined') YuzuPuzzleFlip.cancel();
+    active = value;
+    scene.classList.toggle('yuzu-puzzle-focus', active);
+    toggle.hidden = active;
+    toggle.setAttribute('aria-pressed', String(active));
+    next.hidden = !active;
+    exit.hidden = !active;
+    sizeLabel.hidden = !active;
+    refresh();
+    try { hooks.playSound?.(); } catch (_) {}
+    (active ? exit : toggle).focus({preventScroll: true});
+  }
+  function makeButton(id, label) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = id;
+    button.className = 'wood-btn';
+    button.textContent = label;
+    button.setAttribute('aria-label', label);
+    return button;
+  }
+  function mount(callbacks) {
+    if (hooks) return;
+    scene = document.querySelector('.scene');
+    const navigation = scene?.querySelector('.gallery-buttons');
+    audio = scene?.querySelector('.audio-controls');
+    if (!scene || !navigation || !audio) return;
+    hooks = callbacks;
+    scene.classList.add('yuzu-final-layout');
+    // Keep originals in place; only change their positions in CSS.
+    toggle = makeButton('focusToggle', 'Focus');
+    next = makeButton('focusNextPuzzle', 'Next puzzle');
+    exit = makeButton('focusExit', 'Exit Focus');
+    sizeLabel = document.createElement('div');
+    sizeLabel.id = 'focusSize';
+    sizeLabel.setAttribute('aria-label', 'Current puzzle difficulty');
+    toggle.setAttribute('aria-pressed', 'false');
+    next.hidden = true;
+    exit.hidden = true;
+    sizeLabel.hidden = true;
+    navigation.append(toggle, next, exit);
+    scene.append(sizeLabel);
+    toggle.addEventListener('click', () => setActive(true));
+    exit.addEventListener('click', () => setActive(false));
+    next.addEventListener('click', () => {
+      refresh();
+      if (active && !next.disabled && canInteract()) hooks.onNext();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && active && !event.defaultPrevented && canInteract()) {
+        event.preventDefault();
+        setActive(false);
+      }
+    });
+    window.addEventListener('yuzuyu-audio-settings', refreshAudio);
+    refresh();
+    refreshAudio();
+    // Decode the single focus background before it is first displayed.
+    const image = new Image();
+    image.src = 'assets/puzzle-focus-background.webp';
+  }
+  return { mount, refresh, canInteract, isActive: () => active };
+})();
