@@ -12,6 +12,7 @@ const YuzuGameSFX = (() => {
     rise: { file: 'puzzle-rise.mp3', volume: .55 },
     slam: { file: 'puzzle-slam.mp3', volume: .8 },
     page: { file: 'journal-page.mp3', volume: .60 },
+    foodTab: { file: 'food.mp3', volume: .65 },
     eat: { file: 'food-bite.mp3', volume: .65 },
     door: { file: 'japanese-door.mp3', volume: .65 },
     gate: { file: 'dungeon-gate.mp3', volume: .75 },
@@ -218,7 +219,9 @@ const YuzuGameSFX = (() => {
           target.matches('.workshop-switcher button:not([aria-pressed="true"])') ||
           target.closest('#journalCollectionNav, .fish-encyclopedia-nav')
         )) {
-      pageClickHandled = !!play('page');
+      const openingFoods = target.matches('.journal-tab:not(.active)') &&
+        target.dataset.journalTab === 'foods';
+      pageClickHandled = !!((openingFoods && play('foodTab')) || play('page'));
       // Safety reset if another listener stops propagation.
       setTimeout(() => { pageClickHandled = false; }, 0);
     }
