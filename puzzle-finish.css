@@ -406,9 +406,9 @@
   width: 19.30%;
   pointer-events: auto;
 }
-.scene.yuzu-final-layout.yuzu-puzzle-focus #focusNextPuzzle { left: 87.18%; width: 9.47%; top: 36.88%; height: 9.77%; }
-.scene.yuzu-final-layout.yuzu-puzzle-focus #shuffle { top: 48.48%; height: 10%; }
-.scene.yuzu-final-layout.yuzu-puzzle-focus #focusExit { top: 60.35%; height: 10.15%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus #focusNextPuzzle { top: 36.88%; height: 7.60%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus #shuffle { top: 53.33%; height: 7.60%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus #focusExit { top: 61.67%; height: 7.60%; }
 .scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #bgmToggle,
 .scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #seToggle {
   top: 72.93%;
@@ -586,13 +586,13 @@
   61% { opacity:1; }
   100% { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(170deg); }
 }
-/* The painted Previous and Next buttons share one matching navigation row. */
+/* Four matching full-width Focus navigation rows. */
 .scene.yuzu-final-layout > #focusPreviousPuzzle {
   position: absolute;
   left: 77.35%;
-  top: 36.88%;
-  width: 9.68%;
-  height: 9.77%;
+  top: 45.19%;
+  width: 19.30%;
+  height: 7.40%;
   z-index: 5;
   padding: 0;
   border: 0;
