@@ -63,13 +63,13 @@
         button.textContent=limit<1?(buy?'Cannot buy back':'Cannot sell'):(buy?'Buy · ':'Sell · ')+format(valid?n*unit:unit);
       }
       qty.addEventListener('input',update); update();
-      button.addEventListener('click',()=>{
+      button.addEventListener('click',async()=>{
         const n=Number(qty.value), action=buy?'Buy back':'Sell';
         if(!Number.isSafeInteger(n)||n<1||n>limit) return;
         const retired=buy?0:YuzuDevilPawn.retirementCount(journal,n);
         const warning=retired?'\n\nAkuma will resell '+format(retired)+' oldest pawned item(s). They cannot be bought back.':'';
-        if(!window.confirm(action+' '+n+' × '+row.name+' for '+format(n*unit)+' Sacred Crystals?'+warning)) return;
-        const result=YuzuDevilPawn.trade(mode,row.id,n,retired);
+        if(!await YuzuDevilConfirm.ask(action+' '+n+' × '+row.name+' for '+format(n*unit)+' Sacred Crystals?'+warning,{title:"Akuma’s Pawnshop",accept:action})) return;
+        const result=YuzuDevilPawn.trade(buy?"buy":"sell",row.id,n,retired);
         status.textContent=result.success?'Akuma: A pleasure doing business. '+(buy?'−':'+')+format(result.total)+' crystals.':result.message;
         if(result.success && result.retired)
           status.textContent+=' My other customers have claimed '+format(result.retired)+' item(s). They are gone for good.';

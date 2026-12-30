@@ -81,13 +81,14 @@
     }
     card.appendChild(buttons);
   }
-  function confirmHealing(amount, quote, tree) {
+  async function confirmHealing(amount, quote, tree) {
     if (!quote?.affordable) return;
     const target = tree ? 'Sacred Tree' : 'player';
-    if (!window.confirm(
+    if (!await YuzuDevilConfirm.ask(
       'Akuma: Everything has a price.\n\n' +
       'Restore ' + quote.restoredHP + ' ' + target + ' HP for ' + format(quote.cost) + ' Sacred Crystals?\n' +
-      (tree ? 'Player HP remains unchanged.' : 'Sacred Tree HP remains unchanged.')
+      (tree ? 'Player HP remains unchanged.' : 'Sacred Tree HP remains unchanged.'),
+      { title: 'Greed — The Price of Life', accept: 'Restore HP' }
     )) return;
     const result = tree ? YuzuDevilShop.purchaseTreeHealing(amount, quote.cost)
       : YuzuDevilShop.purchaseHealing(amount, quote.cost);
@@ -153,11 +154,12 @@
     }
     updateCountdown();
   }
-  function confirmPurchase(id, name, price, day) {
-    const confirmed = window.confirm(
+  async function confirmPurchase(id, name, price, day) {
+    const confirmed = await YuzuDevilConfirm.ask(
       `Purchase ${name} for ${price} Sacred Tree HP?\n\n` +
       `This sacrifice may reduce the Sacred Tree's level.\n` +
-      `The sacrifice cannot be undone.`
+      `The sacrifice cannot be undone.`,
+      { title: "Akuma’s Bargain", accept: "Sacrifice " + price + " HP" }
     );
     if (!confirmed) return;
     if (Math.floor(Date.now() / 86400000) !== day) {
@@ -171,6 +173,7 @@
       showStatus(result.message);
       return;
     }
+    document.dispatchEvent(new Event("yuzu-sacrifice-complete"));
     showStatus(`Akuma: A delightful bargain... ${price} HP sacrificed. Your items await in the Garden Journal.`);
   }
   let currentDay = Math.floor(Date.now() / 86400000);

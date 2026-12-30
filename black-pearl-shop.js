@@ -27,9 +27,9 @@
       card.style.display='none';
     }
   }
-  button.addEventListener('click',()=>{
+  button.addEventListener('click',async()=>{
     const q=YuzuBlackPearl.status(JSON.parse(localStorage.getItem(KEY)||'{}')||{});
-    if(!window.confirm(q.stolen?'Akuma already stole one pearl. Show her this one anyway?':'Let Akuma take a closer look at your Black Pearl?')) return;
+    if(!await YuzuDevilConfirm.ask(q.stolen?'Akuma already stole one pearl. Show her this one anyway?':'Let Akuma take a closer look at your Black Pearl?',{title:"The Black Pearl",accept:"Show Pearl"})) return;
     const result=YuzuBlackPearl.commit('akuma');
     status.textContent=result.success
       ? (result.firstTheft?'Akuma snatches the pearl! “Payment? Oh, darling. You really should know better by now!”':'Akuma: Thank you for the gift, darling. The pearl is gone!')

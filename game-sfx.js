@@ -358,9 +358,8 @@ const YuzuGameSFX = (() => {
         for (const name of ['win', 'draw', 'lose', 'sacrifice']) playing.get(name)?.stop();
       };
       cancelShopSounds = cancel;
-      // The purchase UI confirms and commits synchronously. Snapshot the
-      // actual Sacrifice button click before it runs, and verify both HP
-      // and the lifetime sacrifice counter afterwards. No engine changes.
+      // New in-game confirmation reports a successful committed sacrifice.
+      // Retain the old synchronous click check for older shop pages.
       function attachPurchase(shopDoc) {
         const pending = new WeakMap();
         function snapshot() {
@@ -388,9 +387,12 @@ const YuzuGameSFX = (() => {
           if (after && after.hp < before.hp &&
               after.total - before.total === before.hp - after.hp) play('sacrifice');
         };
+        const committed = () => { if (visible() && enabled()) play('sacrifice'); };
+        shopDoc.addEventListener('yuzu-sacrifice-complete', committed);
         shopDoc.addEventListener('click', beforeClick, true);
         shopDoc.addEventListener('click', afterClick);
         return () => {
+          shopDoc.removeEventListener('yuzu-sacrifice-complete', committed);
           shopDoc.removeEventListener('click', beforeClick, true);
           shopDoc.removeEventListener('click', afterClick);
         };

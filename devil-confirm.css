@@ -1,0 +1,67 @@
+#devilConfirmDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 20px));
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid #d4ae75;
+  border-radius: 12px;
+  color: #f0dfc5;
+  background: linear-gradient(145deg, #391c24, #211117);
+  box-shadow: 0 12px 40px #0009;
+  font: 16px/1.45 Georgia, serif;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#devilConfirmDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#devilConfirmDialog::backdrop { background: #080306ba; }
+#devilConfirmTitle {
+  margin: 0;
+  font-size: 20px;
+  color: #f3cf92;
+  line-height: 1.2;
+}
+#devilConfirmMessage {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.devil-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: none;
+}
+#devilConfirmDialog button {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid #af8559;
+  color: #f4e3c9;
+  background: #4b2932;
+  font: inherit;
+  cursor: pointer;
+}
+#devilConfirmDialog #devilConfirmAccept {
+  color: #28170e;
+  background: linear-gradient(#f3d396, #c59a60);
+  font-weight: bold;
+}
+#devilConfirmDialog button:focus-visible { outline: 2px solid #ffe4a8; outline-offset: 2px; }
+@media (max-height: 360px) {
+  #devilConfirmDialog { padding: 10px; font-size: 14px; }
+  #devilConfirmDialog[open] { gap: 8px; }
+  #devilConfirmTitle { font-size: 17px; }
+  #devilConfirmDialog button { min-height: 36px; }
+}
