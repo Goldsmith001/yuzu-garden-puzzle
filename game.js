@@ -4424,6 +4424,95 @@ milestones: {
     event.target.value = '';
   }
 });
+  // Food inventory: separate view of the existing saved items.
+function setupJournalFoods() {
+  const inventoryTab = document.querySelector('[data-journal-tab="inventory"]');
+  const tabs = inventoryTab.parentElement;
+  const foodTab = document.createElement('button');
+  foodTab.type = 'button';
+  foodTab.className = 'journal-tab';
+  foodTab.dataset.journalTab = 'foods';
+  foodTab.setAttribute('aria-pressed', 'false');
+  foodTab.textContent = '🍋 Foods';
+  inventoryTab.after(foodTab);
+  tabs.classList.add('journal-food-tabs');
+
+  const page = document.createElement('section');
+  page.id = 'journal-foods';
+  page.className = 'journal-page';
+  page.hidden = true;
+  page.innerHTML = `
+    <h3>Foods</h3>
+    <div class="journal-food-vitals">
+      <div id="journalFoodHPText"></div>
+      <div class="journal-food-meter" id="journalFoodHP" role="progressbar"
+           aria-label="Player health" aria-valuemin="0" aria-valuemax="100">
+        <div id="journalFoodHPFill"></div>
+      </div>
+      <div id="journalFoodStaminaText"></div>
+      <div class="journal-food-meter stamina" id="journalFoodStamina" role="progressbar"
+           aria-label="Stamina" aria-valuemin="0" aria-valuemax="100">
+        <div id="journalFoodStaminaFill"></div>
+      </div>
+      <small id="journalFoodStaminaDetail"></small>
+    </div>
+    <p id="journalFoodStatus" role="status" aria-live="polite"></p>
+    <div id="journalFoods"></div>
+  `;
+  $('journal-inventory').after(page);
+
+  const styles = document.createElement('style');
+  styles.id = 'journal-food-styles';
+  styles.textContent = `
+    #gardenJournal .journal-food-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+    #gardenJournal .journal-food-tabs .journal-tab {min-width:0;white-space:normal;}
+    #journal-foods .journal-food-vitals {background:#29272b;border:1px solid #9a8058;border-radius:10px;padding:12px;color:#ffefcf;text-align:center;font-weight:bold;display:grid;gap:6px;}
+    #journal-foods .journal-food-meter {height:13px;border:1px solid #aa9565;border-radius:8px;overflow:hidden;background:#17171a;}
+    #journal-foods .journal-food-meter > div {height:100%;background:linear-gradient(#b1d87f,#588334);border-radius:7px;}
+    #journal-foods .journal-food-meter.stamina > div {background:linear-gradient(#ffe49b,#b88332);}
+    #journalFoodStatus {color:#624622;text-align:center;font-size:14px;}
+    #journalFoodStatus:empty {display:none;}
+    #journalFoods .journal-food-group {margin:16px 0;}
+    #journalFoods h4 {margin:0 0 5px;color:#624622;font-size:16px;}
+    #journalFoods .journal-food-hint {margin:0 0 8px;color:#735d45;font-size:13px;}
+    #journalFoods .journal-food-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(85px,100%),1fr));gap:8px;}
+    #journalFoods .inventory-item {background:#26232d;border:1px solid #9a8058;border-radius:9px;color:#e8dcc4;min-width:0;padding:0;overflow:hidden;}
+    #journalFoods .inventory-slot {width:100%;box-sizing:border-box;background:#18171e;box-shadow:inset 0 2px 8px #0005;}
+    #journalFoods .inventory-count {color:#f5e7cc;background:#17151e;}
+    #journalFoods .inventory-name {font-weight:bold;text-shadow:0 1px 3px #000;overflow-wrap:anywhere;padding:0 3px 5px;}
+    #journalFoods .inventory-action:hover {background:#35303c;box-shadow:0 0 10px #b69a6233;}
+    @media (max-width:600px), (max-height:500px) {
+      #gardenJournal .journal-food-tabs .journal-tab {padding:6px 2px;font-size:clamp(11px,2.4vw,13px);}
+      #journalFoods .journal-food-grid {grid-template-columns:repeat(auto-fill,minmax(min(72px,100%),1fr));gap:6px;}
+      #journalFoods .inventory-count {font-size:11px;}
+      #journal-foods .journal-food-vitals {padding:8px;}
+    }
+  `;
+  document.head.appendChild(styles);
+}
+
+function renderJournalFoodHealth() {
+  const hp = Math.max(0, Math.min(100, journalData.playerHP));
+  const stamina = YuzuStamina.status(journalData);
+  const percent = Math.floor(stamina.percent * 10) / 10;
+  $('journalFoodHPText').textContent = `Player — ${hp}/100 HP`;
+  $('journalFoodHPFill').style.width = `${hp}%`;
+  $('journalFoodHP').setAttribute('aria-valuenow', String(hp));
+  $('journalFoodStaminaText').textContent = `⚡ Stamina — ${percent}%`;
+  $('journalFoodStaminaFill').style.width = `${stamina.percent}%`;
+  $('journalFoodStamina').setAttribute('aria-valuenow', String(percent));
+  const seconds = Math.ceil(stamina.remainingMs / 1000);
+  $('journalFoodStaminaDetail').textContent = stamina.full
+    ? 'Fully charged'
+    : `Full in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+setupJournalFoods();
+setInterval(() => {
+  if ($('gardenJournal').open && !$('journal-foods').hidden && !document.hidden) {
+    renderJournalFoodHealth();
+  }
+}, 1000);
+
   // Journal tab navigation
 
 document.querySelectorAll('.journal-tab').forEach(button => {
@@ -4444,6 +4533,7 @@ document.querySelectorAll('.journal-tab').forEach(button => {
     });
 
     if (selectedTab === 'rankings') loadLeaderboard();
+    if (selectedTab === 'foods') renderJournalFoodHealth();
 
     if (soundEffectsEnabled) {
       playGallerySelectSound();
@@ -4465,7 +4555,7 @@ $('journalImagePreview').addEventListener('close', () => {
 
 function useJournalFruit(rarity) {
 
-  const status = $('journalInventoryStatus');
+  const status = $('journalFoodStatus');
   const updatedJournal = {...journalData};
   const result = YuzuStamina.eat(updatedJournal, rarity);
   if (!result.ok) {
@@ -4631,7 +4721,7 @@ function renderQuestItems() {
 
 function useCookedMushroom(grade) {
 
-  const status = $('journalInventoryStatus');
+  const status = $('journalFoodStatus');
 
   const result = YuzuCrafting.eat(
     journalData,
@@ -4680,7 +4770,29 @@ function useCookedMushroom(grade) {
   YuzuEndgameJournal.render(journalData);
 
   container.replaceChildren();
-function addItem(icon, name, count, color, description, action = null) {
+  const foodContainer = $('journalFoods');
+  foodContainer.replaceChildren();
+  renderJournalFoodHealth();
+
+  const foodGroups = new Map();
+  const foodCategories = [
+    ['fruits', 'Yuzu Fruits', 'Restore health and stamina.'],
+    ['cooked', 'Cooked Mushrooms', 'Restore player health.'],
+    ['fish', 'Pond Fish', 'Eat to restore health or save for offerings.'],
+    ['honey', 'Honey', 'Used in battle to reduce damage.'],
+    ['mushrooms', 'Raw Mushrooms', 'Cooking, crafting and animal food.'],
+    ['carrots', 'Rabbit Food', 'Feed your rabbit in the sanctuary.']
+  ];
+  function addFood(category, ...args) {
+    if (!foodGroups.has(category)) {
+      foodGroups.set(category, document.createElement('div'));
+      foodGroups.get(category).className = 'journal-food-grid';
+    }
+    const [icon, name, count, color, description, action = null] = args;
+    addItem(icon, name, count, color, description, action, foodGroups.get(category));
+  }
+
+function addItem(icon, name, count, color, description, action = null, target = container) {
 
   const item = document.createElement(
     action ? 'button' : 'div'
@@ -4709,7 +4821,7 @@ function addItem(icon, name, count, color, description, action = null) {
       </div>
     `;
 
-    container.appendChild(item);
+    target.appendChild(item);
   }
 
   // Permanent bows and ammunition.
@@ -4772,7 +4884,7 @@ function addItem(icon, name, count, color, description, action = null) {
     
     // Carrots
 
-  addItem(
+  if (journalData.carrots > 0) addFood('carrots',
     '🥕',
     'Carrot',
     `${journalData.carrots}/${caps.carrots}`,
@@ -4790,7 +4902,7 @@ for (const [grade, count] of
 
   if (!mushroom) continue;
 
-  addItem(
+  addFood('mushrooms',
     '🍄',
     mushroom.name,
     `${count}/99`,
@@ -4810,7 +4922,7 @@ for (const [grade, count] of
 
   if (!item) continue;
 
-  addItem(
+  addFood('honey',
     '🍯',
     item.name,
     `${count}/${caps.honey}`,
@@ -4852,14 +4964,14 @@ if (journalData.sacredBubble === true) {
 
     const fish = YuzuPondFishing.fish[grade];
 
-    addItem(
+    addFood('fish',
        `<img src="${fish.image}" alt="" style="width:44px;height:44px;object-fit:contain;">`,
       fish.name,
       '×' + count,
       fish.color,
       'Restores ' + fish.healing + ' HP — Click to consume',
       () => {
-        const status = $('journalInventoryStatus');
+        const status = $('journalFoodStatus');
         try {
           const saved = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '{}');
           const result = YuzuPondFishing.eat(saved, grade);
@@ -4891,7 +5003,7 @@ for (const [grade, count] of
 
   if (!mushroom) continue;
 
-  addItem(
+  addFood('cooked',
     '🍲',
     `Cooked ${mushroom.name}`,
     `${count}/99`,
@@ -4987,7 +5099,7 @@ for (const stack of weaponStacks) {
 
     if (!grade) continue;
 
-   addItem(
+   addFood('fruits',
   '🍋',
   grade.fruit,
   `${count}/${caps.fruits}`,
@@ -4997,6 +5109,25 @@ for (const stack of weaponStacks) {
 );
 
 }
+
+  for (const [key, name, hint] of foodCategories) {
+    const grid = foodGroups.get(key);
+    if (!grid) continue;
+    const group = document.createElement('section');
+    group.className = 'journal-food-group';
+    const title = document.createElement('h4');
+    title.textContent = name;
+    const description = document.createElement('p');
+    description.className = 'journal-food-hint';
+    description.textContent = hint;
+    group.append(title, description, grid);
+    foodContainer.appendChild(group);
+  }
+  if (!foodGroups.size) {
+    const empty = document.createElement('p');
+    empty.textContent = 'No food in your inventory.';
+    foodContainer.appendChild(empty);
+  }
 
 // Keep at least eight inventory slots
   while (container.children.length < 8) {

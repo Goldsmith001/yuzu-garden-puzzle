@@ -228,7 +228,7 @@ const YuzuGameSFX = (() => {
       fortuneClicks.set(event, { drawnAt: count(readJournal()?.fortune?.drawnAt), target });
     }
     if (journal?.open && target.matches('.inventory-action') &&
-        target.closest('#journalInventory')) {
+        target.closest('#journalInventory, #journalFoods')) {
       const before = readJournal();
       if (before) foodClicks.set(event, before);
     }
