@@ -406,7 +406,7 @@
   width: 19.30%;
   pointer-events: auto;
 }
-.scene.yuzu-final-layout.yuzu-puzzle-focus #focusNextPuzzle { top: 36.88%; height: 9.77%; }
+.scene.yuzu-final-layout.yuzu-puzzle-focus #focusNextPuzzle { left: 87.18%; width: 9.47%; top: 36.88%; height: 9.77%; }
 .scene.yuzu-final-layout.yuzu-puzzle-focus #shuffle { top: 48.48%; height: 10%; }
 .scene.yuzu-final-layout.yuzu-puzzle-focus #focusExit { top: 60.35%; height: 10.15%; }
 .scene.yuzu-final-layout.yuzu-puzzle-focus > .audio-controls > #bgmToggle,
@@ -586,22 +586,32 @@
   61% { opacity:1; }
   100% { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(170deg); }
 }
-/* A small previous-navigation control fits under Focus's existing audio icons.
-   It is a live wood-style button, not another background illustration. */
+/* The painted Previous and Next buttons share one matching navigation row. */
 .scene.yuzu-final-layout > #focusPreviousPuzzle {
   position: absolute;
-  left: 80.9%;
-  top: 83.3%;
-  width: 12.9%;
-  height: 5.9%;
+  left: 77.35%;
+  top: 36.88%;
+  width: 9.68%;
+  height: 9.77%;
   z-index: 5;
-  font-size: clamp(9px,calc(var(--scene-unit) * 1.25),24px);
-  line-height: 1;
-  padding: 0 2px;
-  border-radius: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 12%;
+  color: transparent;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  cursor: pointer;
 }
 .scene.yuzu-final-layout > #focusPreviousPuzzle[hidden] { display:none; }
-.scene.yuzu-final-layout > #focusPreviousPuzzle:disabled { opacity:.55; cursor:not-allowed; }
+.scene.yuzu-final-layout > #focusPreviousPuzzle:focus-visible {
+  outline: 2px solid #fff9c8;
+  outline-offset: -3px;
+}
+.scene.yuzu-final-layout > #focusPreviousPuzzle:disabled {
+  cursor: not-allowed;
+  backdrop-filter: saturate(.35) brightness(.78);
+}
 @media (prefers-reduced-motion: reduce) {
   .yuzu-lock-opening *, .yuzu-lock-opening::after { animation: none; }
 }
