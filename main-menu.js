@@ -93,7 +93,8 @@ const YuzuMainMenu = (() => {
               <p>Additional BGM — Pixabay<br>
                 <a href="https://pixabay.com/pl/users/darren_hirst-47836735/" target="_blank" rel="noopener">Darren_Hirst</a><br>
                 <a href="https://pixabay.com/pl/users/desifreemusic-28163210/" target="_blank" rel="noopener">DesiFreeMusic</a><br>
-                <a href="https://pixabay.com/zh/users/yegorr-51791800/" target="_blank" rel="noopener">Yegorr</a>
+                <a href="https://pixabay.com/zh/users/yegorr-51791800/" target="_blank" rel="noopener">Yegorr</a><br>
+                <a href="https://pixabay.com/pl/users/lofi_nemuko-42265913/" target="_blank" rel="noopener">lofi_nemuko</a>
               </p>
             </div>
           </details>
