@@ -151,9 +151,10 @@ journal.guardianTurns[DUNGEON] = turn;
 const barrierActive =
   DUNGEON === 2 && turn % 4 === 0;
 
+const boostedDamage = YuzuStamina.strike(journal, YuzuEnchantments.weaponDamage(weapon));
 const weaponDamage = barrierActive
-  ? Math.ceil(YuzuEnchantments.weaponDamage(weapon) * 0.5)
-  : YuzuEnchantments.weaponDamage(weapon);
+  ? Math.ceil(boostedDamage * 0.5)
+  : boostedDamage;
 
 const damage = Math.min(
   journal[BOSS_KEY],
@@ -346,13 +347,10 @@ journal.playerHP = Math.max(
     if (!Object.hasOwn(YuzuItems.grades, gradeName) || !journal.fruits?.[gradeName]) {
       return 'You do not have this fruit.';
     }
-    if (journal.playerHP >= PLAYER_MAX_HP) return 'Your health is already full.';
-    const grade = YuzuItems.grades[gradeName];
-    const restoredHP = Math.min(PLAYER_MAX_HP - journal.playerHP, grade.healing);
-    journal.playerHP += restoredHP;
-    journal.fruits[gradeName]--;
+    const result = YuzuStamina.eat(journal, gradeName);
+    if (!result.ok) return result.message;
     saveJournal(journal);
-    return `Restored ${restoredHP} HP!`;
+    return result.message;
   }
 
   return { getStatus, attack, heal, useHoney };

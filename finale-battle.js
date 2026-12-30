@@ -45,7 +45,7 @@ const YuzuFinaleBattle = (() => {
     const weapon=j.weapons[index];
     if(!Number.isSafeInteger(index)||index<0||!weapon||!count(weapon.uses)||!Object.hasOwn(YuzuItems.grades,weapon.grade))return fail('No usable weapon selected.');
     const g=YuzuItems.grades[weapon.grade];if(weapon.uses>g.uses)return fail('Invalid weapon durability.');
-    const preAttackHP=s.hp, turn=++s.turns, damage=Math.min(s.hp,YuzuEnchantments.weaponDamage(weapon));s.hp-=damage;
+    const preAttackHP=s.hp, turn=++s.turns, damage=Math.min(s.hp,YuzuStamina.strike(j, YuzuEnchantments.weaponDamage(weapon)));s.hp-=damage;
     const messages=['You dealt '+damage+' damage!'];
     const coating=YuzuEnchantments.attackCoating(weapon);
     if(coating){
@@ -90,9 +90,8 @@ const YuzuFinaleBattle = (() => {
     if(!allowed())return fail('The way is sealed.');
     const {j,s}=state();if(s.hp===0)return fail('The battle is over.');
     if(!Object.hasOwn(YuzuItems.grades,grade)||!count(j.fruits[grade]))return fail('No fruit of this type.');
-    if(j.playerHP>=MAX_PLAYER)return fail('Your health is already full.');
-    const amount=Math.min(MAX_PLAYER-j.playerHP,YuzuItems.grades[grade].healing);j.playerHP+=amount;j.fruits[grade]--;F.save(j);
-    return {ok:true,message:'Restored '+amount+' HP!',enemy:'No counterattack.'};
+    const result=YuzuStamina.eat(j,grade);if(!result.ok)return fail(result.message);F.save(j);
+    return {ok:true,message:result.message,enemy:'No counterattack.'};
   }
   function useHoney(grade){
     if(!allowed())return fail('The way is sealed.');

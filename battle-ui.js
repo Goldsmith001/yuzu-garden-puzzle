@@ -114,6 +114,7 @@ function updateBattle(message = '') {
     `${status.playerHP / status.playerMaxHP * 100}%`;
   document.getElementById('playerHealthText').textContent =
     `${status.playerHP} / ${status.playerMaxHP} HP`;
+  YuzuStamina.mount("playerHealthFill");
 
   const active = status.battleEffect;
   const effect = YuzuEnchantments.describe(active);
@@ -172,7 +173,7 @@ function renderBattleWeapons(status) {
     button.innerHTML = `
       ⚔️ <br>
       <strong>${grade.weapon}</strong><br>
-      Damage: ${YuzuEnchantments.weaponDamage(weapon)}<br>
+      Base damage: ${YuzuEnchantments.weaponDamage(weapon)}<br>
       Uses: ${weapon.uses}/${grade.uses}
     `;
     if (effect) {
@@ -282,10 +283,10 @@ function renderBattleFruits(status) {
     button.innerHTML = `
       🍋 <br>
       <strong>${grade.fruit}</strong><br>
-      Heal: +${grade.healing} HP<br>
+      Heal: +${grade.healing} HP<br>⚡ ${YuzuStamina.describeFruit(name)}<br>
       ×${count}
     `;
-    button.disabled = status.playerHP >= status.playerMaxHP;
+    button.disabled = status.playerHP >= status.playerMaxHP && YuzuStamina.current().full;
     button.addEventListener('click', () => updateBattle(YuzuBattle.heal(name)));
     container.appendChild(button);
   }

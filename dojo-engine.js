@@ -122,7 +122,7 @@ const YuzuDojo = (() => {
         !Object.hasOwn(YuzuItems.grades, weapon.grade) || !Number.isSafeInteger(weapon.uses) || weapon.uses < 1)) {
       return { success: false, message: 'Choose a usable weapon.' };
     }
-    const base = practice ? 5 : YuzuEnchantments.weaponDamage(weapon);
+    const base = YuzuStamina.strike(journal, practice ? 5 : YuzuEnchantments.weaponDamage(weapon));
     const damage = Math.min(d.hp, base);
     d.hp -= damage;
     messages = [`${damage} damage!`];

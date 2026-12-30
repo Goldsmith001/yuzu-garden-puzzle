@@ -193,7 +193,10 @@ const YuzuGameSFX = (() => {
     if (!before || !after) return false;
     const healed = Number.isSafeInteger(before.playerHP) &&
       Number.isSafeInteger(after.playerHP) && after.playerHP > before.playerHP;
-    return (healed && (
+    const staminaRestored = typeof YuzuStamina !== "undefined" &&
+      Number.isSafeInteger(after.stamina?.updatedAt) &&
+      after.stamina.chargeMs > YuzuStamina.normalize(before.stamina,after.stamina.updatedAt).chargeMs;
+    return (staminaRestored && spentOne(before.fruits,after.fruits)) || (healed && (
       spentOne(before.fruits, after.fruits) ||
       spentOne(before.cookedMushrooms, after.cookedMushrooms) ||
       spentOne(before.pondFishing?.counts, after.pondFishing?.counts)

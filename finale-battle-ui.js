@@ -43,6 +43,7 @@
       $('playerHealthFill').style.width=(s.playerHP/s.playerMaxHP*100)+'%';
       $('playerHealthFill').parentElement.setAttribute('aria-valuenow',String(s.playerHP));
       $('playerHealthText').textContent=s.playerHP+' / '+s.playerMaxHP+' HP';
+      YuzuStamina.mount('playerHealthFill');
       $('divinityWarning').textContent=s.defeated?'Recover your health to continue.':s.warning;
       $('battleDialogue').textContent=s.defeated?'Please recover your strength. Our enemy is still waiting.':'Stand with me. We shall overcome this darkness together.';
       const effects=[];
@@ -53,7 +54,7 @@
       s.weapons.forEach((w,i)=>{
         const g=YuzuItems.grades[w.grade];if(!g||!Number.isSafeInteger(w.uses)||w.uses<1)return;
         const e=YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(w));
-        button(weapons,g.color,'⚔️ '+g.weapon,YuzuEnchantments.weaponDamage(w)+' DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
+        button(weapons,g.color,'⚔️ '+g.weapon,YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
       });
       for(const shot of YuzuRanged.currentOptions()){
         button(weapons,shot.color,shot.icon+' '+shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',s.defeated,()=>engine.attack(shot.token));
@@ -68,7 +69,7 @@
       const fruit=$('battleFruits');fruit.replaceChildren();
       for(const [id,item] of Object.entries(YuzuItems.grades)){
         if(!(s.fruits[id]>0))continue;
-        button(fruit,item.color,'🍋 '+item.fruit,'+'+item.healing+' HP · ×'+s.fruits[id],s.playerHP>=s.playerMaxHP,()=>engine.heal(id));
+        button(fruit,item.color,'🍋 '+item.fruit,'+'+item.healing+' HP · '+YuzuStamina.describeFruit(id)+' · ×'+s.fruits[id],s.playerHP>=s.playerMaxHP&&YuzuStamina.current().full,()=>engine.heal(id));
       }
       if(!fruit.children.length)fruit.textContent='No healing fruits available.';
     } catch(error){console.error('Finale battle:',error);$('battlePlayerAction').textContent='Could not load combat. Please reload.';}

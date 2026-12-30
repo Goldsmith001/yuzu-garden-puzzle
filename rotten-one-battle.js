@@ -63,7 +63,7 @@ const YuzuRottenOneBattle = (() => {
     const grade=YuzuItems.grades[weapon.grade];
     if (weapon.uses>grade.uses) return fail('Invalid weapon durability.');
     const turn=++j.rottenOneTurns;
-    const damage=Math.min(j.rottenOneHP,YuzuEnchantments.weaponDamage(weapon));
+    const damage=Math.min(j.rottenOneHP,YuzuStamina.strike(j, YuzuEnchantments.weaponDamage(weapon)));
     j.rottenOneHP-=damage;
     const messages=['You dealt '+damage+' damage!'];
     const coating=YuzuEnchantments.attackCoating(weapon);
@@ -118,11 +118,10 @@ const YuzuRottenOneBattle = (() => {
     const j=state();
     if (j.rottenOneHP===0) return fail('The battle is over.');
     if (!Object.hasOwn(YuzuItems.grades,gradeName)||!count(j.fruits[gradeName])) return fail('No fruit of this type.');
-    if (j.playerHP>=PLAYER_MAX) return fail('Your health is already full.');
-    const healed=Math.min(PLAYER_MAX-j.playerHP,YuzuItems.grades[gradeName].healing);
-    j.playerHP+=healed; j.fruits[gradeName]--;
+    const result = YuzuStamina.eat(j, gradeName);
+    if (!result.ok) return fail(result.message);
     save(j);
-    return {ok:true,message:'Restored '+healed+' HP!',enemy:'No counterattack.'};
+    return {ok:true,message:result.message,enemy:'No counterattack.'};
   }
   function useHoney(grade) {
     if (!canEnter()) return fail('The final chamber is sealed.');

@@ -500,12 +500,12 @@ function getItemVisual(name) {
   }
 }
 
-    for (const grade of Object.values(YuzuItems.grades)) {
+    for (const [rarity, grade] of Object.entries(YuzuItems.grades)) {
       if (name === grade.fruit) {
         return {
           icon: '🍋',
           color: grade.color,
-          info: `+${grade.healing} HP`
+          info: `+${grade.healing} HP · ${YuzuStamina.describeFruit(rarity)}`
         };
       }
     }

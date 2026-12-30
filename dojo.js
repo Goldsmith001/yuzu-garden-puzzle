@@ -50,6 +50,7 @@
   $('dojoHealthText').textContent = `${s.bossHP} / ${s.bossMaxHP} HP`;
   $('guardianPlayerFill').style.width = `${s.playerHP}%`;
   $('guardianPlayerText').textContent = `${s.playerHP} / ${s.playerMaxHP} HP`;
+  YuzuStamina.mount('guardianPlayerFill');
   $('guardianTurn').textContent = `Turn ${s.nextTurn}`;
   $('guardianWarning').hidden = !s.warning;
   $('guardianWarning').textContent = s.warning;
@@ -70,7 +71,7 @@
     const coating = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(weapon));
     weapons.push({
       value:String(index),
-      label:`${grade.weapon} · ${YuzuEnchantments.weaponDamage(weapon)} DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
+      label:`${grade.weapon} · ${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
       color:grade.color
     });
   });
@@ -85,7 +86,7 @@
     const protection = YuzuItems.honey[grade];
     if (fruitCount > 0) fruits.push({
       value:grade,
-      label:`${item.fruit} · +${item.healing} HP · ×${fruitCount}`,
+      label:`${item.fruit} · +${item.healing} HP · ${YuzuStamina.describeFruit(grade)} · ×${fruitCount}`,
       color:item.color
     });
     if (honeyCount > 0) honeys.push({
@@ -98,7 +99,7 @@
   fillGuardianSelect('guardianFruit',fruits,'No healing fruits');
   fillGuardianSelect('guardianHoney',honeys,'No protective honey');
   $('guardianAttack').disabled = !weapons.length || s.playerHP === 0;
-  $('guardianHeal').disabled = !fruits.length || s.playerHP === 0 || s.playerHP >= s.playerMaxHP;
+  $('guardianHeal').disabled = !fruits.length || s.playerHP === 0 || (s.playerHP >= s.playerMaxHP && YuzuStamina.current().full);
   $('guardianProtect').disabled = !honeys.length || !!s.honeyEffect || s.playerHP === 0;
   $('dojoAttackControls').hidden = true;
   $('dojoRewards').hidden = true;
@@ -176,6 +177,7 @@
     const defeated = s.hp === 0;
     $('dojoHealthFill').style.width = `${s.hp}%`;
     $('dojoHealthText').textContent = `${s.hp} / ${YuzuDojo.MAX_HP} HP`;
+    YuzuStamina.mount('dojoHealthFill');
     $('dojoDailyStatus').textContent = defeated
       ? 'Daily training complete · Resets at local midnight'
       : 'Daily training available · 3 random common items';

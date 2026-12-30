@@ -425,3 +425,90 @@ const YuzuRanged = (() => {
   }
   return {grades,types,cap,normalize,bow,ammo,addBow,equip,addAmmo,roll,isToken,quote,consume,options,currentOptions,label,selection,rewardLabel,normalizeLoot,lootRows};
 })();
+
+// Shared stamina — store recovery time, not floating-point percentages.
+// A full hour is the cap; each sword strike spends one third of it.
+const YuzuStamina = (() => {
+  'use strict';
+  const FULL = 3600000, COST = FULL / 3;
+  const fruitMinutes = Object.freeze({common:3,uncommon:5,rare:10,epic:15,legendary:20});
+  const KEY = 'yuzuyuGardenJournal';
+  function normalize(saved, now = Date.now()) {
+    const charge = Number.isSafeInteger(saved?.chargeMs)
+      ? Math.max(0, Math.min(FULL, saved.chargeMs)) : FULL;
+    const at = Number.isSafeInteger(saved?.updatedAt) && saved.updatedAt >= 0
+      ? Math.min(now, saved.updatedAt) : now;
+    return {chargeMs: Math.min(FULL, charge + Math.max(0, now - at)), updatedAt: now};
+  }
+  function status(journal, now = Date.now()) {
+    const s = normalize(journal?.stamina, now);
+    return {...s, percent: s.chargeMs / FULL * 100, full: s.chargeMs === FULL, remainingMs: FULL - s.chargeMs};
+  }
+  function damage(base, journal, now = Date.now()) {
+    return Math.round(base * (1 + status(journal, now).chargeMs / FULL));
+  }
+  function strike(journal, base, now = Date.now()) {
+    const s = normalize(journal.stamina, now);
+    const total = Math.round(base * (1 + s.chargeMs / FULL));
+    journal.stamina = {chargeMs: Math.max(0, s.chargeMs - COST), updatedAt: now};
+    return total;
+  }
+  function describeFruit(grade) {
+    return '+' + fruitMinutes[grade] + ' min stamina';
+  }
+  function eat(journal, grade, now = Date.now()) {
+    if (!Object.hasOwn(fruitMinutes, grade) || !Number.isSafeInteger(journal.fruits?.[grade]) || journal.fruits[grade] < 1)
+      return {ok:false, message:'You do not have this fruit.'};
+    const hp = Number.isSafeInteger(journal.playerHP) ? Math.max(0, Math.min(100,journal.playerHP)) : 100;
+    const s = normalize(journal.stamina, now);
+    const restoredHP = Math.min(100-hp,YuzuItems.grades[grade].healing);
+    const restoredMs = Math.min(FULL-s.chargeMs,fruitMinutes[grade]*60000);
+    if (!restoredHP && !restoredMs) return {ok:false,message:'Health and stamina are already full.'};
+    journal.playerHP = hp + restoredHP;
+    journal.fruits = {...journal.fruits,[grade]:journal.fruits[grade]-1};
+    journal.stamina = {chargeMs:s.chargeMs+restoredMs,updatedAt:now};
+    const pieces = [];
+    if(restoredHP) pieces.push(restoredHP+' HP');
+    if(restoredMs) pieces.push((restoredMs/60000).toFixed(1).replace(/\.0$/,'')+' min stamina');
+    return {ok:true,restoredHP,restoredMs,message:'🍋 Restored '+pieces.join(' and ')+'!'};
+  }
+  function read() {
+    try {return JSON.parse(localStorage.getItem(KEY)||'{}')||{};} catch (_) {return {};}
+  }
+  function current() {return status(read());}
+  // Single live, read-only indicator per document. No timer writes to the save.
+  let bar = null, timer = null;
+  function paint() {
+    if (!bar || !bar.isConnected) return;
+    if(document.hidden) return;
+    const s = current();
+    const percent = s.percent.toFixed(1).replace(/\.0$/,'');
+    const seconds = Math.ceil(s.remainingMs/1000);
+    const minutes = Math.floor(seconds/60);
+    const countdown = String(minutes).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    bar.firstElementChild.textContent = '⚡ Stamina — '+percent+'% · +'+Math.round(s.percent)+'% sword DMG';
+    bar.children[1].firstElementChild.style.width = s.percent+'%';
+    bar.children[1].setAttribute('aria-valuenow',percent);
+    bar.lastElementChild.textContent = s.full ? 'Fully rested' : 'Full in '+countdown;
+  }
+  function mount(anchorId) {
+    const anchor = document.getElementById(anchorId)?.parentElement;
+    if(!anchor) return;
+    if(!bar || !bar.isConnected) {
+      bar = document.createElement('div');bar.id='yuzuStaminaBar';
+      bar.style.cssText='width:100%;margin:7px 0 4px;box-sizing:border-box;text-align:center;line-height:1.3;font-size:clamp(11px,1.05vw,16px);';
+      const text=document.createElement('div');text.style.cssText='font-weight:bold;margin-bottom:3px;';
+      const track=document.createElement('div');track.style.cssText='height:9px;overflow:hidden;border:1px solid #b68b49;border-radius:20px;background:#44382b;';
+      track.setAttribute('role','progressbar');track.setAttribute('aria-label','Sacred stamina');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
+      const fill=document.createElement('div');fill.style.cssText='height:100%;background:linear-gradient(#ffed9d,#e7a443);border-radius:20px;';
+      const time=document.createElement('small');time.style.cssText='display:block;margin-top:3px;font-size:.85em;';
+      track.appendChild(fill);bar.append(text,track,time);
+    }
+    if(anchor.nextElementSibling!==bar) {
+      anchor.insertAdjacentElement('afterend',bar);
+    }
+    paint();
+    if(timer===null)timer=setInterval(()=>{if(bar?.isConnected && !document.hidden && bar.getClientRects().length)paint();},1000);
+  }
+  return {FULL,COST,fruitMinutes,normalize,status,damage,strike,eat,describeFruit,current,mount};
+})();

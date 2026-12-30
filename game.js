@@ -1471,7 +1471,7 @@ if (fruit) {
     '🍋',
     grade.fruit,
     grade.color,
-    `Restores ${grade.healing} HP`
+    `Restores ${grade.healing} HP · ${YuzuStamina.describeFruit(fruit)}`
   );
 }
 
@@ -1862,6 +1862,7 @@ for (const type of Object.keys(YuzuItems.lightSources)) {
 return {
   weapons,
   ranged: YuzuRanged.normalize(saved.ranged),
+  stamina: YuzuStamina.normalize(saved.stamina),
   personalPuzzleRecords: normalizePersonalRecords(saved.personalPuzzleRecords),
   guardianSeals: YuzuGuardianSeals.normalize(
   saved.guardianSeals
@@ -4465,36 +4466,12 @@ $('journalImagePreview').addEventListener('close', () => {
 function useJournalFruit(rarity) {
 
   const status = $('journalInventoryStatus');
-  const grade = YuzuItems.grades[rarity];
-
-  const count = journalData.fruits[rarity] || 0;
-
-  if (!grade || count < 1) {
-    status.textContent = 'No fruit available.';
+  const updatedJournal = {...journalData};
+  const result = YuzuStamina.eat(updatedJournal, rarity);
+  if (!result.ok) {
+    status.textContent = result.message;
     return;
   }
-
-  if (journalData.playerHP >= 100) {
-    status.textContent =
-      'Koharu: Yuzuyu is already at full health!';
-    return;
-  }
-
-  const restoredHP = Math.min(
-    100 - journalData.playerHP,
-    grade.healing
-  );
-
-  const updatedJournal = {
-    ...journalData,
-
-    playerHP: journalData.playerHP + restoredHP,
-
-    fruits: {
-      ...journalData.fruits,
-      [rarity]: count - 1
-    }
-  };
 
   try {
 
@@ -4508,7 +4485,7 @@ function useJournalFruit(rarity) {
     renderJournalInventory();
 
     status.textContent =
-      `Koharu: Yuzuyu recovered ${restoredHP} HP!`;
+      result.message;
 
   } catch (error) {
     status.textContent = 'Could not save healing progress.';
@@ -4698,6 +4675,7 @@ function useCookedMushroom(grade) {
   `${playerName} — ${journalData.playerHP}/100 HP`;
     $('journalPlayerHealthFill').style.width =
   `${journalData.playerHP}%`;
+  YuzuStamina.mount('journalPlayerHealthFill');
   // Sacred Crystals and campaign progress
   YuzuEndgameJournal.render(journalData);
 
@@ -5014,7 +4992,7 @@ for (const stack of weaponStacks) {
   grade.fruit,
   `${count}/${caps.fruits}`,
   grade.color,
-  `Restores ${grade.healing} HP — Click to consume`,
+  `Restores ${grade.healing} HP · ${YuzuStamina.describeFruit(rarity)} — Click to consume`,
   () => useJournalFruit(rarity)
 );
 

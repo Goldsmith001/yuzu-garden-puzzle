@@ -542,7 +542,7 @@ function attackEncounter(index) {
 
   const grade = YuzuItems.grades[weapon.grade];
 
-  const damage = Math.min(encounter.hp, YuzuEnchantments.weaponDamage(weapon));
+  const damage = Math.min(encounter.hp, YuzuStamina.strike(journal, YuzuEnchantments.weaponDamage(weapon)));
 
   encounter.hp -= damage;
 
@@ -769,23 +769,14 @@ function healEncounter(grade) {
     return { error: 'No fruit available.' };
   }
 
-  if (journal.playerHP >= 100) {
-    return { error: 'Health is already full.' };
-  }
-
-  const restored = Math.min(
-    100 - journal.playerHP,
-    YuzuItems.grades[grade].healing
-  );
-
-  journal.playerHP += restored;
-  journal.fruits[grade]--;
+  const result = YuzuStamina.eat(journal, grade);
+  if (!result.ok) return { error: result.message };
 
   saveJournal(journal, state);
 
   return {
     error: null,
-    message: `🍋 Restored ${restored} HP!`
+    message: result.message
   };
 }
  return {

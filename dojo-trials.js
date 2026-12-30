@@ -195,9 +195,10 @@ function attack(index) {
   const barrierActive =
     dungeon === 2 && turn % 4 === 0;
 
-  const weaponDamage = barrierActive
-    ? Math.ceil(YuzuEnchantments.weaponDamage(weapon) * 0.5)
-    : YuzuEnchantments.weaponDamage(weapon);
+  const boostedDamage = YuzuStamina.strike(journal, YuzuEnchantments.weaponDamage(weapon));
+const weaponDamage = barrierActive
+    ? Math.ceil(boostedDamage * 0.5)
+    : boostedDamage;
 
   const preAttackHP = trial.hp;
   const damage = Math.min(trial.hp, weaponDamage);
@@ -490,19 +491,8 @@ function heal(gradeName) {
     return 'You do not have this fruit.';
   }
 
-  if (journal.playerHP >= 100) {
-    return 'Your health is already full.';
-  }
-
-  const grade = YuzuItems.grades[gradeName];
-
-  const restored = Math.min(
-    100 - journal.playerHP,
-    grade.healing
-  );
-
-  journal.playerHP += restored;
-  journal.fruits[gradeName]--;
+  const result = YuzuStamina.eat(journal, gradeName);
+  if (!result.ok) return result.message;
 
   try {
 
@@ -516,7 +506,7 @@ function heal(gradeName) {
 
   }
 
-  return `🍋 Restored ${restored} HP!`;
+  return result.message;
 
 }
 

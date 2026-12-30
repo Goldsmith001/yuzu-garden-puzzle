@@ -409,6 +409,7 @@ function renderForestBattle(status, message = '') {
   document.getElementById('forestPlayerFill')
     .style.width =
       `${status.playerHP}%`;
+  YuzuStamina.mount("forestPlayerFill");
 
   // Compact combat summary
 
@@ -522,7 +523,7 @@ function renderForestBattle(status, message = '') {
       weapons,
       coating ? coating.icon : '🗡️',
       grade.weapon,
-      `${YuzuEnchantments.weaponDamage(weapon)} DMG · ${weapon.uses} uses`,
+      `${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses} uses`,
       grade.color,
       status.playerHP <= 0,
       () => YuzuForest.attackEncounter(index)
@@ -566,9 +567,9 @@ function renderForestBattle(status, message = '') {
       fruits,
       '🍋',
       item.fruit,
-      `+${item.healing} HP · ×${count}`,
+      `+${item.healing} HP · ${YuzuStamina.describeFruit(grade)} · ×${count}`,
       item.color,
-      status.playerHP <= 0 || status.playerHP >= 100,
+      status.playerHP <= 0 || (status.playerHP >= 100 && YuzuStamina.current().full),
       () => YuzuForest.healEncounter(grade)
     );
   }

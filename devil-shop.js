@@ -19,7 +19,7 @@ const YuzuDevilShop = (() => {
     for (const grade of retailGrades) {
       const g=YuzuItems.grades[grade],m=YuzuItems.mushrooms[grade],h=YuzuItems.honey[grade];
       add('weapons',grade,grade,1,'⚔️',g.weapon,g.damage+' damage · '+g.uses+' uses');
-      add('fruits',grade,grade,3,'🍋',g.fruit,g.healing+' healing HP each');
+      add('fruits',grade,grade,3,'🍋',g.fruit,g.healing+' HP · '+YuzuStamina.describeFruit(grade)+' each');
       add('mushrooms',grade,grade,3,'🍄',m.name,'Crafting ingredient');
       add('cookedMushrooms',grade,grade,3,'🍄','Cooked '+m.name,m.cookedHealing+' healing HP each');
       add('honey',grade,grade,3,'🍯',h.name,Math.round(h.reduction*100)+'% damage reduction · '+h.turns+' turns');
