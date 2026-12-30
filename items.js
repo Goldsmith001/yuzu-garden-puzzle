@@ -486,7 +486,8 @@ const YuzuStamina = (() => {
     const seconds = Math.ceil(s.remainingMs/1000);
     const minutes = Math.floor(seconds/60);
     const countdown = String(minutes).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-    bar.firstElementChild.textContent = '⚡ Stamina — '+percent+'% · +'+Math.round(s.percent)+'% sword DMG';
+    bar.firstElementChild.textContent = '⚡ Stamina · +'+Math.round(s.percent)+'% sword DMG';
+    bar.children[1].lastElementChild.textContent = percent+'%';
     bar.children[1].firstElementChild.style.width = s.percent+'%';
     bar.children[1].setAttribute('aria-valuenow',percent);
     bar.lastElementChild.textContent = s.full ? 'Fully rested' : 'Full in '+countdown;
@@ -494,15 +495,37 @@ const YuzuStamina = (() => {
   function mount(anchorId) {
     const anchor = document.getElementById(anchorId)?.parentElement;
     if(!anchor) return;
+    // Keep the existing HP meter and shared combat controls together.
+    if (!anchor.parentElement.classList.contains('yuzu-combat-status')) {
+      const panel = document.createElement('div');
+      panel.className = 'yuzu-combat-status';
+      panel.style.cssText = 'box-sizing:border-box;width:100%;min-width:0;background:#211b24;color:#fff0d4;border:1px solid #b89a65;border-radius:8px;padding:clamp(5px,.65vw,10px);text-align:center;line-height:1.25;box-shadow:0 2px 8px #0006;';
+      const previous = anchor.previousElementSibling;
+      anchor.before(panel);
+      if (previous && (previous.matches('.player-panel h2') || previous.id === 'forestPlayerHP')) {
+        panel.appendChild(previous);
+        previous.style.color = '#ffe7b0';
+      }
+      panel.appendChild(anchor);
+      anchor.style.boxSizing = 'border-box';
+      anchor.style.width = '100%';
+      anchor.style.height = 'clamp(18px,2vw,26px)';
+      if (anchorId === 'dojoHealthFill') {
+        panel.style.maxWidth = '540px';
+        panel.style.margin = '0 auto';
+      }
+    }
     if(!bar || !bar.isConnected) {
       bar = document.createElement('div');bar.id='yuzuStaminaBar';
-      bar.style.cssText='width:100%;margin:7px 0 4px;box-sizing:border-box;text-align:center;line-height:1.3;font-size:clamp(11px,1.05vw,16px);';
+      bar.style.cssText='width:100%;margin:7px 0 4px;box-sizing:border-box;text-align:center;line-height:1.3;font-size:clamp(12px,1.1vw,16px);color:#fff0d4;';
       const text=document.createElement('div');text.style.cssText='font-weight:bold;margin-bottom:3px;';
-      const track=document.createElement('div');track.style.cssText='height:9px;overflow:hidden;border:1px solid #b68b49;border-radius:20px;background:#44382b;';
+      const track=document.createElement('div');track.style.cssText='position:relative;box-sizing:border-box;height:clamp(18px,2vw,26px);overflow:hidden;border:1px solid #b68b49;border-radius:6px;background:#44382b;';
       track.setAttribute('role','progressbar');track.setAttribute('aria-label','Sacred stamina');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
       const fill=document.createElement('div');fill.style.cssText='height:100%;background:linear-gradient(#ffed9d,#e7a443);border-radius:20px;';
       const time=document.createElement('small');time.style.cssText='display:block;margin-top:3px;font-size:.85em;';
-      track.appendChild(fill);bar.append(text,track,time);
+      const value=document.createElement('span');
+      value.style.cssText='position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:bold;text-shadow:0 1px 3px #000,0 0 4px #000;';
+      track.append(fill,value);bar.append(text,track,time);
     }
     if(anchor.nextElementSibling!==bar) {
       anchor.insertAdjacentElement('afterend',bar);
@@ -599,7 +622,7 @@ const YuzuCombatFeedback = (() => {
   function create() {
     button=document.createElement('button');button.type='button';
     button.textContent='⚔ Effects & Battle Log';button.id='yuzuCombatLogButton';
-    button.style.cssText='display:block;width:100%;margin:5px 0;padding:5px 8px;min-height:28px;border:1px solid #b89a65;border-radius:6px;color:#ffe7b0;background:#29212aeF;font:inherit;cursor:pointer;line-height:1.2;';
+    button.style.cssText='display:block;width:100%;margin:5px 0;padding:5px 8px;min-height:32px;pointer-events:auto;border:1px solid #b89a65;border-radius:6px;color:#ffe7b0;background:#29212aeF;font:inherit;cursor:pointer;line-height:1.2;';
     dialog=document.createElement('dialog');dialog.id='yuzuCombatLogDialog';
     dialog.style.cssText='position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,92vw);max-width:92vw;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#211c26;color:#f8efd9;border:1px solid #b89a65;border-radius:12px;padding:14px;font:clamp(13px,1.15vw,17px)/1.4 Georgia,serif;box-shadow:0 12px 45px #000b;text-align:left;';
     dialog.setAttribute('aria-labelledby','yuzuCombatLogTitle');
