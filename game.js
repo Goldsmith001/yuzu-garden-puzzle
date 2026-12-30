@@ -1625,6 +1625,7 @@ const musicPages = {
   'dungeon5.html': 'dungeon.html',
   'rotten-one-victory.html': 'dungeon.html',
   'fish-king.html': 'forest.html',
+  'last-will.html': 'dungeon.html',
   'battle2.html': 'battle.html',
   'battle3.html': 'battle.html',
   'battle4.html': 'battle.html',
@@ -1887,6 +1888,8 @@ guardianTrial: YuzuDojoTrials.normalize(
   ? Math.max(0, Math.min(650, saved.alaricMushroomsFed)) : 0,
 
 knightChapter2Seen: saved.knightChapter2Seen === true,
+  lastWillDungeon: Number.isInteger(saved.lastWillDungeon) && saved.lastWillDungeon >= 1 && saved.lastWillDungeon <= 9 ? saved.lastWillDungeon : null,
+  lastWillSeen: saved.lastWillSeen === true,
   blacksmithIntroSeen: saved.blacksmithIntroSeen === true,
   blacksmithGiftDate: typeof saved.blacksmithGiftDate === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(saved.blacksmithGiftDate)

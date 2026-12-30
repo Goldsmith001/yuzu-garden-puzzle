@@ -665,6 +665,13 @@ for (const [dungeon, count] of Object.entries(seals)) {
       pearl.style.color = '#d4b8ff';
       loot.appendChild(pearl);
     }
+    if (reward.lastWillFound) {
+      const letter = document.createElement('div');
+      letter.className = 'search-loot-row';
+      letter.textContent = '📜 The Last Will — a sealed letter of the Radiant Order.';
+      letter.style.color = '#f6d69d';
+      loot.appendChild(letter);
+    }
     loot.hidden = loot.children.length === 0;
   }
 
@@ -731,6 +738,7 @@ battleButton.textContent = bossDefeated
   : 'Enter the Final Chamber';
   
     updateRabbitEncounter(status.rabbitPending);
+    if (YuzuExploration.openLastWill(status)) return;
     if (status.searchReward) {
   showSearchReward(status);
 }

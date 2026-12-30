@@ -74,11 +74,13 @@
         image.src='assets/dungeon/fallen-adventurer/archer.webp';
       }
     }
+    if (r.lastWillFound) row('📜 The Last Will — a sealed letter of the Radiant Order.','#f6d69d');
     $('dungeon4RewardError').hidden = true;
     rewardDialog.showModal();
   }
 
   function renderSearch(journal, status) {
+    if (YuzuExploration.openLastWill(status)) return;
     searchPanel.hidden = !status.searchAvailable && !status.searchActive && !status.searchReward;
     if (status.searchActive || status.searchReward || !status.searchAvailable) selectSearchLight = false;
     searchButton.hidden = !status.searchAvailable || status.searchActive || !!status.searchReward || selectSearchLight;

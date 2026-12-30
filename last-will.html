@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Last Will — Sacred Yuzu Garden</title>
+  <link rel="stylesheet" href="last-will.css">
+</head>
+<body>
+  <main class="will-story" id="willStory" hidden>
+    <header class="will-header">
+      <h1>The Last Will</h1>
+      <span id="willProgress"></span>
+    </header>
+    <div class="will-layout">
+      <div class="will-art"><img id="willImage" alt=""></div>
+      <section class="will-panel" aria-live="polite">
+        <h2 id="willTitle"></h2>
+        <strong id="willSpeaker"></strong>
+        <p id="willText"></p>
+        <p id="willError" role="alert" hidden></p>
+        <nav class="will-controls" aria-label="Story controls">
+          <button type="button" class="will-skip" id="willSkip">Skip Story</button>
+          <button type="button" id="willNext">Continue</button>
+        </nav>
+      </section>
+    </div>
+  </main>
+  <main class="will-unavailable" id="willUnavailable">
+    <h1>The Last Will</h1>
+    <p id="willStatus">Checking your discovery…</p>
+    <a href="garden.html">Return to Garden</a>
+  </main>
+  <script src="items.js"></script>
+  <script src="guardian-seals.js"></script>
+  <script src="exploration.js"></script>
+  <script src="last-will.js"></script>
+</body>
+</html>

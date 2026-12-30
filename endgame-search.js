@@ -60,6 +60,7 @@ const YuzuEndgameSearch = (() => {
           image.src='assets/dungeon/fallen-adventurer/archer.webp';
         }
       }
+      if(r.lastWillFound)row('📜 The Last Will — a sealed letter of the Radiant Order.','#f6d69d');
       error.hidden=true;dialog.showModal();
     }
     start.addEventListener('click',()=>{
@@ -91,6 +92,7 @@ const YuzuEndgameSearch = (() => {
     });
     dialog.addEventListener('cancel',e=>e.preventDefault());
     function render(won,journal,status){
+      if(won && YuzuExploration.openLastWill(status)) return;
       panel.hidden=!won||!status||(!status.searchAvailable&&!status.searchActive&&!status.searchReward);
       if(panel.hidden){selecting=false;return;}
       if(status.searchActive||status.searchReward||!status.searchAvailable){selecting=false;lastMessage='';}

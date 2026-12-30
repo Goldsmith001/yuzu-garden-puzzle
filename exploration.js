@@ -95,6 +95,7 @@ function normalizeSearchReward(saved) {
     YuzuItems.normalizeMushrooms(saved.mushrooms);
 
   const mirrorFound = saved.mirrorFound === true;
+  const lastWillFound = saved.lastWillFound === true;
   const blackPearlFound = saved.blackPearlFound === true;
   const fallenWeapon = normalizeFallenWeapon(saved.fallenWeapon);
   const fallenBow = normalizeFallenWeapon(saved.fallenBow);
@@ -112,6 +113,7 @@ if (
   sealTotal === 0 &&
   !mirrorFound &&
   !blackPearlFound &&
+  !lastWillFound &&
   !fallenWeapon && !fallenBow && !YuzuRanged.lootRows(rangedLoot).length
 ) {
   return null;
@@ -122,6 +124,7 @@ return {
   seals,
   mirrorFound,
   blackPearlFound,
+  lastWillFound,
   fallenWeapon, fallenBow, rangedLoot,
   fallenScene: fallenWeapon ? (saved.fallenScene === 2 ? 2 : 1) : null
 };
@@ -152,6 +155,7 @@ return {
 
 mirrorFound: saved.mirrorFound === true,
     blackPearlFound: saved.blackPearlFound === true,
+    lastWillFound: saved.lastWillFound === true,
     fallenWeapon: normalizeFallenWeapon(saved.fallenWeapon),
     fallenBow: normalizeFallenWeapon(saved.fallenBow),
     rangedLoot: YuzuRanged.normalizeLoot(saved.rangedLoot),
@@ -252,6 +256,7 @@ crystalIntroSeen: saved.crystalIntroSeen === true
   seals: search.sealsEarned,
   mirrorFound: search.mirrorFound,
   blackPearlFound: search.blackPearlFound,
+  lastWillFound: search.lastWillFound,
   fallenWeapon: search.fallenWeapon,
   fallenBow: search.fallenBow,
   rangedLoot: search.rangedLoot,
@@ -376,6 +381,13 @@ if (journal.mushrooms[grade] < 99) {
     for(const [type,rate] of [['arrows',0.10],['shurikens',0.05]]){
       const drop=YuzuRanged.roll(journal,type,rate,raritySize);
       if(drop?.count)search.rangedLoot[type][drop.grade]+=drop.count;
+    }
+    // One account-wide story discovery, independent of all existing drops.
+    if (search.checkedCheckpoints === 1 && journal.dojoTraining?.knightSeen === true &&
+        journal.lastWillSeen !== true && !validLastWillDungeon(journal.lastWillDungeon) &&
+        Math.random() < 0.01) {
+      journal.lastWillDungeon = dungeon;
+      search.lastWillFound = true;
     }
     // Collect crystals with the rabbit's help
 
@@ -508,6 +520,21 @@ if (isBossDefeated(journal, dungeon)) {
 
   // Calculate exploration progress
 
+  function validLastWillDungeon(n) { return Number.isInteger(n) && n >= 1 && n <= 9; }
+  function pendingLastWill(journal, state, dungeon) {
+    return journal.lastWillDungeon === dungeon && journal.lastWillSeen !== true &&
+      !state.search && !state.searchReward && !state.rabbitPending &&
+      isGateUnlocked(journal,dungeon) && isBossDefeated(journal,dungeon) && state.remainingMs === 0;
+  }
+  let openingLastWill = false;
+  function openLastWill(status) {
+    if (!status?.lastWillPending || document.querySelector('dialog[open]')) return false;
+    if (!openingLastWill) {
+      openingLastWill = true;
+      window.location.replace('last-will.html');
+    }
+    return true;
+  }
   function getStatus(dungeon = 1) {
 
     const journal = readJournal();
@@ -535,6 +562,7 @@ if (isBossDefeated(journal, dungeon)) {
 
   // Dungeon search information
     searchReward: state.searchReward,
+    lastWillPending: pendingLastWill(journal,state,dungeon),
 
 sacredCrystals:
   Number.isSafeInteger(journal.sacredCrystals)
@@ -658,6 +686,7 @@ if (!isBossDefeated(journal, dungeon)) {
     if (state.searchReward) {
   return 'Collect your previous search notification first.';
 }
+  if (pendingLastWill(journal,state,dungeon)) return 'Read the Last Will before searching again.';
 
   const light = YuzuItems.lightSources[lightType];
 
@@ -686,6 +715,7 @@ mushroomsEarned: YuzuItems.normalizeMushrooms(),
   sealsEarned: YuzuGuardianSeals.normalize(),
 mirrorFound: false,
 blackPearlFound: false,
+lastWillFound: false,
 fallenWeapon: null,
 fallenBow: null,
 rangedLoot: YuzuRanged.normalizeLoot(),
@@ -790,6 +820,7 @@ return {
   startSearch,
   finishSearchIntro,
   finishCrystalIntro,
-  dismissSearchReward
+  dismissSearchReward,
+  openLastWill
 };
 })();
