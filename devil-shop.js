@@ -1,14 +1,65 @@
 const YuzuDevilShop = (() => {
-  const offers = {
-    rareWeapon: { type: 'weapons', grade: 'rare', quantity: 1, basePrice: 5 },
-    epicWeapon: { type: 'weapons', grade: 'epic', quantity: 1, basePrice: 10 },
-    legendaryWeapon: { type: 'weapons', grade: 'legendary', quantity: 1, basePrice: 20 },
-    legendaryFruit: { type: 'fruits', grade: 'legendary', quantity: 3, basePrice: 10 },
-    legendaryHoney: { type: 'honey', grade: 'legendary', quantity: 3, basePrice: 15 },
-    sacredLantern: { type: 'lights', grade: 'sacredLantern', quantity: 3, basePrice: 10 },
-    legendaryMushroom: { type: 'mushrooms', grade: 'legendary', quantity: 3, basePrice: 10 },
-    legendaryBundle: { type: 'bundle', grade: 'legendary', quantity: 5, basePrice: 40 }
+  // Ordinary retail inventory; permanent bows and quest items never enter it.
+  const retailGrades = ['common','uncommon','rare'];
+  const stockSize = 8;
+  const priceTiers = {
+    weapons:[3,5,8], fruits:[3,5,11], honey:[4,7,13],
+    mushrooms:[2,3,5], cookedMushrooms:[2,3,5],
+    lights:[3,5,11], arrows:[2,3,5], shurikens:[2,3,5],
+    fish:[3,5,11], carrots:[2,2,2]
   };
+  function catalog(journal = {}) {
+    const result = {};
+    function add(type,grade,rarity,quantity,icon,name,description) {
+      const i=retailGrades.indexOf(rarity);
+      if(i<0) return;
+      const id=type+':'+grade;
+      result[id]={type,grade,rarity,quantity,icon,name:name+(quantity>1?' ×'+quantity:''),description,basePrice:priceTiers[type][i]};
+    }
+    for (const grade of retailGrades) {
+      const g=YuzuItems.grades[grade],m=YuzuItems.mushrooms[grade],h=YuzuItems.honey[grade];
+      add('weapons',grade,grade,1,'⚔️',g.weapon,g.damage+' damage · '+g.uses+' uses');
+      add('fruits',grade,grade,3,'🍋',g.fruit,g.healing+' healing HP each');
+      add('mushrooms',grade,grade,3,'🍄',m.name,'Crafting ingredient');
+      add('cookedMushrooms',grade,grade,3,'🍄','Cooked '+m.name,m.cookedHealing+' healing HP each');
+      add('honey',grade,grade,3,'🍯',h.name,Math.round(h.reduction*100)+'% damage reduction · '+h.turns+' turns');
+      for(const type of ['arrows','shurikens']){
+        const item=YuzuRanged.ammo(type,grade);
+        add(type,grade,grade,3,item.icon,item.name,item.damage+' base damage · No retaliation');
+      }
+    }
+    for (const [grade,rarity] of [['candle','common'],['torch','uncommon'],['lantern','rare']]){
+      const light=YuzuItems.lightSources[grade];
+      add('lights',grade,rarity,3,light.icon,light.name,light.minutes+' minutes each');
+    }
+    add('carrots','carrot','common',3,'🥕','Carrot','Rabbit food');
+    if(typeof YuzuPondFishing!=='undefined' && YuzuPondFishing.unlocked(journal)){
+      for(const [id,fish] of Object.entries(YuzuPondFishing.fish)){
+        add('fish',id,fish.grade,3,'🐟',fish.name,fish.healing+' healing HP each');
+      }
+    }
+    return result;
+  }
+  function chooseStock(pool) {
+    const groups = {};
+    for(const [id,offer] of Object.entries(pool)) (groups[offer.type] ||= []).push(id);
+    const types=Object.keys(groups);
+    // Fisher-Yates: no duplicates, and eight different categories.
+    for(let i=types.length-1;i>0;i--){
+      const k=Math.floor(Math.random()*(i+1));[types[i],types[k]]=[types[k],types[i]];
+    }
+    return types.slice(0,stockSize).map(type=>{
+      const ids=groups[type], roll=Math.random();
+      const rank=roll<0.50?'common':roll<0.85?'uncommon':'rare';
+      const suitable=ids.filter(id=>pool[id].rarity===rank);
+      const candidates=suitable.length?suitable:ids;
+      return candidates[Math.floor(Math.random()*candidates.length)];
+    });
+  }
+  function stockOffers(state,journal={}){
+    const pool=catalog(journal);
+    return Object.fromEntries((state?.stock || []).filter(id=>Object.hasOwn(pool,id)).map(id=>[id,pool[id]]));
+  }
   const DAY_MS = 24 * 60 * 60 * 1000;
   const JOURNAL_KEY = 'yuzuyuGardenJournal';
   const HP_KEY = 'yuzuyuTreeHP';
@@ -19,12 +70,19 @@ const YuzuDevilShop = (() => {
   function getDay(now = Date.now()) {
     return Math.floor(now / DAY_MS);
   }
-  function normalize(saved = {}, now = Date.now()) {
+  function normalize(saved = {}, now = Date.now(), journal = {}) {
     const day = getDay(now);
     const sameDay = saved?.day === day;
+    const pool=catalog(journal);
+    const previous=Array.isArray(saved?.stock)?saved.stock:[];
+    const valid=sameDay && previous.length===stockSize &&
+      previous.every(id=>typeof id==='string'&&Object.hasOwn(pool,id)) &&
+      new Set(previous.map(id=>pool[id].type)).size===stockSize;
+    const stock=valid?[...previous]:chooseStock(pool);
     const prices = {};
     const purchases = {};
-    for (const [id, offer] of Object.entries(offers)) {
+    for (const id of stock) {
+      const offer=pool[id];
       const min = Math.round(offer.basePrice * 0.7);
       const max = Math.round(offer.basePrice * 1.3);
       const price = saved?.prices?.[id];
@@ -40,7 +98,7 @@ const YuzuDevilShop = (() => {
         : 0;
     }
     return {
-      day, prices, purchases,
+      day, stock, prices, purchases,
       wager: saved?.wager ?? null,
       wagerStats: normalizeWagerStats(saved?.wagerStats),
       pawn: saved?.pawn ?? null,
@@ -51,12 +109,21 @@ const YuzuDevilShop = (() => {
     };
   }
   function getPrice(id, state) {
-    if (!Object.hasOwn(offers, id)) return null;
+    if (!state?.stock?.includes(id) || !Number.isSafeInteger(state.prices?.[id])) return null;
     const greed = Math.min(1, state.purchases[id] * 0.1);
     return Math.round(state.prices[id] * (1 + greed));
   }
   function canReceive(journal, type, grade, quantity) {
     if (!Number.isSafeInteger(quantity) || quantity <= 0) return false;
+    if(type==='arrows'||type==='shurikens'){
+      return !!YuzuRanged.ammo(type,grade) &&
+        YuzuRanged.normalize(journal.ranged)[type][grade]+quantity<=YuzuRanged.cap;
+    }
+    if(type==='carrots')return grade==='carrot'&&Number.isSafeInteger(journal.carrots??0)&&
+      (journal.carrots??0)>=0&&(journal.carrots??0)+quantity<=YuzuItems.inventoryCaps.carrots;
+    if(type==='fish')return typeof YuzuPondFishing!=='undefined'&&YuzuPondFishing.unlocked(journal)&&
+      Object.hasOwn(YuzuPondFishing.fish,grade)&&
+      YuzuPondFishing.normalize(journal.pondFishing).counts[grade]<=Number.MAX_SAFE_INTEGER-quantity;
     if (type === 'weapons') {
       return Array.isArray(journal.weapons) &&
         Object.hasOwn(YuzuItems.grades, grade) &&
@@ -66,27 +133,18 @@ const YuzuDevilShop = (() => {
       fruits: YuzuItems.grades,
       honey: YuzuItems.honey,
       mushrooms: YuzuItems.mushrooms,
+      cookedMushrooms: YuzuItems.mushrooms,
       lights: YuzuItems.lightSources
     };
-    const cap = type === 'mushrooms' ? 99 : YuzuItems.inventoryCaps[type];
+    const cap = type === 'mushrooms' || type === 'cookedMushrooms' ? 99 : YuzuItems.inventoryCaps[type];
     if (!Object.hasOwn(definitions, type) ||
         !Object.hasOwn(definitions[type], grade)) return false;
     const count = journal[type]?.[grade] ?? 0;
     return Number.isSafeInteger(count) && count >= 0 && count + quantity <= cap;
   }
-  function createRewards(id) {
-    const offer = offers[id];
-    if (!Object.hasOwn(offers, id)) return [];
-    if (offer.type !== 'bundle') {
-      return [{ type: offer.type, grade: offer.grade, quantity: offer.quantity }];
-    }
-    const types = ['weapons', 'fruits', 'honey', 'mushrooms', 'lights'];
-    const rewards = [];
-    for (let i = 0; i < offer.quantity; i++) {
-      const type = types[Math.floor(Math.random() * types.length)];
-      rewards.push({ type, grade: type === 'lights' ? 'sacredLantern' : 'legendary', quantity: 1 });
-    }
-    return rewards;
+  function createRewards(id,state,journal) {
+    const offer=stockOffers(state,journal)[id];
+    return offer?[{type:offer.type,grade:offer.grade,quantity:offer.quantity}]:[];
   }
   function applyRewards(journal, rewards) {
     const updated = JSON.parse(JSON.stringify(journal));
@@ -96,6 +154,13 @@ const YuzuDevilShop = (() => {
         for (let i = 0; i < quantity; i++) {
           updated.weapons.push({ grade, uses: YuzuItems.grades[grade].uses });
         }
+      } else if(type==='arrows'||type==='shurikens'){
+        if(YuzuRanged.addAmmo(updated,type,grade,quantity)!==quantity)return null;
+      } else if(type==='carrots'){
+        updated.carrots=(updated.carrots||0)+quantity;
+      } else if(type==='fish'){
+        updated.pondFishing=YuzuPondFishing.normalize(updated.pondFishing);
+        updated.pondFishing.counts[grade]+=quantity;
       } else {
         updated[type] = updated[type] || {};
         updated[type][grade] = (updated[type][grade] || 0) + quantity;
@@ -213,22 +278,23 @@ const YuzuDevilShop = (() => {
       if (!journal || typeof journal !== 'object' || Array.isArray(journal)) {
         return { success: false, message: 'Garden Journal is unavailable.' };
       }
-      const state = normalize(journal.devilShop);
+      const state = normalize(journal.devilShop,Date.now(),journal);
       if (JSON.stringify(journal.devilShop) !== JSON.stringify(state)) {
         journal.devilShop = state;
         localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
       }
-      return { success: true, state, treeHP: YuzuTree.readHP(), ...healingBalances(journal) };
+      return { success: true, state, offers:stockOffers(state,journal), treeHP: YuzuTree.readHP(), ...healingBalances(journal) };
     } catch (error) {
       console.error('Could not load Devil Shop:', error);
       return { success: false, message: 'Could not load the shop. Please try again.' };
     }
   }
-  function preparePurchase(journal, id, expectedPrice, treeHP) {
-    if (!Object.hasOwn(offers, id)) {
-      return { success: false, message: 'Unknown offer.' };
+  function preparePurchase(journal, id, expectedPrice, treeHP, expectedDay) {
+    const state = normalize(journal.devilShop,Date.now(),journal);
+    if (expectedDay !== undefined && state.day !== expectedDay) return {success:false,message:"Daily stock has changed. Please confirm again."};
+    if (!state.stock.includes(id)) {
+      return {success:false,message:'This item is not in today’s stock.'};
     }
-    const state = normalize(journal.devilShop);
     const price = getPrice(id, state);
     if (price !== expectedPrice) {
       return { success: false, message: 'The price has changed. Please confirm again.' };
@@ -236,7 +302,8 @@ const YuzuDevilShop = (() => {
     if (!Number.isSafeInteger(treeHP) || treeHP < price) {
       return { success: false, message: 'Not enough Sacred Tree HP.' };
     }
-    const rewards = createRewards(id);
+    const rewards = createRewards(id,state,journal);
+    if(!rewards.length)return {success:false,message:"This item is not in today’s stock."};
     const updated = applyRewards(journal, rewards);
     if (!updated) return { success: false, message: 'Not enough inventory space.' };
     state.purchases[id] = Math.min(10, state.purchases[id] + 1);
@@ -278,9 +345,10 @@ const YuzuDevilShop = (() => {
       return false;
     }
   }
-  function purchase(id, expectedPrice) {
+  function purchase(id, expectedPrice, expectedDay) {
     const loaded = loadShop();
     if (!loaded.success) return loaded;
+    if(expectedDay!==undefined&&loaded.state.day!==expectedDay)return {success:false,message:"Daily stock has changed. Please confirm again."};
     try {
       const oldJournal = localStorage.getItem(JOURNAL_KEY);
       const oldHP = localStorage.getItem(HP_KEY);
@@ -289,7 +357,7 @@ const YuzuDevilShop = (() => {
       if (!Number.isSafeInteger(treeHP) || treeHP < 0 || treeHP > YuzuTree.MAX_TOTAL_HP) {
         return { success: false, message: 'Invalid Sacred Tree HP.' };
       }
-      const result = preparePurchase(journal, id, expectedPrice, treeHP);
+      const result = preparePurchase(journal, id, expectedPrice, treeHP, expectedDay);
       if (!result.success) return result;
       const transaction = {
         oldJournal, oldHP, newJournal: JSON.stringify(result.journal), newHP: String(result.treeHP)
@@ -396,7 +464,7 @@ const YuzuDevilShop = (() => {
       const updated = { ...journal, sacredCrystals: state.sacredCrystals + delta,
         playerHP: state.playerHP - state.hpCost,
         devilShop: {
-          ...normalize(journal.devilShop),
+          ...normalize(journal.devilShop,Date.now(),journal),
           wager: { day: state.day, rounds: state.rounds + 1, lastResult },
           wagerStats: recordWager(journal.devilShop?.wagerStats, lastResult)
         }
@@ -412,7 +480,7 @@ const YuzuDevilShop = (() => {
     return (getDay(now) + 1) * DAY_MS;
   }
   return {
-    offers, normalize, getPrice, canReceive, createRewards, applyRewards,
+    catalog, stockOffers, normalize, getPrice, canReceive, createRewards, applyRewards,
     loadShop, preparePurchase, recoverTransaction, purchase, getRefreshTime,
     HEALING_PRICE, HEALING_OPTIONS, healingQuote, purchaseHealing,
     TREE_HEALING_OPTIONS, treeHealingQuote, purchaseTreeHealing,

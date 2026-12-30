@@ -1,16 +1,6 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const items = {
-    rareWeapon: ['🗡️', 'Sacred Blade', '20 damage · 5 uses'],
-    epicWeapon: ['⚔️', 'Spirit Katana', '35 damage · 6 uses'],
-    legendaryWeapon: ['🗡️', 'Yuzu Divine Blade', '50 damage · 10 uses'],
-    legendaryFruit: ['🍋', 'Divine Yuzu ×3', '50 healing HP each'],
-    legendaryHoney: ['🍯', 'Sacred Nectar ×3', '50% damage reduction · 5 turns'],
-    sacredLantern: ['🏮', 'Sacred Lantern ×3', '20 minutes of exploration each'],
-    legendaryMushroom: ['🍄', 'Golden Yuzu Mushroom ×3', 'Legendary mushroom'],
-    legendaryBundle: ['🎁', 'Legendary Bundle ×5', 'Five random legendary items']
-  };
   const format = number => number.toLocaleString('en-US');
   function updateCountdown() {
     const remaining = Math.max(0,
@@ -132,8 +122,8 @@
     $('shopSacrificedHP').textContent = `${state.sacrificedHP} HP`;
     renderCrystalBalance(loaded.sacredCrystals);
     renderGreed(container, loaded);
-    for (const [id, offer] of Object.entries(YuzuDevilShop.offers)) {
-      const [icon, name, description] = items[id];
+    for (const [id, offer] of Object.entries(loaded.offers)) {
+      const {icon, name, description} = offer;
       const price = YuzuDevilShop.getPrice(id, state);
       const greed = state.purchases[id] * 10;
       const card = document.createElement('article');
@@ -147,6 +137,7 @@
           Sacrifice ${price} HP
         </button>
       `;
+      card.querySelector('.shop-item-name').style.color = YuzuItems.grades[offer.rarity].color;
       card.querySelector('button').addEventListener('click', () => {
         confirmPurchase(id, name, price, state.day);
       });
@@ -167,7 +158,7 @@
       showStatus('Daily prices have changed. Please confirm again.');
       return;
     }
-    const result = YuzuDevilShop.purchase(id, price);
+    const result = YuzuDevilShop.purchase(id, price, day);
     renderShop();
     if (!result.success) {
       showStatus(result.message);

@@ -44,6 +44,12 @@ const YuzuDevilPawn = (() => {
         if (!own(lights,key)) return null;
         name = YuzuItems.lightSources[key].name; icon = YuzuItems.lightSources[key].icon;
         price = lights[key]; rarity = null; break;
+      case 'arrows': case 'shurikens': {
+        if(typeof YuzuRanged==='undefined'||!own(prices,key))return null;
+        const ammo=YuzuRanged.ammo(type,key);
+        if(!ammo)return null;
+        name=ammo.name;icon=ammo.icon;price=prices[key][2];break;
+      }
       case 'carrots':
         if (key !== 'carrot') return null;
         name = 'Carrot'; icon = '🥕'; price = 25; rarity = 'common'; break;
@@ -101,6 +107,10 @@ const YuzuDevilPawn = (() => {
         const stock = type === 'fish' ? journal.pondFishing?.counts : journal[type];
         if (stock && typeof stock === 'object') for (const [key,n] of Object.entries(stock)) add(item(type,key),count(n));
       }
+      if(typeof YuzuRanged!=='undefined'){
+        const ranged=YuzuRanged.normalize(journal.ranged);
+        for(const type of ['arrows','shurikens'])for(const [grade,n] of Object.entries(ranged[type]))add(item(type,grade),n);
+      }
       add(item('carrots','carrot'),count(journal.carrots));
     }
     return [...rows.values()];
@@ -109,6 +119,7 @@ const YuzuDevilPawn = (() => {
     const caps = YuzuItems.inventoryCaps;
     switch(row.type) {
       case 'weapons': return Math.max(0,caps.weapons-(Array.isArray(journal.weapons)?journal.weapons.length:0));
+      case 'arrows': case 'shurikens': return YuzuRanged.cap-YuzuRanged.normalize(journal.ranged)[row.type][row.key];
       case 'carrots': return Math.max(0,caps.carrots-count(journal.carrots));
       case 'fish': return MAX-count(journal.pondFishing?.counts?.[row.key]);
       default: return Math.max(0,(row.type === 'mushrooms' || row.type === 'cookedMushrooms' ? 99 : caps[row.type])-count(journal[row.type]?.[row.key]));
@@ -129,6 +140,10 @@ const YuzuDevilPawn = (() => {
         if(row.coating) w.coating = {...row.coating};
         journal.weapons.push(w);
       }
+    } else if (row.type === 'arrows'||row.type === 'shurikens'){
+      const ranged=YuzuRanged.normalize(journal.ranged);
+      ranged[row.type][row.key]+=n;
+      journal.ranged=ranged;
     } else if (row.type === 'carrots') journal.carrots = count(journal.carrots)+n;
     else if (row.type === 'fish') {
       // Normalize legacy discoveries before changing counts.
