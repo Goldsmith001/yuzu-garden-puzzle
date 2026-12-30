@@ -306,7 +306,12 @@ const YuzuPuzzleFocus = (() => {
     next.disabled = !state.hasNext;
     next.title = state.hasNext ? 'Next picture' : 'Last picture';
     previous.disabled = !state.hasPrevious;
+    const nextSize = state.size === 5 ? 3 : state.size + 1;
     sizeLabel.textContent = state.size + '×' + state.size;
+    sizeLabel.disabled = !state.ready;
+    sizeLabel.title = 'Switch to ' + nextSize + '×' + nextSize;
+    sizeLabel.setAttribute('aria-label',
+      'Current difficulty ' + state.size + '×' + state.size + '. ' + sizeLabel.title);
   }
   function refreshAudio() {
     if (!hooks) return;
@@ -364,9 +369,9 @@ const YuzuPuzzleFocus = (() => {
     next = makeButton('focusNextPuzzle', 'Next puzzle');
     previous = makeButton('focusPreviousPuzzle', '◀ Previous');
     exit = makeButton('focusExit', 'Exit Focus');
-    sizeLabel = document.createElement('div');
+    sizeLabel = document.createElement('button');
+    sizeLabel.type = 'button';
     sizeLabel.id = 'focusSize';
-    sizeLabel.setAttribute('aria-label', 'Current puzzle difficulty');
     toggle.setAttribute('aria-pressed', 'false');
     next.hidden = true;
     previous.hidden = true;
@@ -383,6 +388,16 @@ const YuzuPuzzleFocus = (() => {
     previous.addEventListener('click', () => {
       refresh();
       if (active && !previous.disabled && canInteract()) hooks.onPrevious();
+    });
+    sizeLabel.addEventListener('click', () => {
+      if (!active || !canInteract()) return;
+      const state = hooks.getState();
+      if (!state.ready || ![3, 4, 5].includes(state.size)) return;
+      const nextSize = state.size === 5 ? 3 : state.size + 1;
+      // Use the ordinary difficulty handler, including its flip, sound,
+      // locked-picture checks, timer reset and gallery synchronisation.
+      scene.querySelector('[data-size="' + nextSize + '"]')?.click();
+      refresh();
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && active && !event.defaultPrevented && canInteract()) {

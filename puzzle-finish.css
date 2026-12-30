@@ -374,12 +374,32 @@
   top: 25.3%;
   width: 10.77%;
   height: 8.3%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font: bold clamp(13px, calc(var(--scene-unit) * 2.55), 49px)/1 'Trebuchet MS', sans-serif;
   color: #512d16;
   text-shadow: 0 1px 1px #ffebbf;
-  pointer-events: none;
+  appearance: none;
+  border: 0;
+  border-radius: 12%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 5;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > #focusSize:focus-visible {
+  outline: 2px solid #fff9c8;
+  outline-offset: -3px;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > #focusSize:active:not(:disabled) {
+  background: #42220f33;
+}
+.scene.yuzu-final-layout.yuzu-puzzle-focus > #focusSize:disabled {
+  cursor: not-allowed;
 }
 .scene.yuzu-final-layout.yuzu-puzzle-focus > .gallery-live,
 .scene.yuzu-final-layout.yuzu-puzzle-focus > .sizes,
