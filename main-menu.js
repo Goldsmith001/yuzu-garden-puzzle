@@ -86,7 +86,15 @@ const YuzuMainMenu = (() => {
               <p>A fan-made sliding puzzle game inspired by VTuber Norimaki Yuzuyu (のりまきゆずゆ).</p>
               <p lang="ja">VTuber「のりまきゆずゆ」をモチーフにしたファンメイドのスライドパズルゲームです。</p>
               <p><a href="https://share.google/THBsDcXTSaTYdNcPp" target="_blank" rel="noopener">Norimaki Yuzuyu — Official YouTube Channel</a></p>
-              <p>BGM: <a href="https://share.google/p2bVE90ENMDxHTBzr" target="_blank" rel="noopener">パトロール猫出動（Patrol Cat Departure）</a><br>雨雲メガネ (@AMAGUMOMEGANE)</p>
+              <p><strong>BGM</strong><br>
+                <a href="https://share.google/p2bVE90ENMDxHTBzr" target="_blank" rel="noopener">パトロール猫出動（Patrol Cat Departure）</a><br>
+                雨雲メガネ (@AMAGUMOMEGANE)
+              </p>
+              <p>Additional BGM — Pixabay<br>
+                <a href="https://pixabay.com/pl/users/darren_hirst-47836735/" target="_blank" rel="noopener">Darren_Hirst</a><br>
+                <a href="https://pixabay.com/pl/users/desifreemusic-28163210/" target="_blank" rel="noopener">DesiFreeMusic</a><br>
+                <a href="https://pixabay.com/zh/users/yegorr-51791800/" target="_blank" rel="noopener">Yegorr</a>
+              </p>
             </div>
           </details>
           <p id="menuStatus" role="status" aria-live="polite"></p>
@@ -172,7 +180,7 @@ const YuzuMainMenu = (() => {
       window.dispatchEvent(new Event('yuzuyu-audio-settings'));
     });
     const observer=new MutationObserver(positionShortcut);
-    for (const id of ['gardenOverlay','gardenJournal','yuzuMainMenu']) {
+    for (const id of ['gardenOverlay','gardenJournal']) {
       observer.observe($(id),{attributes:true,attributeFilter:['open']});
     }
     refresh();
