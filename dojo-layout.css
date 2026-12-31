@@ -181,3 +181,54 @@
   .guardian-seal-selector .guardian-seal-arrow { width: 32px; height: 36px; font-size: 24px; }
   .guardian-seal-selection { gap: 5px; }
 }
+/* Append to the end of dojo-layout.css. */
+.dojo {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  max-width: none !important;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+.dojo .dojo-visual {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+.dojo .dojo-art-slot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: normal;
+  overflow: hidden;
+}
+.dojo .dojo-visual .dojo-stage {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, calc(100dvh * 1672 / 941)) !important;
+  height: max(100dvh, calc(100vw * 941 / 1672)) !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 1672 / 941;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.dojo .dojo-heading {
+  position: absolute;
+  inset: 0 48px auto;
+  z-index: 2;
+}
+.dojo .dojo-visual .dojo-hud {
+  position: absolute;
+  inset: auto auto 12px 12px;
+  width: min(320px, 30vw);
+  margin: 0;
+  z-index: 2;
+}
+.dojo .dojo-controls {
