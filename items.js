@@ -536,7 +536,6 @@ const YuzuStamina = (() => {
   return {FULL,COST,fruitMinutes,normalize,status,damage,strike,eat,describeFruit,current,mount};
 })();
 
-// Combat feedback is UI-only: no new save fields and no changes to damage.
 const YuzuCombatFeedback = (() => {
   'use strict';
   const KEY = 'yuzuyuGardenJournal';
@@ -898,3 +897,46 @@ if (typeof YuzuCombatStrip === 'undefined') globalThis.YuzuCombatStrip = (() => 
   return {rows,standard,mount,order};
 })();
 
+   One registry for hand-painted item icons; future artwork can extend it. */
+if (typeof YuzuItemArt === 'undefined') globalThis.YuzuItemArt = (() => {
+  'use strict';
+  const swords = Object.freeze({
+    'Wooden Sword': 'common',
+    'Iron Sword': 'uncommon',
+    'Sacred Blade': 'rare',
+    'Spirit Katana': 'epic',
+    'Yuzu Divine Blade': 'legendary'
+  });
+  const swordPath = name => {
+    const label = String(name ?? '').trim();
+    // Require a genuine item-name boundary. Do not match the unique
+    // "Sacred Blade of Yuzuyu" story weapon (its artwork is separate).
+    for (const [title, grade] of Object.entries(swords)) {
+      if (label === title || (label.startsWith(title) &&
+          /^(?:\s*\(|\s*×|\s*·)/.test(label.slice(title.length)))) {
+        return 'assets/items/swords/' + grade + '.webp';
+      }
+    }
+    return null;
+  };
+  function paint(slot, name, size = 44) {
+    const path = swordPath(name);
+    if (!slot || !path) return false;
+    const px = Number.isFinite(size) ? Math.min(128, Math.max(16, size)) : 44;
+    const original = Array.from(slot.childNodes);
+    const img = document.createElement('img');
+    img.src = path;
+    img.alt = '';
+    img.draggable = false;
+    img.width = px;
+    img.height = px;
+    img.style.cssText = 'display:block;width:' + px + 'px;height:' + px +
+      'px;max-width:100%;object-fit:contain;margin:auto;pointer-events:none;';
+    img.addEventListener('error', () => {
+      if (img.parentNode === slot) slot.replaceChildren(...original);
+    }, {once:true});
+    slot.replaceChildren(img);
+    return true;
+  }
+  return { swordPath, paint };
+})();
