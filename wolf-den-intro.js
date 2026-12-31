@@ -28,6 +28,7 @@
     $('wolfStory').hidden=true;
     $('wolfUnavailable').hidden=true;
     $('wolfDenHub').hidden=false;
+    window.dispatchEvent(new Event('wolfDenHubShown'));
   }
   function begin() {
     page=0;

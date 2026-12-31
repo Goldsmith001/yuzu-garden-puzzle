@@ -1938,6 +1938,7 @@ dungeon9Exploration: YuzuExploration.normalize(saved.dungeon9Exploration, 9),
 dungeon6GateUnlocked: saved.dungeon6GateUnlocked === true,
 finaleBosses: YuzuFinale.normalize(saved.finaleBosses),
   wolfDenIntroSeen: saved.wolfDenIntroSeen === true,
+  wolfDen: YuzuWolfCombat.normalize(saved.wolfDen),
 
 evilYuzuyuTurns: Number.isSafeInteger(saved.evilYuzuyuTurns) && saved.evilYuzuyuTurns >= 0
   ? saved.evilYuzuyuTurns

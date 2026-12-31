@@ -49,3 +49,25 @@ button:focus-visible,a:focus-visible{outline:2px solid #f4d49b;outline-offset:3p
 @media (orientation:portrait){.wolf-panel{max-height:65dvh}}
 /* Explicitly override the flex layouts when a story or hub is inactive. */
 main[hidden],#wolfError[hidden]{display:none}
+
+.hunt-action,.hunt-options button,.hunt-cards button{font:600 15px Georgia,serif;color:#fff0d3;background:#59452e;border:1px solid #bca16c;border-radius:7px;padding:10px;cursor:pointer}
+.hunt-action{margin:8px 0}
+.hunt-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.hunt-cards[hidden]{display:none}
+.hunt-cards button{min-height:84px;background:linear-gradient(145deg,#5b3526,#251e2b);border:2px solid #d6ae6e}
+.hunt-battle{width:100%;min-height:100vh;min-height:100dvh;background:#15121c center top/cover no-repeat;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(8px,2vw,30px);gap:10px}
+.hunt-heading,.hunt-combat-panel{background:#211b26ed;border:1px solid #ba9966;border-radius:10px;padding:12px;color:#ffe9ba}
+.hunt-heading{width:min(720px,94%);text-align:center;margin-top:8px}
+.hunt-heading h1,.hunt-vitals h2{margin:0 0 5px}
+.hunt-heading p,.hunt-vitals p{margin:4px 0}
+.hunt-heading progress,.hunt-vitals progress{width:100%;height:14px;accent-color:#c94c50}
+.hunt-vitals progress{accent-color:#83bd61}
+.hunt-combat-panel{width:min(1100px,100%);display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr);gap:12px;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.hunt-combat-panel nav{grid-column:1/-1}
+.hunt-options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.hunt-options button{background:#322b37;flex:0 1 auto;font-size:13px;padding:8px}
+.hunt-options button:disabled,.hunt-action:disabled{opacity:.42;cursor:not-allowed}
+#huntMessage{margin:0 0 6px;min-height:20px;line-height:1.35;color:#fff0da}
+#huntWarning{color:#ffcb8f;font-weight:bold}
+@media (max-width:620px) and (orientation:portrait){.hunt-combat-panel{grid-template-columns:1fr;max-height:62dvh}}
+@media (orientation:landscape) and (max-height:520px){.hunt-battle{padding:5px}.hunt-heading{padding:5px;margin:0}.hunt-heading h1{font-size:18px}.hunt-heading p{font-size:12px}.hunt-combat-panel{padding:7px;max-height:60dvh;font-size:12px}.hunt-options button{font-size:11px;padding:6px}.hunt-action{font-size:12px;padding:6px}.hunt-cards button{min-height:48px}}

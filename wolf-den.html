@@ -32,13 +32,38 @@
     <section class="wolf-hub-panel">
       <h2>At the edge of the forest</h2>
       <p>Koharu is waiting for your return. Robin Hood's invitation brought you here. Somewhere in these woods, the truth awaits.</p>
-      <div class="wolf-count">Encounters defeated — 0 / 101</div>
-      <progress value="0" max="101" aria-label="Wolf's Den encounters defeated"></progress>
-      <p class="wolf-status">The search begins in the next update.</p>
+      <div class="wolf-count" id="huntCount">Encounters defeated — 0 / 101</div>
+      <progress id="huntProgress" value="0" max="101" aria-label="Wolf's Den encounters defeated"></progress>
+      <p class="wolf-status" id="huntStatus"></p>
+      <div id="huntCards" class="hunt-cards" hidden></div>
+      <button id="huntStart" type="button" class="hunt-action" hidden>Search for Granny</button>
+      <button id="huntEnter" type="button" class="hunt-action" hidden>Enter Battle</button>
       <nav class="wolf-controls">
         <button type="button" id="wolfReplay" class="wolf-secondary">Replay Introduction</button>
         <a href="garden.html">Return to Garden</a>
       </nav>
+    </section>
+  </main>
+
+  <main class="hunt-battle" id="huntBattle" hidden>
+    <header class="hunt-heading">
+      <h1 id="huntEnemyName"></h1>
+      <p id="huntEnemyHP"></p><progress id="huntEnemyBar" value="0" max="50"></progress>
+      <p id="huntWarning"></p>
+    </header>
+    <section class="hunt-combat-panel">
+      <div class="hunt-vitals">
+        <h2>Player</h2><p id="huntPlayerHP"></p>
+        <div class="hunt-hp-wrap"><progress id="huntPlayerBar" max="100" value="100"></progress></div>
+        <p id="huntEffects"></p>
+      </div>
+      <div class="hunt-actions">
+        <p id="huntMessage" role="status"></p>
+        <div id="huntWeapons" class="hunt-options"></div>
+        <div id="huntFoods" class="hunt-options"></div>
+        <button id="huntWait" class="hunt-action" hidden>Wait one turn</button>
+      </div>
+      <nav class="wolf-controls"><button id="huntRetreat" class="wolf-secondary">Retreat</button></nav>
     </section>
   </main>
 
@@ -47,7 +72,11 @@
     <p id="wolfStatus">Checking your journey…</p>
     <a href="garden.html">Return to Garden</a>
   </main>
+  <script src="items.js"></script>
+  <script src="enchantments.js"></script>
   <script src="wolf-den.js"></script>
+  <script src="wolf-den-combat.js"></script>
+  <script src="wolf-den-combat-ui.js"></script>
   <script src="wolf-den-intro.js"></script>
 </body>
 </html>
