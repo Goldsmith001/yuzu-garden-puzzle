@@ -499,6 +499,8 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   .dw-reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
   .dw-reel{height:84px;overflow:hidden;border:2px solid #a87b45;border-radius:8px;background:#100b12;display:grid;place-items:center;font-size:44px}
   .dw-reel span{display:block} .dw-reel.spinning span{animation:dwSpin .12s linear infinite}
+  .dw-tree-art{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.22em}
+  .dw-reel .dw-tree-art{width:56px;height:56px;display:block;margin:auto}
   @keyframes dwSpin{from{transform:translateY(-55px);opacity:.5}to{transform:translateY(55px);opacity:.5}}
   .dw-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.dw-controls input{min-width:0;width:150px;padding:8px;color:#fff;background:#211522;border:1px solid #a87b45;border-radius:5px;font:inherit}
   #dwResult{min-height:2em;font-weight:bold} #devilWagerPanel[data-outcome=win] .dw-reel{box-shadow:0 0 14px #e9bd73} #devilWagerPanel[data-outcome=lose] .dw-reel{box-shadow:0 0 12px #a32636} #devilWagerPanel[data-outcome=draw] .dw-reel{box-shadow:0 0 12px #ed813a}
@@ -516,7 +518,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   @media(prefers-reduced-motion:reduce){.dw-reel.spinning span{animation:none}}
   </style><h2>Devil's Wager</h2><p>“I'm generous, don't you think? Win, lose or draw. Only one outcome leaves you poorer. And for a little of your life force, I'll grant you another chance…”</p>
   <p id="dwBalance"></p><div class="dw-reels" aria-hidden="true"><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div><div class="dw-reel"><span>❔</span></div></div>
-  <p>🍋🍋🍋 Win ×2 · 🔥🔥🔥 Draw ×1 · 💀💀💀 Lose ×0</p>
+  <p>🍋🍋🍋 Win ×2 · 🔥🔥🔥 Draw ×1 · <span class="dw-loss-icon">🌲</span><span class="dw-loss-icon">🌲</span><span class="dw-loss-icon">🌲</span> Lose ×0</p>
   <p id="dwOdds"></p><div class="dw-controls"><label>Wager <input id="dwAmount" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button id="dwAll" type="button">ALL IN</button></div><button id="dwPlay" type="button">SPIN</button><p id="dwResult" role="status" aria-live="polite"></p>
   <section id="dwStats" aria-labelledby="dwStatsTitle">
     <h3 id="dwStatsTitle">Lifetime Wager Record</h3>
@@ -532,9 +534,19 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   </section>`;
   anchor.before(panel);
   const $ = id => panel.querySelector('#'+id), reels = [...panel.querySelectorAll('.dw-reel')];
-  const icons = {win:'🍋',draw:'🔥',lose:'💀'}, choices = Object.values(icons);
+  const icons = {win:'🍋',draw:'🔥',lose:'🌲'}, choices = Object.values(icons);
+  function paintSymbol(slot,symbol){
+    slot.textContent=symbol;
+    if(symbol!==icons.lose)return;
+    const img=document.createElement('img');
+    img.className='dw-tree-art';img.alt='Withered Sacred Yuzu Tree';img.draggable=false;
+    img.addEventListener('error',()=>{if(img.parentNode===slot)slot.textContent=symbol;},{once:true});
+    slot.replaceChildren(img);
+    img.src='assets/items/withered-tree.webp';
+  }
+  panel.querySelectorAll('.dw-loss-icon').forEach(slot=>paintSymbol(slot,icons.lose));
   let busy = false, state;
-  function showResult(r){ if(!r)return; panel.dataset.outcome=r.outcome; reels.forEach(x=>x.firstElementChild.textContent=icons[r.outcome]); $('dwResult').textContent=({win:'You win!',draw:'Draw.',lose:'You lose.'}[r.outcome])+` ${r.delta>0?'+':''}${r.delta.toLocaleString()} crystals${r.hpCost?' · −'+r.hpCost+' HP':''}`; }
+  function showResult(r){ if(!r)return; panel.dataset.outcome=r.outcome; reels.forEach(x=>paintSymbol(x.firstElementChild,icons[r.outcome])); $('dwResult').textContent=({win:'You win!',draw:'Draw.',lose:'You lose.'}[r.outcome])+` ${r.delta>0?'+':''}${r.delta.toLocaleString()} crystals${r.hpCost?' · −'+r.hpCost+' HP':''}`; }
   function renderStats(stats) {
     $('dwStats').hidden = !stats;
     if (!stats) return;
@@ -559,7 +571,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   $('dwPlay').onclick=async()=>{if(busy||!state?.success)return; const amount=Number($('dwAmount').value); if(!Number.isSafeInteger(amount)||amount<1||amount>state.sacredCrystals){$('dwResult').textContent='Enter a valid wager.';return;} const rounds=state.rounds, day=state.day; if(!await YuzuDevilConfirm.ask(`Wager ${amount.toLocaleString()} Sacred Crystals?${rounds===1?' This also costs 25 HP.':''}\nYou may lose the entire wager.`, {title:"Akuma’s Wager",accept:"Spin"}))return;
     const result=YuzuDevilShop.playWager(amount,rounds,day); if(!result.success){refresh();$('dwResult').textContent=result.message;return;}
     busy=true; $('dwAmount').disabled=$('dwAll').disabled=$('dwPlay').disabled=true; delete panel.dataset.outcome; $('dwResult').textContent='Fate is deciding…';
-    reels.forEach((reel,i)=>{reel.classList.add('spinning');let n=i;const timer=setInterval(()=>{reel.firstElementChild.textContent=choices[n++%3];},90);setTimeout(()=>{clearInterval(timer);reel.classList.remove('spinning');reel.firstElementChild.textContent=icons[result.lastResult.outcome];if(i===2){busy=false;refresh();}},1200+i*600);});
+    reels.forEach((reel,i)=>{reel.classList.add('spinning');let n=i;const timer=setInterval(()=>{paintSymbol(reel.firstElementChild,choices[n++%3]);},90);setTimeout(()=>{clearInterval(timer);reel.classList.remove('spinning');paintSymbol(reel.firstElementChild,icons[result.lastResult.outcome]);if(i===2){busy=false;refresh();}},1200+i*600);});
   };
   window.addEventListener('storage',e=>{if(e.key==='yuzuyuGardenJournal')refresh();});
   window.addEventListener('focus',refresh); setInterval(()=>{if(!busy&&state?.success&&state.day!==YuzuDevilShop.loadWager().day)refresh();},1000); refresh();
