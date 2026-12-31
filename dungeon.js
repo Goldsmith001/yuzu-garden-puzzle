@@ -809,7 +809,7 @@ explorationLights.hidden =
 
     document.getElementById('explorationRemaining')
       .textContent = status.complete
-        ? 'Exploration Complete!'
+        ? ''
         : `Exploration remaining: ${
           formatExplorationTime(status.remainingMs)
         }`;
@@ -819,7 +819,7 @@ explorationLights.hidden =
 
     if (status.complete) {
       lightRemaining.textContent =
-        'The final chamber has been discovered.';
+        '';
 
     } else if (status.active) {
       const light =
