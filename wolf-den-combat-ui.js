@@ -2,6 +2,14 @@
 'use strict';
 const $=id=>document.getElementById(id), E=YuzuWolfCombat;
 let mode='hub',message='',lastKey='',bribeConfirm=false;
+function selectInventory(food){
+ $('huntWeaponsTab').setAttribute('aria-pressed',String(!food));
+ $('huntFoodsTab').setAttribute('aria-pressed',String(food));
+ $('huntWeapons').hidden=food;
+ $('huntFoods').hidden=!food;
+}
+$('huntWeaponsTab').addEventListener('click',()=>selectInventory(false));
+$('huntFoodsTab').addEventListener('click',()=>selectInventory(true));
 function button(parent,label,fn,disabled=false,color=''){
  const el=document.createElement('button');el.type='button';el.textContent=label;el.disabled=disabled;
  if(color)el.style.color=color;
@@ -59,7 +67,9 @@ function battle({j,s,b},force){
  bribeButton.disabled=(j.sacredCrystals||0)<E.BRIBE;
  bribeButton.textContent=(bribeConfirm?'Confirm payment ':'Pay for passage · ')+E.BRIBE.toLocaleString('en-US')+' crystals · No loot';
  const key=JSON.stringify([s,j.playerHP,j.weapons,j.ranged,j.fruits,j.honey]);if(!force&&key===lastKey)return;lastKey=key;
- const weapons=$('huntWeapons'),foods=$('huntFoods');weapons.replaceChildren();foods.replaceChildren();
+ const weapons=$('huntWeapons'),foods=$('huntFoods');
+ const weaponScroll=weapons.scrollTop,foodScroll=foods.scrollTop;
+ weapons.replaceChildren();foods.replaceChildren();
  for(const [i,w] of (j.weapons||[]).entries()){const g=YuzuItems.grades[w.grade];if(!g||!w.uses)continue;
  button(weapons,'⚔ '+g.weapon+' · '+YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+' uses',()=>execute(()=>E.attack(i),'attack'),!j.playerHP||E.blocked(s,b,false),g.color);}
  for(const shot of YuzuRanged.options(j))button(weapons,YuzuRanged.label(shot),()=>execute(()=>E.attack(shot.token),'attack'),!j.playerHP||E.blocked(s,b,true),shot.color);
@@ -67,6 +77,8 @@ function battle({j,s,b},force){
  for(const [grade,g] of Object.entries(YuzuItems.grades)){
  if(j.fruits?.[grade]>0)button(foods,'🍋 '+g.fruit+' · +'+g.healing+' HP · '+YuzuStamina.describeFruit(grade)+' · ×'+j.fruits[grade],()=>execute(()=>E.heal(grade)),!!s.bleed||!!s.trap,g.color);
  const h=YuzuItems.honey[grade];if(j.honey?.[grade]>0)button(foods,'🍯 '+h.name+' · ×'+j.honey[grade],()=>execute(()=>E.honey(grade)),!j.playerHP||!!s.honey,h.color);}
+ if(!foods.children.length)foods.textContent='No fruit or honey available.';
+ weapons.scrollTop=weaponScroll;foods.scrollTop=foodScroll;
  $('huntWait').hidden=!j.playerHP||!E.canWait(s,b);
 }
 function render(force=false){
@@ -75,7 +87,7 @@ function render(force=false){
  }catch(e){console.error(e);$('huntStatus').textContent='Unable to load hunt. Return to the garden and try again.';}
 }
 $('huntStart').addEventListener('click',()=>execute(()=>E.start()));
-$('huntEnter').addEventListener('click',()=>{mode='battle';message='';bribeConfirm=false;$('wolfDenHub').hidden=true;$('huntBattle').hidden=false;render(true);});
+$('huntEnter').addEventListener('click',()=>{mode='battle';message='';bribeConfirm=false;selectInventory(false);$('huntWeapons').scrollTop=0;$('huntFoods').scrollTop=0;$('wolfDenHub').hidden=true;$('huntBattle').hidden=false;render(true);});
 $('huntRetreat').addEventListener('click',()=>{mode='hub';bribeConfirm=false;$('huntBattle').hidden=true;$('wolfDenHub').hidden=false;message='';render(true);});
 $('huntWait').addEventListener('click',()=>execute(()=>E.waitTurn()));
 window.addEventListener('wolfDenHubShown',()=>{mode='hub';message='';render(true);});

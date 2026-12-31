@@ -60,11 +60,17 @@
       </div>
       <div class="hunt-actions">
         <p id="huntMessage" role="status"></p>
-        <div id="huntWeapons" class="hunt-options"></div>
-        <div id="huntFoods" class="hunt-options"></div>
-        <button id="huntWait" class="hunt-action" hidden>Wait one turn</button>
+        <div class="hunt-tabs" aria-label="Battle inventory">
+          <button type="button" id="huntWeaponsTab" aria-pressed="true" aria-controls="huntWeapons">Weapons</button>
+          <button type="button" id="huntFoodsTab" aria-pressed="false" aria-controls="huntFoods">Food &amp; Honey</button>
+        </div>
+        <div id="huntWeapons" class="hunt-options" role="region" aria-label="Weapons and ammunition" tabindex="0"></div>
+        <div id="huntFoods" class="hunt-options" role="region" aria-label="Food and honey" tabindex="0" hidden></div>
       </div>
-      <nav class="wolf-controls"><button id="huntRetreat" class="wolf-secondary">Retreat</button></nav>
+      <nav class="wolf-controls hunt-footer" aria-label="Battle controls">
+        <button type="button" id="huntRetreat" class="wolf-secondary">Retreat</button>
+        <button type="button" id="huntWait" class="hunt-action" hidden>Wait one turn</button>
+      </nav>
     </section>
   </main>
 

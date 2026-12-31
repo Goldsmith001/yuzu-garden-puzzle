@@ -55,19 +55,54 @@ main[hidden],#wolfError[hidden]{display:none}
 .hunt-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 .hunt-cards[hidden]{display:none}
 .hunt-cards button{min-height:84px;background:linear-gradient(145deg,#5b3526,#251e2b);border:2px solid #d6ae6e}
-.hunt-battle{width:100%;min-height:100vh;min-height:100dvh;background:#15121c center top/cover no-repeat;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(8px,2vw,30px);gap:10px}
+/* Keep the illustration visible and give the inventory its own scrolling area. */
+.hunt-battle{width:100%;height:100vh;height:100dvh;min-height:0;background:#15121c center top/cover no-repeat;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:start;padding:clamp(8px,1.5vw,24px);gap:8px;overflow:hidden}
 .hunt-heading,.hunt-combat-panel{background:#211b26ed;border:1px solid #ba9966;border-radius:10px;padding:12px;color:#ffe9ba}
-.hunt-heading{width:min(720px,94%);text-align:center;margin-top:8px}
+.hunt-heading{width:min(720px,88%);text-align:center;grid-row:1}
 .hunt-heading h1,.hunt-vitals h2{margin:0 0 5px}
+.hunt-heading h1{font-size:clamp(19px,2.1vw,30px)}
 .hunt-heading p,.hunt-vitals p{margin:4px 0}
 .hunt-heading progress,.hunt-vitals progress{width:100%;height:14px;accent-color:#c94c50}
 .hunt-vitals progress{accent-color:#83bd61}
-.hunt-combat-panel{width:min(1100px,100%);display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr);gap:12px;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
-.hunt-combat-panel nav{grid-column:1/-1}
-.hunt-options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.hunt-options button{background:#322b37;flex:0 1 auto;font-size:13px;padding:8px}
+.hunt-combat-panel{width:min(1100px,100%);height:clamp(235px,36dvh,350px);max-height:100%;min-height:0;grid-row:3;display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto;gap:8px 12px;overflow:hidden}
+.hunt-vitals{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.hunt-vitals h2{font-size:clamp(16px,1.4vw,24px)}
+.hunt-actions{min-height:0;min-width:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:5px}
+.hunt-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.hunt-tabs button{min-height:32px;border:1px solid #806c50;border-radius:5px;background:#302733;color:#e8d7b6;font:600 14px Georgia,serif;cursor:pointer}
+.hunt-tabs button[aria-pressed="true"]{background:#705332;color:#ffedc5;border-color:#e3c18a}
+.hunt-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-content:start;gap:5px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#ad8c5a #261e29;padding:1px 5px 1px 1px}
+.hunt-options[hidden]{display:none}
+.hunt-options button{background:#322b37;font-size:13px;padding:8px;min-height:36px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .hunt-options button:disabled,.hunt-action:disabled{opacity:.42;cursor:not-allowed}
-#huntMessage{margin:0 0 6px;min-height:20px;line-height:1.35;color:#fff0da}
+#huntMessage{margin:0;min-height:20px;max-height:3.1em;overflow:auto;line-height:1.35;color:#fff0da}
 #huntWarning{color:#ffcb8f;font-weight:bold}
-@media (max-width:620px) and (orientation:portrait){.hunt-combat-panel{grid-template-columns:1fr;max-height:62dvh}}
-@media (orientation:landscape) and (max-height:520px){.hunt-battle{padding:5px}.hunt-heading{padding:5px;margin:0}.hunt-heading h1{font-size:18px}.hunt-heading p{font-size:12px}.hunt-combat-panel{padding:7px;max-height:60dvh;font-size:12px}.hunt-options button{font-size:11px;padding:6px}.hunt-action{font-size:12px;padding:6px}.hunt-cards button{min-height:48px}}
+#huntEffects:empty{display:none}
+.hunt-footer{grid-column:1/-1;border-top:1px solid #685540;padding-top:6px;justify-content:flex-end;flex-wrap:wrap}
+.hunt-footer #huntRetreat{margin-right:auto}
+.hunt-footer button{margin:0;padding:7px 12px;font-size:14px;min-height:34px}
+.hunt-footer [hidden]{display:none}
+@media (max-width:620px) and (orientation:portrait){
+ .hunt-battle{padding:8px;gap:5px}
+ .hunt-heading{width:94%;padding:7px}
+ .hunt-combat-panel{height:60dvh;max-height:100%;grid-template-columns:1fr;grid-template-rows:minmax(0, .85fr) minmax(0,1fr) auto;padding:8px;gap:5px}
+ .hunt-vitals h2{display:none}
+ .hunt-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hunt-options button{font-size:12px;padding:6px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .hunt-battle{padding:5px;gap:4px}
+ .hunt-heading{padding:4px}
+ .hunt-heading h1{font-size:18px;margin:0}
+ .hunt-heading p{font-size:12px;margin:1px 0}
+ .hunt-heading progress{height:9px}
+ .hunt-combat-panel{height:62dvh;max-height:100%;padding:6px;gap:4px 8px;grid-template-columns:minmax(135px,1fr) minmax(0,2fr);font-size:12px}
+ .hunt-vitals h2{font-size:14px}
+ .hunt-vitals p{margin:2px 0}
+ .hunt-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:4px}
+ .hunt-options button{font-size:11px;padding:5px;min-height:30px}
+ .hunt-tabs button{font-size:12px;min-height:28px}
+ .hunt-footer{padding-top:3px;gap:4px}
+ .hunt-footer button{font-size:12px;padding:5px 8px;min-height:28px}
+ .hunt-cards button{min-height:48px}
+}
