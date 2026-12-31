@@ -906,7 +906,8 @@ const sets = Object.freeze({
   shurikens: ['Common Shuriken', 'Uncommon Shuriken', 'Rare Shuriken', 'Epic Shuriken', 'Legendary Shuriken'],
   fruits: ['Young Yuzu', 'Ripe Yuzu', 'Juicy Yuzu', 'Golden Yuzu', 'Divine Yuzu'],
   honey: ['Wild Honey', 'Blossom Honey', 'Golden Honey', 'Spirit Honey', 'Sacred Nectar'],
-  mushrooms: ['Woodland Mushroom', 'Mosscap Mushroom', 'Moonveil Mushroom', 'Spiritcap Mushroom', 'Golden Yuzu Mushroom']
+  mushrooms: ['Woodland Mushroom', 'Mosscap Mushroom', 'Moonveil Mushroom', 'Spiritcap Mushroom', 'Golden Yuzu Mushroom'],
+  cooked: ['Cooked Woodland Mushroom', 'Cooked Mosscap Mushroom', 'Cooked Moonveil Mushroom', 'Cooked Spiritcap Mushroom', 'Cooked Golden Yuzu Mushroom']
 });
   const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   function pathFor(name, onlySet = null) {
