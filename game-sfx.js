@@ -24,16 +24,12 @@ const YuzuGameSFX = (() => {
     win: { file: 'devil-shop-win.mp3', volume: .55 },
     draw: { file: 'devil-shop-draw.mp3', volume: .60 },
     lose: { file: 'devil-shop-lose.mp3', volume: .55 },
-    water: { file: 'pond-water.mp3', volume: .27 },
     sacrifice: { file: 'devil-sacrifice.mp3', volume: .70 },
     altar: { file: 'fish-king-altar.mp3', volume: .55 },
     net: { file: 'fishing-net.mp3', volume: .70 },
     locked: { file: 'locked-latch.mp3', volume: .65 }
   };
   const button = document.getElementById('seToggle');
-  const musicButton = document.getElementById('bgmToggle');
-  const musicEnabled = () => !!musicButton && musicButton.textContent.trim() !== '♪' &&
-    musicButton.getAttribute('aria-pressed') !== 'false';
   const dialog = document.getElementById('gardenOverlay');
   const frame = document.getElementById('gardenFrame');
   const enabled = () => !document.hidden && !!button &&
@@ -44,7 +40,6 @@ const YuzuGameSFX = (() => {
   const playing = new Map();
   let context;
   let loading = false;
-  let waterSource = null;
 
   // Fetch the existing effects and the new sounds. Missing or blocked audio never blocks gameplay.
   for (const [name, sound] of Object.entries(sounds)) {
@@ -55,16 +50,16 @@ const YuzuGameSFX = (() => {
 
   function unlock() {
     try {
-      if (!enabled() && !musicEnabled()) return;
+      if (!enabled()) return;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
       if (!context) context = new AudioContext();
-      if (context.state === 'suspended') context.resume().then(syncWater).catch(() => {});
-      if (loading) { syncWater(); return; }
+      if (context.state === 'suspended') context.resume().catch(() => {});
+      if (loading) return;
       loading = true;
       for (const name of Object.keys(sounds)) {
         incoming[name].then(data => data && context.decodeAudioData(data))
-          .then(buffer => { if (buffer) { buffers[name] = buffer; if (name === 'water') syncWater(); } })
+          .then(buffer => { if (buffer) buffers[name] = buffer; })
           .catch(() => {});
       }
     } catch (_) {}
@@ -72,7 +67,7 @@ const YuzuGameSFX = (() => {
 
   function play(name) {
     if (typeof YuzuMainMenu !== 'undefined' && YuzuMainMenu.isOpen()) return null;
-    if (name === 'water' || !enabled() || context?.state !== 'running' || !buffers[name]) return null;
+    if (!enabled() || context?.state !== 'running' || !buffers[name]) return null;
     // If the older Workshop uses delegated navigation and the newer
     // Workshop also calls play directly, reuse this click's paper sound.
     if (name === 'page' && pageClickHandled && playing.has('page')) {
@@ -102,49 +97,6 @@ const YuzuGameSFX = (() => {
     } catch (_) { return null; }
   }
 
-  // Only the Restored Pond replaces its background music. Keep the
-  // ambience separate from the effects toggle and use the music toggle.
-  function atPond() {
-    return !!dialog?.open && !(typeof YuzuMainMenu !== 'undefined' && YuzuMainMenu.isOpen()) && frameRoute()?.pathname.split('/').pop() === 'pond.html';
-  }
-
-  function stopWater() {
-    if (!waterSource) return;
-    const source = waterSource;
-    waterSource = null;
-    try { source.stop(); } catch (_) {}
-  }
-
-  function syncWater() {
-    if (!atPond()) { stopWater(); return; }
-    // game.js handles other locations. Suppress its existing music
-    // tracks only here, including when its global toggle starts puzzle BGM.
-    for (const id of ['bgm', 'shrineBgm', 'rabbitBgm', 'forestBgm',
-                      'dojoBgm', 'dungeonBgm', 'bossBgm']) {
-      const track = document.getElementById(id);
-      try { track?.pause(); } catch (_) {}
-    }
-    if (document.hidden || !musicEnabled() ||
-        context?.state !== 'running' || !buffers.water) {
-      stopWater(); return;
-    }
-    if (waterSource) return;
-    try {
-      const source = context.createBufferSource();
-      const gain = context.createGain();
-      source.buffer = buffers.water;
-      source.loop = true;
-      gain.gain.value = typeof YuzuMainMenu !== 'undefined' ? YuzuMainMenu.musicGain(sounds.water.volume) : sounds.water.volume;
-      source.connect(gain); gain.connect(context.destination);
-      source.onended = () => {
-        source.disconnect(); gain.disconnect();
-        if (waterSource === source) waterSource = null;
-      };
-      source.start();
-      waterSource = source;
-    } catch (_) {}
-  }
-
   function stopAll() {
     for (const handle of playing.values()) handle.stop();
     playing.clear();
@@ -156,22 +108,14 @@ const YuzuGameSFX = (() => {
     if (!enabled()) stopAll();
     else unlock();
   });
-  musicButton?.addEventListener('click', () => {
-    syncWater();
-    if (musicEnabled()) unlock();
-  });
   document.addEventListener('pointerdown', unlock, { capture: true, passive: true });
   document.addEventListener('keydown', unlock, { capture: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopAll(); cancelShopSounds(); }
-    syncWater();
   });
 
   window.addEventListener('yuzuyu-audio-settings', () => {
     if (!enabled() || (typeof YuzuMainMenu !== 'undefined' && YuzuMainMenu.isOpen())) stopAll();
-    // Restart water only when its music settings or the menu state change.
-    if (waterSource && (!atPond() || !musicEnabled())) stopWater();
-    syncWater();
   });
 
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -456,11 +400,10 @@ const YuzuGameSFX = (() => {
       };
     } catch (_) {}
   }
-  dialog?.addEventListener('close', () => { cancelShopSounds(); stopWater(); });
+  dialog?.addEventListener('close', () => { cancelShopSounds(); });
   if (dialog && typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
       if (!dialog.open) cancelShopSounds();
-      syncWater();
     }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
   }
 
@@ -483,7 +426,6 @@ const YuzuGameSFX = (() => {
   frame?.addEventListener('load', () => {
     bindGardenTree();
     bindDevilShop();
-    syncWater();
     const from = previousRoute, to = frameRoute();
     previousRoute = to;
     if (!dialog?.open || !from || !to ||

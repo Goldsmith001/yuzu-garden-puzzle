@@ -1554,6 +1554,11 @@ $('bgmToggle').addEventListener('click', () => {
   return;
 }
 
+  if (gardenOverlay.open) {
+    updateShrineBgm();
+    return;
+  }
+
   if (bgmEnabled) {
     $('bgm').play().catch(() => {});
     $('bgmToggle').textContent = '♫';
@@ -1627,6 +1632,7 @@ const musicPages = {
   'dungeon5.html': 'dungeon.html',
   'rotten-one-victory.html': 'dungeon.html',
   'fish-king.html': 'forest.html',
+  'pond.html': 'forest.html',
   'last-will.html': 'dungeon.html',
   'wolf-den.html': 'dungeon.html',
   'battle2.html': 'battle.html',
@@ -1659,12 +1665,14 @@ const currentPage =
     }
   }
 
-  // The Fish King has his own theme; restore the original forest track on return.
+  // The Fish King and Restored Pond have their own themes; restore forest music on return.
   if (currentPage === 'forest.html' && tracks[currentPage]) {
     const forestMusic = tracks[currentPage];
     const expectedSrc = pageName === 'fish-king.html'
       ? './sounds/Altar.mp3'
-      : defaultForestBgmSrc;
+      : pageName === 'pond.html'
+        ? './sounds/wave.mp3'
+        : defaultForestBgmSrc;
     if (forestMusic.getAttribute('src') !== expectedSrc) {
       forestMusic.pause();
       forestMusic.setAttribute('src', expectedSrc);

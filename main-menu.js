@@ -133,7 +133,8 @@ const YuzuMainMenu = (() => {
                 <a href="https://pixabay.com/pl/users/darren_hirst-47836735/" target="_blank" rel="noopener">Darren_Hirst</a><br>
                 <a href="https://pixabay.com/pl/users/desifreemusic-28163210/" target="_blank" rel="noopener">DesiFreeMusic</a><br>
                 <a href="https://pixabay.com/zh/users/yegorr-51791800/" target="_blank" rel="noopener">Yegorr</a><br>
-                <a href="https://pixabay.com/pl/users/lofi_nemuko-42265913/" target="_blank" rel="noopener">lofi_nemuko</a>
+                <a href="https://pixabay.com/pl/users/lofi_nemuko-42265913/" target="_blank" rel="noopener">lofi_nemuko</a><br>
+                <a href="https://pixabay.com/pl/users/nest-beatzofficial-47608692/" target="_blank" rel="noopener">NEST-BEATZ</a>
               </p>
             </div>
           </details>
