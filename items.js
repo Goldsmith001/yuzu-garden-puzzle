@@ -898,7 +898,6 @@ if (typeof YuzuCombatStrip === 'undefined') globalThis.YuzuCombatStrip = (() => 
   return {rows,standard,mount,order};
 })();
 
-   One registry for hand-painted item icons; future artwork can extend it. */
 if (typeof YuzuItemArt === 'undefined') globalThis.YuzuItemArt = (() => {
   'use strict';
   const swords = Object.freeze({
