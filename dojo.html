@@ -16,11 +16,20 @@
       <button id="dojoTarget" type="button" aria-label="Strike the training dummy" title="Strike the training dummy"></button>
     </section>
       </div>
-      <div class="dojo-hud">
+      <div class="dojo-heading">
         <h1 id="dojoStageTitle">Sacred Training Hall</h1>
-<p id="dojoStageSubtitle">Wooden Training Dummy</p>
-        
+        <p id="dojoStageSubtitle">Wooden Training Dummy</p>
+      </div>
+      <div class="dojo-hud" aria-label="Combat status">
+        <small class="dojo-hp-label">Target HP</small>
         <div class="dojo-health"><div id="dojoHealthFill"></div><strong id="dojoHealthText">100 / 100 HP</strong></div>
+        <div id="guardianPlayerStatus" hidden>
+          <small class="dojo-hp-label">Player HP</small>
+          <div class="guardian-player-health">
+            <div id="guardianPlayerFill"></div>
+            <span id="guardianPlayerText">100 / 100 HP</span>
+          </div>
+        </div>
       </div>
     </div>
     <section class="dojo-controls">
@@ -39,10 +48,6 @@
       </div>
       <section id="guardianCombatPanel" class="guardian-panel" hidden>
   <h2 id="guardianCombatName">Sacred Guardian Trial</h2>
-  <div class="guardian-player-health">
-    <div id="guardianPlayerFill"></div>
-    <span id="guardianPlayerText">100 / 100 HP</span>
-  </div>
   <p id="guardianTurn"></p>
   <p id="guardianWarning" hidden></p>
   <p id="guardianBattleEffect" hidden></p>

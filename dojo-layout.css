@@ -2,7 +2,46 @@
    Its HUD is a sibling, so on phones it can occupy its own space. */
 .dojo-visual { position: relative; min-width: 0; min-height: 0; }
 .dojo-art-slot { min-width: 0; min-height: 0; }
-.dojo-visual .dojo-hud { z-index: 1; }
+.dojo-heading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 10px 12px 12px;
+  background: linear-gradient(#211707db, transparent);
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+  z-index: 1;
+}
+.dojo-heading h1 { margin: 0 0 3px; font-size: clamp(18px, 3vw, 36px); }
+.dojo-heading p { margin: 0; font-size: clamp(12px, 1.7vw, 18px); }
+.dojo-visual .dojo-hud {
+  z-index: 1;
+  top: auto;
+  right: auto;
+  bottom: 12px;
+  left: 12px;
+  width: min(320px, 35%, calc(100% - 24px));
+  padding: 7px;
+  background: #211b24ed;
+  border: 1px solid #b69a62;
+  border-radius: 8px;
+  text-align: left;
+}
+.dojo-hud .dojo-health { width: 100%; }
+.dojo-hp-label { display: block; color: #e6c590; font-size: 12px; margin: 0 0 3px; }
+#guardianPlayerStatus { margin-top: 6px; }
+#guardianPlayerStatus .guardian-player-health { height: 20px; font-size: 13px; }
+/* On portrait screens, preserve the full target underneath the title. */
+@media (orientation: portrait), (max-width: 480px) {
+  .dojo-visual .dojo-hud {
+    position: relative;
+    inset: auto;
+    margin: 5px 8px 8px;
+    width: min(320px, calc(100% - 16px));
+  }
+}
 /* The HUD does not intercept strikes on the dummy, but its log must be clickable. */
 .dojo-hud #yuzuCombatLogButton { pointer-events: auto; }
 
@@ -23,14 +62,22 @@
   }
   .dojo-visual {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 4px;
     align-items: stretch;
     overflow: hidden;
   }
-  .dojo-visual .dojo-hud {
+  .dojo-heading {
     position: static;
     grid-row: 1;
+    padding: 2px 6px;
+  }
+  .dojo-visual .dojo-hud {
+    position: static;
+    grid-row: 3;
+    justify-self: start;
+    width: min(290px, 100%);
+    margin: 0;
     min-width: 0;
     padding: 4px 6px;
     background: #211b24;
@@ -38,9 +85,11 @@
     border-radius: 7px;
     pointer-events: auto;
   }
-  .dojo-hud h1 { font-size: 15px; line-height: 1.15; margin: 0 0 2px; }
-  .dojo-hud p { font-size: 11px; line-height: 1.15; margin: 0 0 4px; }
-  .dojo-hud .dojo-health { width: min(94%, 540px); height: 16px; }
+  .dojo-heading h1 { font-size: 15px; line-height: 1.15; margin: 0 0 2px; }
+  .dojo-heading p { font-size: 11px; line-height: 1.15; margin: 0; }
+  .dojo-hud .dojo-health { width: 100%; height: 16px; }
+  .dojo-hp-label { font-size: 11px; margin-bottom: 2px; }
+  #guardianPlayerStatus .guardian-player-health { height: 16px; font-size: 11px; }
   #dojoHealthText { font-size: 11px; }
   .dojo-art-slot {
     grid-row: 2;
@@ -95,7 +144,7 @@
    than clipping the stamina/log or eliminating the illustration. */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 320px) {
   .dojo { padding-top: 48px; }
-  .dojo-visual { grid-template-rows: minmax(0, 58%) minmax(0, 1fr); }
+  .dojo-visual { grid-template-rows: auto minmax(0, 1fr) minmax(0, 55%); }
   .dojo-visual .dojo-hud { overflow-y: auto; overscroll-behavior: contain; }
 }
 

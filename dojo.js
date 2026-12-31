@@ -43,6 +43,7 @@
     stage.setAttribute('aria-label','Sacred Training Hall');
   }
   $('guardianCombatPanel').hidden = !s.active;
+  $('guardianPlayerStatus').hidden = !s.active;
   if (!s.active) return;
   
   $('guardianCombatName').textContent = s.guardianName;
