@@ -909,7 +909,9 @@ const sets = Object.freeze({
   mushrooms: ['Woodland Mushroom', 'Mosscap Mushroom', 'Moonveil Mushroom', 'Spiritcap Mushroom', 'Golden Yuzu Mushroom'],
   cooked: ['Cooked Woodland Mushroom', 'Cooked Mosscap Mushroom', 'Cooked Moonveil Mushroom', 'Cooked Spiritcap Mushroom', 'Cooked Golden Yuzu Mushroom'],
   supplies: ['Candle', 'Torch', 'Lantern', 'Carrot', 'Sacred Lantern'],
-  quest: ['Sacred Key', 'Sacred Crystal', 'Black Pearl', 'Fragment of the Sacred Mirror', 'Sacred Bubble']
+  quest: ['Sacred Key', 'Sacred Crystal', 'Black Pearl', 'Fragment of the Sacred Mirror', 'Sacred Bubble'],
+      seals1: ['Seal of Forgotten Faith', 'Seal of Sacred Waters', 'Seal of Eternal Flame', 'Seal of Decay', 'Seal of Divinity'],
+  seals2: ['Seal of Bones', 'Seal of Souls', 'Seal of Crimson', 'Seal of the Abyss'],
 });
   const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   function pathFor(name, onlySet = null) {
