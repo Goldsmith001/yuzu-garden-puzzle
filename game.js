@@ -1598,7 +1598,8 @@ const dungeonEntranceMusic = {
   'dungeon2.html': './sounds/II.mp3',
   'dungeon3.html': './sounds/III.mp3',
   'dungeon4.html': './sounds/IV.mp3',
-  'dungeon5.html': './sounds/V.mp3'
+  'dungeon5.html': './sounds/V.mp3',
+  'wolf-den.html': './sounds/wolf.mp3'
 };
 const defaultForestBgmSrc = $('forestBgm')?.getAttribute('src') || './sounds/forest.mp3';
 function updateShrineBgm() {
