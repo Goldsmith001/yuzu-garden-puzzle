@@ -1,0 +1,51 @@
+*{box-sizing:border-box}
+[hidden]{display:none}
+html,body{margin:0;min-height:100%;background:#100f18;color:#f6ead4;font-family:Georgia,'Times New Roman',serif}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center}
+.wolf-story{width:min(100%,1500px);height:100vh;height:100dvh;padding:clamp(8px,1.3vw,20px);display:flex;flex-direction:column;gap:8px;min-height:0}
+.wolf-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:64px;padding:8px 14px;border:1px solid #aa8b55;border-radius:10px;background:#23212a;color:#f3d9a3}
+.wolf-header small{color:#c5b697;text-transform:uppercase;letter-spacing:.08em}
+.wolf-header h1{font-size:clamp(20px,2.4vw,36px);margin:0}
+#wolfProgress{white-space:nowrap;color:#c5b697;font-size:clamp(12px,1.2vw,17px)}
+.wolf-layout{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+.wolf-art{min-height:0;display:grid;place-items:center;overflow:hidden;border:1px solid #64583f;border-radius:10px;background:#09080d}
+.wolf-art img{width:100%;height:100%;max-height:100%;min-height:0;object-fit:contain;display:block}
+.wolf-panel,.wolf-hub-panel{padding:clamp(12px,1.7vw,24px);background:#201e26;border:1px solid #b39a69;border-radius:10px;overflow:auto;max-height:48dvh}
+.wolf-panel h2{color:#c6a978;font-size:clamp(12px,1.2vw,16px);text-transform:uppercase;letter-spacing:.08em;margin:0 0 7px}
+#wolfSpeaker{color:#f3d6a0;font-size:clamp(17px,1.65vw,24px);display:block}
+#wolfText{font-size:clamp(15px,1.7vw,23px);line-height:1.45;white-space:pre-line;margin:8px 0 14px}
+.wolf-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wolf-controls button,.wolf-controls a,.wolf-unavailable a{border:1px solid #c0a472;padding:10px 24px;border-radius:7px;background:linear-gradient(#8b744e,#57432b);color:#fff3dc;font:600 clamp(13px,1.25vw,17px) Georgia,serif;cursor:pointer;text-decoration:none}
+.wolf-controls .wolf-secondary{background:#27242d;color:#d9cebb;border-color:#675d50}
+button:focus-visible,a:focus-visible{outline:2px solid #f4d49b;outline-offset:3px}
+#wolfError{color:#ffc4b2}
+.wolf-unavailable{max-width:90%;text-align:center;padding:24px;border:1px solid #b39a69;border-radius:12px;background:#201e26}
+.wolf-unavailable a{display:inline-block}
+.wolf-hub{min-height:100vh;min-height:100dvh;width:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(12px,3vw,40px);background:#100f18 url('assets/wolf-den/entrance.webp') center / cover no-repeat}
+.wolf-hub-header{color:#ffeac4;text-align:center;text-shadow:0 2px 6px #000;background:#141218c9;border:1px solid #aa8b55;border-radius:10px;padding:10px 28px}
+.wolf-hub-header h1,.wolf-hub-header p{margin:2px 0}
+.wolf-hub-panel{width:min(760px,100%);background:#201e26f0;max-height:none;text-align:center}
+.wolf-hub-panel h2{margin:0;color:#ffe0a2}
+.wolf-hub-panel p{line-height:1.4;margin:8px 0}
+.wolf-count{margin-top:12px;color:#ffdfa9;font-weight:bold}
+.wolf-hub-panel progress{width:100%;height:14px;accent-color:#caa268;margin:6px 0}
+.wolf-status{color:#d5c6ab;font-size:14px}
+@media (orientation:landscape) and (max-height:520px){
+ .wolf-story{padding:6px;gap:5px}
+ .wolf-header{padding:5px 10px}
+ .wolf-header h1{font-size:18px}
+ .wolf-header small{font-size:11px}
+ .wolf-layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px}
+ .wolf-panel{max-height:none;min-height:0;padding:10px;display:flex;flex-direction:column}
+ #wolfSpeaker{font-size:16px}
+ #wolfText{font-size:clamp(12px,3.8dvh,16px);line-height:1.4;flex:1;margin:7px 0}
+ .wolf-controls button,.wolf-controls a{font-size:12px;padding:8px 10px}
+ .wolf-hub{padding:6px;gap:6px}
+ .wolf-hub-header{padding:5px 12px}
+ .wolf-hub-header h1{font-size:20px}
+ .wolf-hub-panel{padding:8px;font-size:13px;overflow:visible}
+ .wolf-hub-panel h2{font-size:16px}
+}
+@media (orientation:portrait){.wolf-panel{max-height:65dvh}}
+/* Explicitly override the flex layouts when a story or hub is inactive. */
+main[hidden],#wolfError[hidden]{display:none}

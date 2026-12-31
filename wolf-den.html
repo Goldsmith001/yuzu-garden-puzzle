@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Wolf's Den — Sacred Yuzu Garden</title>
+  <link rel="stylesheet" href="wolf-den.css">
+</head>
+<body>
+  <main class="wolf-story" id="wolfStory" hidden>
+    <header class="wolf-header">
+      <div><small>Search for Granny</small><h1>The Wolf's Den</h1></div>
+      <span id="wolfProgress"></span>
+    </header>
+    <div class="wolf-layout">
+      <div class="wolf-art"><img id="wolfImage" alt=""></div>
+      <section class="wolf-panel" aria-live="polite">
+        <h2 id="wolfTitle"></h2>
+        <strong id="wolfSpeaker"></strong>
+        <p id="wolfText"></p>
+        <p id="wolfError" role="alert" hidden></p>
+        <nav class="wolf-controls" aria-label="Story controls">
+          <button type="button" class="wolf-secondary" id="wolfSkip">Skip Story</button>
+          <button type="button" id="wolfNext">Continue</button>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <main id="wolfDenHub" class="wolf-hub" hidden>
+    <header class="wolf-hub-header"><h1>The Wolf's Den</h1><p>Search for Granny</p></header>
+    <section class="wolf-hub-panel">
+      <h2>At the edge of the forest</h2>
+      <p>Koharu is waiting for your return. Robin Hood's invitation brought you here. Somewhere in these woods, the truth awaits.</p>
+      <div class="wolf-count">Encounters defeated — 0 / 101</div>
+      <progress value="0" max="101" aria-label="Wolf's Den encounters defeated"></progress>
+      <p class="wolf-status">The search begins in the next update.</p>
+      <nav class="wolf-controls">
+        <button type="button" id="wolfReplay" class="wolf-secondary">Replay Introduction</button>
+        <a href="garden.html">Return to Garden</a>
+      </nav>
+    </section>
+  </main>
+
+  <main class="wolf-unavailable" id="wolfUnavailable">
+    <h1>The Wolf's Den</h1>
+    <p id="wolfStatus">Checking your journey…</p>
+    <a href="garden.html">Return to Garden</a>
+  </main>
+  <script src="wolf-den.js"></script>
+  <script src="wolf-den-intro.js"></script>
+</body>
+</html>

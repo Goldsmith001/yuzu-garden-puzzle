@@ -1626,6 +1626,7 @@ const musicPages = {
   'rotten-one-victory.html': 'dungeon.html',
   'fish-king.html': 'forest.html',
   'last-will.html': 'dungeon.html',
+  'wolf-den.html': 'dungeon.html',
   'battle2.html': 'battle.html',
   'battle3.html': 'battle.html',
   'battle4.html': 'battle.html',
@@ -1936,6 +1937,7 @@ dungeon8Exploration: YuzuExploration.normalize(saved.dungeon8Exploration, 8),
 dungeon9Exploration: YuzuExploration.normalize(saved.dungeon9Exploration, 9),
 dungeon6GateUnlocked: saved.dungeon6GateUnlocked === true,
 finaleBosses: YuzuFinale.normalize(saved.finaleBosses),
+  wolfDenIntroSeen: saved.wolfDenIntroSeen === true,
 
 evilYuzuyuTurns: Number.isSafeInteger(saved.evilYuzuyuTurns) && saved.evilYuzuyuTurns >= 0
   ? saved.evilYuzuyuTurns
