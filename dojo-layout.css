@@ -98,3 +98,37 @@
   .dojo-visual { grid-template-rows: minmax(0, 58%) minmax(0, 1fr); }
   .dojo-visual .dojo-hud { overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* Browse one Guardian Seal at a time instead of a nine-row list. */
+.guardian-seal-selector {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: #35303a;
+  border: 1px solid #65513e;
+  border-radius: 8px;
+}
+.guardian-seal-selection {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.guardian-seal-position { display: block; color: #d3b98d; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.guardian-seal-selector .guardian-seal-arrow {
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font: 30px/1 Georgia, serif;
+}
+.guardian-seal-selector .guardian-summon-button { justify-self: center; min-width: min(120px, 100%); }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .guardian-seal-selector { gap: 5px; padding: 6px; }
+  .guardian-seal-selector .guardian-seal-arrow { width: 32px; height: 36px; font-size: 24px; }
+  .guardian-seal-selection { gap: 5px; }
+}

@@ -111,37 +111,86 @@
   $('dojoTarget').disabled = true;
   $('dojoDailyStatus').textContent = 'Sacred Guardian Trial · Active';
 }
-  function renderGuardianPanels() {
-
-  const s = YuzuDojoTrials.getStatus();
-  const sealList = $('guardianSealList');
-  sealList.replaceChildren();
-  $('guardianSealPanel').hidden = !!s.active;
-  for (const [dungeon, seal] of Object.entries(YuzuGuardianSeals.seals)) {
-    const count = s.seals[dungeon] || 0;
+  // The selector is UI-only and never consumes a seal while browsing.
+  let selectedGuardian = null;
+  let sealSelector = null;
+  function renderGuardianSelector(s) {
+    const sealList = $('guardianSealList');
+    const entries = Object.entries(YuzuGuardianSeals.seals)
+      .filter(([id]) => YuzuDojoTrials.guardians[id]);
+    if (!entries.length) {
+      sealList.replaceChildren();
+      sealSelector = null;
+      selectedGuardian = null;
+      return;
+    }
+    let index = entries.findIndex(([id]) => id === selectedGuardian);
+    if (index < 0) {
+      // Prefer an owned seal on first entry so a ready trial is easy to find.
+      index = entries.findIndex(([id]) => (s.seals[id] || 0) > 0);
+      if (index < 0) index = 0;
+      selectedGuardian = entries[index][0];
+    }
+    if (!sealSelector) {
+      const row = document.createElement('div');
+      row.className = 'guardian-seal-selector';
+      const prev = document.createElement('button');
+      const next = document.createElement('button');
+      for (const [button, label, icon, direction] of [
+        [prev, 'Previous guardian', '‹', -1],
+        [next, 'Next guardian', '›', 1]
+      ]) {
+        button.type = 'button';
+        button.className = 'dojo-button guardian-seal-arrow';
+        button.textContent = icon;
+        button.setAttribute('aria-label', label);
+        button.addEventListener('click', () => {
+          const available = Object.entries(YuzuGuardianSeals.seals)
+            .filter(([id]) => YuzuDojoTrials.guardians[id]);
+          if (available.length < 2) return;
+          const current = available.findIndex(([id]) => id === selectedGuardian);
+          selectedGuardian = available[(Math.max(0, current) + direction + available.length) % available.length][0];
+          renderGuardianSelector(YuzuDojoTrials.getStatus());
+        });
+      }
+      const card = document.createElement('div');
+      card.className = 'guardian-seal-selection';
+      const info = document.createElement('div');
+      info.className = 'guardian-seal-info';
+      info.setAttribute('aria-live', 'polite');
+      const position = document.createElement('small');
+      position.className = 'guardian-seal-position';
+      const name = document.createElement('div');
+      name.className = 'guardian-seal-name';
+      const details = document.createElement('div');
+      const owned = document.createElement('div');
+      owned.className = 'guardian-seal-count';
+      const summon = document.createElement('button');
+      summon.type = 'button';
+      summon.className = 'dojo-button guardian-summon-button';
+      summon.textContent = 'Summon';
+      info.append(position, name, details, owned);
+      card.append(info, summon);
+      row.append(prev, card, next);
+      sealList.replaceChildren(row);
+      sealSelector = {prev, next, position, name, details, owned, summon};
+    }
+    const [dungeon, seal] = entries[index];
     const guardian = YuzuDojoTrials.guardians[dungeon];
-    const row = document.createElement('div');
-    row.className = 'guardian-seal-row';
-    const info = document.createElement('div');
-    info.className = 'guardian-seal-info';
-    const name = document.createElement('div');
-    name.className = 'guardian-seal-name';
-    name.textContent = `📜 ${seal.name}`;
-    const details = document.createElement('div');
-    details.textContent = `${guardian.name} · ${guardian.hp} HP`;
-    const owned = document.createElement('div');
-    owned.className = 'guardian-seal-count';
-    owned.textContent = `Owned: ${count}`;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'dojo-button';
-      button.textContent = 'Summon';
-    button.disabled = count < 1 || !!s.active || s.playerHP < 1;
-    button.dataset.dungeon = dungeon;
-    info.append(name,details,owned);
-    row.append(info,button);
-    sealList.appendChild(row);
+    const count = s.seals[dungeon] || 0;
+    sealSelector.position.textContent = (index + 1) + ' / ' + entries.length;
+    sealSelector.name.textContent = seal.name;
+    sealSelector.details.textContent = guardian.name + ' · ' + guardian.hp + ' HP';
+    sealSelector.owned.textContent = 'Owned: ' + count;
+    sealSelector.summon.dataset.dungeon = dungeon;
+    sealSelector.summon.disabled = count < 1 || !!s.active || s.playerHP < 1;
+    sealSelector.prev.disabled = sealSelector.next.disabled = entries.length < 2 || !!s.active;
   }
+
+  function renderGuardianPanels() {
+  const s = YuzuDojoTrials.getStatus();
+  $('guardianSealPanel').hidden = !!s.active;
+  renderGuardianSelector(s);
   $('guardianChestPanel').hidden = !s.pendingCount || !!s.active;
   $('guardianChestCount').textContent = `${s.pendingCount} item(s) awaiting collection.`;
   $('guardianClaim').disabled = !s.pendingCount || !!s.active;
