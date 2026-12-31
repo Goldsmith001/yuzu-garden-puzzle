@@ -14,8 +14,11 @@ function execute(fn,kind='auto'){
  render(true);
 }
 function hub({s,b}){
- $('huntCount').textContent='Encounters defeated — '+s.defeated+' / 101';
+ $('huntCount').textContent='Wolves defeated — '+s.defeated+' / 100';
  $('huntProgress').value=s.defeated;
+ const receipt=$('huntReward');receipt.hidden=!s.lastReward;
+ if(s.lastReward){const r=s.lastReward;receipt.textContent='Victory reward · 💎 +'+r.crystals.toLocaleString('en-US')+' crystals'+(r.items.length?' · '+r.items.map(E.itemLabel).join(', '):'')+(r.skipped?' · '+r.skipped+' items could not fit.':'');}
+ else receipt.textContent='';
  $('huntStart').hidden=s.found||s.pending||!!s.nextAt||s.defeated>=E.LIMIT;
  $('huntEnter').hidden=!s.found;
  const box=$('huntCards');box.hidden=!s.pending;
@@ -34,7 +37,7 @@ function hub({s,b}){
 function battle({j,s,b},force){
  if(!s.found){mode='hub';$('huntBattle').hidden=true;$('wolfDenHub').hidden=false;hub({s,b});return;}
  $('huntBattle').style.backgroundImage='url("assets/wolf-den/wolves/'+b.image+'")';
- $('huntEnemyName').textContent=b.name+' — '+b.level+' / 101';
+ $('huntEnemyName').textContent=b.name+' — '+b.level+' / 100';
  $('huntEnemyHP').textContent=s.hp+' / '+s.maxHP+' HP';$('huntEnemyBar').max=s.maxHP;$('huntEnemyBar').value=s.hp;
  $('huntWarning').textContent=E.warning(s,b)||'Base counterattack: '+b.damage+' damage';
  $('huntPlayerHP').textContent=j.playerHP+' / 100 HP';$('huntPlayerBar').value=j.playerHP;

@@ -4029,6 +4029,7 @@ heading.textContent = page.chapter;
 // Refresh the journal
 function renderDungeonStats() {
   YuzuEndgameJournal.renderDungeonStats(journalData);
+  YuzuWolfCombat.renderStats(journalData);
 }
 function updateJournal() {
   renderDungeonStats();
@@ -4771,6 +4772,7 @@ function useCookedMushroom(grade) {
   YuzuStamina.mount('journalPlayerHealthFill');
   // Sacred Crystals and campaign progress
   YuzuEndgameJournal.render(journalData);
+  if (journalData.wolfDen?.lastReward && $('journalCrystalSection')) $('journalCrystalSection').hidden = false;
 
   container.replaceChildren();
   const foodContainer = $('journalFoods');

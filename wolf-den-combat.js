@@ -3,6 +3,69 @@ const YuzuWolfCombat=(()=>{
 const LIMIT=30,CHECK=300000,KEY='yuzuyuGardenJournal',cards=[3,6,9];
 const int=(v,a,b,d)=>Number.isSafeInteger(v)?Math.max(a,Math.min(b,v)):d;
 const fail=message=>({ok:false,message});
+const rewardTypes=['weapons','arrows','shurikens','fruits','honey','mushrooms'];
+const grades=['common','uncommon','rare','epic','legendary'];
+function normalizeReward(v,defeated){
+ if(!v||v.level!==defeated||defeated<1)return null;
+ return {level:defeated,crystals:int(v.crystals,0,100000,0),items:Array.isArray(v.items)?v.items.filter(r=>rewardTypes.includes(r?.type)&&grades.includes(r?.grade)).slice(0,10).map(r=>({type:r.type,grade:r.grade})):[],skipped:int(v.skipped,0,10,0)};
+}
+function rewardPlan(level){
+ const tier=Math.floor(level/10),mult=level%10===0?2:1;
+ return {crystals:50*(tier+1)*mult,count:Math.min(5,1+Math.floor(tier/2))*mult,
+ weights:tier===0?[70,20,7,2,1]:tier===1?[45,30,18,5,2]:tier<=3?[25,30,25,15,5]:[10,20,30,28,12]};
+}
+function hasSpace(j,type,grade){
+ if(type==='weapons')return (Array.isArray(j.weapons)?j.weapons.length:0)<YuzuItems.inventoryCaps.weapons;
+ if(type==='arrows'||type==='shurikens')return YuzuRanged.normalize(j.ranged)[type][grade]<YuzuRanged.cap;
+ const cap=type==='mushrooms'?99:YuzuItems.inventoryCaps[type];
+ const count=j[type]?.[grade]??0;
+ return Number.isSafeInteger(count)&&count>=0&&count<cap;
+}
+function itemLabel(item){
+ const {type,grade}=item,g=YuzuItems.grades[grade];
+ if(type==='weapons')return g.weapon;
+ if(type==='fruits')return g.fruit;
+ if(type==='arrows'||type==='shurikens')return YuzuRanged.ammo(type,grade).name;
+ return YuzuItems[type][grade].name;
+}
+function award(j,level,random=Math.random){
+ const plan=rewardPlan(level),weights=plan.weights.slice(),items=[];
+ // Fortune moves one percentage point between common and rare, keeping the total 100%.
+ const delta=typeof YuzuFortune!=='undefined'?Math.round(100*YuzuFortune.getStatus(j.fortune).modifier):0;
+ weights[0]-=delta;weights[2]+=delta;
+ for(let i=0;i<plan.count;i++){
+  const available=grades.map((grade,k)=>({grade,weight:weights[k],types:rewardTypes.filter(t=>hasSpace(j,t,grade))})).filter(x=>x.types.length&&x.weight>0);
+  if(!available.length)break;
+  let roll=random()*available.reduce((n,x)=>n+x.weight,0),chosen=available[available.length-1];
+  for(const entry of available){roll-=entry.weight;if(roll<0){chosen=entry;break;}}
+  const grade=chosen.grade,type=chosen.types[Math.min(chosen.types.length-1,Math.floor(random()*chosen.types.length))];
+  if(type==='arrows'||type==='shurikens'){if(!YuzuRanged.addAmmo(j,type,grade,1))continue;}
+  else if(type==='weapons'){if(!Array.isArray(j.weapons))j.weapons=[];j.weapons.push({grade,uses:YuzuItems.grades[grade].uses});}
+  else {j[type]={...j[type],[grade]:(j[type]?.[grade]||0)+1};}
+  items.push({type,grade});
+ }
+ const before=int(j.sacredCrystals,0,Number.MAX_SAFE_INTEGER,0);
+ j.sacredCrystals=Math.min(Number.MAX_SAFE_INTEGER,before+plan.crystals);
+ return {level,crystals:j.sacredCrystals-before,items,skipped:plan.count-items.length};
+}
+function renderStats(j){
+ const page=document.getElementById('journal-statistics');if(!page)return;
+ let section=document.getElementById('journalWolfDenSection');
+ if(!section){
+  section=document.createElement('section');section.id='journalWolfDenSection';section.style.cssText='margin:16px 0 20px;text-align:center;';
+  const label=document.createElement('div');label.id='journalWolfDenText';label.style.cssText='font-weight:bold;font-size:1.05rem;color:#48622c;margin-bottom:6px;line-height:1.3;';
+  const track=document.createElement('div');track.id='journalWolfDenTrack';track.style.cssText='height:18px;border:1px solid #b8bd78;border-radius:999px;background:#dcd4b9;overflow:hidden;width:100%;box-sizing:border-box;';
+  track.setAttribute('role','progressbar');track.setAttribute('aria-label','Wolf’s Den progress');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
+  const fill=document.createElement('div');fill.id='journalWolfDenFill';fill.style.cssText='height:100%;width:0%;border-radius:999px;background:linear-gradient(#a6ca70,#638e43);';
+  track.append(fill);section.append(label,track);
+  const campaign=document.getElementById('journalCampaignSection'),list=document.getElementById('journalDungeonStats');
+  if(campaign?.parentNode)campaign.insertAdjacentElement('afterend',section);else if(list?.parentNode)list.parentNode.insertBefore(section,list);else page.append(section);
+ }
+ const count=int(j.wolfDen?.defeated,0,100,0);
+ document.getElementById('journalWolfDenText').textContent='🐺 Wolf’s Den — '+count+' / 100 wolves defeated';
+ document.getElementById('journalWolfDenFill').style.width=count+'%';
+ document.getElementById('journalWolfDenTrack').setAttribute('aria-valuenow',String(count));
+}
 function normalize(v={},now=Date.now()){
  const defeated=int(v?.defeated,0,LIMIT,0),pending=defeated>0&&defeated<LIMIT&&v?.pending===true;
  const upgrades=Math.max(0,defeated-(pending?1:0)-(defeated===LIMIT?1:0));
@@ -11,6 +74,7 @@ function normalize(v={},now=Date.now()){
  const order=Array.isArray(v?.cards)&&v.cards.length===3&&cards.every(x=>v.cards.includes(x))?v.cards.slice():cards.slice();
  return {defeated,maxHP,hp:found?int(v?.hp,1,maxHP,maxHP):maxHP,found,pending,cards:pending?order:null,
  nextAt:!found&&!pending&&defeated<LIMIT&&Number.isSafeInteger(v?.nextAt)&&v.nextAt>0?Math.min(v.nextAt,now+CHECK):0,
+ lastReward:normalizeReward(v?.lastReward,defeated),
  turns:found?int(v?.turns,0,Number.MAX_SAFE_INTEGER-1,0):0,
  coating:found?YuzuEnchantments.normalizeActive(v?.coating):null,honey:found?YuzuItems.normalizeHoneyEffect(v?.honey):null};
 }
@@ -72,7 +136,7 @@ function attack(token){
  if(info.type==='oil'){let h=Math.min(100-j.playerHP,info.amount);j.playerHP+=h;messages.push(info.icon+' Restored '+h+' HP.');}
  else{let bonus=Math.min(s.hp,info.amount);s.hp-=bonus;if(bonus)messages.push(info.icon+' '+info.name+': +'+bonus+' damage.');}
  if(--s.coating.remaining===0)s.coating=null;}
- let enemy='No counterattack.';if(s.hp===0){victory(s);messages.push('Wolf defeated!');}else if(!ranged)enemy=retaliate(j,s,b);
+ let enemy='No counterattack.';if(s.hp===0){victory(s);s.lastReward=award(j,b.level);messages.push('Wolf defeated!');}else if(!ranged)enemy=retaliate(j,s,b);
  save(j,s);return {ok:true,attack:true,message:messages.join(' '),enemy};
 }
 function waitTurn(){
@@ -88,5 +152,5 @@ function honey(grade){
  if(!Object.hasOwn(YuzuItems.honey,grade)||!(j.honey?.[grade]>0))return fail('No honey of this type.');
  const item=YuzuItems.honey[grade];j.honey[grade]--;s.honey={grade,remaining:item.turns};save(j,s);return {ok:true,message:item.name+' activated.',enemy:'No counterattack.'};
 }
-return {LIMIT,CHECK,normalize,status,start,choose,warning,blocked,attack,waitTurn,heal,honey};
+return {LIMIT,CHECK,normalize,status,start,choose,warning,blocked,attack,waitTurn,heal,honey,renderStats,rewardPlan,itemLabel};
 })();
