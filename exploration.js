@@ -824,3 +824,73 @@ return {
   openLastWill
 };
 })();
+(() => {
+  'use strict';
+  if (typeof YuzuExploration === 'undefined' || YuzuExploration.searchBarInstalled) return;
+  YuzuExploration.searchBarInstalled = true;
+  const original = YuzuExploration.getStatus;
+  let previous = null;
+  function restore() {
+    if (!previous) return;
+    const {track, fill, panel, label, old} = previous;
+    if (old.wrapper) old.wrapper.hidden = old.wrapperHidden;
+    label.remove();
+    track.style.position = old.position;
+    track.style.height = old.height;
+    fill.style.background = old.background;
+    fill.style.transition = old.transition;
+    panel.style.display = old.display;
+    if (old.aria === null) track.removeAttribute('aria-label');
+    else track.setAttribute('aria-label', old.aria);
+    track.removeAttribute('aria-valuetext');
+    previous = null;
+  }
+  function render(s) {
+    const fill = document.getElementById('explorationFill');
+    const panel = document.querySelector('#dungeonSearchPanel, #dungeon4SearchPanel, .endgame-search-panel');
+    if (!fill || !panel) return;
+    const track = fill.parentElement;
+    if (!s.searchActive) {
+      if (previous) {
+        restore();
+        fill.style.width = `${s.percentage}%`;
+        track.setAttribute('aria-valuenow', String(Math.floor(s.percentage)));
+      }
+      return;
+    }
+    const duration = Number(YuzuItems.lightSources[s.searchLight]?.minutes) * 60000;
+    if (!(duration > 0)) return;
+    const percent = Math.max(0, Math.min(100, 100 * (1 - s.searchRemainingMs / duration)));
+    const seconds = Math.ceil(Math.max(0, s.searchRemainingMs) / 1000);
+    const time = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+    if (!previous || previous.track !== track) {
+      restore();
+      const label = document.createElement('span');
+      label.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:bold 13px/1 Arial,sans-serif;text-shadow:0 1px 3px #000,0 0 3px #000;pointer-events:none;z-index:1;';
+      label.setAttribute('aria-hidden', 'true');
+      previous = {track, fill, panel, label, old:{position:track.style.position,height:track.style.height,background:fill.style.background,transition:fill.style.transition,display:panel.style.display,aria:track.getAttribute('aria-label')}};
+      track.appendChild(label);
+      previous.old.wrapper = document.getElementById("finaleExplorationTrack");
+      previous.old.wrapperHidden = previous.old.wrapper?.hidden;
+    }
+    if (previous.old.wrapper) previous.old.wrapper.hidden = false;
+    track.hidden = false;
+    track.style.position = 'relative';
+    track.style.height = '24px';
+    fill.style.background = 'linear-gradient(#8bce63,#347b32)';
+    // Existing renderer sets the gold exploration width on every tick; avoid animating from that intermediate value.
+    fill.style.transition = 'none';
+    fill.style.width = percent + '%';
+    previous.label.textContent = time;
+    track.setAttribute('aria-label', 'Dungeon search');
+    track.setAttribute('aria-valuenow', String(Math.floor(percent)));
+    track.setAttribute('aria-valuetext', time + ' remaining');
+    panel.style.display = 'none';
+  }
+  YuzuExploration.getStatus = function (...args) {
+    const status = original.apply(this, args);
+    // Run after the existing synchronous dungeon UI has rendered.
+    queueMicrotask(() => render(status));
+    return status;
+  };
+})();
