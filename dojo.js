@@ -134,6 +134,11 @@
     const count = s.seals[dungeon] || 0;
     sealSelector.position.textContent = (index + 1) + ' / ' + entries.length;
     sealSelector.name.textContent = seal.name;
+          if (typeof YuzuItemArt !== 'undefined') {
+         const sealIcon = document.createElement('span');
+         sealIcon.style.cssText = 'display:block;margin:0 auto 4px;';
+         if (YuzuItemArt.paint(sealIcon, seal.name, 38)) sealSelector.name.prepend(sealIcon);
+       }
     sealSelector.details.textContent = guardian.name + ' · ' + guardian.hp + ' HP';
     sealSelector.owned.textContent = 'Owned: ' + count;
     sealSelector.summon.dataset.dungeon = dungeon;
