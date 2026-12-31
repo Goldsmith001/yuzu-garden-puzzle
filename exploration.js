@@ -894,3 +894,125 @@ return {
     return status;
   };
 })();
+// Append after the existing green search bar patch in exploration.js.
+(() => {
+  'use strict';
+  const scene = document.getElementById('dungeonScene');
+  const layout = scene?.querySelector('.dungeon-dialogue');
+  if (!layout || layout.classList.contains('yg-clean-entrance') ||
+      typeof YuzuExploration === 'undefined') return;
+
+  // Keep the speaker and dialogue together; do not move or replace any buttons.
+  const text = layout.querySelector('#dungeonDialogue');
+  const speaker = Array.from(layout.children).find(el => el.tagName === 'H3');
+  if (!text || !speaker) return;
+  const box = document.createElement('div');
+  box.className = 'yg-dialogue-box';
+  speaker.before(box);
+  box.append(speaker, text);
+  layout.classList.add('yg-clean-entrance');
+
+  const style = document.createElement('style');
+  style.textContent = `
+#dungeonScene .yg-clean-entrance {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:clamp(5px, 0.7vw, 11px); left:5%; width:90%; bottom:3%;
+  padding:0; border:0; border-radius:0; box-shadow:none; background:none;
+  max-height:72%; overflow-y:auto; text-align:center;
+}
+#dungeonScene .yg-dialogue-box {
+  flex:0 0 100%; padding:clamp(8px,1.2vw,18px) clamp(12px,1.5vw,24px);
+  text-align:left; background:rgba(25,20,17,.88);
+  border:1px solid #80634d; border-radius:10px; color:#fff6df;
+}
+#dungeonScene .yg-dialogue-box #dungeonDialogue { margin:0; }
+#dungeonScene .yg-dialogue-box h3 { margin:0 0 5px; }
+#dungeonScene .yg-clean-entrance #explorationPanel:not([hidden]),
+#dungeonScene .yg-clean-entrance #dungeonSearchPanel:not([hidden]),
+#dungeonScene .yg-clean-entrance #dungeon4SearchPanel:not([hidden]),
+#dungeonScene .yg-clean-entrance .endgame-search-panel:not([hidden]),
+#dungeonScene .yg-clean-entrance .dungeon-controls {
+  display:contents; padding:0; margin:0; background:none; border:0; box-shadow:none;
+}
+#dungeonScene .yg-clean-entrance [hidden],
+#dungeonScene .yg-clean-entrance [data-yg-quiet] { display:none !important; }
+#dungeonScene .yg-clean-entrance #explorationPanel > h3 { display:none; }
+#dungeonScene .yg-clean-entrance.yg-exploration-complete:not(.yg-search-active) .exploration-track { display:none; }
+#dungeonScene .yg-clean-entrance .exploration-track {
+  flex:0 0 min(100%, 620px); margin:0 max(0px,calc((100% - 620px)/2)); height:22px; order:1;
+}
+#dungeonScene .yg-clean-entrance :is(#explorationRemaining,#lightRemaining,#dungeonSearchText,#dungeon4SearchText,.endgame-search-panel > p) {
+  flex:0 0 100%; order:2; margin:0; color:#fff6df;
+  font-size:clamp(12px,1.1vw,17px); text-shadow:0 1px 3px #000,0 1px 6px #000;
+}
+#dungeonScene .yg-clean-entrance :is(#explorationLights,.endgame-search-lights) {
+  flex:0 0 min(100%, 720px); margin-inline:max(0px,calc((100% - 720px)/2)); order:3; gap:5px; justify-content:center;
+}
+#dungeonScene .yg-clean-entrance :is(#returnToGarden,#unlockGate,#enterBattle,#openDungeonSearch,#dungeon4SearchButton,.endgame-search-panel > button,#meetRabbit,#dungeon4Replay,#dungeon5Replay,#finaleReplay,#finaleVictoryReplay) {
+  order:4; margin:0; min-height:40px; padding:9px 18px; border:1px solid #e8c78c;
+  border-radius:8px; background:linear-gradient(#80634d,#4e3728); color:#fff6df;
+  font:bold clamp(12px,1.05vw,16px)/1.2 Georgia,serif; cursor:pointer;
+  box-shadow:0 2px 6px #0008;
+}
+#dungeonScene .yg-clean-entrance :is(#enterBattle,#openDungeonSearch,#dungeon4SearchButton,.endgame-search-panel > button,#unlockGate) {
+  order:5; background:linear-gradient(#ffe8af,#d9a25e); color:#382718;
+}
+#dungeonScene .yg-clean-entrance :is(#dungeon4Replay,#dungeon5Replay,#finaleReplay,#finaleVictoryReplay) {
+  order:6; font-size:clamp(11px,0.9vw,14px);
+  background:none; border-color:transparent; box-shadow:none; text-decoration:underline; text-shadow:0 1px 5px #000;
+}
+#dungeonScene .yg-clean-entrance button:disabled { opacity:.55; cursor:default; }
+#dungeonScene .yg-clean-entrance button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+@media (max-height:500px),(max-width:600px) {
+  #dungeonScene .yg-clean-entrance { gap:5px; max-height:76%; }
+  #dungeonScene .yg-dialogue-box { padding:7px 10px; }
+  #dungeonScene .yg-clean-entrance :is(#returnToGarden,#unlockGate,#enterBattle,#openDungeonSearch,#dungeon4SearchButton,.endgame-search-panel > button,#meetRabbit,#dungeon4Replay,#dungeon5Replay,#finaleReplay,#finaleVictoryReplay) {
+    min-height:34px; padding:6px 11px; font-size:12px;
+  }
+}
+`;
+  document.head.append(style);
+
+  function quiet(el, value) {
+    if (el) el.toggleAttribute('data-yg-quiet', Boolean(value));
+  }
+
+  function tidy() {
+    const unlock = document.getElementById('unlockGate');
+    quiet(unlock, unlock?.disabled && /^Gate Unlocked$/i.test(unlock.textContent.trim()));
+    const enter = document.getElementById('enterBattle');
+    // Keep the real Return to Garden button, not its duplicate on finale IX.
+    quiet(enter, /^Return to Garden$/i.test(enter?.textContent.trim() || ''));
+
+    const remaining = document.getElementById('explorationRemaining');
+    quiet(remaining, !remaining?.textContent.trim() || /^Exploration Complete!?$/i.test(remaining?.textContent.trim() || ''));
+    const light = document.getElementById('lightRemaining');
+    quiet(light, !light?.textContent.trim() || /^(The final (chamber|sanctuary) has been discovered\.|The Rotten One has been defeated\.|Sacred Bubble obtained — the final chamber is accessible\.|Divinity restored — The next dungeon awaits\.|The Fallen Divinity awaits\.|Main story complete\.|Next dungeon available\.|Ready for battle\.|Encounter discovered\.)$/i.test(light?.textContent.trim() || ''));
+
+    for (const msg of layout.querySelectorAll('#dungeonSearchText,#dungeon4SearchText,.endgame-search-panel > p')) {
+      const t = msg.textContent.trim();
+      quiet(msg, !t || /^(There may still be forgotten treasures hidden within these ruins\.|Search for (mushrooms and forgotten treasures\.|[\d,]+ Sacred Crystals and .+ per checkpoint\.)|Searching the ruins: .+)$/i.test(t)
+        && (!t.startsWith('Searching') || layout.classList.contains('yg-search-active') && YuzuExploration.searchBarInstalled));
+    }
+  }
+
+  // This wrapper runs after the earlier green-bar patch and the dungeon UI.
+  const original = YuzuExploration.getStatus;
+  YuzuExploration.getStatus = function (...args) {
+    const status = original.apply(this, args);
+    queueMicrotask(() => {
+      const current = Number(document.body.dataset.dungeon) ||
+        Number(new URLSearchParams(location.search).get('boss'));
+      if (current && status.dungeon && current !== status.dungeon) return;
+      layout.classList.toggle('yg-exploration-complete', Boolean(status.complete));
+      layout.classList.toggle('yg-search-active', Boolean(status.searchActive));
+      tidy();
+    });
+    return status;
+  };
+  // Entrances VII–IX may not call getStatus until after victory; still tidy their buttons.
+  const observer = new MutationObserver(tidy);
+  observer.observe(layout, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['disabled','hidden']});
+  tidy();
+})();
+
