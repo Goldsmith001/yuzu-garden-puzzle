@@ -499,6 +499,11 @@ const YuzuGameSFX = (() => {
       const fishCue = url.pathname === current.pathname
         ? fishingSound(url.pathname.split('/').pop(), before, after) : null;
       if (fishCue) play(fishCue);
+      else if (url.pathname.endsWith('/wolf-den.html') &&
+          before.wolfDen?.pending === true && after.wolfDen?.pending === false &&
+          before.wolfDen.defeated === after.wolfDen.defeated &&
+          after.wolfDen.cardedThrough === after.wolfDen.defeated &&
+          [3, 6, 9].includes(after.wolfDen.maxHP - before.wolfDen.maxHP)) play('card');
       else if (openedGate(url, before, after)) play('gate');
       // Combat UI now reports successful attacks directly (including ranged).
       else if (url.pathname.endsWith('/rabbit.html') &&

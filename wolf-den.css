@@ -106,3 +106,47 @@ main[hidden],#wolfError[hidden]{display:none}
  .hunt-footer button{font-size:12px;padding:5px 8px;min-height:28px}
  .hunt-cards button{min-height:48px}
 }
+
+/* Fortune-inspired face-down cards. Native HTML dialog, not browser chrome. */
+#huntCardDialog {
+ position:fixed;inset:0;margin:auto;width:min(480px,calc(100% - 24px));
+ max-width:calc(100% - 24px);max-height:calc(100dvh - 16px);
+ padding:clamp(12px,3vw,24px);border:3px solid #d6b879;border-radius:18px;
+ background:linear-gradient(145deg,#30223f,#493358);color:#fff6df;
+ text-align:center;box-shadow:0 12px 40px #0009;overflow:auto;
+ overscroll-behavior:contain;
+}
+#huntCardDialog::backdrop{background:rgba(25,18,35,.75);backdrop-filter:blur(3px)}
+#huntCardTitle{margin:0 0 10px;color:#f8e3a5;font-size:clamp(19px,4vw,25px)}
+#huntCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px auto;max-width:390px;perspective:700px}
+#huntCards .hunt-fate-card{
+ min-width:0;min-height:0;aspect-ratio:2/3;width:100%;padding:5px;border:3px solid #d6b879;
+ border-radius:12px;background:radial-gradient(ellipse,#80559e,#30223f);
+ color:#f8e3a5;font:bold clamp(22px,6vw,42px) Georgia,serif;
+ box-shadow:inset 0 0 0 5px #30223f,0 5px 12px #0006;cursor:pointer;
+ transition:transform 180ms ease,box-shadow 180ms ease;
+}
+@media (hover:hover){#huntCards .hunt-fate-card:hover:not(:disabled){transform:translateY(-5px);box-shadow:0 0 18px #f8e3a577}}
+#huntCards .hunt-fate-card:disabled{cursor:default}
+#huntCards .hunt-fate-card:disabled:not([data-result]){opacity:.52}
+#huntCards .hunt-fate-card[data-result]{font-size:clamp(16px,4vw,30px);animation:hunt-fate-reveal 360ms ease-out both}
+#huntCards .hunt-fate-card[data-result="3"]{background:linear-gradient(#64834b,#30452a)}
+#huntCards .hunt-fate-card[data-result="6"]{background:linear-gradient(#667a91,#303c50)}
+#huntCards .hunt-fate-card[data-result="9"]{background:linear-gradient(#793e50,#391e2c)}
+@keyframes hunt-fate-reveal{from{transform:rotateY(90deg) scale(.96)}to{transform:rotateY(0) scale(1)}}
+#huntCardResult{min-height:2.4em;font-size:16px;line-height:1.35;color:#fff0ca;margin:4px 0 12px}
+#huntCardClose{padding:9px 24px;min-height:44px;border:2px solid #d6b879;border-radius:20px;background:#65417e;color:#fff6df;font:bold 15px Georgia,serif;cursor:pointer}
+@media (orientation:landscape) and (max-height:520px){
+ #huntCardDialog{padding:10px}
+ #huntCardTitle{font-size:18px;margin:0 0 4px}
+ #huntCards{gap:9px;margin:8px auto;max-width:min(330px,55dvh)}
+ #huntCards .hunt-fate-card{border-width:2px;border-radius:9px;font-size:clamp(18px,7dvh,30px)}
+ #huntCards .hunt-fate-card[data-result]{font-size:clamp(13px,5dvh,23px)}
+ #huntCardResult{min-height:0;font-size:13px;margin:2px 0 7px}
+ #huntCardClose{min-height:36px;font-size:13px;padding:6px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+ #huntCards .hunt-fate-card{transition:none}
+ #huntCards .hunt-fate-card[data-result]{animation:none}
+ #huntCards .hunt-fate-card:hover:not(:disabled){transform:none}
+}

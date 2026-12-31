@@ -36,7 +36,7 @@
       <progress id="huntProgress" value="0" max="100" aria-label="Wolf's Den encounters defeated"></progress>
       <p class="wolf-status" id="huntStatus"></p>
       <div id="huntReward" class="wolf-status" aria-live="polite" hidden></div>
-      <div id="huntCards" class="hunt-cards" hidden></div>
+      <button id="huntPickCard" type="button" class="hunt-action" hidden>Choose a Card</button>
       <button id="huntStart" type="button" class="hunt-action" hidden>Search for Granny</button>
       <button id="huntEnter" type="button" class="hunt-action" hidden>Enter Battle</button>
       <nav class="wolf-controls">
@@ -73,6 +73,13 @@
       </nav>
     </section>
   </main>
+
+  <dialog id="huntCardDialog" aria-labelledby="huntCardTitle" aria-describedby="huntCardResult">
+    <h2 id="huntCardTitle">Fate of the Next Wolf</h2>
+    <div id="huntCards" class="hunt-cards"></div>
+    <p id="huntCardResult" role="status">Choose a card.</p>
+    <button id="huntCardClose" type="button">Maybe later</button>
+  </dialog>
 
   <main class="wolf-unavailable" id="wolfUnavailable">
     <h1>The Wolf's Den</h1>

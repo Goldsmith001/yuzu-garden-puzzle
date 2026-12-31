@@ -2,6 +2,52 @@
 'use strict';
 const $=id=>document.getElementById(id), E=YuzuWolfCombat;
 let mode='hub',message='',lastKey='',bribeConfirm=false;
+let cardEncounter=-1,cardReveal=false,cardBusy=false;
+const cardDialog=$('huntCardDialog'),cardBox=$('huntCards'),cardResult=$('huntCardResult'),cardClose=$('huntCardClose');
+function openCards(s){
+ if(!s.pending||!s.cards||cardDialog.open)return;
+ cardEncounter=s.defeated;cardReveal=false;
+ cardBox.replaceChildren();
+ cardResult.textContent='Choose a card. The next wolf gains +3, +6 or +9 HP.';
+ cardClose.textContent='Maybe later';
+ for(let i=0;i<3;i++){
+  const card=button(cardBox,'?',()=>pickCard(i));
+  card.className='hunt-fate-card';
+  card.setAttribute('aria-label','Choose card '+(i+1));
+ }
+ cardDialog.showModal();
+}
+function pickCard(i){
+ if(cardBusy||cardReveal||!cardDialog.open)return;
+ cardBusy=true;
+ try{
+  const {s}=E.status();
+  if(!s.pending||s.defeated!==cardEncounter||!s.cards){cardDialog.close();render(true);return;}
+  // The engine commits the selected bonus before it is revealed.
+  const result=E.choose(i);
+  if(!result.ok){cardResult.textContent=result.message;return;}
+  const extra=Number(/gains (\d+) HP/.exec(result.message)?.[1])||s.cards[i];
+  message=result.message;
+  cardReveal=true;
+  Array.from(cardBox.children).forEach((card,index)=>{
+   card.disabled=true;
+   if(index===i){
+    card.textContent='+'+extra+' HP';
+    card.dataset.result=String(extra);
+    card.setAttribute('aria-label','Next wolf gains '+extra+' HP');
+   }
+  });
+  cardResult.textContent=result.message;
+  cardClose.textContent='Continue';
+  cardClose.focus({preventScroll:true});
+  render(true);
+ }catch(e){console.error(e);cardResult.textContent='Could not save your card. Try again.';}
+ finally{cardBusy=false;}
+}
+$('huntPickCard').addEventListener('click',()=>{try{openCards(E.status().s);}catch(e){console.error(e);}});
+cardClose.addEventListener('click',()=>cardDialog.close());
+cardDialog.addEventListener('close',()=>{cardReveal=false;render(true);});
+
 function selectInventory(food){
  $('huntWeaponsTab').setAttribute('aria-pressed',String(!food));
  $('huntFoodsTab').setAttribute('aria-pressed',String(food));
@@ -36,12 +82,12 @@ function hub({s,b}){
  else receipt.textContent='';
  $('huntStart').hidden=s.found||s.pending||!!s.nextAt||s.defeated>=E.LIMIT;
  $('huntEnter').hidden=!s.found;
- const box=$('huntCards');box.hidden=!s.pending;
+ $('huntPickCard').hidden=!s.pending;
  if(s.pending){
  $('huntStatus').textContent='Choose a card for the next wolf’s HP. '+message;
- if(!box.children.length)s.cards.forEach((v,i)=>button(box,'🐾 Card '+(i+1),()=>execute(()=>E.choose(i))));
+ if(s.cards&&cardEncounter!==s.defeated)openCards(s);
  }else{
- box.replaceChildren();
+ if(cardDialog.open&&!cardReveal)cardDialog.close();
  if(s.defeated>=E.LIMIT)$('huntStatus').textContent='All 100 wolves cleared! Robin Hood awaits beyond the forest. The final confrontation comes in the next update.';
  else if(s.found)$('huntStatus').textContent=b.name+' — '+s.hp+' / '+s.maxHP+' HP. Ready to enter battle.';
  else if(s.nextAt){const sec=Math.max(0,Math.ceil((s.nextAt-Date.now())/1000));$('huntStatus').textContent='Next search check in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+Math.round(b.rate*100)+'% encounter chance';}
