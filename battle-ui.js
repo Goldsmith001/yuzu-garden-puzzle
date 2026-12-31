@@ -18,11 +18,10 @@ function renderCombatSummary(status, message = '') {
     panel.setAttribute('aria-live', 'polite');
 
     panel.innerHTML = `
-      <p id="combatPlayerAction">⚔️ Awaiting your move.</p>
-      <p id="combatBossAction">🐉 Awaiting enemy action.</p>
-      <p id="combatCurrentEffect">Choose a weapon.</p>
-    `;
-
+  <p id="combatPlayerAction"></p>
+  <p id="combatBossAction"></p>
+  <p id="combatCurrentEffect"></p>
+`;
     document.querySelector('.battle-scene')
       .appendChild(panel);
   }
