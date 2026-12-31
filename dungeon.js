@@ -788,7 +788,7 @@ if (searchPanel && searchText) {
   } else {
 
     searchText.textContent =
-      'There may still be forgotten treasures hidden within these ruins.';
+      '';
 
   }
 }
