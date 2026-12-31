@@ -459,159 +459,17 @@ function renderForestBattle(status, message = '') {
       ? effects.join(' · ')
       : 'Choose your next action.';
 
-  // Combat inventory
+  // Shared horizontal inventory, preserving original encounter actions.
+  const $=id=>document.getElementById(id);
+  const weapons=$('forestBattleWeapons');
+  const strip=YuzuCombatStrip.mount(weapons,[weapons,$('forestBattleHoney'),$('forestBattleFruits')]);
+  const act=(fn,kind='auto')=>handleForestBattleResult(YuzuCombatFeedback.perform(fn,kind));
+  strip.set(YuzuCombatStrip.rows(status,YuzuRanged.currentOptions(),{
+    attack:t=>act(()=>YuzuForest.attackEncounter(t),'attack'),
+    heal:g=>act(()=>YuzuForest.healEncounter(g)),
+    honey:g=>act(()=>YuzuForest.useEncounterHoney(g)),
+    blocked:kind=>status.playerHP<=0||(kind==='honey'&&!!enemy.honeyEffect)||
+      (kind==='fruit'&&status.playerHP>=100&&YuzuStamina.current().full)
+  }));
 
-  const weapons =
-    document.getElementById('forestBattleWeapons');
-
-  const honey =
-    document.getElementById('forestBattleHoney');
-
-  const fruits =
-    document.getElementById('forestBattleFruits');
-
-  weapons.replaceChildren();
-  honey.replaceChildren();
-  fruits.replaceChildren();
-
-  function addButton(
-    container, icon, name,
-    details, color, disabled, action
-  ) {
-
-    const button = document.createElement('button');
-
-    button.type = 'button';
-
-    button.style.borderColor = color;
-    button.style.color = color;
-
-    const symbol = document.createElement('span');
-    symbol.textContent = icon;
-
-    const title = document.createElement('strong');
-    title.textContent = name;
-
-    const info = document.createElement('small');
-    info.textContent = details;
-
-    button.append(symbol, title, info);
-
-    button.disabled = disabled;
-
-    button.addEventListener('click', () => {
-
-      handleForestBattleResult(YuzuCombatFeedback.perform(action,container===weapons?"attack":"auto"));
-
-    });
-
-    container.appendChild(button);
-    return button;
-  }
-
-  // Weapons
-
-  YuzuWeaponMerge.entries(status.weapons).forEach(({weapon,index,count}) => {
-
-    const grade = YuzuItems.grades[weapon.grade];
-
-    if (!grade) return;
-
-    const coating =
-      YuzuEnchantments.describe(
-        YuzuEnchantments.fromWeapon(weapon)
-      );
-
-    addButton(
-      weapons,
-      coating ? coating.icon : '🗡️',
-      grade.weapon + YuzuWeaponMerge.suffix(count),
-      `${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses}/${grade.uses} uses`,
-      grade.color,
-      status.playerHP <= 0,
-      () => YuzuForest.attackEncounter(index)
-    );
-
-  });
-
-  for(const shot of YuzuRanged.currentOptions()){
-    addButton(weapons,shot.icon,shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',shot.color,status.playerHP<=0,()=>YuzuForest.attackEncounter(shot.token)).dataset.combatCategory=shot.type==='arrows'?'1':'2';
-  }
-  // Honey
-
-  for (const [grade, item] of
-    Object.entries(YuzuItems.honey)) {
-
-    const count = status.honey[grade] || 0;
-
-    if (count < 1) continue;
-
-    addButton(
-      honey,
-      '🍯',
-      item.name,
-      `-${Math.round(item.reduction * 100)}% DMG · ×${count}`,
-      item.color,
-      status.playerHP <= 0 || Boolean(enemy.honeyEffect),
-      () => YuzuForest.useEncounterHoney(grade)
-    );
-  }
-
-  // Healing fruits
-
-  for (const [grade, item] of
-    Object.entries(YuzuItems.grades)) {
-
-    const count = status.fruits[grade] || 0;
-
-    if (count < 1) continue;
-
-    addButton(
-      fruits,
-      '🍋',
-      item.fruit,
-      `+${item.healing} HP · ${YuzuStamina.describeFruit(grade)} · ×${count}`,
-      item.color,
-      status.playerHP <= 0 || (status.playerHP >= 100 && YuzuStamina.current().full),
-      () => YuzuForest.healEncounter(grade)
-    );
-  }
-
-  if (!weapons.children.length) {
-    weapons.textContent = 'No weapons available.';
-  }
-
-  if (!honey.children.length) {
-    honey.textContent = 'No honey available.';
-  }
-
-  if (!fruits.children.length) {
-    fruits.textContent = 'No fruits available.';
-  }
 }
-
-;(()=>{
- const labels=['Swords','Arrows','Shurikens','Foods'];
- const $=id=>document.getElementById(id);
- const weapons=$('forestBattleWeapons'), foods=['forestBattleHoney', 'forestBattleFruits'].map($).filter(Boolean);
- if(!weapons||!foods.length)return;
- let selected=0;
- const tabs=document.createElement('div');tabs.className='yuzu-combat-tabs';tabs.setAttribute('aria-label','Combat inventory categories');
- const style=document.createElement('style');style.textContent=`.yuzu-combat-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0 8px;grid-column:1/-1}.yuzu-combat-tabs button{min-width:0;padding:6px 2px;font:inherit;font-size:clamp(10px,1.3vw,15px);color:#efd39f;background:#302832;border:1px solid #92764d;border-radius:6px;cursor:pointer}.yuzu-combat-tabs button[aria-pressed=true]{background:#735638;border-color:#efcf94}.yuzu-tab-hidden{display:none!important}.yuzu-tab-list{max-height:clamp(65px,24vh,240px);overflow-y:auto;min-height:0;overscroll-behavior:contain}.yuzu-tab-empty{font-size:.85em;color:#e3cda7;grid-column:1/-1}`;document.head.append(style);
- const first=[weapons,...foods].sort((a,b)=>a.compareDocumentPosition(b)&2?1:-1)[0];
- const heading=el=>el.previousElementSibling?.matches('h3,h4')?el.previousElementSibling:null;
- (heading(first)||first).before(tabs);
- const empty=document.createElement('div');empty.className='yuzu-tab-empty';empty.textContent='No usable items in this category.';weapons.after(empty);
- const hide=(el,v)=>{if(el)el.classList.toggle('yuzu-tab-hidden',v);};
- function update(){
-  tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
-  hide(weapons,selected===3);hide(heading(weapons),true);
-  let count=0;
-  for(const b of weapons.querySelectorAll('button')){const cat=Number(b.dataset.combatCategory || 0);hide(b,cat!==selected);if(cat===selected)count++;}
-  for(const el of foods){hide(el,selected!==3);hide(heading(el),selected!==3);}
-  hide(empty,selected===3||count>0||!weapons.querySelector('button'));
- }
- labels.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{selected=i;weapons.scrollTop=0;update();};tabs.append(b);});
- for(const el of [weapons,...foods])el.classList.add('yuzu-tab-list');
- const observer=new MutationObserver(update);for(const el of [weapons,...foods])observer.observe(el,{childList:true});update();
-})();

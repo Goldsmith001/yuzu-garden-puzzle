@@ -9,32 +9,6 @@
   let storyKind = "essence";
   const currentPages = () => storyKind === "knight" ? YuzuDojo.knightStoryPages() : YuzuDojo.storyPages();
 
-  function fillGuardianSelect(id, options, emptyText) {
-  const select = $(id);
-  const previous = select.value;
-  select.replaceChildren();
-  for (const item of options) {
-    const option = document.createElement('option');
-    option.value = item.value;
-    option.textContent = item.label;
-    option.style.color = item.color;
-    select.appendChild(option);
-  }
-  if (!options.length) {
-    const option = document.createElement('option');
-    option.value = '';
-    option.textContent = emptyText;
-    select.appendChild(option);
-  }
-  if (options.some(item => item.value === previous)) select.value = previous;
-  select.disabled = !options.length;
-}
-  let guardianCategory=0;
-  const guardianTabs=document.createElement('div');guardianTabs.className='guardian-combat-tabs';
-  guardianTabs.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0';
-  const guardianWeaponRow=$('guardianWeapon').parentElement;
-  guardianWeaponRow.before(guardianTabs);
-  ['Swords','Arrows','Shurikens','Foods'].forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.className='dojo-button';b.style.cssText='min-width:0;padding:5px 2px;font-size:clamp(10px,1.3vw,15px)';b.textContent=name;b.onclick=()=>{guardianCategory=i;renderGuardianCombat(YuzuDojoTrials.getStatus());};guardianTabs.append(b);});
   function renderGuardianCombat(s) {
   if (s.active && YuzuWeaponMerge.sync()) s = YuzuDojoTrials.getStatus();
   const stage = document.querySelector('.dojo-stage');
@@ -73,47 +47,15 @@
   $('guardianHoneyEffect').textContent = honey
     ? `🍯 ${honey.name} · ${Math.round(honey.reduction * 100)}% protection · ${s.honeyEffect.remaining} turn(s) remaining`
     : '';
-  const weapons = [];
-  YuzuWeaponMerge.entries(s.weapons).forEach(({weapon,index,count}) => {
-    const grade = YuzuItems.grades[weapon.grade];
-    if (!grade || weapon.uses < 1) return;
-    const coating = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(weapon));
-    weapons.push({
-      value:String(index),
-      label:`${grade.weapon}${YuzuWeaponMerge.suffix(count)} · ${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
-      color:grade.color
-    });
-  });
-  for(const shot of YuzuRanged.currentOptions()){
-    weapons.push({value:shot.token,label:YuzuRanged.label(shot),color:shot.color});
-  }
-  const fruits = [];
-  const honeys = [];
-  for (const [grade,item] of Object.entries(YuzuItems.grades)) {
-    const fruitCount = s.fruits[grade] || 0;
-    const honeyCount = s.honey[grade] || 0;
-    const protection = YuzuItems.honey[grade];
-    if (fruitCount > 0) fruits.push({
-      value:grade,
-      label:`${item.fruit} · +${item.healing} HP · ${YuzuStamina.describeFruit(grade)} · ×${fruitCount}`,
-      color:item.color
-    });
-    if (honeyCount > 0) honeys.push({
-      value:grade,
-      label:`${protection.name} · ${Math.round(protection.reduction * 100)}% · ${protection.turns} turns · ×${honeyCount}`,
-      color:protection.color
-    });
-  }
-  const visibleWeapons=weapons.filter(w=>guardianCategory===0?!/^(arrows|shurikens):/.test(w.value):guardianCategory===1?w.value.startsWith('arrows:'):guardianCategory===2?w.value.startsWith('shurikens:'):false);
-  guardianTabs.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===guardianCategory));b.style.background=i===guardianCategory?'#735638':'';});
-  guardianWeaponRow.style.display=guardianCategory===3?'none':'';
-  for(const id of ['guardianFruit','guardianHoney'])$(id).parentElement.style.display=guardianCategory===3?'':'none';
-  fillGuardianSelect('guardianWeapon',visibleWeapons,'No usable items');
-  fillGuardianSelect('guardianFruit',fruits,'No healing fruits');
-  fillGuardianSelect('guardianHoney',honeys,'No protective honey');
-  $('guardianAttack').disabled = !visibleWeapons.length || s.playerHP === 0;
-  $('guardianHeal').disabled = !fruits.length || s.playerHP === 0 || (s.playerHP >= s.playerMaxHP && YuzuStamina.current().full);
-  $('guardianProtect').disabled = !honeys.length || !!s.honeyEffect || s.playerHP === 0;
+  const weaponRow=$('guardianWeapon').parentElement;
+  const strip=YuzuCombatStrip.mount(weaponRow,[weaponRow,$('guardianFruit').parentElement,$('guardianHoney').parentElement],{hideHeadings:false});
+  strip.set(YuzuCombatStrip.rows(s,YuzuRanged.currentOptions(),{
+    attack:t=>guardianAction('attack',t),
+    heal:g=>guardianAction('heal',g),
+    honey:g=>guardianAction('honey',g),
+    blocked:kind=>s.playerHP===0||(kind==='honey'&&!!s.honeyEffect)||
+      (kind==='fruit'&&s.playerHP>=s.playerMaxHP&&YuzuStamina.current().full)
+  }));
   $('dojoAttackControls').hidden = true;
   $('dojoRewards').hidden = true;
   $('dojoPending').hidden = true;
@@ -303,6 +245,18 @@
     }
     if (![...weaponSelect.options].some(o => o.value === selectedWeapon)) selectedWeapon = '-1';
         weaponSelect.value = selectedWeapon;
+    const practiceRow = weaponSelect.parentElement;
+    const practiceLabel = practiceRow.previousElementSibling;
+    if (practiceLabel?.matches('label')) practiceLabel.style.display='none';
+    const practiceStrip=YuzuCombatStrip.mount(practiceRow,[practiceRow],{hideHeadings:false,categories:[0,1,2]});
+    const practiceAttack=t=>{selectedWeapon=String(t);strike();};
+    const practiceItems=YuzuCombatStrip.rows({weapons:s.weapons},YuzuRanged.currentOptions(),{
+      attack:practiceAttack,blocked:()=>defeated
+    });
+    for(const row of practiceItems)if(row.category===0)row.meta='No durability loss';
+    practiceItems.push({category:0,icon:'⚔️',name:'Practice Sword',detail:'5 base DMG',meta:'Free · no durability loss',
+      color:'#bfbfbf',score:5,tie:0,disabled:defeated,run:()=>practiceAttack(-1)});
+    practiceStrip.set(practiceItems);
     renderGuardianPanels();
     renderGuardianCombat(YuzuDojoTrials.getStatus());
   }
@@ -371,21 +325,21 @@
       summonPending = false;
     }
   }
-function guardianAction(action) {
+function guardianAction(action, token) {
   try {
     const s = YuzuDojoTrials.getStatus();
     if (!s.active) { render(); return; }
     let message;
     if (action === 'attack') {
-      const value = $('guardianWeapon').value;
+      const value = token ?? $('guardianWeapon').value;
       if (value === '') return;
       message = YuzuCombatFeedback.perform(()=>YuzuDojoTrials.attack(YuzuRanged.selection(value)), "attack");
     } else if (action === 'heal') {
-      const grade = $('guardianFruit').value;
+      const grade = token ?? $('guardianFruit').value;
       if (!grade) return;
       message = YuzuCombatFeedback.perform(()=>YuzuDojoTrials.heal(grade));
     } else if (action === 'honey') {
-      const grade = $('guardianHoney').value;
+      const grade = token ?? $('guardianHoney').value;
       if (!grade) return;
       message = YuzuCombatFeedback.perform(()=>YuzuDojoTrials.useHoney(grade));
     } else return;
