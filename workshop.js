@@ -619,7 +619,7 @@ if (visual.image) {
     info.textContent = isResult
       ? visual.info
       : `Owned: ${owned}`;
-
+   YuzuItemArt.paint(icon, name, 48);
     slot.append(icon, quantity, label, info);
 
     return slot;
