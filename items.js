@@ -908,7 +908,8 @@ const sets = Object.freeze({
   honey: ['Wild Honey', 'Blossom Honey', 'Golden Honey', 'Spirit Honey', 'Sacred Nectar'],
   mushrooms: ['Woodland Mushroom', 'Mosscap Mushroom', 'Moonveil Mushroom', 'Spiritcap Mushroom', 'Golden Yuzu Mushroom'],
   cooked: ['Cooked Woodland Mushroom', 'Cooked Mosscap Mushroom', 'Cooked Moonveil Mushroom', 'Cooked Spiritcap Mushroom', 'Cooked Golden Yuzu Mushroom'],
-  supplies: ['Candle', 'Torch', 'Lantern', 'Carrot', 'Sacred Lantern']
+  supplies: ['Candle', 'Torch', 'Lantern', 'Carrot', 'Sacred Lantern'],
+  quest: ['Sacred Key', 'Sacred Crystal', 'Black Pearl', 'Fragment of the Sacred Mirror', 'Sacred Bubble']
 });
   const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   function pathFor(name, onlySet = null) {
