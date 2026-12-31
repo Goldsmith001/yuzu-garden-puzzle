@@ -3,6 +3,46 @@ const YuzuWolfCombat=(()=>{
 const LIMIT=100,CHECK=300000,BRIBE=1000,KEY='yuzuyuGardenJournal',cards=[3,6,9];
 const int=(v,a,b,d)=>Number.isSafeInteger(v)?Math.max(a,Math.min(b,v)):d;
 const fail=message=>({ok:false,message});
+const FARMER_REWARD=250,FARMER_BONUS=1000;
+function normalizeFarmer(v,defeated){
+ const eligible=defeated>=7;
+ const accepted=eligible&&v?.accepted===true;
+ return {introduced:eligible&&(accepted||v?.introduced===true),accepted,
+  delivered:accepted?int(v?.delivered,0,Math.floor(defeated/10),0):0};
+}
+function farmerStatus(s){
+ const defeated=int(s?.defeated,0,LIMIT,0);
+ const f=normalizeFarmer(s?.farmer,defeated);
+ const earned=Math.floor(defeated/10);
+ return {...f,unlocked:defeated>=7,earned,meat:earned-f.delivered,complete:f.delivered===10};
+}
+function farmerAction(action){
+ const {j,s}=load(),f=farmerStatus(s);
+ if(!allowed(j)||!f.unlocked)return fail('The farmer is not available yet.');
+ if(action==='accept'){
+  if(f.accepted)return fail('The quest has already been accepted.');
+  s.farmer.introduced=true;s.farmer.accepted=true;save(j,s);
+  return {ok:true,message:'Bring me meat from the wolves. Every piece counts!'};
+ }
+ if(action!=='deliver'||!f.accepted||f.complete||f.meat<1)return fail('No Wolf Meat to deliver.');
+ const reward=FARMER_REWARD+(f.delivered===9?FARMER_BONUS:0);
+ const balance=int(j.sacredCrystals,0,Number.MAX_SAFE_INTEGER,0);
+ if(balance>Number.MAX_SAFE_INTEGER-reward)return fail('Your crystal balance cannot hold the reward.');
+ s.farmer.delivered++;j.sacredCrystals=balance+reward;save(j,s);
+ const lines=[
+  'Good! Now we can make a proper meal.',
+  'Another piece! The children will eat well tonight.',
+  'You keep your word, traveler. I appreciate that.',
+  'We have started drying the meat for winter.',
+  'Halfway there! The village is beginning to hope again.',
+  'The cold winds are coming. We needed this.',
+  'Our storehouse is finally looking less empty.',
+  'You have done more for us than you realize.',
+  'Just one more, traveler. We are almost ready.',
+  'Ten pieces! We have enough food for winter. Thank you, traveler.'
+ ];
+ return {ok:true,reward,message:'Farmer: '+lines[s.farmer.delivered-1]+' +'+reward+' Sacred Crystals.'};
+}
 const rewardTypes=['weapons','arrows','shurikens','fruits','honey','mushrooms'];
 const grades=['common','uncommon','rare','epic','legendary'];
 function normalizeReward(v,defeated){
@@ -65,6 +105,22 @@ function renderStats(j){
  document.getElementById('journalWolfDenText').textContent='🐺 Wolf’s Den — '+count+' / 100 wolves cleared';
  document.getElementById('journalWolfDenFill').style.width=count+'%';
  document.getElementById('journalWolfDenTrack').setAttribute('aria-valuenow',String(count));
+ const f=farmerStatus(j.wolfDen);
+ let quest=document.getElementById('journalWolfFarmerQuest');
+ if(!quest&&f.unlocked){
+  quest=document.createElement('section');quest.id='journalWolfFarmerQuest';
+  quest.style.cssText='margin:10px 0 16px;text-align:center;color:#48622c;font-weight:bold;';
+  const label=document.createElement('div');label.id='journalWolfFarmerLabel';
+  const track=document.createElement('progress');track.id='journalWolfFarmerProgress';
+  track.max=10;track.style.cssText='width:100%;height:18px;accent-color:#779b49;';
+  track.setAttribute('aria-label','Food for Winter deliveries');
+  quest.append(label,track);section.insertAdjacentElement('afterend',quest);
+ }
+ if(quest){
+  quest.hidden=!f.unlocked;
+  document.getElementById('journalWolfFarmerLabel').textContent='Food for Winter — '+f.delivered+' / 10 delivered · Wolf Meat: '+f.meat+(f.complete?' · Complete':f.accepted?'':' · Quest available');
+  document.getElementById('journalWolfFarmerProgress').value=f.delivered;
+ }
 }
 function shuffledCards(){
  const order=cards.slice();for(let i=2;i>0;i--){const k=Math.floor(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]];}return order;
@@ -80,7 +136,7 @@ function normalize(v={},now=Date.now()){
  const maxHP=50+int(v?.maxHP-50,3*upgrades,9*upgrades,3*upgrades);
  const found=defeated<LIMIT&&!pending&&v?.found===true;
  const order=Array.isArray(v?.cards)&&v.cards.length===3&&cards.every(x=>v.cards.includes(x))?v.cards.slice():null;
- return {defeated,cardedThrough,maxHP,hp:found?int(v?.hp,1,maxHP,maxHP):maxHP,found,pending,cards:pending?order:null,
+ return {defeated,farmer:normalizeFarmer(v?.farmer,defeated),cardedThrough,maxHP,hp:found?int(v?.hp,1,maxHP,maxHP):maxHP,found,pending,cards:pending?order:null,
  nextAt:!found&&!pending&&defeated<LIMIT&&Number.isSafeInteger(v?.nextAt)&&v.nextAt>0?Math.min(v.nextAt,now+CHECK):0,
  lastReward:normalizeReward(v?.lastReward,defeated),
  turns:found?int(v?.turns,0,Number.MAX_SAFE_INTEGER-1,0):0,
@@ -108,6 +164,7 @@ function status(now=Date.now(),random=Math.random){
 }
 function start(now=Date.now()){
  const {j,s}=load(now);if(!allowed(j)||s.defeated>=LIMIT||s.pending||s.found||s.nextAt)return fail('A new hunt cannot start yet.');
+ const f=farmerStatus(s);if(f.unlocked&&(!f.accepted||f.meat>0))return fail('Speak to the farmer before continuing the hunt.');
  s.nextAt=now+CHECK;save(j,s);return {ok:true,message:'Searching for Granny…'};
 }
 function choose(i){
@@ -176,7 +233,7 @@ function attack(token,random=Math.random){
  else{let bonus=Math.min(s[target],info.amount);s[target]-=bonus;if(bonus)messages.push(info.icon+' '+info.name+': +'+bonus+' damage.');}
  if(--s.coating.remaining===0)s.coating=null;}
  let enemy='No counterattack.';
- if(s.hp===0){victory(s);s.lastReward=award(j,b.level);messages.push('Wolf defeated!');}
+ if(s.hp===0){victory(s);s.lastReward=award(j,b.level);messages.push('Wolf defeated!');if(b.level%10===0)messages.push('Wolf Meat ×1 collected for the farmer.');}
  else{
   // Existing bleeding ticks before a new retaliation. A lethal hit wins without retaliation or bleed.
   bleedTick(j,s,messages);
@@ -216,12 +273,12 @@ function bribe(){
  if(balance<BRIBE)return fail('Not enough Sacred Crystals.');
  j.sacredCrystals=balance-BRIBE;victory(s);
  s.lastReward={level:b.level,crystals:0,items:[],skipped:0,paid:BRIBE};
- save(j,s);return {ok:true,message:'The Golden Wolf accepts '+BRIBE.toLocaleString('en-US')+' crystals and lets you pass. No victory loot.'};
+ save(j,s);return {ok:true,message:'The Golden Wolf accepts '+BRIBE.toLocaleString('en-US')+' crystals and lets you pass. No victory loot.'+(b.level%10===0?' Wolf Meat ×1 recovered from the den.':'')};
 }
 function honey(grade){
  const {j,s}=load();if(!allowed(j)||!s.found||!j.playerHP||s.honey)return fail('Honey cannot be used right now.');
  if(!Object.hasOwn(YuzuItems.honey,grade)||!(j.honey?.[grade]>0))return fail('No honey of this type.');
  const item=YuzuItems.honey[grade];j.honey[grade]--;s.honey={grade,remaining:item.turns};save(j,s);return {ok:true,message:item.name+' activated.',enemy:'No counterattack.'};
 }
-return {LIMIT,CHECK,BRIBE,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
+return {LIMIT,CHECK,BRIBE,farmerStatus,farmerAction,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
 })();
