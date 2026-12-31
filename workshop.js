@@ -61,6 +61,7 @@ function craftWorkshopRecipe(recipeId) {
 
   // Fusion keeps its selected grade while the journal is refreshed.
   let workshopView = 'recipes';
+  let recipeCategory = 'Cooking';
   let fusionGrade = 'common';
   let lastFusionReward = null;
 
@@ -432,11 +433,19 @@ function renderWorkshop() {
   const enchantView = document.createElement('div');
   enchantView.className = 'workshop-view';
 
-  container.append(switcher, recipesView, fusionView, enchantView);
+  const navigation = document.createElement('div');
+  navigation.className = 'workshop-navigation';
+  const recipeSwitcher = document.createElement('div');
+  recipeSwitcher.className = 'workshop-recipe-switcher';
+  recipeSwitcher.setAttribute('role', 'group');
+  recipeSwitcher.setAttribute('aria-label', 'Recipe categories');
+  navigation.append(switcher, recipeSwitcher);
+  container.append(navigation, recipesView, fusionView, enchantView);
 
   function switchWorkshopView(view, scroll = false) {
     if (scroll && view !== workshopView) workshopSound('page');
     workshopView = view;
+    recipeSwitcher.hidden = view !== 'recipes';
     const entries = [
       ['recipes', recipesView, recipesButton],
       ['fusion', fusionView, fusionButton],
@@ -629,26 +638,32 @@ if (visual.image) {
   }
 
   const groups = [
-    { category: 'Cooking', title: '🔥 Cooking' },
-    { category: 'Lights', title: '🏮 Light Sources' },
-    { category: 'Weapons', title: '⚔️ Weapon Upgrades' },
-    { category: 'Ammunition', title: '🏹 Ranged Weapon Crafting' },
-  { category: 'Fruits', title: '🍋 Yuzu Fruit Upgrades' },
-{ category: 'Honey', title: '🍯 Sacred Honey Upgrades' }
+    { key: 'Cooking', category: 'Cooking', label: '🔥 Cooking' },
+    { key: 'Lights', category: 'Lights', label: '🏮 Lanterns' },
+    { key: 'Weapons', category: 'Weapons', label: '⚔️ Swords' },
+    { key: 'Arrows', category: 'Ammunition', type: 'arrows', label: '🏹 Arrows' },
+    { key: 'Shurikens', category: 'Ammunition', type: 'shurikens', label: '✦ Shurikens' },
+    { key: 'Fruits', category: 'Fruits', label: '🍋 Fruits' },
+    { key: 'Honey', category: 'Honey', label: '🍯 Honey' }
   ];
+  const categoryButtons = new Map();
 
-  for (const group of groups) {
+  function selectRecipeCategory(key, scroll = false) {
+    const group = groups.find(entry => entry.key === key);
+    if (!group || (scroll && key === recipeCategory)) return;
+    if (scroll) workshopSound('page');
+    recipeCategory = key;
+    for (const [id, button] of categoryButtons) {
+      button.classList.toggle('active', id === key);
+      button.setAttribute('aria-pressed', String(id === key));
+    }
 
     const section = document.createElement('div');
     section.className = 'workshop-group';
-
-    const heading = document.createElement('h4');
-    heading.textContent = group.title;
-
-    section.appendChild(heading);
-
-    const groupRecipes = recipes.filter(
-      recipe => recipe.category === group.category
+    section.setAttribute('aria-label', group.label);
+    const groupRecipes = recipes.filter(recipe =>
+      recipe.category === group.category &&
+      (!group.type || recipe.type === group.type)
     );
 
     for (const recipe of groupRecipes) {
@@ -712,8 +727,24 @@ if (visual.image) {
       section.appendChild(row);
     }
 
-    recipesView.appendChild(section);
+    if (!groupRecipes.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No recipes in this category.';
+      section.appendChild(empty);
+    }
+    recipesView.replaceChildren(section);
+    if (scroll) container.scrollIntoView({ block: 'start', inline: 'nearest' });
   }
+
+  for (const group of groups) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = group.label;
+    button.addEventListener('click', () => selectRecipeCategory(group.key, true));
+    categoryButtons.set(group.key, button);
+    recipeSwitcher.appendChild(button);
+  }
+  selectRecipeCategory(recipeCategory);
 
   renderFusionCauldron(fusionView, createSlot, createOperator);
   renderEnchantments(enchantView, createSlot, createOperator);
