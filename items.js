@@ -870,6 +870,7 @@ if (typeof YuzuCombatStrip === 'undefined') globalThis.YuzuCombatStrip = (() => 
         b.title=[r.name,r.detail,r.meta,r.tooltip||r.extra].filter(Boolean).join(' · ');
         b.setAttribute('aria-label',b.title);
         b.append(element('span','ys-icon',r.icon),element('strong','ys-name',r.name),element('span','ys-detail',r.detail));
+         YuzuItemArt.paint(b.querySelector('.ys-icon'), r.name, 32);
         if(r.meta)b.append(element('span','ys-meta',r.meta));
         if(r.extra)b.append(element('span','ys-extra',r.extra));
         track.append(b);
