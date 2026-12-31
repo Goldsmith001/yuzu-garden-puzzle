@@ -640,3 +640,11 @@ body {
 body[data-dungeon="2"] .dungeon-scene {
   background-image: url('assets/dungeon2/entrance.webp');
 }
+/* Story replay is now in the Garden Journal. Keep the action elements
+   in the DOM because the original dungeon scripts still update them. */
+#dungeonScene #dungeon4Replay,
+#dungeonScene #dungeon5Replay,
+#dungeonScene #finaleReplay,
+#dungeonScene #finaleVictoryReplay {
+  display:none !important;
+}
