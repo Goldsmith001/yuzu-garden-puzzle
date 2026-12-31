@@ -1449,7 +1449,7 @@ function showItem(icon, name, color, stats) {
     <strong style="color: ${color}">${name}</strong>
     <div>${stats}</div>
   `;
-
+ YuzuItemArt.paint(item.querySelector('.completion-item-icon'), name, 48);
   container.appendChild(item);
 }
 
@@ -4847,7 +4847,7 @@ function addItem(icon, name, count, color, description, action = null, target = 
         ${name}
       </div>
     `;
-
+  YuzuItemArt.paint(item.querySelector('.inventory-symbol'), name, 44);
     target.appendChild(item);
   }
 
