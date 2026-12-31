@@ -907,6 +907,8 @@ if (typeof YuzuItemArt === 'undefined') globalThis.YuzuItemArt = (() => {
   const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   function pathFor(name, onlySet = null) {
     const label = String(name ?? '').trim();
+    if (label === 'Practice Sword')
+  return 'assets/items/swords/common.webp';
     for (const [set, titles] of Object.entries(sets)) {
       if (onlySet && set !== onlySet) continue;
       for (let i = 0; i < titles.length; i++) {
