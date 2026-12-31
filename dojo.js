@@ -336,20 +336,29 @@
     if (s.firstVictory && !s.storySeen) showStory(true);
     else if (s.knightUnlocked && !s.knightSeen) showStory(true, 'knight');
   }
-  function summonGuardian(dungeon) {
-  const guardian = YuzuDojoTrials.guardians[dungeon];
-  const seal = YuzuGuardianSeals.seals[dungeon];
-  if (!guardian || !seal) return;
-  if (!confirm(`Summon ${guardian.name}?\n\nThis will consume one ${seal.name}.\nWeapons will lose durability during combat.\nThe seal will not be refunded if you lose.`)) return;
-  try {
-    const error = YuzuDojoTrials.start(dungeon);
-    $('dojoMessage').textContent = error || `✨ ${guardian.name} has been summoned! Prepare for battle.`;
-    render();
-  } catch (error) {
-    console.error(error);
-    $('dojoMessage').textContent = 'Guardian could not be summoned.';
+  let summonPending = false;
+  async function summonGuardian(dungeon) {
+    if (summonPending) return;
+    const guardian = YuzuDojoTrials.guardians[dungeon];
+    const seal = YuzuGuardianSeals.seals[dungeon];
+    if (!guardian || !seal) return;
+    summonPending = true;
+    try {
+      const confirmed = await YuzuDevilConfirm.ask(
+        `Summon ${guardian.name}?\n\nThis will consume one ${seal.name}.\nWeapons will lose durability during combat.\nThe seal will not be refunded if you lose.`,
+        { title: 'Sacred Guardian Trial', accept: 'Summon' }
+      );
+      if (!confirmed) return;
+      const error = YuzuDojoTrials.start(dungeon);
+      $('dojoMessage').textContent = error || `✨ ${guardian.name} has been summoned! Prepare for battle.`;
+      render();
+    } catch (error) {
+      console.error(error);
+      $('dojoMessage').textContent = 'Guardian could not be summoned.';
+    } finally {
+      summonPending = false;
+    }
   }
-}
 function guardianAction(action) {
   try {
     const s = YuzuDojoTrials.getStatus();
