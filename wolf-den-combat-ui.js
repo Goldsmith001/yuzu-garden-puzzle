@@ -27,7 +27,7 @@ function hub({s,b}){
  if(!box.children.length)s.cards.forEach((v,i)=>button(box,'🐾 Card '+(i+1),()=>execute(()=>E.choose(i))));
  }else{
  box.replaceChildren();
- if(s.defeated>=E.LIMIT)$('huntStatus').textContent='30 wolves defeated. The trail continues in the next update.';
+ if(s.defeated>=E.LIMIT)$('huntStatus').textContent='60 wolves defeated. The trail continues in the next update.';
  else if(s.found)$('huntStatus').textContent=b.name+' — '+s.hp+' / '+s.maxHP+' HP. Ready to enter battle.';
  else if(s.nextAt){const sec=Math.max(0,Math.ceil((s.nextAt-Date.now())/1000));$('huntStatus').textContent='Next search check in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+Math.round(b.rate*100)+'% encounter chance';}
  else $('huntStatus').textContent=b.name+' · Encounter '+b.level+' · '+s.maxHP+' HP · '+Math.round(b.rate*100)+'% each 5 minutes.';
@@ -38,11 +38,13 @@ function battle({j,s,b},force){
  if(!s.found){mode='hub';$('huntBattle').hidden=true;$('wolfDenHub').hidden=false;hub({s,b});return;}
  $('huntBattle').style.backgroundImage='url("assets/wolf-den/wolves/'+b.image+'")';
  $('huntEnemyName').textContent=b.name+' — '+b.level+' / 100';
- $('huntEnemyHP').textContent=s.hp+' / '+s.maxHP+' HP';$('huntEnemyBar').max=s.maxHP;$('huntEnemyBar').value=s.hp;
+ const targetHP=s.minionHP||s.hp,targetMax=s.minionHP?Math.ceil(s.maxHP*.15):s.maxHP;
+ $('huntEnemyHP').textContent=s.minionHP?'Minion: '+targetHP+' / '+targetMax+' HP · Wolf: '+s.hp+' / '+s.maxHP+' HP':s.hp+' / '+s.maxHP+' HP';
+ $('huntEnemyBar').max=targetMax;$('huntEnemyBar').value=targetHP;
  $('huntWarning').textContent=E.warning(s,b)||'Base counterattack: '+b.damage+' damage';
  $('huntPlayerHP').textContent=j.playerHP+' / 100 HP';$('huntPlayerBar').value=j.playerHP;
  $('huntMessage').textContent=message||(!j.playerHP?'You have fallen. Restore HP with fruit or retreat.':'Choose an attack.');
- $('huntEffects').textContent=[s.coating?YuzuEnchantments.describe(s.coating).name+' · '+s.coating.remaining+' turns':'',s.honey?YuzuItems.honey[s.honey.grade].name+' · '+s.honey.remaining+' turns':''].filter(Boolean).join(' · ');
+ $('huntEffects').textContent=[s.coating?YuzuEnchantments.describe(s.coating).name+' · '+s.coating.remaining+' turns':'',s.honey?YuzuItems.honey[s.honey.grade].name+' · '+s.honey.remaining+' turns':'',s.bleed?'Bleeding · '+s.bleed+' turns':''].filter(Boolean).join(' · ');
  YuzuStamina.mount('huntPlayerBar');
  if(typeof YuzuCombatFeedback!=='undefined')YuzuCombatFeedback.mount('huntPlayerBar',s.coating,s.honey,E.warning(s,b));
  const key=JSON.stringify([s,j.playerHP,j.weapons,j.ranged,j.fruits,j.honey]);if(!force&&key===lastKey)return;lastKey=key;
@@ -52,9 +54,9 @@ function battle({j,s,b},force){
  for(const shot of YuzuRanged.options(j))button(weapons,YuzuRanged.label(shot),()=>execute(()=>E.attack(shot.token),'attack'),!j.playerHP||E.blocked(s,b,true),shot.color);
  if(!weapons.children.length)weapons.textContent='No weapons or ammunition available.';
  for(const [grade,g] of Object.entries(YuzuItems.grades)){
- if(j.fruits?.[grade]>0)button(foods,'🍋 '+g.fruit+' · +'+g.healing+' HP · '+YuzuStamina.describeFruit(grade)+' · ×'+j.fruits[grade],()=>execute(()=>E.heal(grade)),false,g.color);
+ if(j.fruits?.[grade]>0)button(foods,'🍋 '+g.fruit+' · +'+g.healing+' HP · '+YuzuStamina.describeFruit(grade)+' · ×'+j.fruits[grade],()=>execute(()=>E.heal(grade)),!!s.bleed,g.color);
  const h=YuzuItems.honey[grade];if(j.honey?.[grade]>0)button(foods,'🍯 '+h.name+' · ×'+j.honey[grade],()=>execute(()=>E.honey(grade)),!j.playerHP||!!s.honey,h.color);}
- $('huntWait').hidden=b.level<20||!j.playerHP||!E.warning(s,b);
+ $('huntWait').hidden=!j.playerHP||!E.canWait(s,b);
 }
 function render(force=false){
  try{if(!$('wolfStory').hidden||!$('wolfUnavailable').hidden)return;const state=E.status();if(!state.allowed)return;
