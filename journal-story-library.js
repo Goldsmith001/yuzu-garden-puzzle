@@ -1789,6 +1789,13 @@ const YuzuJournalStoryData = {
   });
   page('will','The Last Will',null,j=>j.lastWillSeen===true,(wrapper,j)=>card(wrapper,'The Radiant Order','assets/story/last-will/order.webp',[{label:'Replay story',enabled:true,data:()=>YuzuJournalStoryData.will[j.finaleBosses?.[9]?.victorySeen?2:j.barrierRestored?1:0]}]));
   page('wolf',"The Wolf’s Den",null,j=>j.wolfDenIntroSeen===true,(wrapper)=>card(wrapper,'The Midnight Hunt','assets/wolf-den/rest.webp',[{label:'Replay introduction',enabled:true,data:()=>YuzuJournalStoryData.wolf}]));
+    if(typeof YuzuDojo!=='undefined'&&typeof YuzuDojo.puppetStoryPages==='function')page('puppet','Koharu and the Midnight Puppet',null,j=>['battle','victory','complete'].includes(j.dojoTraining?.puppeteer?.phase),(wrapper,j)=>{
+    card(wrapper,'The Midnight Puppet','assets/story/midnight-puppet/dojo.webp',[
+      {label:'Replay introduction',enabled:true,data:()=>YuzuDojo.puppetStoryPages('intro')},
+      {label:'Replay victory',enabled:['victory','complete'].includes(j.dojoTraining?.puppeteer?.phase),data:()=>YuzuDojo.puppetStoryPages('victory')}
+    ]);
+  });
+
 
   const romans=['','I','II','III','IV','V','VI','VII','VIII','IX'];
   const names=['','Gakuro','Shigure','Kagari','The Rotten One','The Fallen Divinity','Skeleton Army','The Lich King','The Crimson Sovereign','The Overlord'];
