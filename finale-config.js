@@ -55,3 +55,22 @@ const YuzuFinale = (() => {
   const route=(kind,n)=>'finale-'+kind+'.html?boss='+n;
   return {bosses,parseBoss,fromUrl,normalize,read,save,completed,available,explorationComplete,getAttack,route};
 })();
+// Append this entire section to the END of finale-config.js.
+// Keep a free final-journey seal in the existing normalized boss record.
+(() => {
+  'use strict';
+  const F = YuzuFinale;
+  if (F.ringSaveInstalled) return;
+  const normalize = F.normalize;
+  F.normalize = function (saved, ...args) {
+    const result = normalize.call(this, saved, ...args);
+    for (const n of [7, 8, 9]) {
+      const row = result[n];
+      if (!row) continue;
+      row.ringUnlocked = saved?.[n]?.ringUnlocked === true ||
+        row.introSeen === true || Number.isSafeInteger(row.hp);
+    }
+    return result;
+  };
+  F.ringSaveInstalled = true;
+})();
