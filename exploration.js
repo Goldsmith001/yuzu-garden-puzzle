@@ -1015,4 +1015,99 @@ return {
   observer.observe(layout, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['disabled','hidden']});
   tidy();
 })();
+// Continue through Dungeons I–V, using the existing unlock rules.
+(() => {
+  'use strict';
+  const n = Number(document.body?.dataset.dungeon);
+  const scene = document.getElementById('dungeonScene');
+  const back = document.getElementById('returnToGarden');
+  if (!scene || !back || n < 1 || n > 5 || !Number.isInteger(n) ||
+      document.getElementById('continueNextDungeon')) return;
+
+  const rules = {
+    1: {hp:'bossHP', seen:'bossVictorySeen', reward:'gakuroReward', level:2, roman:'II', path:'dungeon2.html'},
+    2: {hp:'shigureHP', seen:'shigureVictorySeen', reward:'shigureReward', level:3, roman:'III', path:'dungeon3.html'},
+    3: {hp:'kagariHP', seen:'kagariVictorySeen', reward:'kagariReward', level:4, roman:'IV', path:'dungeon4.html'},
+    4: {hp:'rottenOneHP', seen:'rottenOneVictorySeen', level:4, barrier:true, roman:'V', path:'dungeon5.html'},
+    5: {hp:'evilYuzuyuHP', seen:'evilYuzuyuVictorySeen', level:4, barrier:true, roman:'VI', path:'finale-dungeon.html?boss=6'}
+  };
+  const rule = rules[n];
+  const button = document.createElement('button');
+  button.id = 'continueNextDungeon';
+  button.type = 'button';
+  button.hidden = true;
+  button.disabled = true;
+  back.after(button);
+
+  const css = document.createElement('style');
+  css.textContent = `
+#dungeonScene #continueNextDungeon {
+  order:6; margin:0; min-height:40px; padding:9px 18px;
+  border:1px solid #e8c78c; border-radius:8px;
+  background:linear-gradient(#ffe8af,#d9a25e);color:#382718;
+  font:bold clamp(12px,1.05vw,16px)/1.2 Georgia,serif;
+  cursor:pointer;box-shadow:0 2px 6px #0008;
+}
+#dungeonScene #continueNextDungeon[hidden] {display:none;}
+#dungeonScene #continueNextDungeon:disabled {opacity:.55;cursor:default;}
+#dungeonScene #continueNextDungeon:focus-visible {outline:2px solid #fff;outline-offset:2px;}
+@media (max-height:500px),(max-width:600px){
+  #dungeonScene #continueNextDungeon {min-height:34px;padding:6px 11px;font-size:12px;}
+}
+`;
+  document.head.append(css);
+
+  function status() {
+    try {
+      const j = JSON.parse(localStorage.getItem('yuzuyuGardenJournal') || '{}');
+      if (!j || typeof j !== 'object' || Array.isArray(j)) return {show:false};
+      const show = j[rule.hp] === 0 && j[rule.seen] === true &&
+        (!rule.reward || j[rule.reward]?.claimed === true);
+      if (!show) return {show:false};
+      if (typeof YuzuTree === 'undefined') return {show:true, reason:'Tree progress unavailable'};
+      if (YuzuTree.getProgress().level < rule.level) return {show:true, reason:'Tree Lv.' + rule.level + ' required'};
+      if (rule.barrier && (j.barrierRestored !== true || j.rottenOneHP !== 0 || j.rottenOneVictorySeen !== true)) {
+        return {show:true, reason:'Restore the Sacred Barrier'};
+      }
+      return {show:true, reason:''};
+    } catch (error) {
+      console.error('Next dungeon:', error);
+      return {show:false};
+    }
+  }
+
+  function refresh() {
+    const s = status();
+    button.hidden = !s.show;
+    button.disabled = !s.show || !!s.reason;
+    button.textContent = s.reason
+      ? 'Dungeon ' + rule.roman + ' — ' + s.reason
+      : 'Continue to Dungeon ' + rule.roman;
+    return s;
+  }
+
+  button.addEventListener('click', () => {
+    const s = refresh();
+    if (s.show && !s.reason) window.location.href = rule.path;
+  });
+  function init() {
+    // Older Dungeon I pages do not load tree.js. Use the same real tree
+    // module, not an independent HP/level calculation.
+    if (typeof YuzuTree === 'undefined' && ![...document.scripts].some(s => /(?:^|\/)tree\.js(?:[?#].*)?$/.test(s.getAttribute('src') || ''))) {
+      const script = document.createElement('script');
+      script.src = 'tree.js';
+      script.addEventListener('load', refresh, {once:true});
+      script.addEventListener('error', refresh, {once:true});
+      document.head.append(script);
+    }
+    refresh();
+  }
+  window.addEventListener('storage', refresh);
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('focus', refresh);
+  document.addEventListener('visibilitychange', () => {if (!document.hidden) refresh();});
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
+})();
+
 
