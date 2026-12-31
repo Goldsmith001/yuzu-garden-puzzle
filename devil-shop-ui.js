@@ -2,6 +2,11 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const format = number => number.toLocaleString('en-US');
+  // Visual only: reuse the existing Journal item-art registry.
+  function paintItem(slot, name, size = 44) {
+    if (!slot || typeof YuzuItemArt === 'undefined' || typeof YuzuItemArt.paint !== 'function') return;
+    try { YuzuItemArt.paint(slot, name, size); } catch (_) { /* Keep original icon. */ }
+  }
   function updateCountdown() {
     const remaining = Math.max(0,
       Math.ceil((YuzuDevilShop.getRefreshTime() - Date.now()) / 1000));
@@ -23,7 +28,12 @@
       balance.style.cssText = 'display:block;margin:6px 0;color:#ffe4a8;font-weight:700;';
       anchor.insertAdjacentElement('afterend', balance);
     }
-    balance.textContent = '💎 Sacred Crystals: ' + format(crystals);
+    balance.textContent = ' Sacred Crystals: ' + format(crystals);
+    const crystalIcon = document.createElement('span');
+    crystalIcon.style.cssText = 'display:inline-block;vertical-align:middle;margin-right:4px;';
+    crystalIcon.textContent = '💎';
+    paintItem(crystalIcon, 'Sacred Crystal', 24);
+    balance.prepend(crystalIcon);
     balance.hidden = false;
   }
   function renderGreed(container, loaded) {
@@ -35,6 +45,7 @@
       <div class="shop-item-name">Greed — The Price of Life</div>
       <div class="shop-item-description">100 Sacred Crystals per restored HP · No daily limit</div>
     `;
+    paintItem(card.querySelector('.shop-item-icon'), 'Sacred Crystal');
     renderHealingRow(card, loaded, false);
     renderHealingRow(card, loaded, true);
     container.appendChild(card);
@@ -137,6 +148,7 @@
           Sacrifice ${price} HP
         </button>
       `;
+      paintItem(card.querySelector('.shop-item-icon'), name);
       card.querySelector('.shop-item-name').style.color = YuzuItems.grades[offer.rarity].color;
       card.querySelector('button').addEventListener('click', () => {
         confirmPurchase(id, name, price, state.day);
@@ -183,5 +195,6 @@
       renderShop();
     }
   });
+  paintItem(document.querySelector('#blackPearlOffer .shop-item-icon'), 'Black Pearl');
   renderShop();
 })();
