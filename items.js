@@ -900,13 +900,48 @@ if (typeof YuzuCombatStrip === 'undefined') globalThis.YuzuCombatStrip = (() => 
 
 if (typeof YuzuItemArt === 'undefined') globalThis.YuzuItemArt = (() => {
   'use strict';
-  const swords = Object.freeze({
-    'Wooden Sword': 'common',
-    'Iron Sword': 'uncommon',
-    'Sacred Blade': 'rare',
-    'Spirit Katana': 'epic',
-    'Yuzu Divine Blade': 'legendary'
+  const sets = Object.freeze({
+    swords: ['Wooden Sword', 'Iron Sword', 'Sacred Blade', 'Spirit Katana', 'Yuzu Divine Blade'],
+    bows: ['Wooden Bow', 'Bamboo Bow', 'Sacred Bow', 'Spirit Bow', 'Divine Yuzu Bow']
   });
+  const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+  function pathFor(name, onlySet = null) {
+    const label = String(name ?? '').trim();
+    for (const [set, titles] of Object.entries(sets)) {
+      if (onlySet && set !== onlySet) continue;
+      for (let i = 0; i < titles.length; i++) {
+        const title = titles[i];
+        if (label === title || (label.startsWith(title) &&
+            /^(?:\s*\(|\s*×|\s*·)/.test(label.slice(title.length)))) {
+          return 'assets/items/' + set + '/' + rarities[i] + '.webp';
+        }
+      }
+    }
+    return null;
+  }
+  const swordPath = name => pathFor(name, 'swords');
+  function paint(slot, name, size = 44) {
+    const path = pathFor(name);
+    if (!slot || !path) return false;
+    const px = Number.isFinite(size) ? Math.min(128, Math.max(16, size)) : 44;
+    const original = Array.from(slot.childNodes);
+    const img = document.createElement('img');
+    img.alt = '';
+    img.draggable = false;
+    img.width = px;
+    img.height = px;
+    img.style.cssText = 'display:block;width:' + px + 'px;height:' + px +
+      'px;max-width:100%;object-fit:contain;margin:auto;pointer-events:none;';
+    img.addEventListener('error', () => {
+      if (img.parentNode === slot) slot.replaceChildren(...original);
+    }, {once:true});
+    slot.replaceChildren(img);
+    img.src = path;
+    return true;
+  }
+  return { pathFor, swordPath, paint };
+})();
+
   const swordPath = name => {
     const label = String(name ?? '').trim();
     // Require a genuine item-name boundary. Do not match the unique
