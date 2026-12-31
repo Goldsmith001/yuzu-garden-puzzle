@@ -1,0 +1,98 @@
+#yuzuRingLock {
+  box-sizing:border-box; width:min(94vw,630px); max-width:94vw;
+  max-height:94vh; max-height:94dvh; margin:auto; padding:0;
+  overflow:auto; overscroll-behavior:contain;
+  border:1px solid #dcb36e; border-radius:17px;
+  color:#fff1cf; background:radial-gradient(ellipse at 50% 30%,#3b2b29,#17131b 76%);
+  box-shadow:0 12px 50px #000b,inset 0 0 0 4px #a77a3333;
+  font:16px/1.35 Georgia,serif; text-align:center;
+}
+#yuzuRingLock::backdrop {background:#100c16b8;}
+#yuzuRingLock * {box-sizing:border-box;}
+#yuzuRingLock .yr-layout {display:grid; justify-items:center; gap:9px; padding:16px 18px;}
+#yuzuRingLock .yr-heading {margin:0;color:#ffe1a3;font-size:clamp(20px,3vw,30px);line-height:1.15;}
+#yuzuRingLock .yr-caption {margin:0;color:#d9c6a5;font-size:14px;}
+#yuzuRingLock .yr-wheel {
+  position:relative; isolation:isolate; display:grid;place-items:center;
+  width:min(76vw, 46vh, 390px); width:min(76vw, 46dvh, 390px); aspect-ratio:1;
+  border-radius:50%; background:radial-gradient(circle,#201519 40%,#08080b 75%);
+  box-shadow:0 0 24px #dca85534; margin:4px auto;
+}
+#yuzuRingLock .yr-marker {
+  z-index:20; position:absolute; top:-8px;left:50%; width:14%; height:9%;
+  transform:translateX(-50%); pointer-events:none; color:#fff3b1;
+  font: bold clamp(14px,3vw,25px)/1 serif; text-shadow:0 0 12px #ffc052;
+}
+#yuzuRingLock .yr-ring {
+  position:absolute; top:50%;left:50%; width:var(--yr-size);aspect-ratio:1;
+  height:auto; min-width:0;min-height:0;max-width:none; padding:0;margin:0;
+  transform:translate(-50%,-50%) rotate(var(--yr-angle)); transition:transform .19s ease-out,box-shadow .25s;
+  border:2px solid #c69b58; border-radius:50%; cursor:pointer; touch-action:manipulation;
+  background:radial-gradient(circle,#1b1416 0%,#201719 56%,#55371f 76%,#9a6a37 86%,#48301e 96%);
+  color:#ffdf9a; box-shadow:inset 0 0 0 3px #241b18, inset 0 0 8px #f6bf66a0,0 1px 5px #000a;
+  overflow:hidden; -webkit-tap-highlight-color:transparent;
+}
+#yuzuRingLock .yr-ring:focus-visible {outline:3px solid #fff2b8;outline-offset:1px;}
+#yuzuRingLock .yr-ring:disabled {cursor:default;opacity:1;}
+#yuzuRingLock .yr-glyph {position:absolute; left:var(--yr-x);top:var(--yr-y); transform:translate(-50%,-50%);pointer-events:none;
+  font:bold clamp(11px,2.4vmin,21px)/1 Georgia,serif; color:#e4c28d; text-shadow:0 1px 2px #1e0e0a;}
+#yuzuRingLock .yr-glyph.yr-target {color:#fff7c0;text-shadow:0 0 7px #ffae35,0 0 12px #ffae35;}
+#yuzuRingLock .yr-ring.yr-aligned {
+  border-color:#ffe8a5; box-shadow:inset 0 0 0 2px #513014,inset 0 0 13px #ffdf71,0 0 9px #ffca65c0;
+  background:radial-gradient(circle,#21191a 0%,#2c201a 60%,#9a6332 78%,#b99051 88%,#77512c 98%);
+}
+#yuzuRingLock .yr-core {
+  position:absolute; z-index:18; width:17%;aspect-ratio:1; border-radius:50%;
+  display:grid; place-items:center; pointer-events:none; color:#ffe4a0; font-size:clamp(16px,4vmin,32px);
+  background:radial-gradient(circle,#9c763b,#45311d 67%,#c49b58 72%,#36231c 78%);
+  border:1px solid #ffdc8d; box-shadow:0 0 8px #000; 
+}
+#yuzuRingLock .yr-info {display:grid;gap:8px;justify-items:center; min-width:0;}
+#yuzuRingLock .yr-progress {margin:0;color:#ffe1a3;font-weight:bold;font-variant-numeric:tabular-nums;}
+#yuzuRingLock .yr-status {margin:0;min-height:1.35em;color:#e4d6c3;font-size:13px;}
+#yuzuRingLock .yr-cancel {
+  min-height:40px;padding:8px 26px;border:1px solid #c7a375;border-radius:8px;background:#3b3033;color:#ffebc5;
+  font:bold 15px Georgia,serif;cursor:pointer;
+}
+#yuzuRingLock .yr-cancel:focus-visible {outline:2px solid #fff;}
+#yuzuRingLock .yr-wheel.yr-solved {animation:yr-unseal .85s ease-out both;}
+@keyframes yr-unseal {
+  0% {filter:brightness(1);transform:scale(1);}
+  40% {filter:brightness(2.1) drop-shadow(0 0 24px #ffe9a1);transform:scale(1.035);}
+  75% {filter:brightness(1.5) drop-shadow(0 0 16px #f9bc51);}
+  100% {filter:brightness(1);transform:scale(1);}
+}
+#yuzuFreeGate:not([hidden]) {
+  order:5;min-height:40px;padding:9px 18px;margin:0;
+  border:1px solid #e8c78c;border-radius:8px;background:linear-gradient(#ffe8af,#d9a25e);
+  color:#382718;font:bold clamp(12px,1.05vw,16px)/1.2 Georgia,serif;cursor:pointer;
+}
+#yuzuFreeGate[hidden] {display:none;}
+@media (max-height:520px) and (orientation:landscape) {
+  #yuzuRingLock {width:min(94vw,690px);}
+  #yuzuRingLock .yr-layout {grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px;padding:9px 14px;}
+  #yuzuRingLock .yr-heading,#yuzuRingLock .yr-caption {grid-column:1/-1;}
+  #yuzuRingLock .yr-caption {font-size:12px;}
+  #yuzuRingLock .yr-wheel {width:min(42vw,68vh,280px);width:min(42vw,68dvh,280px);}
+  #yuzuRingLock .yr-info {align-self:center;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #yuzuRingLock .yr-ring {transition:none;}
+  #yuzuRingLock .yr-wheel.yr-solved {animation:none;}
+}
+
+#yuzuRingLock .yr-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+#yuzuRingLock .yr-rotate-control {
+  min-width:42px; min-height:40px; padding:5px 7px; border:1px solid #a68a62;
+  border-radius:7px; background:#3a3031; color:#f8dfaa; font:bold 14px Georgia,serif;
+  cursor:pointer; touch-action:manipulation;
+}
+#yuzuRingLock .yr-rotate-control.yr-aligned {border-color:#ffdc91;background:#73522d;color:#fff4bf;}
+#yuzuRingLock .yr-rotate-control:focus-visible {outline:2px solid #fff9d2;}
+
+@media (max-height:360px) and (orientation:landscape) {
+  #yuzuRingLock .yr-layout {gap:5px;padding:7px 10px;}
+  #yuzuRingLock .yr-wheel {width:min(42vw,61dvh,240px);}
+  #yuzuRingLock .yr-info {gap:5px;}
+  #yuzuRingLock .yr-cancel {min-height:34px;padding:6px 20px;}
+}
