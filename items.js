@@ -904,7 +904,8 @@ const sets = Object.freeze({
   bows: ['Wooden Bow', 'Bamboo Bow', 'Sacred Bow', 'Spirit Bow', 'Divine Yuzu Bow'],
   arrows: ['Common Arrow', 'Uncommon Arrow', 'Rare Arrow', 'Epic Arrow', 'Legendary Arrow'],
   shurikens: ['Common Shuriken', 'Uncommon Shuriken', 'Rare Shuriken', 'Epic Shuriken', 'Legendary Shuriken'],
-  fruits: ['Young Yuzu', 'Ripe Yuzu', 'Juicy Yuzu', 'Golden Yuzu', 'Divine Yuzu']
+  fruits: ['Young Yuzu', 'Ripe Yuzu', 'Juicy Yuzu', 'Golden Yuzu', 'Divine Yuzu'],
+  honey: ['Wild Honey', 'Blossom Honey', 'Golden Honey', 'Spirit Honey', 'Sacred Nectar']
 });
   const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   function pathFor(name, onlySet = null) {
