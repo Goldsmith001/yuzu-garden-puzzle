@@ -387,6 +387,7 @@ function handleForestBattleResult(result) {
 }
 
 function renderForestBattle(status, message = '') {
+  if (YuzuWeaponMerge.sync()) status = YuzuForest.getStatus();
 
   const enemy = status.encounter;
 
@@ -505,11 +506,12 @@ function renderForestBattle(status, message = '') {
     });
 
     container.appendChild(button);
+    return button;
   }
 
   // Weapons
 
-  status.weapons.forEach((weapon, index) => {
+  YuzuWeaponMerge.entries(status.weapons).forEach(({weapon,index,count}) => {
 
     const grade = YuzuItems.grades[weapon.grade];
 
@@ -523,8 +525,8 @@ function renderForestBattle(status, message = '') {
     addButton(
       weapons,
       coating ? coating.icon : '🗡️',
-      grade.weapon,
-      `${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses} uses`,
+      grade.weapon + YuzuWeaponMerge.suffix(count),
+      `${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses}/${grade.uses} uses`,
       grade.color,
       status.playerHP <= 0,
       () => YuzuForest.attackEncounter(index)
@@ -533,7 +535,7 @@ function renderForestBattle(status, message = '') {
   });
 
   for(const shot of YuzuRanged.currentOptions()){
-    addButton(weapons,shot.icon,shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',shot.color,status.playerHP<=0,()=>YuzuForest.attackEncounter(shot.token));
+    addButton(weapons,shot.icon,shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',shot.color,status.playerHP<=0,()=>YuzuForest.attackEncounter(shot.token)).dataset.combatCategory=shot.type==='arrows'?'1':'2';
   }
   // Honey
 
@@ -605,7 +607,7 @@ function renderForestBattle(status, message = '') {
   tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
   hide(weapons,selected===3);hide(heading(weapons),true);
   let count=0;
-  for(const b of weapons.querySelectorAll('button')){const t=b.textContent;const cat=/\bshuriken\b/i.test(t)?2:/\barrow\b/i.test(t)?1:0;hide(b,cat!==selected);if(cat===selected)count++;}
+  for(const b of weapons.querySelectorAll('button')){const cat=Number(b.dataset.combatCategory || 0);hide(b,cat!==selected);if(cat===selected)count++;}
   for(const el of foods){hide(el,selected!==3);hide(heading(el),selected!==3);}
   hide(empty,selected===3||count>0||!weapons.querySelector('button'));
  }

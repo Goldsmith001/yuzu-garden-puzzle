@@ -122,8 +122,8 @@ function battle({j,s,b},force){
  const weapons=$('huntWeapons'),foods=$('huntFoods');
  const weaponScroll=weapons.scrollTop,foodScroll=foods.scrollTop;
  weapons.replaceChildren();foods.replaceChildren();
- for(const [i,w] of (j.weapons||[]).entries()){const g=YuzuItems.grades[w.grade];if(!g||!w.uses)continue;
- button(weapons,'⚔ '+g.weapon+' · '+YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+' uses',()=>execute(()=>E.attack(i),'attack'),!j.playerHP||E.blocked(s,b,false),g.color).dataset.category='0';}
+ for(const {weapon:w,index:i,count} of YuzuWeaponMerge.entries(j.weapons)){const g=YuzuItems.grades[w.grade];if(!g||!w.uses)continue;
+ button(weapons,'⚔ '+g.weapon+YuzuWeaponMerge.suffix(count)+' · '+YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+'/'+g.uses+' uses'+(YuzuEnchantments.fromWeapon(w)?' · '+YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(w)).label:''),()=>execute(()=>E.attack(i),'attack'),!j.playerHP||E.blocked(s,b,false),g.color).dataset.category='0';}
  for(const shot of YuzuRanged.options(j))button(weapons,YuzuRanged.label(shot),()=>execute(()=>E.attack(shot.token),'attack'),!j.playerHP||E.blocked(s,b,true),shot.color).dataset.category=shot.type==='arrows'?'1':'2';
  const empty=document.createElement('p');empty.className='wolf-tab-empty';empty.textContent='No usable items in this category.';weapons.append(empty);selectInventory(inventoryCategory);
  for(const [grade,g] of Object.entries(YuzuItems.grades)){
@@ -134,7 +134,7 @@ function battle({j,s,b},force){
  $('huntWait').hidden=!j.playerHP||!E.canWait(s,b);
 }
 function render(force=false){
- try{if(!$('wolfStory').hidden||!$('wolfUnavailable').hidden)return;const state=E.status();if(!state.allowed)return;
+ try{if(!$('wolfStory').hidden||!$('wolfUnavailable').hidden)return;if(mode==='battle')YuzuWeaponMerge.sync();const state=E.status();if(!state.allowed)return;
  if(mode==='battle')battle(state,force);else hub(state);
  }catch(e){console.error(e);$('huntStatus').textContent='Unable to load hunt. Return to the garden and try again.';}
 }

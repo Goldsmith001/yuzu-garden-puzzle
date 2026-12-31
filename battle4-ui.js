@@ -25,10 +25,12 @@
     b.disabled=disabled;
     b.addEventListener('click',()=>action(onClick));
     container.append(b);
+    return b;
   }
   function refresh() {
     if(leaving)return;
     try {
+      YuzuWeaponMerge.sync();
       const s=engine.getStatus();
       if(!s.allowed){leaving=true;window.location.replace('dungeon4.html');return;}
       if(s.victory){leaving=true;window.location.replace('rotten-one-victory.html');return;}
@@ -47,13 +49,13 @@
       if(s.honeyEffect)effects.push('🍯 Protection · '+s.honeyEffect.remaining+' turns');
       $('battleEffects').textContent=effects.join(' · ');
       const weapons=$('battleWeapons');weapons.replaceChildren();
-      s.weapons.forEach((w,i)=>{
+      YuzuWeaponMerge.entries(s.weapons).forEach(({weapon:w,index:i,count})=>{
         const g=YuzuItems.grades[w.grade];if(!g||!Number.isSafeInteger(w.uses)||w.uses<1)return;
         const e=YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(w));
-        button(weapons,g.color,'⚔️ '+g.weapon,YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
+        button(weapons,g.color,'⚔️ '+g.weapon+YuzuWeaponMerge.suffix(count),YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+'/'+g.uses+' uses',s.defeated,()=>engine.attack(i),e?e.icon+' '+e.label:'');
       });
       for(const shot of YuzuRanged.currentOptions()){
-        button(weapons,shot.color,shot.icon+' '+shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',s.defeated,()=>engine.attack(shot.token));
+        button(weapons,shot.color,shot.icon+' '+shot.name,shot.damage+' DMG · ×'+shot.count+' · No retaliation',s.defeated,()=>engine.attack(shot.token)).dataset.combatCategory=shot.type==='arrows'?'1':'2';
       }
       if(!weapons.children.length)weapons.textContent='No weapons available.';
       const honey=$('battleHoney');honey.replaceChildren();
@@ -93,7 +95,7 @@
   tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
   hide(weapons,selected===3);hide(heading(weapons),true);
   let count=0;
-  for(const b of weapons.querySelectorAll('button')){const t=b.textContent;const cat=/\bshuriken\b/i.test(t)?2:/\barrow\b/i.test(t)?1:0;hide(b,cat!==selected);if(cat===selected)count++;}
+  for(const b of weapons.querySelectorAll('button')){const cat=Number(b.dataset.combatCategory || 0);hide(b,cat!==selected);if(cat===selected)count++;}
   for(const el of foods){hide(el,selected!==3);hide(heading(el),selected!==3);}
   hide(empty,selected===3||count>0||!weapons.querySelector('button'));
  }

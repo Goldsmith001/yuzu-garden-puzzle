@@ -36,6 +36,7 @@
   guardianWeaponRow.before(guardianTabs);
   ['Swords','Arrows','Shurikens','Foods'].forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.className='dojo-button';b.style.cssText='min-width:0;padding:5px 2px;font-size:clamp(10px,1.3vw,15px)';b.textContent=name;b.onclick=()=>{guardianCategory=i;renderGuardianCombat(YuzuDojoTrials.getStatus());};guardianTabs.append(b);});
   function renderGuardianCombat(s) {
+  if (s.active && YuzuWeaponMerge.sync()) s = YuzuDojoTrials.getStatus();
   const stage = document.querySelector('.dojo-stage');
   if (s.active) {
     stage.dataset.guardian = String(s.active.dungeon);
@@ -73,13 +74,13 @@
     ? `🍯 ${honey.name} · ${Math.round(honey.reduction * 100)}% protection · ${s.honeyEffect.remaining} turn(s) remaining`
     : '';
   const weapons = [];
-  s.weapons.forEach((weapon,index) => {
+  YuzuWeaponMerge.entries(s.weapons).forEach(({weapon,index,count}) => {
     const grade = YuzuItems.grades[weapon.grade];
     if (!grade || weapon.uses < 1) return;
     const coating = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(weapon));
     weapons.push({
       value:String(index),
-      label:`${grade.weapon} · ${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
+      label:`${grade.weapon}${YuzuWeaponMerge.suffix(count)} · ${YuzuEnchantments.weaponDamage(weapon)} base DMG · ${weapon.uses}/${grade.uses} uses${coating ? ' · ' + coating.label : ''}`,
       color:grade.color
     });
   });
@@ -234,6 +235,7 @@
   }
 }
   function render() {
+    if (YuzuWeaponMerge.sync()) selectedWeapon = "-1";
     const s = YuzuDojo.getStatus();
     const defeated = s.hp === 0;
     $('dojoHealthFill').style.width = `${s.hp}%`;
@@ -285,13 +287,13 @@
     practice.value = '-1';
     practice.textContent = 'Practice Sword — 5 damage (free)';
     weaponSelect.appendChild(practice);
-    s.weapons.forEach((weapon,index) => {
+    YuzuWeaponMerge.entries(s.weapons).forEach(({weapon,index,count}) => {
       const grade = YuzuItems.grades[weapon.grade];
       if (!grade || weapon.uses < 1) return;
       const option = document.createElement('option');
       option.value = String(index);
       const effect = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(weapon));
-      option.textContent = `${grade.weapon} — ${YuzuEnchantments.weaponDamage(weapon)} damage${effect ? ' · ' + effect.label : ''}`;
+      option.textContent = `${grade.weapon}${YuzuWeaponMerge.suffix(count)} — ${YuzuEnchantments.weaponDamage(weapon)} damage${effect ? ' · ' + effect.label : ''}`;
       weaponSelect.appendChild(option);
     });
     for(const shot of YuzuRanged.currentOptions()){

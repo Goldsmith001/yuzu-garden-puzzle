@@ -105,6 +105,7 @@ effectLine.title = effectLine.textContent;
 }
 
 function updateBattle(message = '') {
+  YuzuWeaponMerge.sync();
   const status = YuzuBattle.getStatus();
   document.getElementById('bossHealthFill').style.width =
     `${status.bossHP / status.bossMaxHP * 100}%`;
@@ -162,7 +163,7 @@ function renderBattleWeapons(status) {
   const container = document.getElementById('battleWeapons');
   container.replaceChildren();
 
-  status.weapons.forEach((weapon, index) => {
+  YuzuWeaponMerge.entries(status.weapons).forEach(({weapon, index, count}) => {
     const grade = YuzuItems.grades[weapon.grade];
     if (!grade) return;
 
@@ -173,7 +174,7 @@ function renderBattleWeapons(status) {
     button.style.color = grade.color;
     button.innerHTML = `
       ⚔️ <br>
-      <strong>${grade.weapon}</strong><br>
+      <strong>${grade.weapon}${YuzuWeaponMerge.suffix(count)}</strong><br>
       Base damage: ${YuzuEnchantments.weaponDamage(weapon)}<br>
       Uses: ${weapon.uses}/${grade.uses}
     `;
@@ -194,6 +195,7 @@ function renderBattleWeapons(status) {
     const button=document.createElement('button');button.type='button';
     button.style.borderColor=button.style.color=shot.color;
     button.textContent=YuzuRanged.label(shot);
+    button.dataset.combatCategory=shot.type==='arrows'?'1':'2';
     button.disabled=status.defeated||status.victory;
     button.addEventListener('click',()=>updateBattle(YuzuCombatFeedback.perform(()=>YuzuBattle.attack(shot.token),"attack")));
     container.appendChild(button);
@@ -319,7 +321,7 @@ updateBattle();
   tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
   hide(weapons,selected===3);hide(heading(weapons),true);
   let count=0;
-  for(const b of weapons.querySelectorAll('button')){const t=b.textContent;const cat=/\bshuriken\b/i.test(t)?2:/\barrow\b/i.test(t)?1:0;hide(b,cat!==selected);if(cat===selected)count++;}
+  for(const b of weapons.querySelectorAll('button')){const cat=Number(b.dataset.combatCategory || 0);hide(b,cat!==selected);if(cat===selected)count++;}
   for(const el of foods){hide(el,selected!==3);hide(heading(el),selected!==3);}
   hide(empty,selected===3||count>0||!weapons.querySelector('button'));
  }
