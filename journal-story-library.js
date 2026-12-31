@@ -1824,7 +1824,9 @@ const YuzuJournalStoryData = {
     if(at<0){at=0;current=list[0].id;}
     for(const p of pages)p.wrapper.hidden=p.id!==current;
     const selected=list[at];
-    sameText(label,selected.label);sameText(position,(at+1)+' / '+list.length);
+    sameText(label, selected.id === 'haruto'
+  ? ($('harutoTitle')?.textContent.trim() || selected.label)
+  : selected.label);sameText(position,(at+1)+' / '+list.length);
     if(selected===main)paginate();
     if(selected.draw){
       const fingerprint=JSON.stringify(j);
