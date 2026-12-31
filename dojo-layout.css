@@ -1,0 +1,100 @@
+/* The stage keeps its original artwork and target coordinates.
+   Its HUD is a sibling, so on phones it can occupy its own space. */
+.dojo-visual { position: relative; min-width: 0; min-height: 0; }
+.dojo-art-slot { min-width: 0; min-height: 0; }
+.dojo-visual .dojo-hud { z-index: 1; }
+/* The HUD does not intercept strikes on the dummy, but its log must be clickable. */
+.dojo-hud #yuzuCombatLogButton { pointer-events: auto; }
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .dojo {
+    display: grid;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 6px;
+    /* The main menu and fullscreen controls sit in the parent page. */
+    padding: 54px 7px 7px;
+    overflow: hidden;
+  }
+  .dojo-visual {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 4px;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .dojo-visual .dojo-hud {
+    position: static;
+    grid-row: 1;
+    min-width: 0;
+    padding: 4px 6px;
+    background: #211b24;
+    border: 1px solid #846d4b;
+    border-radius: 7px;
+    pointer-events: auto;
+  }
+  .dojo-hud h1 { font-size: 15px; line-height: 1.15; margin: 0 0 2px; }
+  .dojo-hud p { font-size: 11px; line-height: 1.15; margin: 0 0 4px; }
+  .dojo-hud .dojo-health { width: min(94%, 540px); height: 16px; }
+  #dojoHealthText { font-size: 11px; }
+  .dojo-art-slot {
+    grid-row: 2;
+    display: grid;
+    place-items: center;
+    /* Bound both dimensions, retaining the exact 16:9 hit area. */
+    container-type: size;
+    overflow: hidden;
+  }
+  .dojo-visual .dojo-stage {
+    width: 100%;
+    width: min(100cqw, calc(100cqh * 1672 / 941));
+    max-width: 100%;
+    aspect-ratio: 1672 / 941;
+    background-size: contain;
+    background-position: center;
+    align-self: center;
+    justify-self: center;
+  }
+  .dojo-controls {
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .dojo-controls p { margin: 5px 0; line-height: 1.3; }
+  .dojo-controls h2, .dojo-controls h3 { font-size: 15px; margin: 7px 0; }
+  .dojo-topline { gap: 5px; }
+  #dojoDailyStatus { font-size: 12px; }
+  .dojo-button, #dojoWeapon, .guardian-combat-row select {
+    font-size: 12px;
+    padding: 6px 8px;
+    min-height: 32px;
+    max-width: 100%;
+  }
+  .dojo-weapon-row, .guardian-combat-row { gap: 5px; flex-wrap: nowrap; }
+  #dojoWeapon, .guardian-combat-row select { flex: 1 1 0; min-width: 0; width: auto; }
+  #dojoAttack, .guardian-combat-row button { flex: 0 0 auto; min-width: 0; width: auto; }
+  .guardian-panel { margin: 8px 0; padding: 8px; }
+  .guardian-seal-row { gap: 6px; padding: 7px; flex-wrap: nowrap; }
+  .guardian-seal-row .dojo-button { width: auto; flex: 0 0 auto; }
+  .guardian-seal-info { overflow-wrap: anywhere; }
+  .guardian-seal-count { font-size: 12px; }
+  #guardianChestItems { max-height: 45dvh; }
+}
+/* Extremely short landscape: scroll the left status independently rather
+   than clipping the stamina/log or eliminating the illustration. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 320px) {
+  .dojo { padding-top: 48px; }
+  .dojo-visual { grid-template-rows: minmax(0, 58%) minmax(0, 1fr); }
+  .dojo-visual .dojo-hud { overflow-y: auto; overscroll-behavior: contain; }
+}

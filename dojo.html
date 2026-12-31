@@ -6,18 +6,23 @@
   <title>Sacred Training Hall</title>
   <link rel="stylesheet" href="dojo.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="dojo-layout.css">
 </head>
 <body>
   <main class="dojo">
+    <div class="dojo-visual">
+      <div class="dojo-art-slot">
     <section class="dojo-stage" aria-label="Sacred Training Hall">
+      <button id="dojoTarget" type="button" aria-label="Strike the training dummy" title="Strike the training dummy"></button>
+    </section>
+      </div>
       <div class="dojo-hud">
         <h1 id="dojoStageTitle">Sacred Training Hall</h1>
 <p id="dojoStageSubtitle">Wooden Training Dummy</p>
         
         <div class="dojo-health"><div id="dojoHealthFill"></div><strong id="dojoHealthText">100 / 100 HP</strong></div>
       </div>
-      <button id="dojoTarget" type="button" aria-label="Strike the training dummy" title="Strike the training dummy"></button>
-    </section>
+    </div>
     <section class="dojo-controls">
       <div class="dojo-topline">
         <p id="dojoDailyStatus">One reward per day</p>
