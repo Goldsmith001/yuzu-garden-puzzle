@@ -29,6 +29,12 @@
   if (options.some(item => item.value === previous)) select.value = previous;
   select.disabled = !options.length;
 }
+  let guardianCategory=0;
+  const guardianTabs=document.createElement('div');guardianTabs.className='guardian-combat-tabs';
+  guardianTabs.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0';
+  const guardianWeaponRow=$('guardianWeapon').parentElement;
+  guardianWeaponRow.before(guardianTabs);
+  ['Swords','Arrows','Shurikens','Foods'].forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.className='dojo-button';b.style.cssText='min-width:0;padding:5px 2px;font-size:clamp(10px,1.3vw,15px)';b.textContent=name;b.onclick=()=>{guardianCategory=i;renderGuardianCombat(YuzuDojoTrials.getStatus());};guardianTabs.append(b);});
   function renderGuardianCombat(s) {
   const stage = document.querySelector('.dojo-stage');
   if (s.active) {
@@ -97,10 +103,14 @@
       color:protection.color
     });
   }
-  fillGuardianSelect('guardianWeapon',weapons,'No usable weapons');
+  const visibleWeapons=weapons.filter(w=>guardianCategory===0?!/^(arrows|shurikens):/.test(w.value):guardianCategory===1?w.value.startsWith('arrows:'):guardianCategory===2?w.value.startsWith('shurikens:'):false);
+  guardianTabs.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===guardianCategory));b.style.background=i===guardianCategory?'#735638':'';});
+  guardianWeaponRow.style.display=guardianCategory===3?'none':'';
+  for(const id of ['guardianFruit','guardianHoney'])$(id).parentElement.style.display=guardianCategory===3?'':'none';
+  fillGuardianSelect('guardianWeapon',visibleWeapons,'No usable items');
   fillGuardianSelect('guardianFruit',fruits,'No healing fruits');
   fillGuardianSelect('guardianHoney',honeys,'No protective honey');
-  $('guardianAttack').disabled = !weapons.length || s.playerHP === 0;
+  $('guardianAttack').disabled = !visibleWeapons.length || s.playerHP === 0;
   $('guardianHeal').disabled = !fruits.length || s.playerHP === 0 || (s.playerHP >= s.playerMaxHP && YuzuStamina.current().full);
   $('guardianProtect').disabled = !honeys.length || !!s.honeyEffect || s.playerHP === 0;
   $('dojoAttackControls').hidden = true;

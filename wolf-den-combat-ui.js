@@ -48,14 +48,20 @@ $('huntPickCard').addEventListener('click',()=>{try{openCards(E.status().s);}cat
 cardClose.addEventListener('click',()=>cardDialog.close());
 cardDialog.addEventListener('close',()=>{cardReveal=false;render(true);});
 
-function selectInventory(food){
- $('huntWeaponsTab').setAttribute('aria-pressed',String(!food));
- $('huntFoodsTab').setAttribute('aria-pressed',String(food));
- $('huntWeapons').hidden=food;
- $('huntFoods').hidden=!food;
+let inventoryCategory=0;
+const inventoryTabs=$('huntWeaponsTab').parentElement;
+const tabButtons=[$('huntWeaponsTab')];
+for(const name of ['Arrows','Shurikens']){const el=document.createElement('button');el.type='button';el.textContent=name;el.setAttribute('aria-controls','huntWeapons');inventoryTabs.insertBefore(el,$('huntFoodsTab'));tabButtons.push(el);}
+tabButtons.push($('huntFoodsTab'));tabButtons[0].textContent='Swords';tabButtons[3].textContent='Foods';
+const tabStyle=document.createElement('style');tabStyle.textContent='.hunt-options [hidden]{display:none!important}.hunt-tabs button{min-width:0;padding-inline:3px}';document.head.append(tabStyle);
+inventoryTabs.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+function selectInventory(category){
+ inventoryCategory=Number(category);tabButtons.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===inventoryCategory)));
+ $('huntWeapons').hidden=inventoryCategory===3;$('huntFoods').hidden=inventoryCategory!==3;
+ for(const el of $('huntWeapons').querySelectorAll('button'))el.hidden=Number(el.dataset.category)!==inventoryCategory;
+ const empty=$('huntWeapons').querySelector('.wolf-tab-empty');if(empty)empty.hidden=Array.from($('huntWeapons').querySelectorAll('button')).some(el=>!el.hidden);
 }
-$('huntWeaponsTab').addEventListener('click',()=>selectInventory(false));
-$('huntFoodsTab').addEventListener('click',()=>selectInventory(true));
+tabButtons.forEach((el,i)=>el.addEventListener('click',()=>{selectInventory(i);$('huntWeapons').scrollTop=0;}));
 function button(parent,label,fn,disabled=false,color=''){
  const el=document.createElement('button');el.type='button';el.textContent=label;el.disabled=disabled;
  if(color)el.style.color=color;
@@ -117,9 +123,9 @@ function battle({j,s,b},force){
  const weaponScroll=weapons.scrollTop,foodScroll=foods.scrollTop;
  weapons.replaceChildren();foods.replaceChildren();
  for(const [i,w] of (j.weapons||[]).entries()){const g=YuzuItems.grades[w.grade];if(!g||!w.uses)continue;
- button(weapons,'⚔ '+g.weapon+' · '+YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+' uses',()=>execute(()=>E.attack(i),'attack'),!j.playerHP||E.blocked(s,b,false),g.color);}
- for(const shot of YuzuRanged.options(j))button(weapons,YuzuRanged.label(shot),()=>execute(()=>E.attack(shot.token),'attack'),!j.playerHP||E.blocked(s,b,true),shot.color);
- if(!weapons.children.length)weapons.textContent='No weapons or ammunition available.';
+ button(weapons,'⚔ '+g.weapon+' · '+YuzuEnchantments.weaponDamage(w)+' base DMG · '+w.uses+' uses',()=>execute(()=>E.attack(i),'attack'),!j.playerHP||E.blocked(s,b,false),g.color).dataset.category='0';}
+ for(const shot of YuzuRanged.options(j))button(weapons,YuzuRanged.label(shot),()=>execute(()=>E.attack(shot.token),'attack'),!j.playerHP||E.blocked(s,b,true),shot.color).dataset.category=shot.type==='arrows'?'1':'2';
+ const empty=document.createElement('p');empty.className='wolf-tab-empty';empty.textContent='No usable items in this category.';weapons.append(empty);selectInventory(inventoryCategory);
  for(const [grade,g] of Object.entries(YuzuItems.grades)){
  if(j.fruits?.[grade]>0)button(foods,'🍋 '+g.fruit+' · +'+g.healing+' HP · '+YuzuStamina.describeFruit(grade)+' · ×'+j.fruits[grade],()=>execute(()=>E.heal(grade)),!!s.bleed||!!s.trap,g.color);
  const h=YuzuItems.honey[grade];if(j.honey?.[grade]>0)button(foods,'🍯 '+h.name+' · ×'+j.honey[grade],()=>execute(()=>E.honey(grade)),!j.playerHP||!!s.honey,h.color);}

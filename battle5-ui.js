@@ -75,3 +75,29 @@
   window.addEventListener('pageshow',refresh);
   refresh();
 })();
+
+;(()=>{
+ const labels=['Swords','Arrows','Shurikens','Foods'];
+ const $=id=>document.getElementById(id);
+ const weapons=$('battleWeapons'), foods=['battleHoney', 'battleFruits'].map($).filter(Boolean);
+ if(!weapons||!foods.length)return;
+ let selected=0;
+ const tabs=document.createElement('div');tabs.className='yuzu-combat-tabs';tabs.setAttribute('aria-label','Combat inventory categories');
+ const style=document.createElement('style');style.textContent=`.yuzu-combat-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0 8px;grid-column:1/-1}.yuzu-combat-tabs button{min-width:0;padding:6px 2px;font:inherit;font-size:clamp(10px,1.3vw,15px);color:#efd39f;background:#302832;border:1px solid #92764d;border-radius:6px;cursor:pointer}.yuzu-combat-tabs button[aria-pressed=true]{background:#735638;border-color:#efcf94}.yuzu-tab-hidden{display:none!important}.yuzu-tab-list{max-height:clamp(65px,24vh,240px);overflow-y:auto;min-height:0;overscroll-behavior:contain}.yuzu-tab-empty{font-size:.85em;color:#e3cda7;grid-column:1/-1}`;document.head.append(style);
+ const first=[weapons,...foods].sort((a,b)=>a.compareDocumentPosition(b)&2?1:-1)[0];
+ const heading=el=>el.previousElementSibling?.matches('h3,h4')?el.previousElementSibling:null;
+ (heading(first)||first).before(tabs);
+ const empty=document.createElement('div');empty.className='yuzu-tab-empty';empty.textContent='No usable items in this category.';weapons.after(empty);
+ const hide=(el,v)=>{if(el)el.classList.toggle('yuzu-tab-hidden',v);};
+ function update(){
+  tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+  hide(weapons,selected===3);hide(heading(weapons),true);
+  let count=0;
+  for(const b of weapons.querySelectorAll('button')){const t=b.textContent;const cat=/\bshuriken\b/i.test(t)?2:/\barrow\b/i.test(t)?1:0;hide(b,cat!==selected);if(cat===selected)count++;}
+  for(const el of foods){hide(el,selected!==3);hide(heading(el),selected!==3);}
+  hide(empty,selected===3||count>0||!weapons.querySelector('button'));
+ }
+ labels.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{selected=i;weapons.scrollTop=0;update();};tabs.append(b);});
+ for(const el of [weapons,...foods])el.classList.add('yuzu-tab-list');
+ const observer=new MutationObserver(update);for(const el of [weapons,...foods])observer.observe(el,{childList:true});update();
+})();
