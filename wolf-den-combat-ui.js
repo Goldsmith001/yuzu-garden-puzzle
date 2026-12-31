@@ -34,7 +34,7 @@ function hub({s,b}){
  if(!box.children.length)s.cards.forEach((v,i)=>button(box,'🐾 Card '+(i+1),()=>execute(()=>E.choose(i))));
  }else{
  box.replaceChildren();
- if(s.defeated>=E.LIMIT)$('huntStatus').textContent='90 wolves cleared. The trail continues in the next update.';
+ if(s.defeated>=E.LIMIT)$('huntStatus').textContent='All 100 wolves cleared! Robin Hood awaits beyond the forest. The final confrontation comes in the next update.';
  else if(s.found)$('huntStatus').textContent=b.name+' — '+s.hp+' / '+s.maxHP+' HP. Ready to enter battle.';
  else if(s.nextAt){const sec=Math.max(0,Math.ceil((s.nextAt-Date.now())/1000));$('huntStatus').textContent='Next search check in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+Math.round(b.rate*100)+'% encounter chance';}
  else $('huntStatus').textContent=b.name+' · Encounter '+b.level+' · '+s.maxHP+' HP · '+Math.round(b.rate*100)+'% each 5 minutes.';

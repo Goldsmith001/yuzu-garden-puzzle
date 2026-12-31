@@ -1,6 +1,6 @@
 const YuzuWolfCombat=(()=>{
 'use strict';
-const LIMIT=90,CHECK=300000,BRIBE=1000,KEY='yuzuyuGardenJournal',cards=[3,6,9];
+const LIMIT=100,CHECK=300000,BRIBE=1000,KEY='yuzuyuGardenJournal',cards=[3,6,9];
 const int=(v,a,b,d)=>Number.isSafeInteger(v)?Math.max(a,Math.min(b,v)):d;
 const fail=message=>({ok:false,message});
 const rewardTypes=['weapons','arrows','shurikens','fruits','honey','mushrooms'];
@@ -71,9 +71,9 @@ function shuffledCards(){
 }
 function normalize(v={},now=Date.now()){
  const defeated=int(v?.defeated,0,LIMIT,0);
- // Older releases ended at 30 or 60 before drawing the next card.
+ // Older releases ended at 30, 60 or 90 before drawing the next card.
  // Preserve every existing HP increment, and open that missing card once.
- const oldPending=v?.pending===true||defeated===30||defeated===60||defeated===LIMIT;
+ const oldPending=v?.pending===true||defeated===30||defeated===60||defeated===90||defeated===LIMIT;
  const cardedThrough=int(v?.cardedThrough,Math.max(0,defeated-1),defeated,Math.max(0,defeated-(oldPending?1:0)));
  const pending=defeated>0&&defeated<LIMIT&&cardedThrough<defeated;
  const upgrades=cardedThrough;
@@ -86,13 +86,13 @@ function normalize(v={},now=Date.now()){
  turns:found?int(v?.turns,0,Number.MAX_SAFE_INTEGER-1,0):0,
  bleed:found&&defeated>=39&&defeated<49?int(v?.bleed,0,3,0):0,
  minionHP:found&&defeated>=59&&defeated<69?int(v?.minionHP,0,Math.ceil(maxHP*.15),0):0,
- trap:found&&defeated===89?int(v?.trap,0,2,0):0,
+ trap:found&&defeated>=89&&defeated<99?int(v?.trap,0,2,0):0,
  coating:found?YuzuEnchantments.normalizeActive(v?.coating):null,honey:found?YuzuItems.normalizeHoneyEffect(v?.honey):null};
 }
 function load(now=Date.now()){
  const j=YuzuWolfDen.read(),s=normalize(j.wolfDen,now),level=Math.min(LIMIT,s.defeated+1),tier=Math.floor(level/10);
  j.playerHP=int(j.playerHP,0,100,100);if(!j.playerHP){s.coating=null;s.honey=null;s.bleed=0;s.trap=0;}
- return {j,s,b:{level,damage:3+tier,rate:level<=20?.5:level<=40?.45:level<=60?.40:level<=80?.35:.30,name:['Grey Wolf','Brown Wolf','Armored Wolf','Crystal Wolf','Bloodfang Wolf','Mirror Wolf','Spirit Wolf','Chaos Wolf','Golden Wolf','Shadow Wolf'][tier],image:['grey','brown','armored','crystal','bloodfang','mirror','spirit','chaos','golden','shadow'][tier]+'.webp'}};
+ return {j,s,b:{level,damage:3+tier,rate:level<=20?.5:level<=40?.45:level<=60?.40:level<=80?.35:.30,name:['Grey Wolf','Brown Wolf','Armored Wolf','Crystal Wolf','Bloodfang Wolf','Mirror Wolf','Spirit Wolf','Chaos Wolf','Golden Wolf','Shadow Wolf','Crimson Wolf'][tier],image:['grey','brown','armored','crystal','bloodfang','mirror','spirit','chaos','golden','shadow','crimson'][tier]+'.webp'}};
 }
 function save(j,s){j.wolfDen=s;localStorage.setItem(KEY,JSON.stringify(j))}
 const allowed=j=>j.wolfDenIntroSeen===true;
@@ -126,7 +126,8 @@ function warning(s,b){
   if(b.level>=50&&b.level<60)return 'Mirror stance — reflects 25% of sword damage.';
   if(b.level>=60&&b.level<70)return 'Spirit summon incoming!';
   if(b.level>=70&&b.level<80)return 'Chaos dice — the next attack rolls for 25–150% direct damage.';
-  if(b.level===90)return 'Shadow trap incoming!';
+  if(b.level>=90&&b.level<100)return 'Shadow trap incoming!';
+  if(b.level===100)return 'Blood Drain incoming — 20 damage before protection, heals the wolf by damage dealt.';
  }
  return '';
 }
@@ -143,13 +144,15 @@ function victory(s){
  s.cards=s.pending?shuffledCards():null;
 }
 function retaliate(j,s,b,minion=false){
- let incoming=(minion?3:b.damage)*(b.level>=10&&b.level<20&&s.turns%4===0?2:1),double=incoming>b.damage,before=incoming;
+ const drain=b.level===100&&s.turns%4===0,double=b.level>=10&&b.level<20&&s.turns%4===0;
+ let incoming=drain?20:(minion?3:b.damage)*(double?2:1),before=incoming;
  if(s.honey){const h=YuzuItems.honey[s.honey.grade];incoming=Math.max(1,Math.min(incoming-1,Math.round(incoming*(1-h.reduction))));if(--s.honey.remaining===0)s.honey=null;}
  const actual=Math.min(j.playerHP,incoming);j.playerHP-=actual;
  let extra='';
+ if(drain&&actual>0){const healed=Math.min(s.maxHP-s.hp,actual);s.hp+=healed;extra=' Restored '+healed+' wolf HP.';}
  if(j.playerHP&&b.level>=40&&b.level<50&&s.turns%4===0){s.bleed=3;extra=' Bleeding inflicted for 3 turns.';}
  clearIfDefeated(j,s);
- return (minion?'Spirit minion counterattack':double?'Double attack':'Wolf counterattack')+' — '+actual+' damage.'+(before>incoming?' Honey prevented '+(before-incoming)+' damage.':'')+extra;
+ return (minion?'Spirit minion counterattack':drain?'Blood Drain':double?'Double attack':'Wolf counterattack')+' — '+actual+' damage.'+(before>incoming?' Honey prevented '+(before-incoming)+' damage.':'')+extra;
 }
 function attack(token,random=Math.random){
  const {j,s,b}=load();if(!allowed(j)||!s.found||!j.playerHP)return fail('No active battle or player defeated.');
@@ -188,7 +191,7 @@ function attack(token,random=Math.random){
    const healed=Math.min(s.maxHP-s.hp,Math.ceil(s.maxHP*.05));s.hp+=healed;s.minionHP=Math.ceil(s.maxHP*.15);
    messages.push('Spirit swap! Wolf restored '+healed+' HP and summoned a '+s.minionHP+' HP minion.');
   }
-  if(j.playerHP&&b.level===90&&s.turns%4===0){s.trap=2;messages.push('Shadow trap! You cannot attack or heal for 2 turns.');}
+  if(j.playerHP&&b.level>=90&&b.level<100&&s.turns%4===0){s.trap=2;messages.push('Shadow trap! You cannot attack or heal for 2 turns.');}
   clearIfDefeated(j,s);
  }
  save(j,s);return {ok:true,attack:true,message:messages.join(' '),enemy};
