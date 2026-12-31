@@ -1600,6 +1600,7 @@ const dungeonEntranceMusic = {
   'dungeon4.html': './sounds/IV.mp3',
   'dungeon5.html': './sounds/V.mp3'
 };
+const defaultForestBgmSrc = $('forestBgm')?.getAttribute('src') || './sounds/forest.mp3';
 function updateShrineBgm() {
 
   const tracks = {
@@ -1654,6 +1655,18 @@ const currentPage =
     if (dungeonMusic.getAttribute('src') !== expectedSrc) {
       dungeonMusic.pause();
       dungeonMusic.setAttribute('src', expectedSrc);
+    }
+  }
+
+  // The Fish King has his own theme; restore the original forest track on return.
+  if (currentPage === 'forest.html' && tracks[currentPage]) {
+    const forestMusic = tracks[currentPage];
+    const expectedSrc = pageName === 'fish-king.html'
+      ? './sounds/Altar.mp3'
+      : defaultForestBgmSrc;
+    if (forestMusic.getAttribute('src') !== expectedSrc) {
+      forestMusic.pause();
+      forestMusic.setAttribute('src', expectedSrc);
     }
   }
 
