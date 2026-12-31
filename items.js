@@ -656,3 +656,245 @@ const YuzuCombatFeedback = (() => {
   }
   return {perform,mount,cues};
 })();
+
+// Combat inventory: consolidate only plain swords, preserving total durability.
+if (typeof YuzuWeaponMerge === "undefined") globalThis.YuzuWeaponMerge = (() => {
+  const KEY = 'yuzuyuGardenJournal';
+  function plain(w) {
+    // Unknown metadata is preserved rather than silently discarded.
+    return w && Object.hasOwn(YuzuItems.grades, w.grade) &&
+      Number.isSafeInteger(w.uses) && w.uses > 0 &&
+      w.uses <= YuzuItems.grades[w.grade].uses &&
+      Object.keys(w).every(k => k === 'grade' || k === 'uses');
+  }
+  function pack(weapons) {
+    if (!Array.isArray(weapons)) return weapons;
+    const groups = new Map();
+    for (const w of weapons) {
+      if (!plain(w) || w.uses === YuzuItems.grades[w.grade].uses) continue;
+      groups.set(w.grade, (groups.get(w.grade) || 0) + w.uses);
+    }
+    const result = [];
+    for (const w of weapons) {
+      if (!plain(w) || w.uses === YuzuItems.grades[w.grade].uses) {
+        result.push(w);
+        continue;
+      }
+      const remaining = groups.get(w.grade) || 0;
+      if (!remaining) continue;
+      const uses = Math.min(remaining, YuzuItems.grades[w.grade].uses);
+      result.push(uses === w.uses ? w : { ...w, uses });
+      groups.set(w.grade, remaining - uses);
+    }
+    return result;
+  }
+  function sync() {
+    try {
+      // Do not touch the journal while a two-key shop transaction is pending.
+      if (localStorage.getItem('yuzuyuDevilTransaction') !== null) return false;
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return false;
+      const journal = JSON.parse(raw);
+      if (!journal || !Array.isArray(journal.weapons)) return false;
+      const packed = pack(journal.weapons);
+      if (JSON.stringify(packed) === JSON.stringify(journal.weapons)) return false;
+      if (localStorage.getItem(KEY) !== raw) return false;
+      localStorage.setItem(KEY, JSON.stringify({ ...journal, weapons: packed }));
+      return true;
+    } catch (error) {
+      console.warn('Sword consolidation skipped:', error);
+      return false;
+    }
+  }
+  function entries(weapons) {
+    const rows = [], grouped = new Map();
+    (Array.isArray(weapons) ? weapons : []).forEach((weapon, index) => {
+      if (!weapon) return;
+      // Only visually stack identical plain copies. Keep their real indices.
+      const key = plain(weapon) ? weapon.grade + ':' + weapon.uses : null;
+      if (key !== null && grouped.has(key)) {
+        grouped.get(key).count++;
+        return;
+      }
+      const row = { weapon, index, count: 1 };
+      rows.push(row);
+      if (key !== null) grouped.set(key, row);
+    });
+    return rows;
+  }
+  const suffix = n => n > 1 ? ' ×' + n : '';
+  return { pack, sync, entries, suffix };
+})();
+
+// Shared horizontal combat inventory. No battle state is stored here.
+if (typeof YuzuCombatStrip === 'undefined') globalThis.YuzuCombatStrip = (() => {
+  const labels = ['Swords', 'Arrows', 'Shurikens', 'Foods'];
+  const rank = grade => Object.keys(YuzuItems.grades).indexOf(grade);
+  const controllers = new WeakMap();
+  const order = (a,b) => b.score-a.score || b.tie-a.tie;
+  function rows(state, shots, actions) {
+    const list = [];
+    const blocked = (kind, token) => !!actions.blocked?.(kind, token);
+    for (const {weapon:w,index,count} of YuzuWeaponMerge.entries(state.weapons)) {
+      const g = YuzuItems.grades[w.grade];
+      if (!g || !Number.isSafeInteger(w.uses) || w.uses<1 || w.uses>g.uses) continue;
+      const damage = YuzuEnchantments.weaponDamage(w);
+      const e = YuzuEnchantments.describe(YuzuEnchantments.fromWeapon(w));
+      const short = e?.type==='blackPearl'?'⚫ Pearl infusion':e?.type==='oil'?'🍋 Oil · '+e.grade:e?.label && e.icon+' '+e.label;
+      list.push({category:0,icon:'⚔️',name:g.weapon+YuzuWeaponMerge.suffix(count),
+        detail:damage+' base DMG',meta:w.uses+'/'+g.uses+' uses',extra:short||'',
+        tooltip:e?e.label+' · '+e.detail:'',color:g.color,score:damage,tie:w.uses,
+        disabled:blocked('sword',index),run:()=>actions.attack(index)});
+    }
+    for (const shot of shots) {
+      list.push({category:shot.type==='arrows'?1:2,icon:shot.icon,name:shot.name,
+        detail:shot.damage+' DMG · ×'+shot.count,meta:'No retaliation',color:shot.color,
+        score:shot.damage,tie:rank(shot.grade),disabled:blocked('ranged',shot.token),
+        run:()=>actions.attack(shot.token)});
+    }
+    for (const [grade,g] of Object.entries(YuzuItems.grades)) {
+      const n=state.fruits?.[grade]||0, h=YuzuItems.honey[grade], hn=state.honey?.[grade]||0;
+      // Healing and protection have different units, so order foods by their
+      // shared rarity first, then put the healing fruit before its honey.
+      if(n>0)list.push({category:3,icon:'🍋',name:g.fruit+' ×'+n,
+        detail:'+'+g.healing+' HP',meta:YuzuStamina.describeFruit(grade),color:g.color,
+        score:rank(grade),tie:1,disabled:blocked('fruit',grade),run:()=>actions.heal(grade)});
+      if(h&&hn>0)list.push({category:3,icon:'🍯',name:h.name+' ×'+hn,
+        detail:'-'+Math.round(h.reduction*100)+'% DMG',meta:h.turns+' turns',color:h.color,
+        score:rank(grade),tie:0,disabled:blocked('honey',grade),run:()=>actions.honey(grade)});
+    }
+    return list;
+  }
+  function style() {
+    if(document.getElementById('yuzuCombatStripStyle'))return;
+    const css=document.createElement('style');css.id='yuzuCombatStripStyle';
+    css.textContent=`
+.yuzu-strip{--ys-gap:6px;--ys-card:clamp(108px,17vh,144px);box-sizing:border-box;width:100%;min-width:0;max-width:100%;display:grid;grid-column:1/-1;gap:6px;align-self:start;color:#efd39f}
+.yuzu-strip .ys-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.yuzu-strip .ys-tab,.yuzu-strip .ys-arrow{box-sizing:border-box;min-width:0;margin:0;padding:6px 3px;border:1px solid #92764d;border-radius:6px;background:#302832;color:#efd39f;font:inherit;font-size:clamp(11px,1.3vw,15px);line-height:1.15;cursor:pointer}
+.yuzu-strip .ys-tab[aria-pressed="true"]{background:#735638;border-color:#efcf94}
+.yuzu-strip .ys-line{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:5px;align-items:center;min-width:0}
+.yuzu-strip .ys-arrow{width:100%;height:44px;font:26px/1 Georgia,serif;padding:0}
+.yuzu-strip .ys-arrow:disabled{opacity:.35;cursor:default}
+.yuzu-strip .ys-track{display:flex;align-items:stretch;gap:var(--ys-gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;min-width:0;max-width:100%;padding:2px 0 4px;box-sizing:border-box}
+.yuzu-strip .ys-card{box-sizing:border-box;flex:0 0 min(var(--ys-card),100%);width:min(var(--ys-card),100%);aspect-ratio:1;min-width:0;min-height:0;margin:0;padding:5px 3px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#302832;border:1px solid currentColor;border-radius:7px;line-height:1.08;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;font:inherit;font-size:clamp(10px,1.2vw,13px);line-height:1.12}
+.yuzu-strip .ys-card:not(:disabled):hover{background:#463846}.yuzu-strip .ys-card:disabled{opacity:.48;cursor:default}
+.yuzu-strip .ys-card span{margin:0}.yuzu-strip .ys-icon{font-size:clamp(16px,2.1vw,25px);line-height:1}
+.yuzu-strip .ys-name{font-weight:bold;font-size:inherit;line-height:1.1}
+.yuzu-strip .ys-detail,.yuzu-strip .ys-meta,.yuzu-strip .ys-extra{font-size:.92em;line-height:1.12}
+.yuzu-strip .ys-extra{color:#eed6a4}
+.yuzu-strip .ys-count{margin:0;text-align:center;font-size:11px;line-height:1.15;color:#d4bd96;font-variant-numeric:tabular-nums}
+.yuzu-strip .ys-empty{width:100%;min-height:var(--ys-card);display:grid;place-items:center;text-align:center;font-size:13px;color:#d4bd96}
+.yuzu-strip .ys-tab:focus-visible,.yuzu-strip .ys-arrow:focus-visible,.yuzu-strip .ys-card:focus-visible{outline:2px solid #ffe6ad;outline-offset:-3px}
+.battle-scene .battle-inventory.ys-compact-panel{height:auto;max-height:31%;overflow-y:auto}
+@media (orientation:portrait){.battle-scene .battle-inventory.ys-compact-panel{max-height:none;min-height:0}}
+@media (max-height:600px) and (orientation:landscape){.battle-scene .battle-inventory.ys-compact-panel{max-height:38%}.yuzu-strip{--ys-card:clamp(92px,27vh,104px);gap:3px}.yuzu-strip .ys-tab{padding:4px 2px;font-size:11px}.yuzu-strip .ys-card{font-size:10px}.yuzu-strip .ys-arrow{height:36px}.yuzu-strip .ys-count{font-size:10px}.yuzu-strip .ys-card span{margin:0}.yuzu-strip .ys-icon{font-size:17px}}
+@media (max-width:400px){.yuzu-strip .ys-line{grid-template-columns:24px minmax(0,1fr) 24px;gap:3px}.yuzu-strip .ys-tab{font-size:10px}}
+@media (prefers-reduced-motion:reduce){.yuzu-strip .ys-track{scroll-behavior:auto}}
+`;
+    document.head.append(css);
+  }
+  function element(tag, cls, value) {
+    const e=document.createElement(tag);e.className=cls;
+    if(value!==undefined)e.textContent=value;
+    return e;
+  }
+  function button(cls,value,fn,aria) {
+    const b=element('button',cls,value);b.type='button';
+    if(aria)b.setAttribute('aria-label',aria);
+    b.addEventListener('click',fn);return b;
+  }
+  function mount(anchor, originals, options={}) {
+    if(!anchor) throw Error('Combat inventory anchor is missing.');
+    if(controllers.has(anchor))return controllers.get(anchor);
+    style();
+    const root=element('div','yuzu-strip'), tabs=element('div','ys-tabs'),
+      line=element('div','ys-line'), track=element('div','ys-track'), counter=element('p','ys-count');
+    tabs.setAttribute('aria-label','Combat item categories');
+    track.setAttribute('aria-label','Combat items');track.tabIndex=0;
+    counter.setAttribute('aria-live','polite');
+    let all=[], selected=0, frame=0, tabButtons=[];
+    const visible=()=>all.filter(r=>r.category===selected).sort(order);
+    function geometry(){
+      const first=track.firstElementChild, second=first?.nextElementSibling;
+      const step=first?.classList.contains('ys-card')?(second?second.offsetLeft-first.offsetLeft:first.offsetWidth+6):0;
+      const per=Math.max(1,step?Math.floor((track.clientWidth+6)/step):1);
+      const max=Math.max(0,track.scrollWidth-track.clientWidth);
+      const pages=Math.max(1,Math.ceil(visible().length/per));
+      return {step,per,max,pages};
+    }
+    function sync(){
+      const {step,per,max,pages}=geometry();
+      const p=track.scrollLeft>=max-2?pages:Math.min(pages,Math.floor(track.scrollLeft/Math.max(1,step*per)+.1)+1);
+      const prevOff=track.scrollLeft<=2, nextOff=track.scrollLeft>=max-2;
+      prev.disabled=prevOff;next.disabled=nextOff;
+      const text=visible().length?(max>2?p+' / '+pages:'1 / 1'):'0 / 0';
+      if(counter.textContent!==text)counter.textContent=text;
+    }
+    function schedule(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;sync();});}
+    function navigate(dir){
+      const {step,per,max,pages}=geometry();
+      const x=track.scrollLeft, stride=Math.max(1,step*per);
+      const current=x>=max-2?pages-1:Math.round(x/stride);
+      const dest=Math.max(0,Math.min(max,(current+dir)*stride));
+      // Native touch scrolling also remains available.
+      track.scrollTo({left:dest,behavior:'auto'});schedule();
+    }
+    const prev=button('ys-arrow','‹',()=>navigate(-1),'Previous item page');
+    const next=button('ys-arrow','›',()=>navigate(1),'Next item page');
+    line.append(prev,track,next);
+    const enabled=options.categories||[0,1,2,3];
+    for(const i of enabled){
+      const t=button('ys-tab',labels[i],()=>select(i));t.dataset.category=String(i);tabs.append(t);tabButtons.push(t);
+    }
+    if(enabled.length!==4)tabs.style.gridTemplateColumns='repeat('+enabled.length+',minmax(0,1fr))';
+    root.append(tabs,line,counter);
+    // Keep original IDs in place for other existing scripts.
+    const allOriginals=originals.filter(Boolean);
+    let insert=anchor;
+    if(options.hideHeadings!==false){
+      for(const el of allOriginals){
+        const h=el.previousElementSibling;
+        if(h?.matches('h3,h4')){if(el===anchor)insert=h;h.hidden=true;h.style.display='none';}
+      }
+    }
+    insert.before(root);
+    if(anchor.parentElement?.matches('.battle-inventory'))anchor.parentElement.classList.add('ys-compact-panel');
+    for(const el of allOriginals){el.hidden=true;el.style.display='none';}
+    function draw(reset=false){
+      const old=reset?0:track.scrollLeft;
+      for(const t of tabButtons)t.setAttribute('aria-pressed',String(Number(t.dataset.category)===selected));
+      const list=visible();track.replaceChildren();
+      for(const r of list){
+        const b=button('ys-card','',r.run);
+        b.style.color=r.color;b.style.borderColor=r.color;b.disabled=!!r.disabled;
+        b.title=[r.name,r.detail,r.meta,r.tooltip||r.extra].filter(Boolean).join(' · ');
+        b.setAttribute('aria-label',b.title);
+        b.append(element('span','ys-icon',r.icon),element('strong','ys-name',r.name),element('span','ys-detail',r.detail));
+        if(r.meta)b.append(element('span','ys-meta',r.meta));
+        if(r.extra)b.append(element('span','ys-extra',r.extra));
+        track.append(b);
+      }
+      if(!list.length)track.append(element('span','ys-empty','No usable items in this category.'));
+      track.scrollLeft=old;schedule();
+    }
+    function select(i){selected=enabled.includes(i)?i:enabled[0];draw(true);}
+    track.addEventListener('scroll',schedule,{passive:true});
+    track.addEventListener('keydown',e=>{if(e.target===track&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();navigate(e.key==='ArrowRight'?1:-1);}});
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedule).observe(track);
+    else window.addEventListener('resize',schedule);
+    const api={set(items){all=items;draw();},select,root};controllers.set(anchor,api);draw(true);
+    return api;
+  }
+  function standard(state,engine,act) {
+    return rows(state,YuzuRanged.currentOptions(),{
+      attack:t=>act(()=>engine.attack(t),'attack'),
+      heal:g=>act(()=>engine.heal(g)),
+      honey:g=>act(()=>engine.useHoney(g)),
+      blocked:kind=>kind==='fruit'?(state.victory || (state.playerHP>=state.playerMaxHP&&YuzuStamina.current().full)):
+        (state.defeated||state.victory||(kind==='honey'&&!!state.honeyEffect))
+    });
+  }
+  return {rows,standard,mount,order};
+})();
+
