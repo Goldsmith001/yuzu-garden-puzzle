@@ -897,18 +897,18 @@ if (typeof YuzuCombatStrip === 'undefined') globalThis.YuzuCombatStrip = (() => 
   }
   return {rows,standard,mount,order};
 })();
-
 if (typeof YuzuItemArt === 'undefined') globalThis.YuzuItemArt = (() => {
   'use strict';
   const sets = Object.freeze({
     swords: ['Wooden Sword', 'Iron Sword', 'Sacred Blade', 'Spirit Katana', 'Yuzu Divine Blade'],
-    bows: ['Wooden Bow', 'Bamboo Bow', 'Sacred Bow', 'Spirit Bow', 'Divine Yuzu Bow']
+    bows: ['Wooden Bow', 'Bamboo Bow', 'Sacred Bow', 'Spirit Bow', 'Divine Yuzu Bow'],
+    arrows: ['Common Arrow', 'Uncommon Arrow', 'Rare Arrow', 'Epic Arrow', 'Legendary Arrow']
   });
   const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   function pathFor(name, onlySet = null) {
     const label = String(name ?? '').trim();
-    if (label === 'Practice Sword')
-  return 'assets/items/swords/common.webp';
+    if ((!onlySet || onlySet === 'swords') && label === 'Practice Sword')
+      return 'assets/items/swords/common.webp';
     for (const [set, titles] of Object.entries(sets)) {
       if (onlySet && set !== onlySet) continue;
       for (let i = 0; i < titles.length; i++) {
