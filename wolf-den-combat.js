@@ -4,35 +4,70 @@ const LIMIT=100,CHECK=300000,BRIBE=1000,KEY='yuzuyuGardenJournal',cards=[3,6,9];
 const int=(v,a,b,d)=>Number.isSafeInteger(v)?Math.max(a,Math.min(b,v)):d;
 const fail=message=>({ok:false,message});
 const FARMER_REWARD=250,FARMER_BONUS=1000;
+const FIRE_TRAVEL=15*60*1000,FIRE_WATER=20*60*1000;
+function normalizeFire(v,defeated,delivered){
+ if(!v||defeated<30||delivered<3)return null;
+ if(v.stage==='complete')return {stage:'complete',endsAt:0,fish:Array.isArray(v.fish)?v.fish.filter(x=>typeof x==='string'&&x.length<40).slice(0,5):[]};
+ if(defeated!==30||!['travel','water'].includes(v.stage)||!Number.isSafeInteger(v.endsAt)||v.endsAt<=0)return null;
+ return {stage:v.stage,endsAt:v.endsAt,fish:[]};
+}
 function normalizeFarmer(v,defeated){
  const eligible=defeated>=7;
  const accepted=eligible&&v?.accepted===true;
  return {introduced:eligible&&(accepted||v?.introduced===true),accepted,
-  delivered:accepted?int(v?.delivered,0,Math.floor(defeated/10),0):0};
+  delivered:accepted?int(v?.delivered,0,Math.floor(defeated/10),0):0,
+  fire:normalizeFire(v?.fire,defeated,accepted?int(v?.delivered,0,Math.floor(defeated/10),0):0)};
 }
 function farmerStatus(s){
  const defeated=int(s?.defeated,0,LIMIT,0);
  const f=normalizeFarmer(s?.farmer,defeated);
  const earned=Math.floor(defeated/10);
- return {...f,unlocked:defeated>=7,earned,meat:earned-f.delivered,complete:f.delivered===10};
+ const fire=normalizeFire(s?.farmer?.fire,defeated,f.delivered);
+ const fireAvailable=defeated===30&&f.accepted&&f.delivered===2&&!s?.found&&!s?.nextAt&&!fire;
+ const fireActive=!!fire&&fire.stage!=='complete';
+ return {...f,fire,fireAvailable,fireActive,unlocked:defeated>=7,earned,meat:earned-f.delivered,complete:f.delivered===10};
 }
-function farmerAction(action){
- const {j,s}=load(),f=farmerStatus(s);
+function farmerAction(action,now=Date.now(),random=Math.random){
+ const {j,s}=load(now),f=farmerStatus(s);
  if(!allowed(j)||!f.unlocked)return fail('The farmer is not available yet.');
+ if(action==='fire-water'||action==='fire-claim'){
+  const fire=f.fire;
+  if(!f.fireActive||s.found||s.nextAt||s.pending||fire.stage!==(action==='fire-water'?'travel':'water'))return fail('This stage is not available.');
+  if(now<fire.endsAt)return fail('This task is not finished yet.');
+  if(action==='fire-water'){
+   s.farmer.fire={stage:'water',endsAt:now+FIRE_WATER,fish:[]};save(j,s);
+   return {ok:true,message:'The villagers are gathering water.'};
+  }
+  if(typeof YuzuPondFishing==='undefined')return fail('The fish inventory is not loaded. Reload the game after installing pond-fishing.js.');
+  const model=YuzuPondFishing, inv=model.normalize(j.pondFishing), received=[];
+  for(let i=0;i<5;i++){
+   const choices=Object.entries(model.fish).filter(([id,item])=>inv.counts[id]<Number.MAX_SAFE_INTEGER&&item.chance>0);
+   if(!choices.length)return fail('Your fish inventory is full. Make room and return.');
+   let roll=Math.min(.999999999,Math.max(0,random()))*choices.reduce((sum,[,item])=>sum+item.chance,0);
+   let id=choices[choices.length-1][0];
+   for(const [key,item] of choices){roll-=item.chance;if(roll<0){id=key;break;}}
+   inv.counts[id]++;if(!inv.discovered.includes(id))inv.discovered.push(id);
+   received.push(id);
+  }
+  j.pondFishing={...j.pondFishing,...inv};
+  s.farmer.fire={stage:'complete',endsAt:0,fish:received};save(j,s);
+  return {ok:true,fish:received,message:'Received 5 fish!'};
+ }
  if(action==='accept'){
   if(f.accepted)return fail('The quest has already been accepted.');
   s.farmer.introduced=true;s.farmer.accepted=true;save(j,s);
   return {ok:true,message:'Bring me meat from the wolves. Every piece counts!'};
  }
- if(action!=='deliver'||!f.accepted||f.complete||f.meat<1)return fail('No Wolf Meat to deliver.');
+ if(action!=='deliver'||!f.accepted||f.complete||f.meat<1||f.fireActive)return fail('No Wolf Meat to deliver.');
  // The second delivery leads into the next normal encounter, never a new wolf.
  const ambush=s.defeated===20&&f.delivered===1&&!s.found&&!s.nextAt;
- if(ambush&&s.pending)return fail('Choose the next wolf’s HP card before meeting the farmer.');
+ if((ambush||f.fireAvailable)&&s.pending)return fail('Choose the next wolf’s HP card before meeting the farmer.');
  const reward=FARMER_REWARD+(f.delivered===9?FARMER_BONUS:0);
  const balance=int(j.sacredCrystals,0,Number.MAX_SAFE_INTEGER,0);
  if(balance>Number.MAX_SAFE_INTEGER-reward)return fail('Your crystal balance cannot hold the reward.');
  s.farmer.delivered++;j.sacredCrystals=balance+reward;
  if(ambush){s.found=true;s.nextAt=0;s.hp=s.maxHP;}
+ if(f.fireAvailable)s.farmer.fire={stage:'travel',endsAt:now+FIRE_TRAVEL,fish:[]};
  save(j,s);
  const lines=[
   'Good! Now we can make a proper meal.',
@@ -46,7 +81,7 @@ function farmerAction(action){
   'Just one more, traveler. We are almost ready.',
   'Ten pieces! We have enough food for winter. Thank you, traveler.'
  ];
- return {ok:true,reward,ambush,message:'Farmer: '+lines[s.farmer.delivered-1]+' +'+reward+' Sacred Crystals.'};
+ return {ok:true,reward,ambush,fireStarted:f.fireAvailable,message:'Farmer: '+lines[s.farmer.delivered-1]+' +'+reward+' Sacred Crystals.'};
 }
 const rewardTypes=['weapons','arrows','shurikens','fruits','honey','mushrooms'];
 const grades=['common','uncommon','rare','epic','legendary'];
@@ -181,7 +216,7 @@ function status(now=Date.now(),random=Math.random){
 }
 function start(now=Date.now()){
  const {j,s}=load(now);if(!allowed(j)||s.defeated>=LIMIT||s.pending||s.found||s.nextAt)return fail('A new hunt cannot start yet.');
- const f=farmerStatus(s);if(f.unlocked&&(!f.accepted||f.meat>0))return fail('Speak to the farmer before continuing the hunt.');
+ const f=farmerStatus(s);if(f.unlocked&&(!f.accepted||f.meat>0||f.fireActive))return fail('Speak to the farmer before continuing the hunt.');
  s.nextAt=now+CHECK;save(j,s);return {ok:true,message:'Searching for Granny…'};
 }
 function choose(i){
@@ -297,5 +332,5 @@ function honey(grade){
  if(!Object.hasOwn(YuzuItems.honey,grade)||!(j.honey?.[grade]>0))return fail('No honey of this type.');
  const item=YuzuItems.honey[grade];j.honey[grade]--;s.honey={grade,remaining:item.turns};save(j,s);return {ok:true,message:item.name+' activated.',enemy:'No counterattack.'};
 }
-return {LIMIT,CHECK,BRIBE,farmerStatus,farmerAction,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
+return {LIMIT,CHECK,BRIBE,FIRE_TRAVEL,FIRE_WATER,farmerStatus,farmerAction,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
 })();
