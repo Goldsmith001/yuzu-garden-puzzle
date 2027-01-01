@@ -1,0 +1,109 @@
+/* ANDROID — reserve separate grid rows for summary, inventory and retreat.
+   Append to battle.css. Shared by Dungeons I–IX. */
+@media (orientation: landscape) and (max-height: 640px),
+       (orientation: landscape) and (any-pointer: coarse) {
+  body > main.battle-scene {
+    box-sizing: border-box;
+    display: grid;
+    width: min(100vw, 177.7778vh);
+    width: min(100vw, 177.7778dvh);
+    height: min(100vh, 56.25vw);
+    height: min(100dvh, 56.25vw);
+    padding: clamp(66px, 27dvh, 180px) 3% 6px;
+    grid-template-columns: minmax(0, 35fr) minmax(0, 56fr);
+    grid-template-rows: auto minmax(0, 1fr) clamp(36px, 13dvh, 68px);
+    gap: 5px clamp(8px, 2vw, 22px);
+    align-content: stretch;
+    overflow: hidden;
+    font-size: clamp(11px, 1.25vw, 16px);
+  }
+  main.battle-scene > .boss-title h1 {
+    font-size: clamp(18px, 2.3vw, 32px); line-height: 1.12; margin: 0;
+  }
+  main.battle-scene > .boss-title p {
+    font-size: clamp(11px, 1.4vw, 18px); margin: 2px 0;
+  }
+  main.battle-scene > .boss-health { top: 13%; height: 4.5%; }
+  main.battle-scene > :is(#rottenWarning, #divinityWarning) {
+    top: 18%; font-size: clamp(10px, 1.2vw, 15px); line-height: 1.15;
+    max-height: 8%; overflow-y: auto; margin: 2px 0;
+  }
+  main.battle-scene > .player-panel {
+    position: relative; inset: auto;
+    grid-column: 1; grid-row: 1 / 3; align-self: end;
+    width: 100%; min-width: 0; height: auto; max-height: 100%;
+    overflow-y: auto; overscroll-behavior-y: contain;
+  }
+  main.battle-scene > .player-panel h2 { font-size: 13px; margin: 2px 0 4px; }
+  main.battle-scene .player-panel .player-health { height: 19px; }
+  main.battle-scene > .battle-dialogue {
+    position: relative; inset: auto;
+    grid-column: 1; grid-row: 3;
+    width: 100%; height: 100%; min-height: 0;
+    padding: 5px 8px; overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  main.battle-scene > .battle-dialogue h3 { font-size: 12px; margin: 0 0 2px; }
+  main.battle-scene > .battle-dialogue p { font-size: 11px; line-height: 1.25; }
+  main.battle-scene > :is(#combatSummary, #battle4Summary, #battle5Summary) {
+    position: relative; inset: auto;
+    grid-column: 2; grid-row: 1;
+    min-width: 0; width: 100%; height: auto;
+    max-height: clamp(30px, 14dvh, 82px);
+    box-sizing: border-box; padding: 4px 8px;
+    font-size: clamp(10px, 1.2vw, 15px); line-height: 1.2;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
+  }
+  main.battle-scene > :is(#combatSummary, #battle4Summary, #battle5Summary) p {
+    margin: 1px 0; line-height: 1.25; white-space: normal; overflow-wrap: anywhere;
+  }
+  /* Higher specificity than the injected carousel's compact-panel rules. */
+  main.battle-scene > .battle-inventory,
+  main.battle-scene > .battle-inventory.ys-compact-panel {
+    position: relative; inset: auto;
+    grid-column: 2; grid-row: 2;
+    align-self: stretch; box-sizing: border-box;
+    width: 100%; min-width: 0; height: 100%; min-height: 0; max-height: none;
+    padding: 5px 7px; overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain;
+    container-type: size;
+  }
+  main.battle-scene > .battle-inventory .yuzu-strip {
+    --ys-gap: 6px;
+    --ys-card: clamp(66px, 23dvh, 110px);
+    --ys-card: clamp(66px, calc(100cqh - 53px), 126px);
+    width: 100%; min-width: 0; gap: 3px;
+  }
+  main.battle-scene > .battle-inventory .yuzu-strip .ys-tabs { gap: 3px; }
+  main.battle-scene > .battle-inventory .yuzu-strip .ys-tab {
+    padding: 4px 2px; min-height: 26px; font-size: clamp(10px, 1.15vw, 14px);
+  }
+  main.battle-scene > .battle-inventory .yuzu-strip .ys-line {
+    grid-template-columns: 27px minmax(0, 1fr) 27px; gap: 3px;
+  }
+  main.battle-scene > .battle-inventory .yuzu-strip .ys-arrow { height: 36px; font-size: 23px; }
+  main.battle-scene > .battle-inventory .yuzu-strip .ys-card {
+    font-size: clamp(10px, 1.15vw, 13px); padding: 3px 2px;
+    gap: 2px; line-height: 1.12;
+  }
+  main.battle-scene > .battle-inventory .yuzu-strip .ys-icon img {
+    max-width: clamp(20px, 6dvh, 34px);
+    max-height: clamp(20px, 6dvh, 34px);
+    object-fit: contain;
+  }
+  main.battle-scene > .battle-inventory .yuzu-strip .ys-count { font-size: 10px; margin: 0; }
+  /* In modern Chrome, fit an integer number of complete cards in the viewport.
+     Older browsers retain the existing scrollable carousel. */
+  @supports (width: round(down, 100px, 30px)) {
+    main.battle-scene > .battle-inventory .ys-track {
+      width: max(min(100%, var(--ys-card)), calc(round(down, calc(100% + var(--ys-gap)), calc(var(--ys-card) + var(--ys-gap))) - var(--ys-gap)));
+      justify-self: center;
+    }
+  }
+  main.battle-scene > #retreatBattle {
+    position: relative; inset: auto;
+    grid-column: 2; grid-row: 3; align-self: end; justify-self: end;
+    width: auto; max-width: 100%; margin: 0; min-height: 32px;
+    padding: 6px 14px; font-size: clamp(11px, 1.3vw, 16px); z-index: 1;
+  }
+}
