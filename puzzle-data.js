@@ -120,7 +120,7 @@ const puzzleSongs = {
     'https://mega.nz/embed/1MRQhaYS#vTBDf_5Msy_9mhsDv3mYLhytUV9ZkvvRkE7h0VKXpZc!1v1c',
 
   '010.webp':
-    'https://mega.nz/embed/0MR3mSQT#cJCxSjdo0MP_QQGMLZ6PmHMDTSALuSHdqMP9uZrlNbE!1v1c',
+    'https://mega.nz/file/MRQFECQb#Dkn2wY2TturcuJEpdXi2vQgKAmevDwY_msk0M0S-4fs',
 
   '011.webp':
     'https://mega.nz/embed/lcZ3ASQK#krfMFt-i9RPRnsszh46XhIc0SsKFKc8uWEDDc08Iwuw!1v1c',
