@@ -3,6 +3,7 @@ const YuzuGameSFX = (() => {
   'use strict';
   const sounds = {
     slash: { file: 'sword-slash.mp3', volume: .65 },
+    impact: { file: 'weapon-impact.mp3', volume: .80 },
     arrow: {file:'arrow-flight.mp3',volume:.7},
     shuriken: {file:'shuriken-throw.mp3',volume:.7},
     burn: {file:'combat-burning.mp3',volume:.45},
@@ -65,7 +66,7 @@ const YuzuGameSFX = (() => {
     } catch (_) {}
   }
 
-  function play(name) {
+  function play(name, delaySeconds = 0) {
     if (typeof YuzuMainMenu !== 'undefined' && YuzuMainMenu.isOpen()) return null;
     if (!enabled() || context?.state !== 'running' || !buffers[name]) return null;
     // If the older Workshop uses delegated navigation and the newer
@@ -91,7 +92,8 @@ const YuzuGameSFX = (() => {
         source.disconnect(); gain.disconnect();
         if (playing.get(name) === handle) playing.delete(name);
       };
-      source.start();
+      if (delaySeconds > 0) source.start(context.currentTime + delaySeconds);
+      else source.start();
       playing.set(name, handle);
       return handle;
     } catch (_) { return null; }
@@ -400,10 +402,10 @@ const YuzuGameSFX = (() => {
       };
     } catch (_) {}
   }
-  dialog?.addEventListener('close', () => { cancelShopSounds(); });
+  dialog?.addEventListener('close', () => { cancelShopSounds(); playing.get('impact')?.stop(); });
   if (dialog && typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
-      if (!dialog.open) cancelShopSounds();
+      if (!dialog.open) { cancelShopSounds(); playing.get('impact')?.stop(); }
     }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
   }
 
@@ -515,6 +517,7 @@ const YuzuGameSFX = (() => {
   // Only accept the combat cue from our own same-origin garden iframe.
   // The frame may have navigated to a victory scene by delivery time.
   const combatCues=new Set(['slash','chargedSlash','arrow','shuriken','burn','poison','magicHeal','eat']);
+  const impactDelay = Object.freeze({slash:.12,chargedSlash:.19,arrow:.19,shuriken:.23});
   window.addEventListener('message', event => {
     if(!dialog?.open || event.origin!==location.origin || event.source!==frame?.contentWindow ||
        event.data?.type!=='yuzuCombatSFX' || !Array.isArray(event.data.cues) || !enabled()) return;
@@ -523,6 +526,9 @@ const YuzuGameSFX = (() => {
     const main=cues[0];
     const handle=play(main);
     if(!handle && main==='chargedSlash')play('slash');
+    // Successful weapon cues only. Schedule the contact in the same audio
+    // context, so muting, hiding, or rapid attacks cancel it consistently.
+    if(Object.hasOwn(impactDelay,main))play('impact',impactDelay[main]);
     for(const cue of cues.slice(1))play(cue);
   });
 
