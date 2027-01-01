@@ -1,4 +1,4 @@
-/* Sacred Yuzu Garden: fullscreen-only layout bridge (parent index.html). */
+/* Sacred Yuzu Garden: fullscreen-only layout bridge V3 (parent index.html). */
 (() => {
   'use strict';
   const ID = 'yuzu-fullscreen-combat-layout';
@@ -40,22 +40,30 @@
       position:relative !important; display:block !important; box-sizing:border-box;
       width:100% !important; height:100% !important; min-height:0 !important; max-height:none !important;
       max-width:none !important; margin:0 !important; padding:0 !important; overflow:hidden !important;
+      transform:none !important; translate:none !important; rotate:none !important; scale:none !important;
     }
     html[data-yuzu-fs-layout=dojo] .dojo > .dojo-visual {
       position:absolute !important; inset:0 !important; display:block !important;
       width:100% !important; height:100% !important; min-height:0 !important; max-width:none !important;
       margin:0 !important; padding:0 !important; overflow:hidden !important;
+      transform:none !important; translate:none !important; rotate:none !important; scale:none !important;
     }
     html[data-yuzu-fs-layout=dojo] .dojo-art-slot {
-      position:absolute !important; inset:0 !important; display:grid !important; place-items:center;
+      position:absolute !important; inset:0 !important; display:block !important;
       width:100% !important; height:100% !important; min-height:0 !important;
+      margin:0 !important; padding:0 !important;
+      transform:none !important; translate:none !important; rotate:none !important; scale:none !important;
       container-type:normal !important; overflow:hidden !important;
     }
     html[data-yuzu-fs-layout=dojo] .dojo-stage {
-      position:relative !important; inset:auto !important; width:var(--yfs-art-w) !important;
-      height:var(--yfs-art-h) !important; min-height:0 !important; max-height:none !important; max-width:none !important;
-      margin:0 !important; padding:0 !important; aspect-ratio:1672/941;
-      background-size:contain !important; background-position:center !important;
+      /* Place the real stage once, without grid alignment or any legacy
+         translate(-50%,-50%) centering. The hit target stays inside it. */
+      position:absolute !important; inset:var(--yfs-art-y) auto auto var(--yfs-art-x) !important;
+      width:var(--yfs-art-w) !important; height:var(--yfs-art-h) !important;
+      min-width:0 !important; min-height:0 !important; max-height:none !important; max-width:none !important;
+      margin:0 !important; padding:0 !important; box-sizing:border-box !important; aspect-ratio:1672/941;
+      transform:none !important; translate:none !important; rotate:none !important; scale:none !important;
+      background-size:contain !important; background-position:center !important; background-repeat:no-repeat !important;
     }
     html[data-yuzu-fs-layout=dojo] .dojo-heading {
       position:absolute !important; inset:0 12% auto 12% !important; width:auto !important;
@@ -212,6 +220,8 @@
     const artW = Math.min(w,h*ratio), artH = artW/ratio;
     set(root,'--yfs-w',px(w)); set(root,'--yfs-h',px(h));
     set(root,'--yfs-art-w',px(artW)); set(root,'--yfs-art-h',px(artH));
+    set(root,'--yfs-art-x',px(Math.max(0,(w-artW)/2)));
+    set(root,'--yfs-art-y',px(dojo && w < h ? 0 : Math.max(0,(h-artH)/2)));
     set(root,'--yfs-dojo-top',px(Math.max(44,Math.min(90,h*.12))));
     set(root,'--yfs-battle-top',px(Math.max(64,artH*.28,artH-400)));
     set(root,'--yfs-summary-h',px(Math.max(28,Math.min(72,artH*.13))));
