@@ -50,7 +50,18 @@
   ['Player','I could offer you some soup…'],
   ['Farmer',"Soup, you say?! After a hard day's work, soup won't even give me the strength to get out of bed!\n\nMeat! Bring me wolf meat!\n\nI'm a simple man, traveler. It's either us or them."]
  ];
- let page=0, busy=false, deliveredThisMeeting=false;
+ const ambushScenes=[
+  ['Farmer',"Take a look at this fur! How soft and pleasant to touch. They're rather cute beasts, aren't they?"],
+  ['Farmer',"I brought you some bones. Maybe you could avoid some unnecessary fights. Spare the smaller ones and hunt the aggressive ones instead."],
+  ['Farmer',"Wait... what's that growling? Now this one looks like a real challenge!"],
+  ['Player','Watch out! Get behind me!'],
+  ['Narrator','The wolf lunges forward.']
+ ];
+ let page=0, busy=false, deliveredThisMeeting=false, ambushMeeting=false;
+ function isAmbush(j,f){
+  const s=E.normalize(j.wolfDen);
+  return f.accepted&&f.delivered===1&&f.meat>0&&s.defeated===20&&!s.found&&!s.nextAt;
+ }
  function read(){
   const j=YuzuWolfDen.read();
   return {j,f:E.farmerStatus(j.wolfDen)};
@@ -67,6 +78,12 @@
    $('wolfFarmerSpeaker').textContent=scenes[page][0]==='Player'?YuzuWolfDen.playerName():scenes[page][0];
    $('wolfFarmerText').textContent=scenes[page][1];
    next.textContent=page===scenes.length-1?'Accept Quest':'Next';
+  }else if(ambushMeeting&&!deliveredThisMeeting){
+   const scene=ambushScenes[page];
+   $('wolfFarmerSpeaker').textContent=scene[0]==='Player'?YuzuWolfDen.playerName():scene[0];
+   $('wolfFarmerText').textContent=scene[1];
+   next.textContent=page===ambushScenes.length-1?'Begin Battle':'Next';
+   if(page===ambushScenes.length-1&&!message)$('wolfFarmerMessage').textContent='Deliver Wolf Meat ×1 · +250 Sacred Crystals';
   }else{
    $('wolfFarmerSpeaker').textContent='Farmer';
    $('wolfFarmerText').textContent=f.complete?
@@ -80,6 +97,8 @@
  function open(){
   const {j,f}=read();
   if(!j.wolfDenIntroSeen||!f.unlocked||hub.hidden||dialog.open||document.querySelector('dialog[open]'))return;
+  ambushMeeting=isAmbush(j,f);
+  if(ambushMeeting&&E.normalize(j.wolfDen).pending)return;
   page=0;deliveredThisMeeting=false;renderDialog();dialog.showModal();
  }
  function act(action){
@@ -88,6 +107,12 @@
   try{
    const r=E.farmerAction(action);
    if(action==='deliver'&&r.ok)deliveredThisMeeting=true;
+   if(r.ok&&r.ambush){
+    dialog.close();
+    refresh();
+    $('huntEnter')?.click();
+    return;
+   }
    renderDialog(r.message);
    refresh();
   }catch(e){console.error(e);$('wolfFarmerMessage').textContent='Could not save your quest. Try again.';}
@@ -96,7 +121,11 @@
  $('wolfFarmerVisit').addEventListener('click',open);
  $('wolfFarmerNext').addEventListener('click',()=>{
   const {f}=read();
-  if(f.accepted){act('deliver');return;}
+  if(f.accepted){
+   if(ambushMeeting&&!deliveredThisMeeting&&page<ambushScenes.length-1){page++;renderDialog();}
+   else act('deliver');
+   return;
+  }
   if(page<scenes.length-1){page++;renderDialog();}else act('accept');
  });
  function close(){

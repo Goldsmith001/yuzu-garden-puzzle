@@ -25,13 +25,18 @@ function farmerAction(action){
   return {ok:true,message:'Bring me meat from the wolves. Every piece counts!'};
  }
  if(action!=='deliver'||!f.accepted||f.complete||f.meat<1)return fail('No Wolf Meat to deliver.');
+ // The second delivery leads into the next normal encounter, never a new wolf.
+ const ambush=s.defeated===20&&f.delivered===1&&!s.found&&!s.nextAt;
+ if(ambush&&s.pending)return fail('Choose the next wolf’s HP card before meeting the farmer.');
  const reward=FARMER_REWARD+(f.delivered===9?FARMER_BONUS:0);
  const balance=int(j.sacredCrystals,0,Number.MAX_SAFE_INTEGER,0);
  if(balance>Number.MAX_SAFE_INTEGER-reward)return fail('Your crystal balance cannot hold the reward.');
- s.farmer.delivered++;j.sacredCrystals=balance+reward;save(j,s);
+ s.farmer.delivered++;j.sacredCrystals=balance+reward;
+ if(ambush){s.found=true;s.nextAt=0;s.hp=s.maxHP;}
+ save(j,s);
  const lines=[
   'Good! Now we can make a proper meal.',
-  'Another piece! The children will eat well tonight.',
+  'Take a look at this fur! How soft and pleasant to touch.',
   'You keep your word, traveler. I appreciate that.',
   'We have started drying the meat for winter.',
   'Halfway there! The village is beginning to hope again.',
@@ -41,7 +46,7 @@ function farmerAction(action){
   'Just one more, traveler. We are almost ready.',
   'Ten pieces! We have enough food for winter. Thank you, traveler.'
  ];
- return {ok:true,reward,message:'Farmer: '+lines[s.farmer.delivered-1]+' +'+reward+' Sacred Crystals.'};
+ return {ok:true,reward,ambush,message:'Farmer: '+lines[s.farmer.delivered-1]+' +'+reward+' Sacred Crystals.'};
 }
 const rewardTypes=['weapons','arrows','shurikens','fruits','honey','mushrooms'];
 const grades=['common','uncommon','rare','epic','legendary'];
