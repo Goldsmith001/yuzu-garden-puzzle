@@ -47,7 +47,7 @@ const rewardTypes=['weapons','arrows','shurikens','fruits','honey','mushrooms'];
 const grades=['common','uncommon','rare','epic','legendary'];
 function normalizeReward(v,defeated){
  if(!v||v.level!==defeated||defeated<1)return null;
- return {level:defeated,crystals:int(v.crystals,0,100000,0),items:Array.isArray(v.items)?v.items.filter(r=>rewardTypes.includes(r?.type)&&grades.includes(r?.grade)).slice(0,10).map(r=>({type:r.type,grade:r.grade})):[],skipped:int(v.skipped,0,10,0),paid:int(v.paid,0,BRIBE,0)};
+ return {level:defeated,crystals:int(v.crystals,0,100000,0),items:Array.isArray(v.items)?v.items.filter(r=>rewardTypes.includes(r?.type)&&grades.includes(r?.grade)).slice(0,11).map(r=>({type:r.type,grade:r.grade})):[],skipped:int(v.skipped,0,11,0),paid:int(v.paid,0,BRIBE,0)};
 }
 function rewardPlan(level){
  const tier=Math.floor(level/10),mult=level%10===0?2:1;
@@ -73,6 +73,18 @@ function award(j,level,random=Math.random){
  // Fortune moves one percentage point between common and rare, keeping the total 100%.
  const delta=typeof YuzuFortune!=='undefined'?Math.round(100*YuzuFortune.getStatus(j.fortune).modifier):0;
  weights[0]-=delta;weights[2]+=delta;
+ // One additional mushroom on every actual victory, drawn using the
+ // same rarity weights and fortune modifier. Reserve it before random
+ // loot so an existing random mushroom cannot fill the final space.
+ const mushroomGrades=grades.map((grade,k)=>({grade,weight:weights[k]}))
+  .filter(x=>x.weight>0&&hasSpace(j,'mushrooms',x.grade));
+ if(mushroomGrades.length){
+  let roll=random()*mushroomGrades.reduce((n,x)=>n+x.weight,0),chosen=mushroomGrades[mushroomGrades.length-1];
+  for(const entry of mushroomGrades){roll-=entry.weight;if(roll<0){chosen=entry;break;}}
+  const grade=chosen.grade;
+  j.mushrooms={...j.mushrooms,[grade]:(j.mushrooms?.[grade]||0)+1};
+  items.push({type:'mushrooms',grade});
+ }
  for(let i=0;i<plan.count;i++){
   const available=grades.map((grade,k)=>({grade,weight:weights[k],types:rewardTypes.filter(t=>hasSpace(j,t,grade))})).filter(x=>x.types.length&&x.weight>0);
   if(!available.length)break;
@@ -86,7 +98,7 @@ function award(j,level,random=Math.random){
  }
  const before=int(j.sacredCrystals,0,Number.MAX_SAFE_INTEGER,0);
  j.sacredCrystals=Math.min(Number.MAX_SAFE_INTEGER,before+plan.crystals);
- return {level,crystals:j.sacredCrystals-before,items,skipped:plan.count-items.length};
+ return {level,crystals:j.sacredCrystals-before,items,skipped:plan.count+1-items.length};
 }
 function renderStats(j){
  const page=document.getElementById('journal-statistics');if(!page)return;
