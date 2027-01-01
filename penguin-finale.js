@@ -5,7 +5,7 @@ const YuzuPenguinFinale = (() => {
  const JOURNAL='yuzuyuGardenJournal',PROGRESS='yuzuyuGardenLevelProgress';
  // Keep this false for one completion of each illustration on any size.
  // Set to true only if all three board sizes should be required.
- const ALL_SIZES=false;
+ const ALL_SIZES=true;
  const sizes=[3,4,5];
  const bossHP=['bossHP','shigureHP','kagariHP','rottenOneHP','evilYuzuyuHP'];
  const bossSeen=['bossVictorySeen','shigureVictorySeen','kagariVictorySeen','rottenOneVictorySeen','evilYuzuyuVictorySeen'];
