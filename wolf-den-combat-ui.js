@@ -105,7 +105,7 @@ function battle({j,s,b},force){
  $('huntEffects').textContent=[s.coating?YuzuEnchantments.describe(s.coating).name+' · '+s.coating.remaining+' turns':'',s.honey?YuzuItems.honey[s.honey.grade].name+' · '+s.honey.remaining+' turns':'',s.bleed?'Bleeding · '+s.bleed+' turns':'',s.trap?'Trapped · '+s.trap+' turns':''].filter(Boolean).join(' · ');
  YuzuStamina.mount('huntPlayerBar');
  if(typeof YuzuCombatFeedback!=='undefined')YuzuCombatFeedback.mount('huntPlayerBar',s.coating,s.honey,E.warning(s,b));
- const offer=b.level>=80&&b.level<90&&j.playerHP>0;
+ const offer=E.canBribe(j,s,b);
  bribeButton.hidden=!offer;bribeCancel.hidden=!offer||!bribeConfirm;
  bribeButton.disabled=(j.sacredCrystals||0)<E.BRIBE;
  bribeButton.textContent=(bribeConfirm?'Confirm payment ':'Pay for passage · ')+E.BRIBE.toLocaleString('en-US')+' crystals · No loot';
