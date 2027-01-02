@@ -1409,6 +1409,7 @@ function renderPersonalPuzzleResult(result) {
 
 let completionSong = '';
 function showCompletionPopup(restoredHP, rewards = {}, result = null) {
+  YuzuArtMaster.showReward(rewards.artFragment);
   const fullNotice = $('completionInventoryFull');
 
 const fullItems = rewards.inventoryFull || [];
@@ -1887,6 +1888,7 @@ return {
   ranged: YuzuRanged.normalize(saved.ranged),
   stamina: YuzuStamina.normalize(saved.stamina),
   personalPuzzleRecords: normalizePersonalRecords(saved.personalPuzzleRecords),
+     artConnoisseur: YuzuArtMaster.normalize(saved.artConnoisseur),
   graveyard: YuzuGraveyard.normalize(saved.graveyard),
   guardianSeals: YuzuGuardianSeals.normalize(
   saved.guardianSeals
@@ -2261,6 +2263,7 @@ function recordJournalCompletion(restoredHP) {
   const rolled = YuzuItems.rollRewards(size, journalData.fortune);
   const rewards = {
     keyDropped,
+    artFragment: YuzuArtMaster.collect(journalData),
     weapon: null,
     fruit: null,
     carrot: false,
