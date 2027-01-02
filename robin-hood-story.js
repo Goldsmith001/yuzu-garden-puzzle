@@ -9,45 +9,50 @@ const YuzuRobinHoodStory = (() => {
   });
   const scene=(title,speaker,text,file)=>({title,speaker,text,image:ROOT+file});
   const intro=(paidGoldenWolf=false)=>[
-    scene('The Final Chamber','Narrator','After surviving one hundred wolves, {playerName} reached the heart of the den. A man wearing a wolf’s pelt stood beneath the ancient roots.','robin-hood.webp'),
-    scene('Robin Hood in Wolf’s Fur','Robin Hood','A hundred wolves, {playerName}. You really are something. I suppose you’ve come for Granny. She’s quite safe, although she’s been complaining about my cooking all night.','robin-hood.webp'),
-    scene('Robin Hood in Wolf’s Fur','Granny','And with good reason! You call that soup?','robin-hood.webp'),
-    scene('The Wolf King','Robin Hood','Winter is coming. My wolves are hungry, and the villagers have little food to spare. I thought kidnapping someone might finally make them listen.','robin-hood.webp'),
-    scene('The Wolf King','{playerName}','You could have simply asked for help.','robin-hood.webp'),
-    scene('The Wolf King','Robin Hood','Perhaps. But who would listen to a man dressed as a wolf?','robin-hood.webp'),
+    scene('The Man in Wolf’s Fur','Narrator','Deep within the forest, a man dressed in wolf fur awaits {playerName}. A magnificent bow rests beside him.','robin-hood.webp'),
+    scene('The Man in Wolf’s Fur','Robin Hood','A hundred wolves, {playerName}… You really are something.','robin-hood.webp'),
+    scene('The Man in Wolf’s Fur','{playerName}','Where is Granny?','robin-hood.webp'),
+    scene('The Man in Wolf’s Fur','Robin Hood','She’s safe. I never intended to harm her. She was merely bait to lure the farmers into the forest.','robin-hood.webp'),
+    scene('The Man in Wolf’s Fur','Robin Hood','Winter is coming, and my wolves are starving. I have no desire to kill people. All I wanted was their pigs and chickens.','robin-hood.webp'),
+    scene('The Man in Wolf’s Fur','{playerName}','So kidnapping an old woman was your brilliant plan?','robin-hood.webp'),
+    scene('The Man in Wolf’s Fur','Robin Hood','Well… it sounded better when I thought of it.','robin-hood.webp'),
     ...(paidGoldenWolf===true?[
-      scene('A Debt of Kindness','Robin Hood','My Golden Wolves told me of your generosity. I know you’re different. I’ve sent some of my pack away to look for supplies, and I’ve been hunting for the others. I’m not at my strongest tonight.','robin-hood.webp'),
-      scene('A Difficult Choice','Robin Hood','Give me 5,000 Sacred Crystals. Enough to purchase food for the winter, and Granny walks free. Or, if you prefer, we can settle this with a duel.','robin-hood.webp')
+      scene('The Golden Wolf’s Loyalty','Robin Hood','Wait a moment. My Golden Wolves told me about you. A human who offered them Sacred Crystals instead of drawing a weapon.','robin-hood.webp'),
+      scene('The Golden Wolf’s Loyalty','Robin Hood','Perhaps we can come to an agreement after all. Give me 5,000 Sacred Crystals. Enough to purchase food for the pack and survive the winter.','robin-hood.webp'),
+      scene('The Golden Wolf’s Loyalty','Robin Hood','I’ll release your Granny, and the farmers will have nothing more to fear from us.','robin-hood.webp')
     ]:[
-      scene('The Challenge','Robin Hood','Even my Golden Wolf couldn’t stop you. Very well, {playerName}. If you want Granny back, you’ll have to defeat me at my full strength.','robin-hood.webp')
+      scene('The Challenge','Robin Hood','Very well, {playerName}. If you want Granny back, you’ll have to defeat me.','robin-hood.webp')
     ])
   ];
   const choices=(paidGoldenWolf=false)=>paidGoldenWolf===true?
-    [{id:'peace',label:'Offer 5,000 Sacred Crystals',cost:BOSS.peacePrice},{id:'fight',label:'Fight Robin Hood',cost:0}]:
-    [{id:'fight',label:'Fight Robin Hood',cost:0}];
+    [{id:'peace',label:'Pay 5,000 Sacred Crystals',cost:BOSS.peacePrice},{id:'fight',label:'Draw your weapon',cost:0}]:
+    [{id:'fight',label:'Draw your weapon',cost:0}];
   function ending({peaceful=false,paidGoldenWolf=false}={}){
     if(peaceful===true&&paidGoldenWolf!==true)throw new Error('The peaceful ending requires the Golden Wolf bargain.');
     const pages=peaceful===true?[
-      scene('The Promise','Robin Hood','After everything I’ve done, you’re still willing to help us? Thank you, {playerName}. Now I can buy enough food to get my wolves through the winter.','peaceful-gift.webp'),
-      scene('The Promise','Granny','And no more kidnapping grandmothers. Is that understood?','peaceful-gift.webp'),
-      scene('The Promise','Robin Hood','You have my word. Here, take my bow. It has been with me for years. Perhaps you’ll put it to better use than I ever did.','peaceful-gift.webp'),
-      scene('Robin Hood’s Legacy','Narrator','{playerName} received Robin Hood’s Legacy, a unique bow with a permanent +10 arrow damage bonus.','peaceful-gift.webp')
+      scene('Peace Beneath the Moon','Robin Hood','You really are a strange human. Very well. A promise is a promise. Before you leave, I have something for you.','peaceful-gift.webp'),
+      scene('Peace Beneath the Moon','Narrator','Robin Hood hands {playerName} his magnificent bow.','peaceful-gift.webp'),
+      scene('Peace Beneath the Moon','Robin Hood','This bow has served me for many years. I believe it will serve you better. Besides, perhaps it’s time I learned how to raise chickens instead of stealing them.','peaceful-gift.webp'),
+      scene('Robin Hood’s Legacy','Narrator','Unique reward: Robin Hood’s Legacy — permanent +10 arrow damage.','peaceful-gift.webp')
     ]:[
-      scene('The Fallen King','Robin Hood','Enough... You win, {playerName}. Granny is free. I should have asked for help instead of trying to frighten the village.','defeat.webp'),
-      scene('The Fallen King','Granny','Good. Now promise me that this is the last time you do something so foolish.','defeat.webp'),
-      scene('The Fallen King','Robin Hood','I promise. No more kidnapped grandmothers. I’ll find another way to feed my wolves.','defeat.webp'),
+      scene('The New Wolf King','Narrator','Robin Hood falls to his knees, his broken pride hurting more than his wounds.','defeat.webp'),
+      scene('The New Wolf King','Robin Hood','Defeated in my own forest… A hundred wolves, and now their king. How embarrassing. Take Granny and go. The forest belongs to you now.','defeat.webp'),
+      scene('The New Wolf King','{playerName}','I don’t want your forest. Just leave the farmers alone.','defeat.webp'),
+      scene('The New Wolf King','Robin Hood','You defeat an entire kingdom and refuse to rule it? What a ridiculous person…','defeat.webp'),
+      scene('The New Wolf King','Narrator','Robin Hood begins to laugh. Title obtained: The Wolf King.','defeat.webp'),
       ...(paidGoldenWolf===true?[
-        scene('A Golden Gift','Narrator','The Golden Wolf stepped forward, carrying Robin Hood’s bow in his mouth. He laid it before {playerName} and bowed his head.','golden-gift.webp'),
-        scene('A Golden Gift','Robin Hood','He remembers the kindness you showed him. Go on, take it. He’s chosen you.','golden-gift.webp'),
-        scene('The New Wolf King','Narrator','The pack lowered their heads in recognition of their new king. {playerName} received Robin Hood’s Legacy (+10 arrow damage).','golden-gift.webp')
-      ]:[
-        scene('The New Wolf King','Narrator','The wolves lowered their heads as one. They recognized {playerName} as the new king of the den.','defeat.webp')
-      ])
+        scene('A Friend Remembered','Narrator','A Golden Wolf emerges from the shadows, carrying Robin Hood’s bow.','golden-gift.webp'),
+        scene('A Friend Remembered','Robin Hood','Even my own wolves are choosing you now? Very well. Keep it. They haven’t forgotten your kindness. Neither will I.','golden-gift.webp'),
+        scene('Robin Hood’s Legacy','Narrator','Unique reward: Robin Hood’s Legacy — permanent +10 arrow damage.','golden-gift.webp')
+      ]:[])
     ];
     pages.push(
-      scene('Homeward Bound','Koharu','Granny! You’re safe! {playerName}, you really did it!','granny-rescue.webp'),
-      scene('Homeward Bound','Granny','Yes, dear. Though I hope next time you come to visit me without fighting a hundred wolves first.','granny-rescue.webp'),
-      scene('Homeward Bound','Koharu','Come on, {playerName}. Let’s get Granny home. I think we’ve all had enough adventure for one night.','granny-rescue.webp')
+      scene('Granny’s Return','Narrator','The sun rises above the forest. Koharu is waiting at the entrance.','granny-rescue.webp'),
+      scene('Granny’s Return','Koharu','{playerName}! You’re finally back! Granny! Are you hurt?','granny-rescue.webp'),
+      scene('Granny’s Return','Granny','Oh, I’m perfectly fine, dear. Although that young man really needs to learn how to cook.','granny-rescue.webp'),
+      scene('Granny’s Return','Koharu','You were kidnapped by a kingdom of wolves, and you’re complaining about the food?!','granny-rescue.webp'),
+      scene('Granny’s Return','Granny','Of course. At my age, a good meal is important. Now, shall we go home?','granny-rescue.webp'),
+      scene('The Wolf’s Den — Completed','Narrator','The three slowly leave the forest as the morning sunlight falls upon the trees. Even beneath the darkest trees, kindness can find its way.','granny-rescue.webp')
     );
     return pages;
   }
