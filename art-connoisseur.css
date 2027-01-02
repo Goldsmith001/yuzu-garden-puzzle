@@ -36,3 +36,20 @@
  #artConnoisseurIntro h2{grid-column:1/-1;margin:0;font-size:18px}
  #artConnoisseurIntro .art-intro-cg{max-height:77dvh}
 }
+
+/* Moonlit restoration effects; the original image and frame coordinates stay intact. */
+.art-room-stage .art-fragment-fx{pointer-events:none;z-index:2}
+.art-room-stage .art-wink,.art-room-stage .art-frame-glow{
+ position:absolute;left:55.46%;top:17%;width:21.63%;height:47.29%;
+ pointer-events:none;z-index:3;object-fit:cover;
+}
+.art-room-stage .art-wink[hidden]{display:none}
+.art-room-stage .art-frame-glow{opacity:0;box-shadow:0 0 28px 8px #f9cb75,inset 0 0 26px #ffe2a1;border:2px solid #fff0bf}
+.art-room-stage .art-frame-glow.celebrate{animation:art-frame-blessing 1.25s ease-in-out}
+#artConnoisseurDialog .art-room-dialogue{white-space:pre-line}
+#artConnoisseurDialog[open],#artConnoisseurIntro[open]{animation:art-moon-arrival .45s ease-out}
+@keyframes art-frame-blessing{0%,100%{opacity:0}40%{opacity:1}65%{opacity:.6}}
+@keyframes art-moon-arrival{from{opacity:0;filter:brightness(1.7)}to{opacity:1;filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){
+ #artConnoisseurDialog[open],#artConnoisseurIntro[open],.art-room-stage .art-frame-glow.celebrate{animation:none}
+}

@@ -45,7 +45,7 @@ const YuzuArtMaster = (() => {
   function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(_){return {};}}
   function status(){return normalize(read().artConnoisseur);}
   const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
-  let card,dialog,ctx,canvas,progress,description,portrait,room,close,revision=0;
+  let card,dialog,ctx,canvas,fx,fxCtx,frameGlow,wink,progress,description,portrait,room,close,revision=0,raf=0,endingTimers=[];
   function refresh(){
     if(!card)return;
     const state=status(),n=state.pieces.length;
@@ -86,21 +86,24 @@ const YuzuArtMaster = (() => {
     const stage=el('div');stage.className='art-room-stage';
     room=el('img');room.className='art-room-image';room.alt='A moonlit art gallery with an ornate golden frame';room.src=ROOT+'room.webp';
     canvas=el('canvas');canvas.width=800;canvas.height=1000;canvas.setAttribute('aria-label','Restored portrait of Norimaki Yuzuyu');
-    stage.append(room,canvas);
+    fx=el('canvas');fx.className='art-fragment-fx';fx.width=800;fx.height=1000;fx.setAttribute('aria-hidden','true');
+    frameGlow=el('div');frameGlow.className='art-frame-glow';frameGlow.setAttribute('aria-hidden','true');
+    wink=el('img');wink.className='art-wink';wink.alt='';wink.hidden=true;
+    stage.append(room,canvas,fx,wink,frameGlow);
     progress=el('p');progress.className='art-room-progress';progress.setAttribute('role','status');
     description=el('p');description.className='art-room-dialogue';
     dialog.append(header,stage,progress,description);document.body.append(dialog);
-    ctx=canvas.getContext('2d');
-    dialog.addEventListener('close',()=>{revision++;refresh();});
+    ctx=canvas.getContext('2d');fxCtx=fx.getContext('2d');
+    dialog.addEventListener('close',()=>{revision++;clearAnimation();refresh();});
     dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
   }
-  function drawPiece(img,n){
+  function drawPiece(img,n,target=ctx,dx,dy){
     const x=n%COLS,y=Math.floor(n/COLS);
     const w=canvas.width/COLS,h=canvas.height/ROWS;
     const ratio=canvas.width/canvas.height,iw=img.naturalWidth,ih=img.naturalHeight;
     const cropW=Math.min(iw,ih*ratio),cropH=Math.min(ih,iw/ratio);
     const sx=(iw-cropW)/2,sy=(ih-cropH)/2;
-    ctx.drawImage(img,sx+x*cropW/COLS,sy+y*cropH/ROWS,cropW/COLS,cropH/ROWS,x*w,y*h,w,h);
+    target.drawImage(img,sx+x*cropW/COLS,sy+y*cropH/ROWS,cropW/COLS,cropH/ROWS,dx??x*w,dy??y*h,w,h);
   }
   function persistPlaced(snapshot) {
     const j=read(),s=normalize(j.artConnoisseur);
@@ -110,37 +113,103 @@ const YuzuArtMaster = (() => {
     j.artConnoisseur={...s,placed};
     return write(j);
   }
+  const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function clearAnimation(){
+    if(raf)cancelAnimationFrame(raf);raf=0;
+    for(const timer of endingTimers)clearTimeout(timer);endingTimers=[];
+    fxCtx?.clearRect(0,0,800,1000);
+    if(frameGlow)frameGlow.classList.remove('celebrate');
+    if(wink)wink.hidden=true;
+  }
   function setText(n,restoring=false){
     progress.textContent=n+' / '+TOTAL+' fragments restored';
     description.textContent=n===TOTAL?'Art Connoisseur: At last, my masterpiece is complete. You have earned the title Art Master!':
+      n>=150?'Art Connoisseur: Just look at her! I could swear those eyes are watching me...':
+      n>=100?'Art Connoisseur: Halfway there! That familiar beauty is returning.':
+      n>=50?'Art Connoisseur: Remarkable! The colors are coming back to life.':
       restoring?'Art Connoisseur: Wonderful! Let us put these fragments where they belong.':
       n===0?'Art Connoisseur: My portrait is incomplete. Bring me the fragments you discover as you complete puzzles.':
       'Art Connoisseur: The portrait is taking shape. Keep searching for its missing fragments.';
   }
+  function celebrate(run){
+    const punchline=()=>{
+      if(run!==revision||!dialog.open)return;
+      description.textContent='Art Connoisseur: SHE MOVED! YOU SAW THAT TOO, DIDN’T YOU?!\nKoharu: I told you, '+player()+'. Yuzuyu likes to joke around.\nTitle earned: Art Master';
+    };
+    if(reduced()||document.hidden){punchline();return;}
+    frameGlow.classList.add('celebrate');
+    // Preload on opening the room; never delay completion for the wink image.
+    endingTimers.push(setTimeout(()=>{
+      if(run!==revision||!dialog.open)return;
+      if(wink.complete&&wink.naturalWidth)wink.hidden=false;
+      punchline();
+    },650));
+    endingTimers.push(setTimeout(()=>{if(run===revision){wink.hidden=true;frameGlow.classList.remove('celebrate');}},1250));
+  }
   function beginRestore(img,snapshot,run){
     if(run!==revision||!dialog.open)return;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+    clearAnimation();
+    ctx.clearRect(0,0,800,1000);
     for(const n of snapshot.pieces.slice(0,snapshot.placed))drawPiece(img,n);
     let at=snapshot.placed;
     setText(at,at<snapshot.pieces.length);
-    const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const batch=reduce?snapshot.pieces.length:Math.max(1,Math.ceil((snapshot.pieces.length-at)/30));
-    function tick(){
+    const pending=snapshot.pieces.slice(at);
+    if(!pending.length){if(at===TOTAL)celebrate(run);return;}
+    function finish(){
       if(run!==revision||!dialog.open)return;
-      const end=Math.min(snapshot.pieces.length,at+batch);
-      while(at<end)drawPiece(img,snapshot.pieces[at++]);
-      setText(at,at<snapshot.pieces.length);
-      if(at<snapshot.pieces.length){setTimeout(tick,55);return;}
-      if(!persistPlaced(snapshot))description.textContent='Restoration could not be saved. Your collected fragments are safe; visit again to retry.';
+      while(at<snapshot.pieces.length)drawPiece(img,snapshot.pieces[at++]);
+      fxCtx?.clearRect(0,0,800,1000);
+      setText(at);
+      if(!persistPlaced(snapshot)){
+        description.textContent='Restoration could not be saved. Your collected fragments are safe; visit again to retry.';
+      }else if(at===TOTAL&&snapshot.placed<TOTAL)celebrate(run);
       refresh();
     }
-    tick();
+    if(reduced()||document.hidden||!fxCtx){finish();return;}
+    const stagger=pending.length===1?0:Math.min(110,1850/(pending.length-1)),flight=520;
+    const start=performance.now();
+    function tick(now){
+      raf=0;if(run!==revision||!dialog.open)return;
+      const elapsed=now-start;
+      if(document.hidden||elapsed>=stagger*(pending.length-1)+flight+280){finish();return;}
+      fxCtx.clearRect(0,0,800,1000);
+      let count=at;
+      while(at<snapshot.pieces.length&&elapsed>=(at-snapshot.placed)*stagger+flight){
+        drawPiece(img,snapshot.pieces[at++]);
+      }
+      if(count!==at)setText(at,at<snapshot.pieces.length);
+      fxCtx.save();
+      for(let i=0;i<pending.length;i++){
+        const n=pending[i],t=(elapsed-i*stagger)/flight;
+        if(t<0||t>1.5)continue;
+        const x=n%COLS*80,y=Math.floor(n/COLS)*50;
+        if(t<1){
+          const q=1-Math.pow(1-t,3),sx=i%2?720:0,sy=i%3===0?0:950;
+          fxCtx.globalAlpha=Math.min(1,t*5+.2);
+          fxCtx.shadowColor='#ffe4a0';fxCtx.shadowBlur=10;
+          drawPiece(img,n,fxCtx,sx+(x-sx)*q,sy+(y-sy)*q);
+        }else{
+          const glow=1-(t-1)*2;fxCtx.shadowBlur=6;fxCtx.shadowColor='#ffdb75';
+          fxCtx.globalAlpha=glow;
+          fxCtx.fillStyle='#ffedaf';
+          for(let k=0;k<4;k++){
+            const angle=k*Math.PI/2+i,dist=12+(t-1)*45;
+            fxCtx.beginPath();fxCtx.arc(x+40+Math.cos(angle)*dist,y+25+Math.sin(angle)*dist,2.4,0,Math.PI*2);fxCtx.fill();
+          }
+        }
+      }
+      fxCtx.restore();
+      raf=requestAnimationFrame(tick);
+    }
+    raf=requestAnimationFrame(tick);
   }
   function open(from='Wolf’s Den'){
     if(!status().introSeen){if(from!=='Journal')openIntro();return;}
     makeDialog();if(dialog.open||intro?.open)return;
     close.textContent='Return to '+from;
     const run=++revision,snapshot=status();
+    clearAnimation();
+    if(snapshot.pieces.length===TOTAL&&!wink.getAttribute('src'))wink.src=ROOT+'portrait-wink.webp';
     ctx.clearRect(0,0,canvas.width,canvas.height);
     setText(snapshot.placed);
     try{dialog.showModal();}catch(e){console.warn('Gallery could not open.',e);return;}
