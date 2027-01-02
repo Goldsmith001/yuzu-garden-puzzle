@@ -22,3 +22,17 @@
  #artConnoisseurDialog .art-room-dialogue,#artConnoisseurDialog .art-room-progress{font-size:12px;margin:4px}
  .art-room-stage{width:min(100%,calc(67dvh * 1672 / 941))}
 }
+#artConnoisseurIntro{box-sizing:border-box;width:min(1240px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:12px;border:1px solid #d5b278;border-radius:10px;background:#24191c;color:#f8e6c6;overflow:auto;overscroll-behavior:contain}
+#artConnoisseurIntro::backdrop{background:#10090eed}
+#artConnoisseurIntro h2{margin:0 0 8px;text-align:center;font:clamp(16px,2.4vw,27px) Georgia,serif}
+#artConnoisseurIntro .art-intro-cg{width:100%;max-height:55dvh;object-fit:contain;display:block;background:#160e10}
+#artConnoisseurIntro .art-intro-words{padding:9px 5px}
+#artConnoisseurIntro .art-intro-words p{margin:5px 0 10px;line-height:1.4;white-space:pre-line}
+#artConnoisseurIntro .art-intro-words strong{color:#efcc8e}
+#artConnoisseurIntro nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#artConnoisseurIntro button{font:inherit;border:1px solid #d5b278;border-radius:7px;background:#65462d;color:#fff4df;min-height:40px;padding:6px 12px;cursor:pointer}
+@media (orientation:landscape) and (max-height:600px){
+ #artConnoisseurIntro[open]{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px;font-size:13px}
+ #artConnoisseurIntro h2{grid-column:1/-1;margin:0;font-size:18px}
+ #artConnoisseurIntro .art-intro-cg{max-height:77dvh}
+}

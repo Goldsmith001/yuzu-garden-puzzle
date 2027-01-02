@@ -3,8 +3,7 @@
 const YuzuPenguinFinale = (() => {
  'use strict';
  const JOURNAL='yuzuyuGardenJournal',PROGRESS='yuzuyuGardenLevelProgress';
- // Keep this false for one completion of each illustration on any size.
- // Set to true only if all three board sizes should be required.
+ // All three board sizes are required for every gallery image.
  const ALL_SIZES=true;
  const sizes=[3,4,5];
  const bossHP=['bossHP','shigureHP','kagariHP','rottenOneHP','evilYuzuyuHP'];
@@ -46,8 +45,17 @@ const YuzuPenguinFinale = (() => {
   flag('The Blacksmith’s Debt',j.devilShop?.blackPearlQuest?.completed);
   flag('The Last Will',j.lastWillSeen);
   flag('Koharu and the Midnight Puppet',j.dojoTraining?.puppeteer?.phase==='complete');
+  const portrait=j.artConnoisseur||{};
+  const unique=new Set(Array.isArray(portrait.pieces)?portrait.pieces.filter(n=>Number.isSafeInteger(n)&&n>=0&&n<200):[]);
+  add('Art Connoisseur Under the Moon',portrait.introSeen===true?Math.min(unique.size,count(portrait.placed,200)):0,200);
   return {checks,complete:checks.every(x=>x.done),done:checks.filter(x=>x.done).length,total:checks.length};
  }
+ let manifest=null;
+ function isReady(){
+  const fishIds=typeof YuzuPondFishing!=='undefined'?Object.keys(YuzuPondFishing.fish||{}):[];
+  return !!manifest?.length&&inspect(read(JOURNAL),read(PROGRESS),manifest,fishIds).complete;
+ }
+ function storyPages(){return [{title:'100% Complete!',speaker:'The Penguin Emperor',image:art,text:'By the authority of the Imperial Penguin Court, I hereby congratulate you, {playerName}! You restored the Sacred Yuzu Tree, conquered every challenge and brought hope back to this land. Your journey is complete. There are no more tasks today. Take a bow, Guardian — you earned it!'}];}
  function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{return {};}}
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  async function mount(){
@@ -88,7 +96,7 @@ const YuzuPenguinFinale = (() => {
    }
    @media (prefers-reduced-motion:no-preference){#penguinFinaleDialog[open] img{animation:penguin-glow .65s ease-out}@keyframes penguin-glow{from{opacity:.35}to{opacity:1}}}
   `;document.head.append(style);
-  let names=null;
+  let names=null,lastReady=false;
   function refresh(){
    if(!names?.length){label.textContent='Gallery data unavailable. Reopen the Journal to retry.';button.hidden=true;return;}
    const fishIds=typeof YuzuPondFishing!=='undefined'?Object.keys(YuzuPondFishing.fish||{}):[];
@@ -99,14 +107,15 @@ const YuzuPenguinFinale = (() => {
     const row=el('li');row.append(el('span','',x.name),el('strong','',x.done?'✓':x.max?x.got+' / '+x.max:'Unavailable'));return row;
    }));
    button.hidden=!state.complete;
+   if(lastReady!==state.complete){lastReady=state.complete;window.dispatchEvent(new Event('yuzu-penguin-ready'));}
    return state;
   }
   let loading=false;
   async function loadNames(){
    if(loading||names?.length)return;
    loading=true;
-   try{const response=await fetch('./pictures.json',{cache:'no-cache'});if(!response.ok)throw Error('Gallery unavailable');names=manifestNames(await response.json());}
-   catch(e){names=null;}
+   try{const response=await fetch('./pictures.json',{cache:'no-cache'});if(!response.ok)throw Error('Gallery unavailable');names=manifestNames(await response.json());manifest=names;}
+   catch(e){names=null;manifest=null;}
    finally{loading=false;refresh();}
   }
   function update(){if(journal.open){if(names?.length)refresh();else loadNames();}}
@@ -117,14 +126,14 @@ const YuzuPenguinFinale = (() => {
    if(!refresh()?.complete||dialog.open)return;
    let name='Traveler';
    try{name=(typeof YuzuMainMenu!=='undefined'&&YuzuMainMenu.nickname())||sessionStorage.getItem('yuzuyuPlayerName')||read('yuzuyuMainMenuProfile').name||name;}catch{}
-   line.textContent='By the authority of the Imperial Penguin Court, I hereby congratulate you, '+name+'! You restored the Sacred Yuzu Tree, conquered every challenge and brought hope back to this land. Your journey is complete. There are no more tasks today. Take a bow, Guardian — you earned it!';
+   line.textContent=storyPages()[0].text.replaceAll('{playerName}',()=>name);
    if(!cg.getAttribute('src'))cg.src=art;
    dialog.showModal();
   });
   finish.addEventListener('click',()=>dialog.close());
   update();
  }
- return {manifestNames,inspect,mount};
+ return {manifestNames,inspect,mount,isReady,storyPages};
 })();
 if(typeof document!=='undefined'){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',YuzuPenguinFinale.mount,{once:true});
