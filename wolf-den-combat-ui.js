@@ -64,6 +64,97 @@ bribeButton.id='huntBribe';bribeCancel.id='huntBribeCancel';bribeCancel.textCont
 $('huntWait').insertAdjacentElement('afterend',bribeButton);bribeButton.insertAdjacentElement('afterend',bribeCancel);
 bribeButton.addEventListener('click',()=>{if(!bribeConfirm){bribeConfirm=true;render(true);}else{bribeConfirm=false;execute(()=>E.bribe());}});
 bribeCancel.addEventListener('click',()=>{bribeConfirm=false;render(true);});
+// The finale uses an in-game modal, never native confirm(), to retain fullscreen.
+const robinButton=document.createElement('button');
+robinButton.id='huntRobin';robinButton.type='button';robinButton.className='hunt-action';robinButton.hidden=true;
+$('huntEnter').insertAdjacentElement('afterend',robinButton);
+const robinDialog=document.createElement('dialog');
+robinDialog.id='robinStoryDialog';robinDialog.setAttribute('aria-labelledby','robinStoryTitle');
+robinDialog.innerHTML=`
+ <div class="robin-art"><img id="robinStoryImage" alt=""></div>
+ <section class="robin-panel">
+  <h2 id="robinStoryTitle"></h2><p id="robinStoryProgress"></p>
+  <strong id="robinStorySpeaker"></strong><p id="robinStoryText"></p>
+  <p id="robinStoryBalance"></p><p id="robinStoryError" role="status"></p>
+  <nav class="wolf-controls" id="robinStoryActions">
+   <button id="robinStorySkip" class="wolf-secondary" type="button">Skip Story</button>
+   <button id="robinStoryNext" type="button">Next</button>
+   <button id="robinStoryPeace" type="button" hidden>Pay 5,000 Sacred Crystals</button>
+   <button id="robinStoryFight" type="button" hidden>Draw your weapon</button>
+  </nav>
+ </section>`;
+document.body.append(robinDialog);
+let robinPages=[],robinPage=0,robinKind='',robinChoices=false,robinBusy=false;
+const robinSub=text=>String(text).replace(/\{playerName\}/g,()=>YuzuWolfDen.playerName());
+function robinRender(){
+ const page=robinPages[robinPage];if(!page)return;
+ $('robinStoryTitle').textContent=page.title;
+ $('robinStoryProgress').textContent='Scene '+(robinPage+1)+' / '+robinPages.length;
+ $('robinStorySpeaker').textContent=robinSub(page.speaker);
+ $('robinStoryText').textContent=robinSub(page.text);
+ $('robinStoryImage').src=page.image;$('robinStoryImage').alt=page.title;
+ $('robinStoryBalance').textContent='';$('robinStoryError').textContent='';
+ $('robinStorySkip').hidden=false;$('robinStoryNext').hidden=false;
+ $('robinStoryPeace').hidden=true;$('robinStoryFight').hidden=true;
+ $('robinStoryNext').textContent=robinPage===robinPages.length-1?(robinKind==='intro'?'Continue':'Finish'):'Next';
+ robinDialog.querySelector('.robin-panel').scrollTop=0;
+}
+function robinShow(kind){
+ const {s}=E.status();
+ if(kind==='intro'&&s.robinHood?.phase!=='decision'||kind==='ending'&&!['ending','complete'].includes(s.robinHood?.phase))return;
+ robinKind=kind;robinPage=0;robinChoices=false;
+ robinPages=kind==='intro'?YuzuRobinHoodStory.intro(s.goldenWolfPaid):YuzuRobinHoodStory.ending({peaceful:s.robinHood.outcome==='peaceful',paidGoldenWolf:s.goldenWolfPaid});
+ robinRender();if(!robinDialog.open)robinDialog.showModal();
+}
+function robinDecision(){
+ const {j,s}=E.status();
+ if(s.robinHood?.phase!=='decision'){robinDialog.close();render(true);return;}
+ robinChoices=true;robinPage=robinPages.length-1;robinRender();
+ $('robinStorySkip').hidden=true;$('robinStoryNext').hidden=true;
+ const peace=YuzuRobinHoodStory.choices(s.goldenWolfPaid).find(x=>x.id==='peace');
+ $('robinStoryPeace').hidden=!peace;$('robinStoryPeace').disabled=!peace||(j.sacredCrystals||0)<peace.cost;
+ $('robinStoryFight').hidden=false;
+ $('robinStoryBalance').textContent=peace?'Sacred Crystals: '+(j.sacredCrystals||0).toLocaleString('en-US'):'';
+}
+function robinFinish(){
+ if(robinBusy)return;robinBusy=true;
+ try{
+  if(robinKind==='intro'){robinDecision();return;}
+  if(E.status().s.robinHood?.phase==='ending'){
+   const result=E.finishRobin();if(!result.ok){$('robinStoryError').textContent=result.message;return;}
+  }
+  robinDialog.close();render(true);
+ }catch(e){console.error(e);$('robinStoryError').textContent='Could not save your progress. Try again.';}
+ finally{robinBusy=false;}
+}
+function robinChoose(choice){
+ if(robinBusy||!robinChoices)return;robinBusy=true;
+ try{
+  const result=E.chooseRobin(choice);
+  if(!result.ok){$('robinStoryError').textContent=result.message;return;}
+  message=result.message;
+  if(choice==='fight'){
+   robinDialog.close();render(true);$('huntEnter').click();
+  }else{render(true);robinShow('ending');}
+ }catch(e){console.error(e);$('robinStoryError').textContent='Could not save your choice. Try again.';}
+ finally{robinBusy=false;}
+}
+robinButton.addEventListener('click',()=>{
+ try{
+  let phase=E.status().s.robinHood?.phase;
+  if(phase==='ready'){
+   const result=E.beginRobin();if(!result.ok)return;
+   phase='decision';
+  }
+  if(phase==='decision')robinShow('intro');
+  else if(phase==='ending'||phase==='complete')robinShow('ending');
+ }catch(e){console.error(e);$('huntStatus').textContent='Could not open the final story. Try again.';}
+});
+$('robinStoryNext').addEventListener('click',()=>{if(robinPage<robinPages.length-1){robinPage++;robinRender();}else robinFinish();});
+$('robinStorySkip').addEventListener('click',robinFinish);
+$('robinStoryPeace').addEventListener('click',()=>robinChoose('peace'));
+$('robinStoryFight').addEventListener('click',()=>robinChoose('fight'));
+robinDialog.addEventListener('cancel',e=>{e.preventDefault();robinDialog.close();render(true);});
 function execute(fn,kind='auto'){
  bribeConfirm=false;
  try{const r=typeof YuzuCombatFeedback!=='undefined'?YuzuCombatFeedback.perform(fn,kind):fn();
@@ -79,13 +170,19 @@ function hub({s,b}){
  else receipt.textContent='';
  $('huntStart').hidden=s.found||s.pending||!!s.nextAt||s.defeated>=E.LIMIT;
  $('huntEnter').hidden=!s.found;
+ $('huntEnter').textContent=s.robinHood?.phase==='battle'?'Fight Robin Hood':'Enter Battle';
+ robinButton.hidden=s.defeated<E.LIMIT||s.robinHood?.phase==='battle';
+ robinButton.textContent=s.robinHood?.phase==='complete'?'Replay Finale':s.robinHood?.phase==='ending'?'Continue Ending':'Meet Robin Hood';
  $('huntPickCard').hidden=!s.pending;
  if(s.pending){
  $('huntStatus').textContent='Choose a card for the next wolf’s HP. '+message;
  if(s.cards&&cardEncounter!==s.defeated)openCards(s);
  }else{
  if(cardDialog.open&&!cardReveal)cardDialog.close();
- if(s.defeated>=E.LIMIT)$('huntStatus').textContent='All 100 wolves cleared! Robin Hood awaits beyond the forest. The final confrontation comes in the next update.';
+ if(s.defeated>=E.LIMIT){
+  const phase=s.robinHood?.phase;
+  $('huntStatus').textContent=phase==='complete'?'Granny is home. The Wolf’s Den is complete.'+(s.robinHood.outcome==='combat'?' · The Wolf King':''):phase==='ending'?'Granny is safe. Continue the ending.':phase==='battle'?'Robin Hood — '+s.hp+' / '+s.maxHP+' HP.': 'All 100 wolves cleared! Robin Hood awaits.';
+ }
  else if(s.found)$('huntStatus').textContent=b.name+' — '+s.hp+' / '+s.maxHP+' HP. Ready to enter battle.';
  else if(s.nextAt){const sec=Math.max(0,Math.ceil((s.nextAt-Date.now())/1000));$('huntStatus').textContent='Next search check in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+Math.round(b.rate*100)+'% encounter chance';}
  else $('huntStatus').textContent=b.name+' · Encounter '+b.level+' · '+s.maxHP+' HP · '+Math.round(b.rate*100)+'% each 5 minutes.';
@@ -93,9 +190,9 @@ function hub({s,b}){
  }
 }
 function battle({j,s,b},force){
- if(!s.found){mode='hub';bribeConfirm=false;$('huntBattle').hidden=true;$('wolfDenHub').hidden=false;hub({s,b});return;}
- $('huntBattle').style.backgroundImage='url("assets/wolf-den/wolves/'+b.image+'")';
- $('huntEnemyName').textContent=b.name+' — '+b.level+' / 100';
+ if(!s.found){mode='hub';bribeConfirm=false;$('huntBattle').hidden=true;$('wolfDenHub').hidden=false;hub({s,b});if(s.robinHood?.phase==='ending')robinShow('ending');return;}
+ $('huntBattle').style.backgroundImage='url("assets/wolf-den/'+(b.level===101?b.image:'wolves/'+b.image)+'")';
+ $('huntEnemyName').textContent=b.level===101?b.name+' — Encounter 101':b.name+' — '+b.level+' / 100';
  const targetHP=s.minionHP||s.hp,targetMax=s.minionHP?Math.ceil(s.maxHP*.15):s.maxHP;
  $('huntEnemyHP').textContent=s.minionHP?'Minion: '+targetHP+' / '+targetMax+' HP · Wolf: '+s.hp+' / '+s.maxHP+' HP':s.hp+' / '+s.maxHP+' HP';
  $('huntEnemyBar').max=targetMax;$('huntEnemyBar').value=targetHP;
@@ -121,7 +218,7 @@ function battle({j,s,b},force){
  $('huntWait').hidden=!j.playerHP||!E.canWait(s,b);
 }
 function render(force=false){
- try{if(!$('wolfStory').hidden||!$('wolfUnavailable').hidden)return;if(mode==='battle')YuzuWeaponMerge.sync();const state=E.status();if(!state.allowed)return;
+ try{if(!$('wolfStory').hidden||!$('wolfUnavailable').hidden)return;const state=E.status();if(!state.allowed)return;
  if(mode==='battle')battle(state,force);else hub(state);
  }catch(e){console.error(e);$('huntStatus').textContent='Unable to load hunt. Return to the garden and try again.';}
 }

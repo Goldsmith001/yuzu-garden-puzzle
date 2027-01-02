@@ -154,7 +154,9 @@ function renderStats(j){
   if(campaign?.parentNode)campaign.insertAdjacentElement('afterend',section);else if(list?.parentNode)list.parentNode.insertBefore(section,list);else page.append(section);
  }
  const count=int(j.wolfDen?.defeated,0,100,0);
- document.getElementById('journalWolfDenText').textContent='🐺 Wolf’s Den — '+count+' / 100 wolves cleared';
+ const finale=j.wolfDen?.robinHood;
+ const title=finale?.phase==='complete'&&finale.outcome==='combat'?' · The Wolf King':'';
+ document.getElementById('journalWolfDenText').textContent='🐺 Wolf’s Den — '+count+' / 100 wolves cleared'+(finale?.phase==='complete'?' · Granny rescued'+title:'');
  document.getElementById('journalWolfDenFill').style.width=count+'%';
  document.getElementById('journalWolfDenTrack').setAttribute('aria-valuenow',String(count));
  const f=farmerStatus(j.wolfDen);
@@ -177,6 +179,18 @@ function renderStats(j){
 function shuffledCards(){
  const order=cards.slice();for(let i=2;i>0;i--){const k=Math.floor(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]];}return order;
 }
+// The final encounter has its own phase; the existing 100-wolf count never changes.
+function normalizeRobin(v,defeated,paid){
+ if(defeated!==LIMIT)return null;
+ const phase=['decision','battle','ending','complete'].includes(v?.phase)?v.phase:'ready';
+ if(phase==='ending'||phase==='complete'){
+  const outcome=v?.outcome==='peaceful'&&paid?'peaceful':v?.outcome==='combat'?'combat':null;
+  if(outcome)return {phase,outcome};
+  return {phase:'ready',outcome:null};
+ }
+ return {phase,outcome:null};
+}
+function robinHP(paid){return paid?1500:2000;}
 function normalize(v={},now=Date.now()){
  const defeated=int(v?.defeated,0,LIMIT,0);
  // Older releases ended at 30, 60 or 90 before drawing the next card.
@@ -185,15 +199,18 @@ function normalize(v={},now=Date.now()){
  const cardedThrough=int(v?.cardedThrough,Math.max(0,defeated-1),defeated,Math.max(0,defeated-(oldPending?1:0)));
  const pending=defeated>0&&defeated<LIMIT&&cardedThrough<defeated;
  const upgrades=cardedThrough;
- const maxHP=50+int(v?.maxHP-50,3*upgrades,9*upgrades,3*upgrades);
- const found=defeated<LIMIT&&!pending&&v?.found===true;
+ const wolfMaxHP=50+int((v?.robinHood?.phase==='battle'&&Number.isSafeInteger(v?.wolfMaxHP)?v.wolfMaxHP:v?.maxHP)-50,3*upgrades,9*upgrades,3*upgrades);
  const order=Array.isArray(v?.cards)&&v.cards.length===3&&cards.every(x=>v.cards.includes(x))?v.cards.slice():null;
  // Earlier versions stored payment only in the most recent receipt.
  // Honor any still-verifiable legacy payment; never invent lost history.
  const lastReward=normalizeReward(v?.lastReward,defeated);
  const goldenWolfPaid=defeated>=80&&(v?.goldenWolfPaid===true||
   (lastReward?.level>=80&&lastReward.level<=GOLDEN_FINAL&&lastReward.paid===BRIBE));
- return {defeated,goldenWolfPaid,farmer:normalizeFarmer(v?.farmer,defeated),cardedThrough,maxHP,hp:found?int(v?.hp,1,maxHP,maxHP):maxHP,found,pending,cards:pending?order:null,
+ const robinHood=normalizeRobin(v?.robinHood,defeated,goldenWolfPaid);
+ const robinBattle=robinHood?.phase==='battle';
+ const maxHP=robinBattle?robinHP(goldenWolfPaid):wolfMaxHP;
+ const found=robinBattle||defeated<LIMIT&&!pending&&v?.found===true;
+ return {defeated,goldenWolfPaid,robinHood,wolfMaxHP,farmer:normalizeFarmer(v?.farmer,defeated),cardedThrough,maxHP,hp:found?int(v?.hp,1,maxHP,maxHP):maxHP,found,pending,cards:pending?order:null,
  nextAt:!found&&!pending&&defeated<LIMIT&&Number.isSafeInteger(v?.nextAt)&&v.nextAt>0?Math.min(v.nextAt,now+CHECK):0,
  lastReward,
  turns:found?int(v?.turns,0,Number.MAX_SAFE_INTEGER-1,0):0,
@@ -203,8 +220,9 @@ function normalize(v={},now=Date.now()){
  coating:found?YuzuEnchantments.normalizeActive(v?.coating):null,honey:found?YuzuItems.normalizeHoneyEffect(v?.honey):null};
 }
 function load(now=Date.now()){
- const j=YuzuWolfDen.read(),s=normalize(j.wolfDen,now),level=Math.min(LIMIT,s.defeated+1),tier=Math.floor(level/10);
+ const j=YuzuWolfDen.read(),s=normalize(j.wolfDen,now),level=s.robinHood?.phase==='battle'?101:Math.min(LIMIT,s.defeated+1),tier=Math.floor(level/10);
  j.playerHP=int(j.playerHP,0,100,100);if(!j.playerHP){s.coating=null;s.honey=null;s.bleed=0;s.trap=0;}
+ if(level===101)return {j,s,b:{level,damage:14,rate:0,name:"Robin Hood in Wolf’s Fur",image:"robin-hood/robin-hood.webp"}};
  return {j,s,b:{level,damage:3+tier,rate:level<=20?.5:level<=40?.45:level<=60?.40:level<=80?.35:.30,name:['Grey Wolf','Brown Wolf','Armored Wolf','Crystal Wolf','Bloodfang Wolf','Mirror Wolf','Spirit Wolf','Chaos Wolf','Golden Wolf','Shadow Wolf','Crimson Wolf'][tier],image:['grey','brown','armored','crystal','bloodfang','mirror','spirit','chaos','golden','shadow','crimson'][tier]+'.webp'}};
 }
 function save(j,s){j.wolfDen=s;localStorage.setItem(KEY,JSON.stringify(j))}
@@ -228,7 +246,44 @@ function choose(i){
  const {j,s}=load();if(!allowed(j)||!s.pending||!s.cards||!Number.isInteger(i)||i<0||i>2)return fail('No card available.');
  const extra=s.cards[i];s.maxHP+=extra;s.hp=s.maxHP;s.pending=false;s.cards=null;s.cardedThrough=s.defeated;save(j,s);return {ok:true,message:'Next wolf gains '+extra+' HP.'};
 }
+function beginRobin(){
+ const {j,s}=load();
+ if(!allowed(j)||s.defeated!==LIMIT||s.robinHood?.phase!=='ready')return fail('The final confrontation is unavailable.');
+ s.robinHood={phase:'decision',outcome:null};save(j,s);return {ok:true};
+}
+function completeRobin(j,s,peaceful){
+ const plan=YuzuRobinHoodStory.plan({peaceful,paidGoldenWolf:s.goldenWolfPaid});
+ const balance=int(j.sacredCrystals,0,Number.MAX_SAFE_INTEGER,0);
+ if(balance<plan.crystalCost)return fail('You need 5,000 Sacred Crystals.');
+ if(plan.bow&&typeof YuzuRanged.grantLegacy!=='function')return fail('Install the Legacy bow update before continuing.');
+ if(plan.bow)YuzuRanged.grantLegacy(j);
+ j.sacredCrystals=Math.min(Number.MAX_SAFE_INTEGER,balance-plan.crystalCost+plan.crystalReward);
+ s.robinHood={phase:'ending',outcome:plan.ending};
+ s.found=false;s.hp=s.wolfMaxHP;s.maxHP=s.wolfMaxHP;s.turns=0;s.nextAt=0;s.coating=null;s.honey=null;s.bleed=0;s.trap=0;s.minionHP=0;
+ return {ok:true,message:'Granny is free!'+(plan.bow?' Robin Hood’s Legacy and 2,000 Sacred Crystals received.':'')+(plan.wolfKing?' Title: The Wolf King.':'')};
+}
+function chooseRobin(choice){
+ const {j,s}=load();
+ if(!allowed(j)||s.defeated!==LIMIT||s.robinHood?.phase!=='decision')return fail('This choice is no longer available.');
+ if(choice==='peace'){
+  if(!s.goldenWolfPaid)return fail('Robin Hood will not accept an offer.');
+  const result=completeRobin(j,s,true);if(result.ok)save(j,s);return result;
+ }
+ if(choice!=='fight')return fail('Unknown choice.');
+ s.robinHood={phase:'battle',outcome:null};s.wolfMaxHP=s.maxHP;s.maxHP=robinHP(s.goldenWolfPaid);
+ s.hp=s.maxHP;s.found=true;s.turns=0;s.coating=null;s.honey=null;save(j,s);return {ok:true,message:'The final battle begins.'};
+}
+function finishRobin(){
+ const {j,s}=load();
+ if(!allowed(j)||s.robinHood?.phase!=='ending')return fail('No ending to finish.');
+ s.robinHood.phase='complete';save(j,s);return {ok:true};
+}
 function warning(s,b){
+ if(b.level===101){
+  if((s.turns+1)%4===0)return 'Arrow Rain incoming — 24 damage on sword retaliation.';
+  return s.hp<=s.maxHP*.25?'Last Stand — 18 damage on sword retaliation.':'Master Archer — 14 damage on sword retaliation.';
+ }
+
  if(s.trap)return 'Shadow trap — '+s.trap+' turns · attacks and healing blocked!';
  if(b.level>=30&&b.level<40&&s.turns<3)return 'Crystal shield — immune for '+(3-s.turns)+' turns.';
  if(b.level>=20&&b.level<30)return s.turns%2===0?'Sword parry — use arrows or shuriken.':'Ranged parry — use a sword.';
@@ -259,17 +314,18 @@ function victory(s){
 }
 function retaliate(j,s,b,minion=false){
  const drain=b.level===100&&s.turns%4===0,double=b.level>=10&&b.level<20&&s.turns%4===0;
- let incoming=drain?20:(minion?3:b.damage)*(double?2:1),before=incoming;
+ let incoming=b.level===101?(s.turns%4===0?24:s.hp<=s.maxHP*.25?18:14):drain?20:(minion?3:b.damage)*(double?2:1),before=incoming;
  if(s.honey){const h=YuzuItems.honey[s.honey.grade];incoming=Math.max(1,Math.min(incoming-1,Math.round(incoming*(1-h.reduction))));if(--s.honey.remaining===0)s.honey=null;}
  const actual=Math.min(j.playerHP,incoming);j.playerHP-=actual;
  let extra='';
  if(drain&&actual>0){const healed=Math.min(s.maxHP-s.hp,actual);s.hp+=healed;extra=' Restored '+healed+' wolf HP.';}
  if(j.playerHP&&b.level>=40&&b.level<50&&s.turns%4===0){s.bleed=3;extra=' Bleeding inflicted for 3 turns.';}
  clearIfDefeated(j,s);
- return (minion?'Spirit minion counterattack':drain?'Blood Drain':double?'Double attack':'Wolf counterattack')+' — '+actual+' damage.'+(before>incoming?' Honey prevented '+(before-incoming)+' damage.':'')+extra;
+ return (b.level===101?(s.turns%4===0?'Arrow Rain':'Robin Hood counterattack'):minion?'Spirit minion counterattack':drain?'Blood Drain':double?'Double attack':'Wolf counterattack')+' — '+actual+' damage.'+(before>incoming?' Honey prevented '+(before-incoming)+' damage.':'')+extra;
 }
 function attack(token,random=Math.random){
  const {j,s,b}=load();if(!allowed(j)||!s.found||!j.playerHP)return fail('No active battle or player defeated.');
+ if(b.level===101&&(typeof YuzuRobinHoodStory==='undefined'||s.goldenWolfPaid&&typeof YuzuRanged.grantLegacy!=='function'))return fail('Install the Robin Hood story and bow updates before fighting.');
  const ranged=YuzuRanged.isToken(token);if(blocked(s,b,ranged))return fail(warning(s,b));
  const target=s.minionHP>0?'minionHP':'hp',minion=target==='minionHP';
  let damage,messages=[],attackName='You',dice=0;
@@ -290,7 +346,10 @@ function attack(token,random=Math.random){
  else{let bonus=Math.min(s[target],info.amount);s[target]-=bonus;if(bonus)messages.push(info.icon+' '+info.name+': +'+bonus+' damage.');}
  if(--s.coating.remaining===0)s.coating=null;}
  let enemy='No counterattack.';
- if(s.hp===0){victory(s);s.lastReward=award(j,b.level);messages.push('Wolf defeated!');if(b.level%10===0)messages.push('Wolf Meat ×1 collected for the farmer.');}
+ if(s.hp===0){
+  if(b.level===101){const result=completeRobin(j,s,false);if(!result.ok)return result;messages.push(result.message);}
+  else{victory(s);s.lastReward=award(j,b.level);messages.push('Wolf defeated!');if(b.level%10===0)messages.push('Wolf Meat ×1 collected for the farmer.');}
+ }
  else{
   // Existing bleeding ticks before a new retaliation. A lethal hit wins without retaliation or bleed.
   bleedTick(j,s,messages);
@@ -340,5 +399,5 @@ function honey(grade){
  if(!Object.hasOwn(YuzuItems.honey,grade)||!(j.honey?.[grade]>0))return fail('No honey of this type.');
  const item=YuzuItems.honey[grade];j.honey[grade]--;s.honey={grade,remaining:item.turns};save(j,s);return {ok:true,message:item.name+' activated.',enemy:'No counterattack.'};
 }
-return {LIMIT,CHECK,BRIBE,GOLDEN_FINAL,canBribe,FIRE_TRAVEL,FIRE_WATER,farmerStatus,farmerAction,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
+return {LIMIT,CHECK,BRIBE,GOLDEN_FINAL,canBribe,beginRobin,chooseRobin,finishRobin,FIRE_TRAVEL,FIRE_WATER,farmerStatus,farmerAction,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
 })();
