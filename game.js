@@ -1887,6 +1887,7 @@ return {
   ranged: YuzuRanged.normalize(saved.ranged),
   stamina: YuzuStamina.normalize(saved.stamina),
   personalPuzzleRecords: normalizePersonalRecords(saved.personalPuzzleRecords),
+  graveyard: YuzuGraveyard.normalize(saved.graveyard),
   guardianSeals: YuzuGuardianSeals.normalize(
   saved.guardianSeals
 ),
