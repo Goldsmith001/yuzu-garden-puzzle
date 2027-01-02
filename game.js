@@ -4857,7 +4857,7 @@ function addItem(icon, name, count, color, description, action = null, target = 
 
   // Permanent bows and ammunition.
   const ranged = YuzuRanged.normalize(journalData.ranged);
-  for (const grade of YuzuRanged.grades) {
+ for (const grade of YuzuRanged.bowGrades) {
     if (!ranged.bows[grade]) continue;
     const bow=YuzuRanged.bow(grade), equipped=ranged.equipped===grade;
     addItem(bow.icon,bow.name,equipped?'Equipped':'Equip',bow.color,
