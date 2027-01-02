@@ -1809,6 +1809,15 @@ const YuzuJournalStoryData = {
     ]));
   window.addEventListener('yuzu-penguin-ready',()=>{if(journal.open)sync(true);});
 
+    // Robin Hood — recorded ending, read-only replay.
+  page('robin-hood','Robin Hood in Wolf’s Fur',null,
+    j=>typeof YuzuRobinHoodStory!=='undefined'&&j.wolfDen?.defeated===100&&['decision','battle','ending','complete'].includes(j.wolfDen?.robinHood?.phase),
+    (wrapper,j)=>card(wrapper,'The King of Wolves','assets/wolf-den/robin-hood/robin-hood.webp',[
+      {label:'Replay confrontation',enabled:true,data:()=>YuzuRobinHoodStory.intro(j.wolfDen.goldenWolfPaid===true)},
+      {label:'Replay ending',enabled:j.wolfDen.robinHood.phase==='complete',data:()=>YuzuRobinHoodStory.ending({peaceful:j.wolfDen.robinHood.outcome==='peaceful',paidGoldenWolf:j.wolfDen.goldenWolfPaid===true})}
+    ]));
+
+
 
   const romans=['','I','II','III','IV','V','VI','VII','VIII','IX'];
   const names=['','Gakuro','Shigure','Kagari','The Rotten One','The Fallen Divinity','Skeleton Army','The Lich King','The Crimson Sovereign','The Overlord'];
