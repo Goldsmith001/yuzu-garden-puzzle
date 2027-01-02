@@ -1795,6 +1795,19 @@ const YuzuJournalStoryData = {
       {label:'Replay victory',enabled:['victory','complete'].includes(j.dojoTraining?.puppeteer?.phase),data:()=>YuzuDojo.puppetStoryPages('victory')}
     ]);
   });
+  
+  // Art Connoisseur and the Penguin Emperor — shared, read-only replays.
+  page('art-connoisseur','Art Connoisseur Under the Moon',null,
+    j=>typeof YuzuArtMaster!=='undefined'&&YuzuArtMaster.normalize(j.artConnoisseur).introSeen,
+    wrapper=>card(wrapper,'The Missing Masterpiece','assets/story/art-connoisseur/manor.webp',[
+      {label:'Replay introduction',enabled:true,data:()=>YuzuArtMaster.storyPages()}
+    ]));
+  page('penguin-finale','The Penguin Emperor',null,
+    ()=>typeof YuzuPenguinFinale!=='undefined'&&YuzuPenguinFinale.isReady(),
+    wrapper=>card(wrapper,'Grand Finale','assets/story/penguin-emperor/celebration.webp',[
+      {label:'Replay celebration',enabled:true,data:()=>YuzuPenguinFinale.storyPages()}
+    ]));
+  window.addEventListener('yuzu-penguin-ready',()=>{if(journal.open)sync(true);});
 
 
   const romans=['','I','II','III','IV','V','VI','VII','VIII','IX'];
