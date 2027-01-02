@@ -1,0 +1,34 @@
+/* Graveyard story and Book of Deaths */
+#graveyardDialog{box-sizing:border-box;width:min(1100px,95vw);max-width:95vw;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:12px;background:#211b24;color:#fff4df;border:1px solid #d5b278;border-radius:12px;font-family:Georgia,serif;box-shadow:0 12px 40px #0009;touch-action:pan-y}
+#graveyardDialog::backdrop{background:#0e1018df}
+#graveyardDialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e8c68b;margin-bottom:8px}
+#graveyardDialog h2{margin:0;font-size:clamp(18px,3vw,30px)}
+#graveyardDialog img{display:block;width:100%;height:auto;max-height:55vh;max-height:55dvh;object-fit:contain;aspect-ratio:16/9;background:#19151e;border-radius:7px}
+#graveyardDialog section{padding:10px 4px 2px;min-width:0}
+#graveyardDialog strong{color:#eec58a;font-size:clamp(15px,2vw,21px)}
+#graveyardDialog p{margin:8px 0;line-height:1.45;font-size:clamp(14px,1.8vw,19px);overflow-wrap:anywhere}
+#graveyardDialog footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#graveyardDialog button,#graveyardRankingTabs button,#graveyardStats button,#graveyardRankings button{font:inherit;border:1px solid #a68d58;border-radius:7px;background:#695036;color:#fff4df;padding:8px 13px;cursor:pointer;min-height:36px}
+#graveyardDialog footer button:first-child{background:#302731}
+#graveyardDialog [hidden],#graveyardStats [hidden],#graveyardRankings[hidden]{display:none}
+#graveyardDialog small{color:#ffc991;display:block;margin:5px 0}
+#graveyardStats{border-top:1px solid #ceb57f;padding:12px 0;margin-top:12px}
+#graveyardStats h3,#graveyardRankings h3{margin:0 0 8px}
+#graveyardRankingTabs{display:flex;gap:6px;margin:0 0 12px}
+#graveyardRankingTabs button{flex:1;background:#e8d9af;color:#634d30}
+#graveyardRankingTabs button[aria-pressed=true]{background:#765139;color:#fff4df}
+#journal-rankings.graveyard-book-active>h3,#journal-rankings.graveyard-book-active>.journal-ranking-controls,#journal-rankings.graveyard-book-active>#leaderboardScores{display:none}
+#graveyardRankings button{margin:0 6px 6px 0}
+#graveyardRankings button:disabled{opacity:.55;cursor:default}
+#graveyardRankings ol{padding-left:24px;margin:8px 0}
+#graveyardRankings li{padding:8px 5px;border-bottom:1px solid #cdb783;overflow-wrap:anywhere}
+#graveyardRankings li strong{float:right;color:#765139}
+#graveyardRankings li small{display:block;color:#766348}
+@media (orientation:landscape) and (max-height:600px){
+ #graveyardDialog[open]{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:7px;padding:8px}
+ #graveyardDialog header{grid-column:1/-1;margin:0}
+ #graveyardDialog img{max-height:73vh;max-height:73dvh}
+ #graveyardDialog section{padding:3px}
+ #graveyardDialog p{font-size:clamp(13px,2.6vh,17px);line-height:1.35;margin:5px 0}
+ #graveyardDialog button{padding:5px 9px;min-height:32px}
+}

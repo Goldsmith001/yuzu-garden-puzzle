@@ -91,20 +91,33 @@
       let previousLoss=null;
       function wrapped(key,value) {
         if(this!==storage||key!==KEY||typeof value!=='string')return Reflect.apply(original,this,arguments);
-        let before, next, reward, raw;
+        let before, next, reward, raw, changed = false, counted = false;
         try {
           raw=storage.getItem(KEY);before=JSON.parse(raw||'{}');next=JSON.parse(value);
           // If the exact same stale defeat write is repeated immediately,
           // preserve the already committed gift without awarding it twice.
           if(previousLoss&&raw===previousLoss.committed&&value===previousLoss.unrewarded)return Reflect.apply(original,this,[key,raw]);
+          if (typeof YuzuGraveyard !== 'undefined') {
+            const previousState=next?.graveyard;
+            YuzuGraveyard.preserve(before,next);
+            changed=previousState!==next?.graveyard;
+            counted=YuzuGraveyard.recordDefeat(before,next);
+            changed=changed||counted;
+          }
           reward=gift(before,next);
         } catch (_) {return Reflect.apply(original,this,arguments);}
-        if(!reward)return Reflect.apply(original,this,arguments);
+        if(!reward&&!changed)return Reflect.apply(original,this,arguments);
         const committed=JSON.stringify(next);
         // If storage throws, do not show an unsaved gift.
         const result=Reflect.apply(original,this,[key,committed]);
-        previousLoss={unrewarded:value,committed};
-        queue.push(reward);setTimeout(show,0);
+        if(reward) {
+          previousLoss={unrewarded:value,committed};
+          queue.push(reward);
+        }
+        if(reward||counted)setTimeout(()=>{
+          if(reward)show();
+          if(counted)YuzuGraveyard.afterDefeat();
+        },0);
         return result;
       }
       Object.defineProperty(proto,'setItem',{...Object.getOwnPropertyDescriptor(proto,'setItem'),value:wrapped});
