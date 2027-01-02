@@ -4860,7 +4860,7 @@ function addItem(icon, name, count, color, description, action = null, target = 
  for (const grade of YuzuRanged.bowGrades) {
     if (!ranged.bows[grade]) continue;
     const bow=YuzuRanged.bow(grade), equipped=ranged.equipped===grade;
-    addItem(bow.icon,bow.name,equipped?'Equipped':'Equip',bow.color,
+   addItem(bow.image?'<img src="'+bow.image+'" alt="" style="width:44px;height:44px;object-fit:contain;display:block;margin:auto">':bow.icon,bow.name,equipped?'Equipped':'Equip',bow.color,
       'Permanent bow · +'+bow.bonus+' arrow damage'+(equipped?' · Equipped':' · Click to equip'),
       equipped?null:()=>{
         const latest=loadJournal();
