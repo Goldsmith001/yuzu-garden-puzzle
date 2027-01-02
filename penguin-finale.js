@@ -32,6 +32,7 @@ const YuzuPenguinFinale = (() => {
   add('Sacred Depths',bosses,9);
   flag('Sacred Barrier restored',j.barrierRestored);
   add('Wolf’s Den',count(j.wolfDen?.defeated,100),100);
+  flag('Granny rescued',j.wolfDen?.defeated===100&&j.wolfDen?.robinHood?.phase==='complete'&&['combat','peaceful'].includes(j.wolfDen?.robinHood?.outcome));
   add('Food for Winter',count(j.wolfDen?.farmer?.delivered,10),10);
   flag('The Lost Companion',j.rabbitRescued);
   const seen=new Set(Array.isArray(j.duckStorySeen)?j.duckStorySeen:[]);
