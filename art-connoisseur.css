@@ -1,0 +1,24 @@
+#artConnoisseurCard{margin:0 0 16px;padding:12px;border:1px solid #c5a96f;border-radius:8px;background:#fff0c8;color:#654928;text-align:center}
+#artConnoisseurCard h3{margin:0 0 8px}#artConnoisseurCard p{margin:5px 0}
+#artConnoisseurCard progress{width:100%;height:15px;accent-color:#a17a3c}
+#artConnoisseurCard button,#artConnoisseurDialog button{font:inherit;border:1px solid #d5b278;border-radius:7px;background:#65462d;color:#fff4df;min-height:36px;padding:7px 12px;cursor:pointer}
+#artConnoisseurCard button{margin-top:8px}
+#artConnoisseurCard .art-title{color:#80550d;font-weight:bold}
+#artFragmentReward{color:#7a541f;font-weight:bold;margin:6px auto}
+#artFragmentReward[hidden],#artConnoisseurCard [hidden]{display:none}
+#artConnoisseurDialog{box-sizing:border-box;width:min(1240px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:9px;border:1px solid #d5b278;border-radius:10px;background:#24191c;color:#f8e6c6;overflow:auto;overscroll-behavior:contain}
+#artConnoisseurDialog::backdrop{background:#10090eed}
+#artConnoisseurDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 9px}
+#artConnoisseurDialog h2{margin:0;font:clamp(16px,2.4vw,27px) Georgia,serif}
+.art-room-stage{position:relative;width:min(100%,calc(66vh * 1672 / 941));width:min(100%,calc(66dvh * 1672 / 941));aspect-ratio:1672/941;margin:auto;overflow:hidden;background:#160e10}
+.art-room-image{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art-room-stage canvas{position:absolute;left:55.46%;top:17.00%;width:21.63%;height:47.29%;display:block}
+#artConnoisseurDialog .art-room-progress{text-align:center;margin:8px 0 5px;color:#edca86;font-weight:bold}
+#artConnoisseurDialog .art-room-dialogue{text-align:center;margin:5px 0 0;line-height:1.35}
+@media (orientation:landscape) and (max-height:600px){
+ #artConnoisseurDialog{padding:5px}
+ #artConnoisseurDialog header{margin-bottom:5px}
+ #artConnoisseurDialog button{min-height:30px;padding:4px 8px;font-size:12px}
+ #artConnoisseurDialog .art-room-dialogue,#artConnoisseurDialog .art-room-progress{font-size:12px;margin:4px}
+ .art-room-stage{width:min(100%,calc(67dvh * 1672 / 941))}
+}
