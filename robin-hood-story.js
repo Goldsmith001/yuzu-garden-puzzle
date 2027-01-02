@@ -5,7 +5,7 @@ const YuzuRobinHoodStory = (() => {
   'use strict';
   const ROOT='assets/wolf-den/robin-hood/';
   const BOSS=Object.freeze({
-    fullHP:2000,reducedHP:1500,peacePrice:5000,bowName:"Robin Hood's Legacy",bowDamageBonus:10
+    fullHP:2000,reducedHP:1500,peacePrice:5000,goldenReward:2000,bowName:"Robin Hood's Legacy",bowDamageBonus:10
   });
   const scene=(title,speaker,text,file)=>({title,speaker,text,image:ROOT+file});
   const intro=(paidGoldenWolf=false)=>[
@@ -46,6 +46,15 @@ const YuzuRobinHoodStory = (() => {
         scene('Robin Hood’s Legacy','Narrator','Unique reward: Robin Hood’s Legacy — permanent +10 arrow damage.','golden-gift.webp')
       ]:[])
     ];
+    // The Golden Wolf returns twice the original payment on either eligible ending.
+    if(paidGoldenWolf===true){
+      const giftCG=peaceful===true?'peaceful-gift.webp':'golden-gift.webp';
+      pages.push(
+        scene('A Golden Friend','Narrator','The Golden Wolf approaches {playerName} with a small pouch of Sacred Crystals.',giftCG),
+        scene('A Golden Friend','Robin Hood','He remembers the thousand crystals you gave him. Look at that! Two thousand in return. Not a bad bargain, eh?',giftCG),
+        scene('A Golden Friend','Narrator','The Golden Wolf’s gift: +2,000 Sacred Crystals.',giftCG)
+      );
+    }
     pages.push(
       scene('Granny’s Return','Narrator','The sun rises above the forest. Koharu is waiting at the entrance.','granny-rescue.webp'),
       scene('Granny’s Return','Koharu','{playerName}! You’re finally back! Granny! Are you hurt?','granny-rescue.webp'),
@@ -60,7 +69,8 @@ const YuzuRobinHoodStory = (() => {
     if(peaceful===true&&paidGoldenWolf!==true)throw new Error('Peace requires the Golden Wolf bargain.');
     return {complete:true,ending:peaceful===true?'peaceful':'combat',
       bow:paidGoldenWolf===true,wolfKing:peaceful!==true,
-      crystalCost:peaceful===true?BOSS.peacePrice:0};
+      crystalCost:peaceful===true?BOSS.peacePrice:0,
+      crystalReward:paidGoldenWolf===true?BOSS.goldenReward:0};
   }
   function bossHP(paidGoldenWolf=false){return paidGoldenWolf===true?BOSS.reducedHP:BOSS.fullHP;}
   return Object.freeze({BOSS,intro,choices,ending,plan,bossHP});
