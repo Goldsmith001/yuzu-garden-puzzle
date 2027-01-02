@@ -336,21 +336,23 @@ const YuzuRanged = (() => {
   const names = ['Wooden Bow','Bamboo Bow','Sacred Bow','Spirit Bow','Divine Yuzu Bow'];
   const damage = [2,4,7,12,20];
   const types = ['arrows','shurikens'];
+  const bowGrades = [...grades,'legacy'];
   const cap = 99;
   const empty = () => Object.fromEntries(grades.map(g => [g,0]));
   const valid = g => grades.includes(g);
   const normalizeCounts = saved => Object.fromEntries(grades.map(g => [g,
     Number.isSafeInteger(saved?.[g]) ? Math.max(0, Math.min(cap,saved[g])) : 0]));
   function normalize(saved) {
-    const bows = grades.filter(g=>saved?.bows?.[g] === true);
+    const bows = bowGrades.filter(g=>saved?.bows?.[g] === true);
     return {
-      bows: Object.fromEntries(grades.map(g=>[g,bows.includes(g)])),
+      bows: Object.fromEntries(bowGrades.map(g=>[g,bows.includes(g)])),
       equipped: bows.includes(saved?.equipped) ? saved.equipped : null,
       arrows: normalizeCounts(saved?.arrows),
       shurikens: normalizeCounts(saved?.shurikens)
     };
   }
   function bow(g) {
+    if(g==='legacy')return {name:"Robin Hood's Legacy",bonus:10,color:'#f5c66f',icon:'🏹',image:'assets/items/bows/robin-hood-legacy.webp'};
     if (!valid(g)) return null;
     const i=grades.indexOf(g);
     return {name:names[i],bonus:i+1,color:YuzuItems.grades[g].color,icon:'🏹'};
@@ -368,9 +370,13 @@ const YuzuRanged = (() => {
     j.ranged=r;
     return true;
   }
+  function grantLegacy(j) {
+    const r=normalize(j.ranged);if(r.bows.legacy)return false;
+    r.bows.legacy=true;if(!r.equipped)r.equipped='legacy';j.ranged=r;return true;
+  }
   function equip(j,g) {
     const r=normalize(j.ranged);
-    if(!valid(g)||!r.bows[g])return false;
+    if(!bowGrades.includes(g)||!r.bows[g])return false;
     r.equipped=g;j.ranged=r;return true;
   }
   function addAmmo(j,type,g,count) {
@@ -423,8 +429,9 @@ const YuzuRanged = (() => {
     const loot=normalizeLoot(saved);
     return types.flatMap(type=>grades.filter(g=>loot[type][g]>0).map(grade=>({type,grade,count:loot[type][grade]})));
   }
-  return {grades,types,cap,normalize,bow,ammo,addBow,equip,addAmmo,roll,isToken,quote,consume,options,currentOptions,label,selection,rewardLabel,normalizeLoot,lootRows};
+  return {grades,bowGrades,types,cap,normalize,bow,ammo,addBow,grantLegacy,equip,addAmmo,roll,isToken,quote,consume,options,currentOptions,label,selection,rewardLabel,normalizeLoot,lootRows};
 })();
+
 
 // Shared stamina — store recovery time, not floating-point percentages.
 // A full hour is the cap; each sword strike spends one third of it.
