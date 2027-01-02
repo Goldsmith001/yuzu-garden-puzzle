@@ -1,6 +1,6 @@
 const YuzuWolfCombat=(()=>{
 'use strict';
-const LIMIT=100,CHECK=300000,BRIBE=1000,KEY='yuzuyuGardenJournal',cards=[3,6,9];
+const LIMIT=100,CHECK=300000,BRIBE=1000,GOLDEN_FINAL=89,KEY='yuzuyuGardenJournal',cards=[3,6,9];
 const int=(v,a,b,d)=>Number.isSafeInteger(v)?Math.max(a,Math.min(b,v)):d;
 const fail=message=>({ok:false,message});
 const FARMER_REWARD=250,FARMER_BONUS=1000;
@@ -188,9 +188,14 @@ function normalize(v={},now=Date.now()){
  const maxHP=50+int(v?.maxHP-50,3*upgrades,9*upgrades,3*upgrades);
  const found=defeated<LIMIT&&!pending&&v?.found===true;
  const order=Array.isArray(v?.cards)&&v.cards.length===3&&cards.every(x=>v.cards.includes(x))?v.cards.slice():null;
- return {defeated,farmer:normalizeFarmer(v?.farmer,defeated),cardedThrough,maxHP,hp:found?int(v?.hp,1,maxHP,maxHP):maxHP,found,pending,cards:pending?order:null,
+ // Earlier versions stored payment only in the most recent receipt.
+ // Honor any still-verifiable legacy payment; never invent lost history.
+ const lastReward=normalizeReward(v?.lastReward,defeated);
+ const goldenWolfPaid=defeated>=80&&(v?.goldenWolfPaid===true||
+  (lastReward?.level>=80&&lastReward.level<=GOLDEN_FINAL&&lastReward.paid===BRIBE));
+ return {defeated,goldenWolfPaid,farmer:normalizeFarmer(v?.farmer,defeated),cardedThrough,maxHP,hp:found?int(v?.hp,1,maxHP,maxHP):maxHP,found,pending,cards:pending?order:null,
  nextAt:!found&&!pending&&defeated<LIMIT&&Number.isSafeInteger(v?.nextAt)&&v.nextAt>0?Math.min(v.nextAt,now+CHECK):0,
- lastReward:normalizeReward(v?.lastReward,defeated),
+ lastReward,
  turns:found?int(v?.turns,0,Number.MAX_SAFE_INTEGER-1,0):0,
  bleed:found&&defeated>=39&&defeated<49?int(v?.bleed,0,3,0):0,
  minionHP:found&&defeated>=59&&defeated<69?int(v?.minionHP,0,Math.ceil(maxHP*.15),0):0,
@@ -319,18 +324,21 @@ function heal(grade){
  if(s.bleed)return fail('Bleeding prevents healing.');
  const r=YuzuStamina.eat(j,grade);if(!r.ok)return r;save(j,s);return {...r,enemy:'No counterattack.'};
 }
+function canBribe(j,s,b){
+ return allowed(j)&&s.found===true&&j.playerHP>0&&b.level===GOLDEN_FINAL&&!s.goldenWolfPaid;
+}
 function bribe(){
- const {j,s,b}=load();if(!allowed(j)||!s.found||!j.playerHP||b.level<80||b.level>=90)return fail('The Golden Wolf has no offer right now.');
+ const {j,s,b}=load();if(!canBribe(j,s,b))return fail('The Golden Wolf has no offer right now.');
  const balance=int(j.sacredCrystals,0,Number.MAX_SAFE_INTEGER,0);
  if(balance<BRIBE)return fail('Not enough Sacred Crystals.');
- j.sacredCrystals=balance-BRIBE;victory(s);
+ j.sacredCrystals=balance-BRIBE;s.goldenWolfPaid=true;victory(s);
  s.lastReward={level:b.level,crystals:0,items:[],skipped:0,paid:BRIBE};
- save(j,s);return {ok:true,message:'The Golden Wolf accepts '+BRIBE.toLocaleString('en-US')+' crystals and lets you pass. No victory loot.'+(b.level%10===0?' Wolf Meat ×1 recovered from the den.':'')};
+ save(j,s);return {ok:true,message:'The Golden Wolf accepts '+BRIBE.toLocaleString('en-US')+' crystals and lets you pass. He will remember your kindness. No victory loot.'};
 }
 function honey(grade){
  const {j,s}=load();if(!allowed(j)||!s.found||!j.playerHP||s.honey)return fail('Honey cannot be used right now.');
  if(!Object.hasOwn(YuzuItems.honey,grade)||!(j.honey?.[grade]>0))return fail('No honey of this type.');
  const item=YuzuItems.honey[grade];j.honey[grade]--;s.honey={grade,remaining:item.turns};save(j,s);return {ok:true,message:item.name+' activated.',enemy:'No counterattack.'};
 }
-return {LIMIT,CHECK,BRIBE,FIRE_TRAVEL,FIRE_WATER,farmerStatus,farmerAction,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
+return {LIMIT,CHECK,BRIBE,GOLDEN_FINAL,canBribe,FIRE_TRAVEL,FIRE_WATER,farmerStatus,farmerAction,normalize,status,start,choose,warning,blocked,canWait,attack,waitTurn,heal,honey,bribe,renderStats,rewardPlan,itemLabel};
 })();
